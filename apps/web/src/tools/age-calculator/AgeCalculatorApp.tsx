@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { addMonths, calendarDiff, daysBetween, parseCalendarDate, todayInputValue } from "@/lib/calendar";
 
 const ZODIAC = [
   { sign: "Capricorn", start: [12, 22], end: [1, 19] },
@@ -32,33 +33,18 @@ export default function AgeCalculatorApp() {
   const [dob, setDob] = useState("1990-06-15");
 
   const result = useMemo(() => {
-    if (!dob) return null;
-    const birth = new Date(dob);
-    const now = new Date();
-    if (isNaN(birth.getTime()) || birth > now) return null;
+    const birth = parseCalendarDate(dob);
+    const today = parseCalendarDate(todayInputValue());
+    if (!birth || !today || birth > today) return null;
 
-    let years = now.getFullYear() - birth.getFullYear();
-    let months = now.getMonth() - birth.getMonth();
-    let days = now.getDate() - birth.getDate();
-
-    if (days < 0) {
-      months--;
-      days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-    }
-    if (months < 0) {
-      years--;
-      months += 12;
-    }
-
-    const totalDays = Math.floor((now.getTime() - birth.getTime()) / 86400000);
+    const { years, months, days } = calendarDiff(birth, today);
+    const totalDays = daysBetween(birth, today);
     const totalHours = totalDays * 24;
     const totalSeconds = totalDays * 86400;
 
-    const nextBirthday = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
-    if (nextBirthday <= now) nextBirthday.setFullYear(now.getFullYear() + 1);
-    const daysToNext = Math.ceil((nextBirthday.getTime() - now.getTime()) / 86400000);
+    const daysToNext = daysBetween(today, addMonths(birth, (years + 1) * 12));
 
-    const zodiac = getZodiac(birth.getMonth() + 1, birth.getDate());
+    const zodiac = getZodiac(birth.getUTCMonth() + 1, birth.getUTCDate());
 
     return { years, months, days, totalDays, totalHours, totalSeconds, daysToNext, zodiac };
   }, [dob]);
@@ -71,7 +57,7 @@ export default function AgeCalculatorApp() {
           type="date"
           value={dob}
           onChange={(e) => setDob(e.target.value)}
-          max={new Date().toISOString().split("T")[0]}
+          max={todayInputValue()}
           className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200"
         />
       </section>

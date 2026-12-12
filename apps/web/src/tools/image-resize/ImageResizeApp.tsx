@@ -59,6 +59,11 @@ export default function ImageResizeApp() {
     const ctx = canvas.getContext("2d")!;
     const img = new Image();
     img.onload = () => {
+      // JPEG has no transparency: an unpainted canvas would come out black.
+      if (format === "jpeg") {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+      }
       ctx.drawImage(img, 0, 0, w, h);
       setResult(canvas.toDataURL(`image/${format}`));
     };
@@ -127,7 +132,7 @@ export default function ImageResizeApp() {
 
             <div className="mb-4 flex gap-2">
               {(["png", "jpeg"] as const).map((f) => (
-                <button key={f} onClick={() => setFormat(f)} className={`rounded-lg border px-3 py-1 text-xs font-medium transition ${format === f ? "border-blue-500 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-600"}`}>
+                <button key={f} onClick={() => { setFormat(f); setResult(null); }} className={`rounded-lg border px-3 py-1 text-xs font-medium transition ${format === f ? "border-blue-500 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-600"}`}>
                   {f.toUpperCase()}
                 </button>
               ))}

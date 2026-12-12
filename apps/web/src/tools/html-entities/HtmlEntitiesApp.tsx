@@ -7,7 +7,8 @@ function encodeEntities(str: string) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;")
-    .replace(/[^\x00-\x7E]/g, (c) => `&#${c.charCodeAt(0)};`);
+    // `u` hands over whole code points; without it an emoji arrives as two halves.
+    .replace(/[^\x00-\x7E]/gu, (c) => `&#${c.codePointAt(0)};`);
 }
 
 function decodeEntities(str: string) {

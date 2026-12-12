@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
+import { parseCsv, toCsv } from "@/lib/csv";
 
 function parseRows(raw: string): string[][] {
-  return raw
-    .split(/\r?\n/)
-    .map((line) => line.split(","))
-    .filter((cells) => cells.some((c) => c.trim().length > 0));
+  return parseCsv(raw)
+    .map((cells) => cells.map((c) => c.trim()))
+    .filter((cells) => cells.some(Boolean));
 }
 
 export default function CsvCleanerApp() {
@@ -14,10 +14,7 @@ export default function CsvCleanerApp() {
   const [copied, setCopied] = useState(false);
 
   const rows    = useMemo(() => parseRows(input), [input]);
-  const cleaned = useMemo(
-    () => rows.map((cells) => cells.map((c) => c.trim()).join(",")).join("\n"),
-    [rows]
-  );
+  const cleaned = useMemo(() => toCsv(rows), [rows]);
   const colCount = useMemo(() => Math.max(...rows.map((r) => r.length), 0), [rows]);
 
   function copyOutput() {

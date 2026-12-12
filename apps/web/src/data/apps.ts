@@ -393,7 +393,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Does it handle quoted fields or complex CSV edge cases?",
         answer:
-          "It handles simple to moderately messy CSV well. Very complex cases like multi-line quoted fields may need manual review after cleaning.",
+          "Yes. Quoted fields may hold commas, line breaks, and doubled quotes, and the cleaned file quotes them again where needed.",
       },
       {
         question: "Can I download the cleaned output?",
@@ -410,7 +410,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Does it handle quoted fields or complex CSV edge cases?",
         answer:
-          "It handles simple to moderately messy CSV well. The parser splits on commas and newlines directly, so quoted fields containing commas or embedded line breaks may split incorrectly and need manual review after cleaning.",
+          "Yes. Quoted fields may hold commas, line breaks, and doubled quotes, as RFC 4180 describes, and the cleaned file quotes them again where needed. A quote that is never closed is kept as plain text.",
       },
       {
         question: "Can I download the cleaned output?",
@@ -425,12 +425,12 @@ export const apps: AppDefinition[] = [
       {
         question: "How does the tool detect columns?",
         answer:
-          "Each line is split on commas, and the column count shown is the highest number of cells found in any row — useful for spotting rows with missing or extra commas.",
+          "Each row is split on the commas outside quoted fields, and the column count shown is the highest number of cells found in any row — useful for spotting rows with missing or extra commas.",
       },
       {
         question: "Can I clean a CSV exported from Excel or Google Sheets?",
         answer:
-          "Yes, for typical exports without embedded commas or line breaks inside quoted values. Files with quoted multi-line cells (common in Excel exports with wrapped text) may need a spreadsheet app for full support.",
+          "Yes, as long as it is comma-separated. Quoted cells with commas or wrapped text inside are read as one cell. A semicolon-separated export needs converting first.",
       },
       {
         question: "Is there a size limit on the CSV I can paste?",
@@ -454,7 +454,7 @@ export const apps: AppDefinition[] = [
         "Normalize spacing in a CSV before pasting it into another tool that's strict about formatting.",
       ],
       limitations: [
-        "Splits rows on commas directly, so quoted fields containing commas or multi-line values are not handled correctly.",
+        "Reads comma-separated input only; it does not detect semicolons or tabs.",
         "Only trims whitespace and removes blank rows — it does not deduplicate, retype, or reorder data.",
         "Very large files (many thousands of rows) are processed entirely in browser memory and may slow the tab down.",
       ],
@@ -637,7 +637,7 @@ export const apps: AppDefinition[] = [
       { question: "How do I extract a specific page range?", answer: "Switch to 'Page range' mode and enter a range like 3-7. The tool creates a single new PDF containing only those pages, in order." },
       { question: "Can I extract non-contiguous pages, like 1, 4, and 9?", answer: "Use the 'Split all pages' option to get every page as its own file, then download only the ones you need. Direct comma-separated range extraction into one file is on the roadmap." },
       { question: "Will the extracted PDF be smaller than the original?", answer: "Usually yes, since it contains only a subset of the original content — though the reduction depends on how much of the file size came from shared resources like fonts and images on the extracted pages." },
-      { question: "Does it work on password-protected PDFs?", answer: "The tool attempts to load PDFs with ignoreEncryption enabled, but PDFs that require a password to open generally cannot be processed in the browser without that password." },
+      { question: "Does it work on password-protected PDFs?", answer: "No. Encrypted PDFs are refused, including those that open without a password but restrict printing or copying. Remove the protection first." },
       { question: "Is there a page count limit?", answer: "No hard limit is enforced, but very large PDFs (hundreds of pages) take longer to process since pdf-lib loads the entire document into memory first." },
     ],
     content: {
@@ -667,7 +667,7 @@ export const apps: AppDefinition[] = [
       ],
       limitations: [
         "Comma-separated, non-contiguous page selection (e.g. 1,4,9 in a single output file) is not supported — use 'Split all pages' and pick the files you need instead.",
-        "Password-protected PDFs that require a password to open generally cannot be processed.",
+        "Encrypted or password-protected PDFs must be unlocked before splitting.",
         "Very large PDFs (hundreds of pages) may take longer since the whole file loads into memory first.",
       ],
       privacy:
@@ -3450,7 +3450,7 @@ export const apps: AppDefinition[] = [
             "Merging copies pages out of each source document and into a new one. Everything that lives on a page comes with it — text, images, vector art, and page-level annotations.",
             "What does not come with it is anything stored at document level rather than on a page. Bookmarks and outlines are the ones people miss most: a 200-page manual with a full table-of-contents tree arrives merged and bookmark-free. Interactive form fields are the other. An AcroForm is a document-level structure, so merging two fillable PDFs produces a document where the fields' appearance is drawn on the page but the fields themselves no longer function.",
             "If you need the bookmarks or the form, merge is the wrong operation and no browser tool will do better — that requires rebuilding the outline tree and the form dictionary, not copying pages.",
-            "Files are opened with encryption ignored, so a PDF carrying owner restrictions — the flags that disable printing or copying — will still open here. That is not password cracking: a document locked with a user password, the kind that demands a password before it renders at all, cannot be opened without it and will simply fail to load.",
+            "An encrypted PDF is refused when you add it, with a message naming the file. That includes one that opens without a password but carries owner restrictions — the flags that disable printing or copying — because its pages are encrypted too and would come out blank in the merged file. Remove the protection first, then add it.",
           ],
         },
       ],
@@ -3543,7 +3543,7 @@ export const apps: AppDefinition[] = [
       limitations: [
         "All pages in a single run receive the same rotation amount.",
         "Only 90°, 180°, and 270° clockwise rotations are supported — no arbitrary angles.",
-        "Password-protected PDFs must be unlocked before rotating.",
+        "Encrypted or password-protected PDFs must be unlocked before rotating.",
       ],
       privacy:
         "Rotation happens locally using pdf-lib. Your PDF is never uploaded to a server.",
@@ -3577,11 +3577,11 @@ export const apps: AppDefinition[] = [
     ],
     faq: [
       { question: "Can I add an image watermark?", answer: "No. Watermarks are text only; images and logos are not supported." },
-      { question: "Does it work on password-protected PDFs?", answer: "The tool attempts to load PDFs with ignoreEncryption enabled. Some encrypted PDFs may not load correctly depending on the encryption type." },
+      { question: "Does it work on password-protected PDFs?", answer: "No. Encrypted PDFs are refused, including those that open without a password but restrict printing or copying. Remove the protection first." },
     ],
     faqExpanded: [
       { question: "Can I add an image watermark?", answer: "No. Watermarks are text only; images and logos are not supported." },
-      { question: "Does it work on password-protected PDFs?", answer: "The tool attempts to load PDFs with ignoreEncryption enabled, but some encrypted PDFs may not load correctly depending on the encryption type used." },
+      { question: "Does it work on password-protected PDFs?", answer: "No. Encrypted PDFs are refused, including those that open without a password but restrict printing or copying. Remove the protection first." },
       { question: "Can I control where the watermark appears on the page?", answer: "The watermark is drawn across each page based on the rotation angle and font size you set, typically diagonally across the page — there isn't a separate position picker for placing it in a specific corner." },
       { question: "Will the watermark be applied to every page?", answer: "Yes, the current version applies the same watermark text and styling to every page of the PDF." },
       { question: "Can I make the watermark subtle/transparent?", answer: "Yes. The opacity slider ranges from 10% to 100%, so you can make the watermark very faint (e.g. 'DRAFT' in light gray) or fully opaque." },
@@ -3616,7 +3616,7 @@ export const apps: AppDefinition[] = [
       limitations: [
         "Text watermarks only — no image or logo watermarks.",
         "The same watermark is applied to every page; no per-page customization.",
-        "Some encrypted PDFs may not load correctly depending on the encryption type.",
+        "Encrypted or password-protected PDFs must be unlocked before adding a watermark.",
       ],
       privacy:
         "Watermarking happens locally using pdf-lib. Your PDF is never uploaded to a server.",
@@ -4909,8 +4909,8 @@ export const apps: AppDefinition[] = [
       { question: "What Markdown elements are supported?", answer: "Common elements including headings, bold/italic text, links, images, ordered and unordered lists, code blocks, inline code, blockquotes, and tables." },
       { question: "Does it support GitHub-Flavored Markdown (GFM)?", answer: "Common GFM features like tables, task lists, and fenced code blocks with syntax highlighting are supported, covering most README and documentation use cases." },
       { question: "Can I preview a README before publishing it on GitHub?", answer: "Yes — paste your README content to preview how headings, links, code blocks, and tables will render before committing." },
-      { question: "Does it render raw HTML embedded in Markdown?", answer: "Standard Markdown syntax is rendered. Embedded raw HTML support may vary depending on the renderer's safety settings." },
-      { question: "Can I copy the rendered output as HTML?", answer: "The preview shows rendered HTML visually. For copying the underlying HTML markup, check whether your browser's inspect tools or a dedicated export option is needed." },
+      { question: "Does it render raw HTML embedded in Markdown?", answer: "Yes, but scripts, event handlers, and javascript: links are removed first, in the preview and in the copied HTML." },
+      { question: "Can I copy the rendered output as HTML?", answer: "Yes. The Copy HTML button copies the markup behind the preview, and Copy Markdown copies the source." },
     ],
     content: {
       howToUse: [
@@ -4928,7 +4928,7 @@ export const apps: AppDefinition[] = [
       ],
       limitations: [
         "Rendering follows common Markdown/GFM conventions, which may differ slightly from a specific platform's renderer.",
-        "Embedded raw HTML may render differently depending on sanitization settings.",
+        "Scripts, event handlers, and javascript: links in embedded HTML are removed, so interactive snippets will not run in the preview.",
         "Very large documents may take a moment to re-render on each keystroke.",
       ],
       privacy:
@@ -6032,7 +6032,7 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Generate XML sitemaps from URLs or website crawling. Create sitemap files for search engine submission and crawl optimization.",
+    shortDescription: "Turn a list of URLs into a sitemap.xml file you can submit to search engines.",
     longDescription: "Sitemap XML Generator turns page URLs into a valid XML sitemap structure for search engine discovery. It is useful for small sites, launches, migrations, and SEO checks.",
     appUrl: "/apps/sitemap-generator/",
     landingUrl: "/apps/sitemap-generator/",
@@ -6094,7 +6094,7 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Generate .htaccess redirect rules for Apache servers. Create 301 permanent and 302 temporary redirects visually.",
+    shortDescription: "Generate a 301 permanent redirect rule for an Apache .htaccess file.",
     longDescription: ".htaccess Redirect Generator creates common redirect rules for moved pages, canonical URLs, and small site migrations. It gives copyable rules without server-side processing.",
     appUrl: "/apps/htaccess-redirect-generator/",
     landingUrl: "/apps/htaccess-redirect-generator/",
@@ -6156,7 +6156,7 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Build a starter Content Security Policy (CSP) header with preset rules for common scenarios. Understand CSP directives, generate production-ready headers, and improve website security against injection attacks.",
+    shortDescription: "Build a starter Content Security Policy (CSP) header from the default, image, and script sources you enter.",
     longDescription: "Content Security Policy Generator creates a practical baseline CSP header for static sites and simple web apps. It helps reduce unsafe defaults while keeping the policy readable.",
     appUrl: "/apps/csp-generator/",
     landingUrl: "/apps/csp-generator/",
@@ -6218,7 +6218,7 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Generate .gitignore files from templates for popular frameworks and languages (Node.js, Python, React, .NET, Go). Copy-paste ready for your project with no manual configuration needed.",
+    shortDescription: "Generate a .gitignore file from templates for Node, Python, operating system files, and editors.",
     longDescription: ".gitignore Generator combines useful ignore rules for Node, Python, operating system files, and editors. It helps keep dependencies, caches, and local config out of Git.",
     appUrl: "/apps/gitignore-generator/",
     landingUrl: "/apps/gitignore-generator/",
@@ -6362,7 +6362,7 @@ export const apps: AppDefinition[] = [
       { question: "Is SQL Formatter free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
       { question: "Does this tool upload my data?", answer: "No. The query text is reformatted locally in the browser tab and is not sent to a server." },
       { question: "What is this tool best for?", answer: "Turning a single-line or copy-pasted SQL query into a readable version with clauses, joins, and conditions each on their own line." },
-      { question: "Which SQL keywords does it break onto new lines?", answer: "SELECT, FROM, WHERE, GROUP BY, ORDER BY, HAVING, LIMIT, OFFSET, the JOIN variants (INNER/LEFT/RIGHT/FULL/plain JOIN), VALUES, and SET each start a new line, with AND/OR conditions and comma-separated lists indented beneath them." },
+      { question: "Which SQL keywords does it break onto new lines?", answer: "SELECT, FROM, WHERE, GROUP BY, ORDER BY, HAVING, LIMIT, OFFSET, the JOIN variants (INNER/LEFT/RIGHT/FULL/plain JOIN), VALUES, and SET each start a new line, with AND/OR conditions and comma-separated lists indented beneath them. Commas inside parentheses stay on their line, and quoted strings and comments are left as they are." },
       { question: "Does it validate that my SQL is syntactically correct?", answer: "No — this is a text formatter based on keyword patterns, not a SQL parser. It reformats whitespace around recognized keywords but doesn't check whether the query would actually run." },
       { question: "Which SQL dialect does it support?", answer: "It works on standard ANSI SQL keyword patterns common to MySQL, PostgreSQL, SQLite, and SQL Server. Dialect-specific syntax (like T-SQL's TOP or PostgreSQL's DISTINCT ON) isn't specifically recognized but generally passes through unaffected." },
       { question: "Will formatting change what my query does?", answer: "No — it only adjusts whitespace and line breaks. Table names, column names, and query logic are left exactly as written." },
@@ -6385,6 +6385,7 @@ export const apps: AppDefinition[] = [
         "Formats based on keyword pattern matching, not a true SQL parser — it doesn't validate syntax or catch errors.",
         "Doesn't understand SQL dialect-specific syntax beyond common keywords, so unusual constructs may not break as expected.",
         "Very long queries with deeply nested subqueries may produce output that still needs manual indentation cleanup.",
+        "A quote inside a string has to be doubled (''), as standard SQL writes it. MySQL's backslash form (\\') is read as the end of the string.",
       ],
       privacy:
         "Formatting happens entirely in your browser using text pattern matching. Your SQL is never uploaded.",
@@ -6403,8 +6404,8 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Build campaign URLs with UTM tracking parameters for analytics. Add source, medium, campaign, content, and term parameters visually without URL encoding. Track marketing campaigns effectively.",
-    longDescription: "UTM Builder creates tagged campaign URLs with source, medium, campaign, term, and content parameters. It is useful for marketing links, newsletters, ads, and analytics QA.",
+    shortDescription: "Add utm_source and utm_medium to a URL, with a placeholder utm_campaign for you to replace.",
+    longDescription: "UTM Builder adds source and medium parameters to a URL, plus a placeholder campaign name for you to replace. It is useful for marketing links, newsletters, ads, and analytics QA.",
     appUrl: "/apps/utm-builder/",
     landingUrl: "/apps/utm-builder/",
     tags: ["utm","campaign url","analytics","marketing","url builder"],
@@ -6609,7 +6610,7 @@ export const apps: AppDefinition[] = [
       { question: "What is this tool best for?", answer: "Pulling a single column of values — like just the email addresses or just the IDs — out of a larger pasted CSV without opening a spreadsheet app." },
       { question: "How do I select which column to extract?", answer: "Type either the exact header name from the first row (e.g. 'email') or a zero-based column index (e.g. '1' for the second column) into the selector field." },
       { question: "What does the output look like?", answer: "One value per line, taken from every row after the header, in the order they appear in the CSV." },
-      { question: "Does it handle quoted fields with commas inside them?", answer: "It handles simple CSV well, but the parser splits on commas and strips surrounding quotes — a comma inside a quoted field may be misread as a column separator." },
+      { question: "Does it handle quoted fields with commas inside them?", answer: "Yes. Quoted fields follow RFC 4180: they can hold commas, line breaks, and doubled quotes (\"\"), and are extracted without their surrounding quotes." },
       { question: "What happens if the column name doesn't exist?", answer: "If the header name isn't found (and it isn't a valid numeric index), no matching column index is found, and the extracted values will be empty." },
       { question: "Can I extract multiple columns at once?", answer: "No — the tool extracts one column per run. For multiple columns, run the extraction again with a different header name or index and combine the outputs manually." },
     ],
@@ -6627,7 +6628,7 @@ export const apps: AppDefinition[] = [
         "Quickly check what values exist in a specific column without opening the file in Excel or Sheets.",
       ],
       limitations: [
-        "The CSV parser splits on commas and doesn't fully handle quoted fields that contain commas or embedded newlines.",
+        "A field that contains a line break takes more than one line in the output.",
         "Extracts one column per run — extracting several columns requires repeating the process.",
         "If the header name isn't found and isn't a valid index, the output will be empty rather than showing an error.",
       ],
@@ -6709,7 +6710,7 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Extract specific values from JSON using JSONPath expressions. Query and filter JSON data with XPath-like syntax for powerful data extraction.",
+    shortDescription: "Extract a nested value from JSON with a simple dot path such as user.roles[0].",
     longDescription: "JSON Path Extractor lets you paste JSON and pull a nested value using paths like user.profile.email or items[0].id. It is useful for debugging API responses and config files.",
     appUrl: "/apps/json-path-extractor/",
     landingUrl: "/apps/json-path-extractor/",
@@ -6772,7 +6773,7 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Convert CSV data into SQL INSERT statements. Specify table name and column mapping, handle data types, and generate ready-to-execute SQL — useful for bulk data import and database migrations.",
+    shortDescription: "Convert CSV rows into SQL INSERT statements for a table you name. Values are written as strings and empty cells as NULL.",
     longDescription: "CSV to SQL INSERT Converter turns spreadsheet-style rows into copyable INSERT statements for seed data, tests, and quick database imports. It works locally on pasted CSV text.",
     appUrl: "/apps/csv-to-sql/",
     landingUrl: "/apps/csv-to-sql/",
@@ -6795,7 +6796,7 @@ export const apps: AppDefinition[] = [
       { question: "How does it pick column names?", answer: "It uses the first row of your CSV as the column list verbatim, so the header row must already match your table's actual column names." },
       { question: "How are empty cells handled?", answer: "An empty CSV cell becomes SQL NULL rather than an empty string, so downstream NOT NULL constraints and type checks behave the way you'd expect." },
       { question: "Does it escape single quotes and special characters?", answer: "Yes, single quotes inside values are doubled (SQL-escaped) so strings like O'Brien don't break the generated statement. Table names are stripped down to word characters only." },
-      { question: "Can it handle commas inside quoted CSV fields?", answer: "No — the parser splits on every comma and only strips a leading/trailing quote character, so a field like \"Smith, John\" will be split into two columns incorrectly. Pre-clean fields with embedded commas before pasting." },
+      { question: "Can it handle commas inside quoted CSV fields?", answer: "Yes. Quoted fields follow RFC 4180: they can hold commas, line breaks, and doubled quotes (\"\"), so \"Smith, John\" stays one value." },
       { question: "What SQL dialect does it generate?", answer: "Standard ANSI-style INSERT INTO statements with single-quoted string values — compatible with MySQL, PostgreSQL, and SQLite without modification for typical use." },
     ],
     content: {
@@ -6813,7 +6814,7 @@ export const apps: AppDefinition[] = [
         "Quickly convert a lookup table exported from Excel or Google Sheets into SQL for a migration script.",
       ],
       limitations: [
-        "The CSV parser splits on every comma and does not understand quoted fields — commas embedded inside a quoted value will incorrectly become extra columns.",
+        "Column names are copied from the header row as they are — quote or rename any that contain spaces or reserved words.",
         "Column names are taken directly from the header row, so mismatched or misspelled headers will produce SQL that fails against your actual schema.",
         "There is no data-type inference — every non-empty value is wrapped in single quotes as a string, so numeric and boolean columns may need manual adjustment.",
       ],
@@ -6856,7 +6857,7 @@ export const apps: AppDefinition[] = [
       { question: "What is this tool best for?", answer: "Turning a spreadsheet export into a Markdown table for a GitHub README, wiki page, or pull request description without hand-formatting pipes and dashes." },
       { question: "Does the first row become the header automatically?", answer: "Yes. The first line of your CSV input becomes the header row, and a separator row (---) is generated automatically beneath it." },
       { question: "What happens to pipe characters in my data?", answer: "Any literal | character inside a cell is automatically escaped as \\| so it doesn't get misread as a column boundary in the rendered table." },
-      { question: "Does it support quoted CSV fields with commas inside them?", answer: "No — the parser splits on every comma and only trims a leading/trailing quote character, so a quoted field containing a comma will be split across extra columns incorrectly." },
+      { question: "Does it support quoted CSV fields with commas inside them?", answer: "Yes. Quoted fields follow RFC 4180: they can hold commas, line breaks, and doubled quotes (\"\"). A line break inside a field becomes <br>, because a Markdown table row has to fit on one line." },
       { question: "Will the columns align visually in the raw text?", answer: "No. Markdown table renderers don't require padded, aligned pipes — GitHub, GitLab, and most Markdown processors render the table correctly regardless of raw whitespace." },
       { question: "Can I generate a table with more than a few columns?", answer: "Yes, there's no fixed column limit, though very wide tables can become hard to read in the raw Markdown source even though they render fine." },
     ],
@@ -6874,7 +6875,7 @@ export const apps: AppDefinition[] = [
         "Quickly document a small dataset in a wiki page without manually typing pipe separators.",
       ],
       limitations: [
-        "The CSV parser splits on every comma and does not respect quoted fields, so values containing commas will be split into extra columns incorrectly.",
+        "Reads comma-separated input only — convert semicolon or tab-separated data first.",
         "There's no column alignment control (left/right/center) — every column uses the default left-aligned separator.",
         "Very large CSV inputs can produce a table that's unwieldy to read in raw Markdown form, even though it still renders correctly.",
       ],
@@ -6918,7 +6919,7 @@ export const apps: AppDefinition[] = [
       { question: "Which output delimiters are supported?", answer: "Tab (TSV), semicolon, and pipe (|). Tab is the default if Option A is left blank or set to anything other than 'semicolon' or 'pipe'." },
       { question: "Why would I need semicolon-delimited output?", answer: "Many European locales configure Excel to use a comma as the decimal separator, so Excel expects semicolons between CSV fields instead of commas to avoid ambiguity." },
       { question: "Does it convert from formats other than comma-separated?", answer: "No — the input must be comma-separated. This tool only changes the output delimiter, not the input format." },
-      { question: "Does it handle quoted fields with commas inside them?", answer: "No. The parser splits every line on commas and strips a leading/trailing quote character only, so a quoted field containing a comma will be split into extra columns incorrectly." },
+      { question: "Does it handle quoted fields with commas inside them?", answer: "Yes. Quoted fields follow RFC 4180: they can hold commas, line breaks, and doubled quotes (\"\"). In the output, a field is quoted only when it contains the new delimiter, a quote, or a line break." },
       { question: "Can I convert to TSV for pasting into Excel or Google Sheets?", answer: "Yes — tab-delimited output pastes directly into spreadsheet cells as separate columns, which is one of the most common uses for this converter." },
     ],
     content: {
@@ -6935,7 +6936,6 @@ export const apps: AppDefinition[] = [
         "Prepare data for a database bulk-load utility that expects a specific field separator.",
       ],
       limitations: [
-        "The parser splits on every comma in the input and does not respect quoted fields, so commas embedded inside a quoted value will be split into extra columns incorrectly.",
         "Only comma-separated input is accepted — it doesn't auto-detect or convert from other source delimiters.",
         "Only three target delimiters are supported (tab, semicolon, pipe); custom or multi-character delimiters aren't available.",
       ],
@@ -7038,7 +7038,7 @@ export const apps: AppDefinition[] = [
       { question: "Is CSS Minifier free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
       { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your input is not sent to a server." },
       { question: "What is this tool best for?", answer: "Shrinking a small CSS snippet for a code embed, style prototype, or quick inline <style> block before shipping it." },
-      { question: "What exactly does it remove?", answer: "It strips /* comments */, collapses all whitespace and line breaks into single spaces, and removes the space around { } : ; , and > characters." },
+      { question: "What exactly does it remove?", answer: "It strips /* comments */, collapses all whitespace and line breaks into single spaces, removes the space around { } ; , and > characters, and removes the space after a colon. Quoted strings are left alone." },
       { question: "Does it rename or shorten CSS variable names, hex colors, or class selectors?", answer: "No. This is a whitespace-and-comment minifier only — it doesn't shorten hex colors (like #ffffff to #fff), merge duplicate rules, or rename custom properties the way a build-tool minifier like cssnano would." },
       { question: "Is it safe for production stylesheets?", answer: "It's designed for small snippets, embeds, and prototypes. For a full production build, a build-time minifier integrated into your bundler will catch more optimizations and is easier to keep in a repeatable pipeline." },
       { question: "Will it break CSS that relies on specific whitespace, like content properties?", answer: "Whitespace inside string values (e.g. content: \" \";) is preserved since the minifier only touches whitespace between selectors and declarations, not inside quoted strings." },
@@ -7099,17 +7099,17 @@ export const apps: AppDefinition[] = [
       { question: "Is HTML Minifier free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
       { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your input is not sent to a server." },
       { question: "What is this tool best for?", answer: "Compacting a small HTML snippet — an email template, a widget embed, or a static page fragment — before pasting it somewhere space-constrained." },
-      { question: "What exactly does it remove?", answer: "It strips <!-- HTML comments -->, collapses whitespace between adjacent tags (>   < becomes ><), and reduces runs of two or more spaces down to one." },
-      { question: "Will it break whitespace-sensitive elements like <pre> or inline scripts?", answer: "It can. Because the minifier collapses whitespace between all tags indiscriminately, content inside <pre>, <textarea>, or formatted <code> blocks can lose meaningful spacing — review those sections after minifying." },
-      { question: "Does it minify inline CSS and JavaScript inside <style> and <script> tags?", answer: "No. It only processes HTML markup and whitespace — CSS inside <style> tags and JS inside <script> tags pass through unchanged, aside from surrounding whitespace collapse." },
+      { question: "What exactly does it remove?", answer: "It strips <!-- HTML comments -->, removes the whitespace between two tags when either one is a block tag such as <div>, <p>, or <li>, and reduces every other run of whitespace to one space." },
+      { question: "Will it break whitespace-sensitive elements like <pre> or inline scripts?", answer: "The contents of <pre>, <textarea>, <script>, and <style> are left exactly as they are. Any other element that your CSS sets to white-space: pre, such as a formatted <code> block, does lose its extra spacing — review those sections after minifying." },
+      { question: "Does it minify inline CSS and JavaScript inside <style> and <script> tags?", answer: "No. It only processes HTML markup and whitespace — CSS inside <style> tags and JS inside <script> tags pass through unchanged." },
       { question: "Does it remove optional closing tags or attributes to shrink further?", answer: "No — this minifier only removes comments and collapses whitespace. It doesn't rewrite markup structure, drop optional tags, or shorten attribute syntax the way a build-tool HTML minifier does." },
       { question: "Is this safe for a full production page?", answer: "It's best suited to small snippets and embeds where you can visually verify the result. For a full page or build pipeline, a dedicated build-time HTML minifier gives more control and avoids surprises in whitespace-sensitive sections." },
     ],
     content: {
       howToUse: [
         "Paste your HTML snippet into the Input box.",
-        "The Output panel updates instantly, with comments stripped and whitespace between tags collapsed.",
-        "Check the result for any whitespace-sensitive sections, like <pre> blocks, that may have been affected.",
+        "The Output panel updates instantly, with comments stripped and whitespace collapsed.",
+        "Check the result for any whitespace-sensitive sections, like <code> blocks styled with white-space: pre, that may have been affected.",
         "Click Copy to grab the compacted markup for your embed, template, or fragment.",
       ],
       useCases: [
@@ -7119,7 +7119,7 @@ export const apps: AppDefinition[] = [
         "Clean up whitespace in HTML copied from a design tool or WYSIWYG editor before sharing it.",
       ],
       limitations: [
-        "Collapsing whitespace between all tags can alter rendering inside whitespace-sensitive elements like <pre>, <textarea>, or formatted <code> blocks — review those sections after minifying.",
+        "Elements that only your CSS makes whitespace-sensitive (white-space: pre on a <code> or <div>) lose their extra spacing — review those sections after minifying.",
         "It does not minify CSS inside <style> tags or JavaScript inside <script> tags, only the surrounding HTML markup.",
         "It doesn't restructure markup (removing optional tags, shortening attributes) the way a full build-tool HTML minifier does — it only strips comments and collapses whitespace.",
       ],
@@ -7140,7 +7140,7 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Build Markdown tables visually from headers and rows. Auto-align columns, adjust separators, and copy the table markdown ready for GitHub, blogs, documentation, and technical content.",
+    shortDescription: "Build a Markdown table from headers and comma-separated rows, ready for GitHub, documentation, and blogs.",
     longDescription: "Markdown Table Generator creates clean table markup for docs, README files, issues, and reports. Enter headers and rows, then copy a ready-to-paste Markdown table.",
     appUrl: "/apps/markdown-table-generator/",
     landingUrl: "/apps/markdown-table-generator/",
@@ -7324,7 +7324,7 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Validate card-like numbers (credit cards, SSN, etc.) using the Luhn algorithm checksum. Detect invalid formats before processing — all validation runs locally in your browser without uploads.",
+    shortDescription: "Check card-like numbers against the Luhn checksum, locally in your browser.",
     longDescription: "Luhn Validator checks whether a number passes the Luhn checksum used by many card and identifier formats. It validates syntax only and does not verify account status.",
     appUrl: "/apps/luhn-validator/",
     landingUrl: "/apps/luhn-validator/",
@@ -7601,7 +7601,7 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Validate and normalize email address syntax locally. Check format, detect common typos, and verify if an email passes basic RFC 5322 validation — all in your browser without server calls.",
+    shortDescription: "Check email address syntax and normalize the address to lowercase, locally in your browser.",
     longDescription: "Email Validator checks practical email syntax and returns a normalized lowercase value. It helps clean forms, CSV lists, and test data without uploading addresses.",
     appUrl: "/apps/email-validator/",
     landingUrl: "/apps/email-validator/",
@@ -7766,7 +7766,7 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Format timestamp lines into clean YouTube chapter markup. Convert common timestamp formats into YouTube's required [HH:MM:SS] Chapter Name syntax for video descriptions and chapters.",
+    shortDescription: "Turn timestamp and title lines into clean YouTube chapter markup for a video description.",
     longDescription: "YouTube Chapter Generator turns timestamp and title lines into clean chapter markup ready for descriptions. It helps creators, editors, and documentation writers format videos faster.",
     appUrl: "/apps/youtube-chapter-generator/",
     landingUrl: "/apps/youtube-chapter-generator/",
@@ -7855,7 +7855,7 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Extract and categorize tags from YouTube video titles and descriptions. Find keywords and topics for YouTube SEO analysis.",
+    shortDescription: "Extract hashtags and repeated keyword candidates from YouTube video titles and descriptions.",
     longDescription: "YouTube Tag Extractor pulls hashtags and repeated keyword candidates from titles, descriptions, or outlines. It is a lightweight content analysis helper, not a ranking guarantee.",
     appUrl: "/apps/youtube-tag-extractor/",
     landingUrl: "/apps/youtube-tag-extractor/",
@@ -8199,7 +8199,7 @@ export const apps: AppDefinition[] = [
     layout: "stack",
     layoutWidth: "5xl",
     implemented: true,
-    shortDescription: "Format Instagram captions with proper line breaks and spacing. Clean up text, adjust line length, and prepare captions for posting.",
+    shortDescription: "Clean the spacing in an Instagram caption and separate its mentions and hashtags.",
     longDescription: "Instagram Caption Formatter cleans caption spacing and separates plain caption text, mentions, and hashtags. It helps prepare posts and audit copied captions without downloading content.",
     appUrl: "/apps/instagram-caption-formatter/",
     landingUrl: "/apps/instagram-caption-formatter/",

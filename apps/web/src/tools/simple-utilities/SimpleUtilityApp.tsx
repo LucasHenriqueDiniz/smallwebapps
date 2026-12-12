@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { parseCsv, toCsv } from "@/lib/csv";
+import { formatSql, minifyCss, minifyHtml, parseUserAgent, sitemapXml } from "./transforms";
 
 type SimpleTool =
   | "robots-txt-generator"
@@ -71,7 +73,7 @@ const toolLabels: Record<SimpleTool, { title: string; helper: string }> = {
   },
   "utm-builder": {
     title: "UTM Builder",
-    helper: "Create campaign URLs with source, medium, campaign, term, and content parameters.",
+    helper: "Add utm_source and utm_medium to a URL, with a placeholder campaign name to replace.",
   },
   "url-query-builder": {
     title: "URL Query Builder",
@@ -200,33 +202,17 @@ function lines(value: string) {
     .filter(Boolean);
 }
 
-function formatSql(sql: string) {
-  return sql
-    .replace(/\s+/g, " ")
-    .replace(/\b(SELECT|FROM|WHERE|GROUP BY|ORDER BY|HAVING|LIMIT|OFFSET|INNER JOIN|LEFT JOIN|RIGHT JOIN|FULL JOIN|JOIN|VALUES|SET)\b/gi, "\n$1")
-    .replace(/\b(AND|OR)\b/gi, "\n  $1")
-    .replace(/,\s*/g, ",\n  ")
-    .trim();
-}
-
-function parseCsvRows(input: string) {
-  return input
-    .split(/\r?\n/)
-    .filter((row) => row.trim())
-    .map((row) => row.split(",").map((cell) => cell.trim().replace(/^"|"$/g, "")));
-}
-
 function sqlValue(value: string) {
   return value === "" ? "NULL" : `'${value.replace(/'/g, "''")}'`;
 }
 
 function csvToMarkdown(input: string) {
-  const rows = parseCsvRows(input);
+  const rows = parseCsv(input);
   if (!rows.length) return "";
   const header = rows[0];
   const separator = header.map(() => "---");
   return [header, separator, ...rows.slice(1)]
-    .map((row) => `| ${row.map((cell) => cell.replace(/\|/g, "\\|")).join(" | ")} |`)
+    .map((row) => `| ${row.map((cell) => cell.replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>")).join(" | ")} |`)
     .join("\n");
 }
 
@@ -259,14 +245,6 @@ function extractJsonPath(input: string, path: string) {
       return (current as Record<string, unknown>)[segment];
     }, parsed);
   return JSON.stringify(value, null, 2);
-}
-
-function minifyCss(input: string) {
-  return input.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{}:;,>])\s*/g, "$1").trim();
-}
-
-function minifyHtml(input: string) {
-  return input.replace(/<!--[\s\S]*?-->/g, "").replace(/>\s+</g, "><").replace(/\s{2,}/g, " ").trim();
 }
 
 function luhnValid(input: string) {
@@ -318,15 +296,6 @@ const mimeTypes: Record<string, string> = {
   zip: "application/zip",
   wasm: "application/wasm",
 };
-
-function parseUserAgent(input: string) {
-  const ua = input || navigator.userAgent;
-  const browser = ua.includes("Edg/") ? "Microsoft Edge" : ua.includes("Chrome/") ? "Chrome" : ua.includes("Firefox/") ? "Firefox" : ua.includes("Safari/") ? "Safari" : "Unknown";
-  const os = ua.includes("Windows") ? "Windows" : ua.includes("Mac OS X") ? "macOS" : ua.includes("Android") ? "Android" : ua.includes("iPhone") || ua.includes("iPad") ? "iOS" : ua.includes("Linux") ? "Linux" : "Unknown";
-  const engine = ua.includes("AppleWebKit") ? "WebKit/Blink" : ua.includes("Gecko/") ? "Gecko" : "Unknown";
-  const device = /Mobile|Android|iPhone/.test(ua) ? "Mobile" : "Desktop";
-  return `Browser: ${browser}\nOS: ${os}\nDevice: ${device}\nEngine: ${engine}\n\n${ua}`;
-}
 
 function parseYouTubeUrl(input: string) {
   try {
@@ -395,12 +364,8 @@ export default function SimpleUtilityApp({ tool }: Props) {
         const sitemap = tertiary.trim();
         return [`User-agent: ${userAgent}`, ...disallow, sitemap ? `Sitemap: ${sitemap}` : ""].filter(Boolean).join("\n");
       }
-      case "sitemap-generator": {
-        const urls = lines(primary);
-        return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-          .map((url) => `  <url>\n    <loc>${url}</loc>\n  </url>`)
-          .join("\n")}\n</urlset>`;
-      }
+      case "sitemap-generator":
+        return sitemapXml(lines(primary));
       case "htaccess-redirect-generator": {
         const source = primary.trim() || "/old-page";
         const target = secondary.trim() || "https://example.com/new-page";
@@ -447,7 +412,7 @@ export default function SimpleUtilityApp({ tool }: Props) {
           .join("\n");
       }
       case "csv-column-extractor": {
-        const rows = parseCsvRows(primary || "name,email\nAda,ada@example.com\nLinus,linus@example.com");
+        const rows = parseCsv(primary || "name,email\nAda,ada@example.com\nLinus,linus@example.com");
         const selector = (secondary || "email").trim();
         const headers = rows[0] ?? [];
         const index = /^\d+$/.test(selector) ? Number(selector) : headers.indexOf(selector);
@@ -468,7 +433,7 @@ export default function SimpleUtilityApp({ tool }: Props) {
         }
       }
       case "csv-to-sql": {
-        const rows = parseCsvRows(primary || "name,email\nAda,ada@example.com\nLinus,linus@example.com");
+        const rows = parseCsv(primary || "name,email\nAda,ada@example.com\nLinus,linus@example.com");
         const table = (secondary || "users").trim().replace(/[^\w]/g, "") || "table_name";
         const columns = rows[0] ?? [];
         return rows.slice(1).map((row) => `INSERT INTO ${table} (${columns.join(", ")}) VALUES (${row.map(sqlValue).join(", ")});`).join("\n");
@@ -477,7 +442,7 @@ export default function SimpleUtilityApp({ tool }: Props) {
         return csvToMarkdown(primary || "Name,Email\nAda,ada@example.com\nLinus,linus@example.com");
       case "csv-delimiter-converter": {
         const delimiter = (secondary || "tab").toLowerCase() === "semicolon" ? ";" : (secondary || "tab").toLowerCase() === "pipe" ? "|" : "\t";
-        return parseCsvRows(primary || "name,email\nAda,ada@example.com").map((row) => row.join(delimiter)).join("\n");
+        return toCsv(parseCsv(primary || "name,email\nAda,ada@example.com"), delimiter);
       }
       case "css-clamp-generator": {
         const min = Number(primary || 16);
@@ -511,7 +476,7 @@ export default function SimpleUtilityApp({ tool }: Props) {
         return mimeTypes[ext] ? `${ext}: ${mimeTypes[ext]}` : `Unknown MIME type for .${ext}`;
       }
       case "user-agent-parser":
-        return parseUserAgent(primary);
+        return parseUserAgent(primary || navigator.userAgent);
       case "chmod-calculator": {
         const input = (primary || "rwxr-xr-x").trim();
         if (/^[0-7]{3,4}$/.test(input)) {

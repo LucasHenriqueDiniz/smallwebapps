@@ -1,28 +1,10 @@
 import { useMemo, useState } from "react";
+import { detectDelimiter, parseCsv } from "@/lib/csv";
 
-function detectDelimiter(csv: string): string {
-  const first = csv.split("\n")[0] ?? "";
-  const counts: Record<string, number> = { ",": 0, ";": 0, "\t": 0 };
-  for (const c of first) if (c in counts) counts[c]++;
-  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0] ?? ",";
-}
-
-function parseCsv(input: string, delimiterAuto: boolean, manualDelim: string, firstRowHeaders: boolean, trimWs: boolean) {
+function csvToJson(input: string, delimiterAuto: boolean, manualDelim: string, firstRowHeaders: boolean, trimWs: boolean) {
   if (!input.trim()) return { json: "", error: "", rows: 0 };
   try {
-    const delimiter = delimiterAuto ? detectDelimiter(input) : manualDelim;
-    const lines = input.split(/\r?\n/).filter((l) => l.trim());
-    const rows = lines.map((line) => {
-      const cells: string[] = [];
-      let cur = "", inQuote = false;
-      for (let i = 0; i < line.length; i++) {
-        if (line[i] === '"') { inQuote = !inQuote; continue; }
-        if (!inQuote && line[i] === delimiter) { cells.push(trimWs ? cur.trim() : cur); cur = ""; continue; }
-        cur += line[i];
-      }
-      cells.push(trimWs ? cur.trim() : cur);
-      return cells;
-    });
+    const rows = parseCsv(input, delimiterAuto ? detectDelimiter(input) : manualDelim, trimWs);
 
     if (rows.length === 0) return { json: "[]", error: "", rows: 0 };
 
@@ -56,7 +38,7 @@ export default function CsvToJsonApp() {
   const [trimWs, setTrimWs] = useState(true);
   const [copied, setCopied] = useState(false);
 
-  const result = useMemo(() => parseCsv(input, autoDelimiter, manualDelim, firstRowHeaders, trimWs), [input, autoDelimiter, manualDelim, firstRowHeaders, trimWs]);
+  const result = useMemo(() => csvToJson(input, autoDelimiter, manualDelim, firstRowHeaders, trimWs), [input, autoDelimiter, manualDelim, firstRowHeaders, trimWs]);
 
   function handleCopy() {
     if (!result.json) return;

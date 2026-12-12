@@ -13,6 +13,7 @@ export default function FileHashApp() {
   const [hashes, setHashes] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [error, setError] = useState("");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -22,6 +23,7 @@ export default function FileHashApp() {
     setFileName(file.name);
     setFileSize(file.size);
     setHashes({});
+    setError("");
     setLoading(true);
     setProgress(0);
 
@@ -37,6 +39,8 @@ export default function FileHashApp() {
         setProgress(50 + Math.round((done / ALGOS.length) * 50));
       }
       setHashes(results);
+    } catch {
+      setError("This file could not be read. It may be too large for the browser's memory.");
     } finally {
       setLoading(false);
       setProgress(100);
@@ -71,6 +75,7 @@ export default function FileHashApp() {
             {fileName} — {(fileSize / 1024).toFixed(1)} KB
           </p>
         )}
+        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
       </section>
 
       {Object.keys(hashes).length > 0 && (

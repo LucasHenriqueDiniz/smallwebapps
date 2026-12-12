@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { pdfErrorMessage } from "@/lib/pdf-error";
 
 export default function PdfCompressApp() {
   const [pdfData, setPdfData] = useState<ArrayBuffer | null>(null);
@@ -6,6 +7,7 @@ export default function PdfCompressApp() {
   const [originalSize, setOriginalSize] = useState(0);
   const [compressedSize, setCompressedSize] = useState<number | null>(null);
   const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -15,20 +17,19 @@ export default function PdfCompressApp() {
     setOriginalSize(file.size);
     setPdfData(await file.arrayBuffer());
     setCompressedSize(null);
+    setError("");
   }
 
   async function handleCompress() {
     if (!pdfData) return;
     setProcessing(true);
+    setError("");
     try {
       const { PDFDocument } = await import("pdf-lib");
       // updateMetadata:false keeps the original Producer and ModDate. pdf-lib
       // otherwise stamps its own, which contradicts the promise that the file
       // comes back unchanged apart from its structure.
-      const doc = await PDFDocument.load(pdfData, {
-        ignoreEncryption: true,
-        updateMetadata: false,
-      });
+      const doc = await PDFDocument.load(pdfData, { updateMetadata: false });
       // Object streams pack many small objects into one compressed stream and
       // replace the classic cross-reference table with a cross-reference
       // stream. That is where the saving comes from. Saving with them off does
@@ -45,6 +46,8 @@ export default function PdfCompressApp() {
       // Do not call it "-compressed" when it is the original file untouched.
       a.download = fileName.replace(/\.pdf$/i, smaller ? "-compressed.pdf" : "-unchanged.pdf");
       a.click();
+    } catch (err) {
+      setError(pdfErrorMessage(err));
     } finally {
       setProcessing(false);
     }
@@ -66,6 +69,7 @@ export default function PdfCompressApp() {
           {pdfData ? fileName : "Click to upload a PDF"}
         </button>
         {pdfData && <p className="mt-2 text-xs text-slate-500">Original size: {fmtKB(originalSize)}</p>}
+        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
