@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { nowInputValue } from "@/lib/calendar";
 
 function formatDate(d: Date) {
   return d.toUTCString();
@@ -14,11 +15,7 @@ function toLocal(d: Date) {
 
 export default function TimestampConverterApp() {
   const [tsInput, setTsInput] = useState("1717200000");
-  const [dateInput, setDateInput] = useState(() => {
-    const d = new Date();
-    d.setSeconds(0, 0);
-    return d.toISOString().slice(0, 16);
-  });
+  const [dateInput, setDateInput] = useState(() => nowInputValue());
 
   // Timestamp → Date
   const tsResult = (() => {
@@ -42,9 +39,7 @@ export default function TimestampConverterApp() {
   })();
 
   function setNow() {
-    const d = new Date();
-    d.setSeconds(0, 0);
-    setDateInput(d.toISOString().slice(0, 16));
+    setDateInput(nowInputValue());
   }
 
   return (

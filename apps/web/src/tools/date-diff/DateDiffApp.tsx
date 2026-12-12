@@ -1,42 +1,26 @@
 import { useMemo, useState } from "react";
+import { calendarDiff, daysBetween, parseCalendarDate, todayInputValue } from "@/lib/calendar";
 
 function calcDiff(start: Date, end: Date) {
-  let d1 = start <= end ? start : end;
-  let d2 = start <= end ? end : start;
   const isPast = start <= end;
+  const [d1, d2] = isPast ? [start, end] : [end, start];
 
-  let years = d2.getFullYear() - d1.getFullYear();
-  let months = d2.getMonth() - d1.getMonth();
-  let days = d2.getDate() - d1.getDate();
-
-  if (days < 0) {
-    months--;
-    days += new Date(d2.getFullYear(), d2.getMonth(), 0).getDate();
-  }
-  if (months < 0) {
-    years--;
-    months += 12;
-  }
-
-  const totalMs = Math.abs(d2.getTime() - d1.getTime());
-  const totalDays = Math.floor(totalMs / 86400000);
+  const totalDays = daysBetween(d1, d2);
   const totalWeeks = Math.floor(totalDays / 7);
-  const totalHours = Math.floor(totalMs / 3600000);
-  const totalMinutes = Math.floor(totalMs / 60000);
+  const totalHours = totalDays * 24;
+  const totalMinutes = totalHours * 60;
 
-  return { years, months, days, totalDays, totalWeeks, totalHours, totalMinutes, isPast };
+  return { ...calendarDiff(d1, d2), totalDays, totalWeeks, totalHours, totalMinutes, isPast };
 }
 
 export default function DateDiffApp() {
   const [start, setStart] = useState("2020-01-01");
-  const [end, setEnd] = useState(() => new Date().toISOString().split("T")[0]);
+  const [end, setEnd] = useState(() => todayInputValue());
 
   const diff = useMemo(() => {
-    if (!start || !end) return null;
-    const s = new Date(start);
-    const e = new Date(end);
-    if (isNaN(s.getTime()) || isNaN(e.getTime())) return null;
-    return calcDiff(s, e);
+    const s = parseCalendarDate(start);
+    const e = parseCalendarDate(end);
+    return s && e ? calcDiff(s, e) : null;
   }, [start, end]);
 
   function handleSwap() {
