@@ -1,5 +1,7 @@
 #!/bin/bash
 # Small Web Apps SEO + AdSense Validator
+# Run from the repo root after `pnpm build`: the robots, sitemap and agent-index
+# checks read apps/web/dist and fail without it.
 
 set -e
 
@@ -110,8 +112,8 @@ if grep -q "Content-Security-Policy" apps/web/public/_headers; then
   check_pass "_headers contains CSP"
 
   # Check CSP allows AdSense
-  if grep "Content-Security-Policy" apps/web/public/_headers | grep -q "pagead2.googlesyndication.com"; then
-    check_pass "CSP whitelists pagead2.googlesyndication.com"
+  if grep "Content-Security-Policy" apps/web/public/_headers | grep -qE "script-src[^;]*(pagead2\.googlesyndication\.com| https:(;| |$))"; then
+    check_pass "CSP script-src allows the AdSense loader"
   else
     check_warn "CSP may not whitelist AdSense domain (script-src must allow https:)"
   fi
