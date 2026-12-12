@@ -8,6 +8,7 @@ export default function ImageFormatConverterApp() {
   const [quality, setQuality] = useState(85);
   const [outputUrl, setOutputUrl] = useState<string | null>(null);
   const [outputSize, setOutputSize] = useState(0);
+  const [error, setError] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -17,26 +18,41 @@ export default function ImageFormatConverterApp() {
     setOriginalName(file.name);
     setOriginalSize(file.size);
     setOutputUrl(null);
+    setError("");
     const url = URL.createObjectURL(file);
     setImageSrc(url);
   }
 
   function handleConvert() {
     if (!imageSrc || !canvasRef.current) return;
+    setOutputUrl(null);
+    setError("");
     const img = new Image();
     img.onload = () => {
       const canvas = canvasRef.current!;
       canvas.width = img.naturalWidth;
       canvas.height = img.naturalHeight;
       const ctx = canvas.getContext("2d")!;
+      // JPEG has no transparency: an unpainted canvas would come out black.
+      if (format === "image/jpeg") {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
       ctx.drawImage(img, 0, 0);
       const q = format === "image/png" ? 1 : quality / 100;
       const dataUrl = canvas.toDataURL(format, q);
+      // A browser that cannot write the format returns a PNG without saying so,
+      // and a canvas over its size limit returns an empty URL.
+      if (!dataUrl.startsWith(`data:${format}`)) {
+        setError(`This browser could not write the image as ${formatLabel}. Try another format or a smaller image.`);
+        return;
+      }
       setOutputUrl(dataUrl);
       // Estimate size
       const base64 = dataUrl.split(",")[1];
       setOutputSize(Math.round(base64.length * 0.75));
     };
+    img.onerror = () => setError("This image could not be opened.");
     img.src = imageSrc;
   }
 
@@ -76,7 +92,7 @@ export default function ImageFormatConverterApp() {
           ] as const).map(({ label, value }) => (
             <button
               key={value}
-              onClick={() => setFormat(value)}
+              onClick={() => { setFormat(value); setOutputUrl(null); setError(""); }}
               className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${format === value ? "bg-blue-600 text-white" : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}
             >
               {label}
@@ -109,6 +125,7 @@ export default function ImageFormatConverterApp() {
           )}
         </div>
 
+        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         {outputUrl && (
           <div className="mt-4 flex gap-4 text-xs text-slate-500">
             <span>Original: {(originalSize / 1024).toFixed(1)} KB</span>
