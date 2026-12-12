@@ -4,94 +4,97 @@ This is the canonical instruction file for every coding agent working in this re
 
 ## Where the house rules come from
 
-The coding rules this repo follows are **not on disk**. They ship as skills in the `hexagram` plugin,
-installed once per machine, and this repo picks up whatever version the machine has:
+Code style, file and function size, naming, testing and commit format come from the `hexagram`
+plugin's skills (`clean-code`, `naming`, `git` and the rest), not from this repo. This file describes
+the repo itself: product, routes, data shapes, deployment. **Where the two collide, the skill wins.**
 
-`architecture`, `naming`, `git`, `language`, `testing`, `clean-code`, `diagrams`, `workflow`,
-`terraform`, `setup-machine`, `research`, `postmortem`, `lint`.
+There is deliberately no `.claude/rules/` directory: a copied rule goes stale when the plugin changes.
+If no `hexagram` skill is listed in your session, the plugin is not installed on that machine. Follow
+the surrounding code and say so in your report rather than guessing at a rule.
 
-**There is no `.claude/rules/` directory, and that is deliberate** — a copied rule file goes stale the
-moment the plugin changes, and two repos then disagree about the same rule. Look the rule up in the
-plugin, not in this tree. What `.claude/` does hold is this repo's own material: validation scripts,
-templates and settings, described under [Claude Code Configuration](#claude-code-configuration)
-below.
+## Product
 
-**Where this file and a plugin skill collide, the skill wins.** This file describes *this repo* —
-its product, its routes, its data shapes, its deployment — and does not restate, narrow or override
-a skill rule. It sets no limit of its own on file size, function size, naming or commit format;
-those are `clean-code`, `naming` and `git`, and they apply here as written. Settled 2026-09-03 after
-`apps.ts` sat under two contradictory rules for months; see `docs/architecture/ARCHITECTURE.md`.
-
-## Product definition
-
-Small Web Apps is a single-domain product hub for free browser-based utilities. Optimize the codebase for:
+Small Web Apps is a single-domain hub of free browser-based utilities at `https://smallwebapps.com`.
+It is optimized for, in order:
 
 1. indexable, useful content;
 2. AdSense-friendly information architecture;
 3. fast browser-first tools;
 4. simple Cloudflare deployment.
 
-Use `smallwebapps.com` as the canonical production domain.
+Search work currently goes to one cluster, YouTube Takeout. Most tools are served but kept out of the
+index and out of navigation, on purpose. No new PDF, image or creator-tool pages until the gate in
+`docs/plans/organic-traffic/slice-07-gate.md` says otherwise.
+
+Why things are the way they are: `docs/architecture/ARCHITECTURE.md` (`## Decisions`, newest first).
+Open work: `docs/plans/`.
 
 ## Architecture
 
-- `apps/web` is the Small Web Apps Astro site and primary product.
-- Astro owns routing, SEO pages, metadata, and static content.
-- React islands own interactive tool surfaces only.
-- `/apps/[slug]` is the canonical URL for each tool.
-- Keep shared app metadata behind a single import surface, so 142 tools cannot each invent their own
-  metadata shape. Today that surface is `apps/web/src/data/apps.ts`. **How many files sit behind it
-  is the `clean-code` skill's call, not this file's** — and that file is 9088 lines against the
-  skill's 1500-line hard limit, so it is a standing refactor target rather than a layout to
-  preserve. See `docs/architecture/ARCHITECTURE.md`.
-- Keep shared product types in `packages/data/src`.
-- Keep tool implementations under `apps/web/src/tools/{slug}`.
-- Keep tool pages data-driven through `apps/web/src/pages/apps/[slug].astro` and `ToolLayout.astro`.
-- TubeTrace is a tool like any other, not a separate product. It lives under
-  `apps/web/src/tools/tubetrace/`, hand-maintained and reviewed as ordinary source; there is no
-  second copy to sync and no `apps/tubetrace` workspace. **What the site actually serves is
-  `YouTubeWatchHistoryAnalyzerApp.tsx`** — the 78 files under `tubetrace/native/` are not reached by
-  anything, and whether they get deleted or finished is an open owner question. Do not treat
-  `native/` as the tool. Decided 2026-09-05; see `docs/architecture/ARCHITECTURE.md`.
-- `apps/botschannel` is not part of this repository’s current Small Web Apps scope. Do not recreate, build, deploy, commit, or modify it unless the user explicitly changes scope.
+- `apps/web` is the Astro site and the product. Astro owns routing, SEO pages, metadata and static
+  content; React islands own interactive tool surfaces only.
+- `packages/data/src` holds the shared product types (`AppDefinition`).
+- `apps/web/src/data/apps.ts` is the single import surface for tool metadata, so tools cannot each
+  invent their own shape. It is far over the `clean-code` size limit; splitting it behind the same
+  import is decided and pending in `docs/plans/app-catalog-size/slice-02-move-the-catalog.md`.
+- `apps/web/src/data/indexing.ts` decides which tools are indexed, and the sitemap, navigation and ad
+  loader all follow it. A tool is linked from navigation, related blocks and guides if and only if it
+  is indexable, so anything that links or counts tools reads `listed.ts`, not `apps.ts`.
+- Guides have metadata in `apps/web/src/data/guides.ts` (`indexable: false` unlists one) and body text
+  in `apps/web/src/pages/guides/[slug].astro`. A listed guide also needs an entry in `GUIDE_NAV` in
+  `listed.ts`, and `modifiedDate` is the date of the last real edit, because the sitemap publishes it.
+- Tool pages are data-driven through `apps/web/src/pages/apps/[slug].astro` and `ToolLayout.astro`.
+  Tool implementations live in `apps/web/src/tools/{slug}`.
+- The canonical URL of a tool is `/apps/{slug}/`. Write internal links with the trailing slash;
+  without it every click costs a 301. A removed page gets 301s in `apps/web/public/_redirects`, one
+  line with the slash and one without.
+- TubeTrace is a tool like any other, in `apps/web/src/tools/tubetrace/`. What the site serves is
+  `YouTubeWatchHistoryAnalyzerApp.tsx` with `history.ts` and `recap.ts`. Nothing reaches the files
+  under `tubetrace/native/`; whether they get deleted or finished is an open owner question, so do
+  not treat `native/` as the tool.
+- `clone/` is an unmaintained snapshot outside the pnpm workspace, not part of the site.
+- `apps/botschannel` is not part of this repository's scope. Do not recreate, build, deploy, commit, or modify it unless the user explicitly changes scope.
 
 ## Tool page contract
 
-Every `/apps/[slug]` page must remain useful if JavaScript fails. Include:
+Every `/apps/{slug}/` page must remain useful if JavaScript fails. Include:
 
 - one clear H1 or equivalent visible tool title;
 - original descriptive content from metadata/content sections;
 - visible privacy and trust copy;
 - limitations or disclaimers where relevant;
 - FAQ content matching any FAQ structured data;
-- related internal links.
+- related internal links, to listed pages only.
 
-Do not ship thin pages containing only a widget. Keep claims truthful, especially for probabilistic tools and browser-only processing.
+Do not ship thin pages containing only a widget.
 
 ## Adding or changing tools
 
-1. Add or update metadata in `apps/web/src/data/apps.ts`.
-2. Add the React implementation under `apps/web/src/tools/{slug}` when interactive.
-3. Register the tool in `apps/web/src/components/tools/ToolMount.astro`.
-4. Keep status, implementation, FAQ, features, content, and SEO metadata aligned.
-5. Use variants for long-tail SEO pages only when they reuse shared implementation instead of duplicating heavy logic.
+1. Add or update the `AppDefinition` in `apps/web/src/data/apps.ts`. Status, implementation, FAQ,
+   features, content and SEO metadata have to agree with what the tool does.
+2. Add the React implementation under `apps/web/src/tools/{slug}`.
+3. Register it in `apps/web/src/components/tools/ToolMount.astro`: the import, the mount line and
+   `ALL_SLUGS`. A slug missing from `ALL_SLUGS` renders "Tool coming soon" under the tool.
+4. Decide its indexing. A new slug is indexable by default: either add it to `COMMODITY` in
+   `indexing.ts`, or place it in `TOOL_NAV_ORDER` in `listed.ts` and update `listed.test.ts`.
+
+Do not add size or format variants of an existing tool as separate pages. The 12 that existed were
+doorway pages and were retired behind 301s.
 
 ## Design and performance
 
 - Use existing CSS variables and global styles before adding one-off visual systems.
-- Keep dark mode compatible with `[data-theme="dark"]`. The React tools are written against
-  Tailwind's light palette, so a light-surface class needs a matching rule in the dark block of
-  `apps/web/src/styles/global.css` — without one it renders its light value on a near-black page and
-  says nothing. `./.claude/skills/dark-mode-validator.sh` fails on any that are missing; adding the
-  class to a tool and adding its rule are one change.
-- A tool arranges its working area by naming a `layout` in `apps/web/src/data/apps.ts`
-  (`stack`, `split`, `intake`, `intake-split`), not by inventing a wrapper in JSX. The shell owns
-  the stage. A tool with no `layout` keeps its own root and is simply unmigrated — that is expected
-  while the archetypes move over in batches. `custom` is the escape hatch and should stay
-  embarrassing to reach for: write down why the four did not fit.
+- The React tools are written against Tailwind's light palette. A light-surface class needs a matching
+  rule in the `[data-theme="dark"]` block of `apps/web/src/styles/global.css`, in the same change;
+  without one it renders its light value on a near-black page and nothing complains except
+  `dark-mode-validator.sh`.
+- A tool arranges its working area by naming a `layout` in its metadata (`stack`, `split`,
+  `split-rail`, `intake`, `intake-split`; see `AppLayout` in `packages/data/src`), not by inventing a
+  wrapper in JSX. The shell owns the stage. `custom` is the escape hatch and no tool uses it: write
+  down why the others did not fit.
 - Prefer static HTML and CSS for page structure; hydrate only the interactive tool surface.
-- Avoid importing heavy libraries at page load when a user action can dynamically import them.
-- Review large tool chunks. PDF, image, QR, barcode, chart, and compression libraries should be deferred when practical.
+- Import heavy libraries (PDF, image, QR, barcode, chart, compression) dynamically on the user action
+  that needs them, not at page load.
 
 ## SEO and content
 
@@ -101,8 +104,7 @@ Do not ship thin pages containing only a widget. Keep claims truthful, especiall
 - Add explicit title and description metadata to indexable pages.
 - Preserve valid structured data when visible content supports it.
 - Keep internal links between home, app pages, guides, Privacy, Terms, and Contact.
-- Use precise, non-hyped language.
-- Do not invent tool counts, categories, capabilities, or availability.
+- Use precise, non-hyped language. Do not invent tool counts, categories, capabilities, or availability.
 - Probabilistic tools such as image-origin inspection require clear limitations.
 
 ## Monetization and trust
@@ -114,43 +116,23 @@ Do not ship thin pages containing only a widget. Keep claims truthful, especiall
 
 ## Validation
 
-For `apps/web` changes, run:
+CI runs the first five on every pull request. Run what the change can affect, in this order, since the
+last three read `apps/web/dist`:
 
 ```bash
-pnpm --dir apps/web run build
+pnpm check                                          # astro check (types)
+pnpm --dir apps/web test --run                      # vitest; without --run it stays in watch mode
+pnpm build                                          # writes apps/web/dist
+pnpm --dir apps/web run scan:links                  # no link to an unlisted or broken page
+pnpm --dir apps/web run link:graph                  # no orphans; the YouTube cluster stays linked
+bash .claude/skills/seo-adsense-validator.sh        # consent before ads, CSP, metadata, robots, sitemap
 ```
 
-Use the Claude Code validation skills before committing:
+When a tool's classes change, also run `bash .claude/skills/dark-mode-validator.sh`, which needs no
+build. Neither validator runs in CI.
 
-```bash
-# Validate build integrity
-./.claude/skills/build-validator.sh
-
-# Validate SEO essentials
-./.claude/skills/seo-adsense-validator.sh
-
-# Validate that every light-surface Tailwind class a tool uses has a dark rule
-./.claude/skills/dark-mode-validator.sh
-```
-
-Before committing:
-
-- inspect `git status`;
-- confirm only requested workspaces changed;
-- run `git diff --check`;
-- verify no generated secrets or local environment files are staged.
-
-## Claude Code Configuration
-
-The `.claude/` directory contains automated behaviors, skills, and templates:
-
-- **`.claude/settings.json`**: Permissions and build/preview commands. It sets no model, so whatever the CLI is running with applies
-- **`.claude/INSTRUCTIONS.md`**: Detailed guidance for Claude agents working in this repo
-- **`.claude/skills/`**: Executable validation scripts (build-validator, seo-adsense-validator, dark-mode-validator)
-- **`.claude/hooks.json`**: Pre-commit and pre-push hooks (disabled by default; enable via `/config`)
-- **`.claude/templates/`**: PR and issue templates following Small Web Apps conventions
-
-All agents should reference `.claude/INSTRUCTIONS.md` for quick context and validation workflow.
+Before committing, run `git diff --check`, and verify that only the requested workspaces changed and
+that no generated secrets or local environment files are staged.
 
 ## Deployment
 
@@ -159,17 +141,13 @@ All agents should reference `.claude/INSTRUCTIONS.md` for quick context and vali
 - Build command: `pnpm build`
 - Output directory: `apps/web/dist`
 
+Cloudflare Pages builds every push, and `main` is the production branch, so merging or pushing to
+`main` publishes the site. `pnpm deploy:cloudflare` publishes from the local machine.
+
 Deploy only when explicitly requested. Do not deploy another workspace as part of a Small Web Apps task.
 
 ## Commit hook
 
-`.githooks/commit-msg` strips AI attribution trailers from commit messages. Git does not version
-`.git/hooks`, so what makes the hook run is one line of local config — and a fresh clone does not
-have it. The root `prepare` script sets it on `pnpm install`, and only when nothing else claims it:
-
-```
-git config --get core.hooksPath >/dev/null 2>&1 || git config core.hooksPath .githooks
-```
-
-If you already point `core.hooksPath` somewhere else, the script leaves your value alone and this
-repo's hook stays inert — wire it by hand, or move the file into whatever directory you do use.
+`.githooks/commit-msg` strips AI attribution trailers from commit messages. `pnpm install` wires it
+through the root `prepare` script, unless `core.hooksPath` is already set. Before the first install in
+a fresh clone, run `git config core.hooksPath .githooks`.
