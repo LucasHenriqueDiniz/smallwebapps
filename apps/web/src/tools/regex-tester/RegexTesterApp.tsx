@@ -1,4 +1,9 @@
 import { useMemo, useState } from "react";
+import { findMatches, type RegexMatch } from "./matches";
+
+function escapeHtml(text: string) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 
 export default function RegexTesterApp() {
   const [pattern, setPattern] = useState("[A-Z]\\w+");
@@ -9,35 +14,24 @@ export default function RegexTesterApp() {
   const flagStr = Object.entries(flags).filter(([, v]) => v).map(([k]) => k).join("");
 
   const result = useMemo(() => {
-    if (!pattern) return { error: "", matches: [], highlighted: testStr };
+    const none: RegexMatch[] = [];
+    if (!pattern) return { error: "", matches: none, highlighted: escapeHtml(testStr) };
     try {
-      const re = new RegExp(pattern, flagStr || "g");
-      const matches: Array<{ match: string; index: number; groups: string[] }> = [];
-      let m: RegExpExecArray | null;
-      const re2 = new RegExp(pattern, (flagStr.includes("g") ? flagStr : flagStr + "g"));
-      while ((m = re2.exec(testStr)) !== null) {
-        matches.push({
-          match: m[0],
-          index: m.index,
-          groups: m.slice(1),
-        });
-        if (!re2.global) break;
-      }
+      const matches = findMatches(pattern, flagStr, testStr);
 
       // Build highlighted string
       let last = 0;
       let highlighted = "";
-      const sortedMatches = [...matches].sort((a, b) => a.index - b.index);
-      for (const { match, index } of sortedMatches) {
-        highlighted += testStr.slice(last, index).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        highlighted += `<mark class="bg-yellow-200 rounded">${match.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</mark>`;
+      for (const { match, index } of matches) {
+        highlighted += escapeHtml(testStr.slice(last, index));
+        highlighted += `<mark class="bg-yellow-200 rounded">${escapeHtml(match)}</mark>`;
         last = index + match.length;
       }
-      highlighted += testStr.slice(last).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      highlighted += escapeHtml(testStr.slice(last));
 
       return { error: "", matches, highlighted };
     } catch (e) {
-      return { error: e instanceof Error ? e.message : "Invalid regex", matches: [], highlighted: testStr };
+      return { error: e instanceof Error ? e.message : "Invalid regex", matches: none, highlighted: escapeHtml(testStr) };
     }
   }, [pattern, flagStr, testStr]);
 
