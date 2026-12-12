@@ -86,6 +86,9 @@ encontrado".
 
 ## Progress 2026-10-20
 
+Measured on 2026-10-20 and kept as it was read that day. The sitemap still had 47 URLs then. What
+changed since is in the next section.
+
 **Index state, URL Inspection API over the 47 sitemap URLs** (`sitestats inspect`), against the
 2026-10-18 snapshot in `url-inspection-2026-10-18.json`:
 
@@ -96,20 +99,44 @@ encontrado".
 | Crawled - currently not indexed | 7 | 6 |
 | URL is unknown to Google | 4 | 2 |
 
-Six pages went in without a request of their own. About, Contact and Privacy are among the 20. Still
-out: 23 tool pages and 4 guides. The 4 guides were requested on 2026-10-18 and are left to the queue
-rather than asked again.
+The six pages that went in are six of the ten requested on 2026-10-18: About, Contact, Privacy and
+three guides. Still out: the other 4 guides, left to the queue rather than asked again, and the 23
+tool pages, none of which was among those ten.
 
 **Search Console, 28 days to 2026-10-18:** 0 clicks, 93 impressions (+40.9% on the 28 days before),
 average position 5.0. The data stops on the deploy day, so none of it measures the site after the
-fixes yet. The review gate is unchanged: no clicks, no request.
+fixes.
 
-**Indexing requests:** `/apps/ai-image-checker/` confirmed ("Indexação solicitada"). The next one,
-`/apps/exif-viewer/`, came back "A cota foi excedida": the property's daily quota ran out after a
-single request today, so the remaining 22 tool pages go one batch a day.
+**Indexing requests:** `/apps/ai-image-checker/` confirmed ("Indexação solicitada", indexing
+requested). The next one, `/apps/exif-viewer/`, came back "A cota foi excedida" (quota exceeded): the
+property's daily quota ran out after a single request. The rest went to a daily scheduled task in the
+owner's Claude app, `smallwebapps-pedir-indexacao`, which requests pages until the quota runs out. It
+never requests the AdSense review and never touches the repo.
 
-That is now a scheduled task in the owner's Claude app, `smallwebapps-pedir-indexacao`, daily at
-12:30 local, driving the owner's Chrome. Each run inspects the sitemap, requests the unindexed
-`/apps/` pages not asked in the last 14 days until the quota runs out, logs every result to
-`~/.claude/scheduled-tasks/smallwebapps-pedir-indexacao/requests.tsv`, and reports 28-day clicks.
-It never requests the AdSense review and never touches the repo.
+## Progress 2026-12-12
+
+**The index requests above are over as a task of this slice.** The 2026-11-15 decision narrowed the
+index to 20 URLs (`docs/plans/organic-traffic/`, slice 4), so most of the 23 tool pages on the list
+are now `noindex` or merged on purpose. That plan owns what is left to index.
+
+**Production, measured again on 2026-12-12:**
+
+| check | result |
+|---|---|
+| sitemap | 20 URLs, all 200, 0 with `noindex` |
+| `scan:links https://smallwebapps.com` | 5 tools linked, **0** links to unlisted tools or guides, 0 broken, 0 stale headings, 0 tool-page problems; exit 0 |
+| retired URLs | **30/30** answer one 301 to their target: the 24 variant rules plus the 6 from the 2026-11-15 merges |
+| home page title | "Private PDF, Image and YouTube Tools That Never Upload Files", as approved |
+
+**Owner's list:**
+
+1. Indexing requests: superseded, as above.
+2. Cloudflare `tubetrace` project: **done**. `tubetrace.pages.dev` no longer resolves, and its failing
+   check is gone from every PR since #22 (2026-11-15). AdSense may still list it as a separate site.
+3. Request review: **waiting**. The last recorded reading is 0 clicks in the 28 days to 2026-11-13.
+   "Real clicks" gets a number from the gate in `docs/plans/organic-traffic/slice-07-gate.md`: index
+   state on 2026-12-13, clicks and impressions for 2026-11-29 to 2026-12-27, read on 2026-12-30 or
+   later.
+4. European regulations message and ad slot IDs: after approval, unchanged.
+
+The slice stays open on item 3 alone.
