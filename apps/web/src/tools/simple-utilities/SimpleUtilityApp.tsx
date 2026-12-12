@@ -73,7 +73,7 @@ const toolLabels: Record<SimpleTool, { title: string; helper: string }> = {
   },
   "utm-builder": {
     title: "UTM Builder",
-    helper: "Create campaign URLs with source, medium, campaign, term, and content parameters.",
+    helper: "Add utm_source and utm_medium to a URL, with a placeholder campaign name to replace.",
   },
   "url-query-builder": {
     title: "URL Query Builder",
