@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { degrees, PDFDocument } from "pdf-lib";
+import { pdfErrorMessage } from "@/lib/pdf-error";
 
 export default function PdfRotateApp() {
   const [pdfData, setPdfData] = useState<ArrayBuffer | null>(null);
@@ -9,16 +10,23 @@ export default function PdfRotateApp() {
   const [rotation, setRotation] = useState(90);
   const [pageRange, setPageRange] = useState("");
   const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setFileName(file.name);
-    const data = await file.arrayBuffer();
-    setPdfData(data);
-    const doc = await PDFDocument.load(data, { ignoreEncryption: true });
-    setPageCount(doc.getPageCount());
+    setPdfData(null);
+    setError("");
+    try {
+      const data = await file.arrayBuffer();
+      const doc = await PDFDocument.load(data);
+      setPageCount(doc.getPageCount());
+      setPdfData(data);
+    } catch (err) {
+      setError(pdfErrorMessage(err));
+    }
   }
 
   function parseRange(rangeStr: string, total: number): number[] {
@@ -39,8 +47,9 @@ export default function PdfRotateApp() {
   async function handleRotate() {
     if (!pdfData) return;
     setProcessing(true);
+    setError("");
     try {
-      const doc = await PDFDocument.load(pdfData, { ignoreEncryption: true });
+      const doc = await PDFDocument.load(pdfData);
       const total = doc.getPageCount();
       const indices = mode === "all" ? Array.from({ length: total }, (_, i) => i) : parseRange(pageRange, total);
 
@@ -56,6 +65,8 @@ export default function PdfRotateApp() {
       a.href = URL.createObjectURL(blob);
       a.download = fileName.replace(/\.pdf$/i, "-rotated.pdf");
       a.click();
+    } catch (err) {
+      setError(pdfErrorMessage(err));
     } finally {
       setProcessing(false);
     }
@@ -70,6 +81,7 @@ export default function PdfRotateApp() {
           {pdfData ? fileName : "Click to upload a PDF"}
         </button>
         {pdfData && <p className="mt-2 text-xs text-slate-500">{pageCount} page{pageCount !== 1 ? "s" : ""}</p>}
+        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
       </section>
 
       {pdfData && (

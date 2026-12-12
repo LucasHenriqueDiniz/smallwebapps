@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { degrees, PDFDocument, rgb } from "pdf-lib";
+import { pdfErrorMessage } from "@/lib/pdf-error";
 
 function hexToRgbLib(hex: string): ReturnType<typeof rgb> {
   const r = parseInt(hex.slice(1, 3), 16) / 255;
@@ -18,6 +19,7 @@ export default function PdfWatermarkApp() {
   const [color, setColor] = useState("#000000");
   const [position, setPosition] = useState<"center" | "diagonal">("diagonal");
   const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -25,13 +27,15 @@ export default function PdfWatermarkApp() {
     if (!file) return;
     setFileName(file.name);
     setPdfData(await file.arrayBuffer());
+    setError("");
   }
 
   async function handleApply() {
     if (!pdfData || !watermarkText) return;
     setProcessing(true);
+    setError("");
     try {
-      const doc = await PDFDocument.load(pdfData, { ignoreEncryption: true });
+      const doc = await PDFDocument.load(pdfData);
       const pages = doc.getPages();
       const colorVal = hexToRgbLib(color);
 
@@ -56,6 +60,8 @@ export default function PdfWatermarkApp() {
       a.href = URL.createObjectURL(blob);
       a.download = fileName.replace(/\.pdf$/i, "-watermarked.pdf");
       a.click();
+    } catch (err) {
+      setError(pdfErrorMessage(err));
     } finally {
       setProcessing(false);
     }
@@ -70,6 +76,7 @@ export default function PdfWatermarkApp() {
           <button onClick={() => fileRef.current?.click()} className="w-full rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-500 hover:bg-slate-100 transition">
             {pdfData ? fileName : "Click to upload a PDF"}
           </button>
+          {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-5">

@@ -637,7 +637,7 @@ export const apps: AppDefinition[] = [
       { question: "How do I extract a specific page range?", answer: "Switch to 'Page range' mode and enter a range like 3-7. The tool creates a single new PDF containing only those pages, in order." },
       { question: "Can I extract non-contiguous pages, like 1, 4, and 9?", answer: "Use the 'Split all pages' option to get every page as its own file, then download only the ones you need. Direct comma-separated range extraction into one file is on the roadmap." },
       { question: "Will the extracted PDF be smaller than the original?", answer: "Usually yes, since it contains only a subset of the original content — though the reduction depends on how much of the file size came from shared resources like fonts and images on the extracted pages." },
-      { question: "Does it work on password-protected PDFs?", answer: "The tool attempts to load PDFs with ignoreEncryption enabled, but PDFs that require a password to open generally cannot be processed in the browser without that password." },
+      { question: "Does it work on password-protected PDFs?", answer: "No. Encrypted PDFs are refused, including those that open without a password but restrict printing or copying. Remove the protection first." },
       { question: "Is there a page count limit?", answer: "No hard limit is enforced, but very large PDFs (hundreds of pages) take longer to process since pdf-lib loads the entire document into memory first." },
     ],
     content: {
@@ -667,7 +667,7 @@ export const apps: AppDefinition[] = [
       ],
       limitations: [
         "Comma-separated, non-contiguous page selection (e.g. 1,4,9 in a single output file) is not supported — use 'Split all pages' and pick the files you need instead.",
-        "Password-protected PDFs that require a password to open generally cannot be processed.",
+        "Encrypted or password-protected PDFs must be unlocked before splitting.",
         "Very large PDFs (hundreds of pages) may take longer since the whole file loads into memory first.",
       ],
       privacy:
@@ -3450,7 +3450,7 @@ export const apps: AppDefinition[] = [
             "Merging copies pages out of each source document and into a new one. Everything that lives on a page comes with it — text, images, vector art, and page-level annotations.",
             "What does not come with it is anything stored at document level rather than on a page. Bookmarks and outlines are the ones people miss most: a 200-page manual with a full table-of-contents tree arrives merged and bookmark-free. Interactive form fields are the other. An AcroForm is a document-level structure, so merging two fillable PDFs produces a document where the fields' appearance is drawn on the page but the fields themselves no longer function.",
             "If you need the bookmarks or the form, merge is the wrong operation and no browser tool will do better — that requires rebuilding the outline tree and the form dictionary, not copying pages.",
-            "Files are opened with encryption ignored, so a PDF carrying owner restrictions — the flags that disable printing or copying — will still open here. That is not password cracking: a document locked with a user password, the kind that demands a password before it renders at all, cannot be opened without it and will simply fail to load.",
+            "An encrypted PDF is refused when you add it, with a message naming the file. That includes one that opens without a password but carries owner restrictions — the flags that disable printing or copying — because its pages are encrypted too and would come out blank in the merged file. Remove the protection first, then add it.",
           ],
         },
       ],
@@ -3543,7 +3543,7 @@ export const apps: AppDefinition[] = [
       limitations: [
         "All pages in a single run receive the same rotation amount.",
         "Only 90°, 180°, and 270° clockwise rotations are supported — no arbitrary angles.",
-        "Password-protected PDFs must be unlocked before rotating.",
+        "Encrypted or password-protected PDFs must be unlocked before rotating.",
       ],
       privacy:
         "Rotation happens locally using pdf-lib. Your PDF is never uploaded to a server.",
@@ -3577,11 +3577,11 @@ export const apps: AppDefinition[] = [
     ],
     faq: [
       { question: "Can I add an image watermark?", answer: "No. Watermarks are text only; images and logos are not supported." },
-      { question: "Does it work on password-protected PDFs?", answer: "The tool attempts to load PDFs with ignoreEncryption enabled. Some encrypted PDFs may not load correctly depending on the encryption type." },
+      { question: "Does it work on password-protected PDFs?", answer: "No. Encrypted PDFs are refused, including those that open without a password but restrict printing or copying. Remove the protection first." },
     ],
     faqExpanded: [
       { question: "Can I add an image watermark?", answer: "No. Watermarks are text only; images and logos are not supported." },
-      { question: "Does it work on password-protected PDFs?", answer: "The tool attempts to load PDFs with ignoreEncryption enabled, but some encrypted PDFs may not load correctly depending on the encryption type used." },
+      { question: "Does it work on password-protected PDFs?", answer: "No. Encrypted PDFs are refused, including those that open without a password but restrict printing or copying. Remove the protection first." },
       { question: "Can I control where the watermark appears on the page?", answer: "The watermark is drawn across each page based on the rotation angle and font size you set, typically diagonally across the page — there isn't a separate position picker for placing it in a specific corner." },
       { question: "Will the watermark be applied to every page?", answer: "Yes, the current version applies the same watermark text and styling to every page of the PDF." },
       { question: "Can I make the watermark subtle/transparent?", answer: "Yes. The opacity slider ranges from 10% to 100%, so you can make the watermark very faint (e.g. 'DRAFT' in light gray) or fully opaque." },
@@ -3616,7 +3616,7 @@ export const apps: AppDefinition[] = [
       limitations: [
         "Text watermarks only — no image or logo watermarks.",
         "The same watermark is applied to every page; no per-page customization.",
-        "Some encrypted PDFs may not load correctly depending on the encryption type.",
+        "Encrypted or password-protected PDFs must be unlocked before adding a watermark.",
       ],
       privacy:
         "Watermarking happens locally using pdf-lib. Your PDF is never uploaded to a server.",
