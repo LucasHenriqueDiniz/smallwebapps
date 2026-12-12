@@ -393,7 +393,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Does it handle quoted fields or complex CSV edge cases?",
         answer:
-          "It handles simple to moderately messy CSV well. Very complex cases like multi-line quoted fields may need manual review after cleaning.",
+          "Yes. Quoted fields may hold commas, line breaks, and doubled quotes, and the cleaned file quotes them again where needed.",
       },
       {
         question: "Can I download the cleaned output?",
@@ -410,7 +410,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Does it handle quoted fields or complex CSV edge cases?",
         answer:
-          "It handles simple to moderately messy CSV well. The parser splits on commas and newlines directly, so quoted fields containing commas or embedded line breaks may split incorrectly and need manual review after cleaning.",
+          "Yes. Quoted fields may hold commas, line breaks, and doubled quotes, as RFC 4180 describes, and the cleaned file quotes them again where needed. A quote that is never closed is kept as plain text.",
       },
       {
         question: "Can I download the cleaned output?",
@@ -425,12 +425,12 @@ export const apps: AppDefinition[] = [
       {
         question: "How does the tool detect columns?",
         answer:
-          "Each line is split on commas, and the column count shown is the highest number of cells found in any row — useful for spotting rows with missing or extra commas.",
+          "Each row is split on the commas outside quoted fields, and the column count shown is the highest number of cells found in any row — useful for spotting rows with missing or extra commas.",
       },
       {
         question: "Can I clean a CSV exported from Excel or Google Sheets?",
         answer:
-          "Yes, for typical exports without embedded commas or line breaks inside quoted values. Files with quoted multi-line cells (common in Excel exports with wrapped text) may need a spreadsheet app for full support.",
+          "Yes, as long as it is comma-separated. Quoted cells with commas or wrapped text inside are read as one cell. A semicolon-separated export needs converting first.",
       },
       {
         question: "Is there a size limit on the CSV I can paste?",
@@ -454,7 +454,7 @@ export const apps: AppDefinition[] = [
         "Normalize spacing in a CSV before pasting it into another tool that's strict about formatting.",
       ],
       limitations: [
-        "Splits rows on commas directly, so quoted fields containing commas or multi-line values are not handled correctly.",
+        "Reads comma-separated input only; it does not detect semicolons or tabs.",
         "Only trims whitespace and removes blank rows — it does not deduplicate, retype, or reorder data.",
         "Very large files (many thousands of rows) are processed entirely in browser memory and may slow the tab down.",
       ],
@@ -6609,7 +6609,7 @@ export const apps: AppDefinition[] = [
       { question: "What is this tool best for?", answer: "Pulling a single column of values — like just the email addresses or just the IDs — out of a larger pasted CSV without opening a spreadsheet app." },
       { question: "How do I select which column to extract?", answer: "Type either the exact header name from the first row (e.g. 'email') or a zero-based column index (e.g. '1' for the second column) into the selector field." },
       { question: "What does the output look like?", answer: "One value per line, taken from every row after the header, in the order they appear in the CSV." },
-      { question: "Does it handle quoted fields with commas inside them?", answer: "It handles simple CSV well, but the parser splits on commas and strips surrounding quotes — a comma inside a quoted field may be misread as a column separator." },
+      { question: "Does it handle quoted fields with commas inside them?", answer: "Yes. Quoted fields follow RFC 4180: they can hold commas, line breaks, and doubled quotes (\"\"), and are extracted without their surrounding quotes." },
       { question: "What happens if the column name doesn't exist?", answer: "If the header name isn't found (and it isn't a valid numeric index), no matching column index is found, and the extracted values will be empty." },
       { question: "Can I extract multiple columns at once?", answer: "No — the tool extracts one column per run. For multiple columns, run the extraction again with a different header name or index and combine the outputs manually." },
     ],
@@ -6627,7 +6627,7 @@ export const apps: AppDefinition[] = [
         "Quickly check what values exist in a specific column without opening the file in Excel or Sheets.",
       ],
       limitations: [
-        "The CSV parser splits on commas and doesn't fully handle quoted fields that contain commas or embedded newlines.",
+        "A field that contains a line break takes more than one line in the output.",
         "Extracts one column per run — extracting several columns requires repeating the process.",
         "If the header name isn't found and isn't a valid index, the output will be empty rather than showing an error.",
       ],
@@ -6795,7 +6795,7 @@ export const apps: AppDefinition[] = [
       { question: "How does it pick column names?", answer: "It uses the first row of your CSV as the column list verbatim, so the header row must already match your table's actual column names." },
       { question: "How are empty cells handled?", answer: "An empty CSV cell becomes SQL NULL rather than an empty string, so downstream NOT NULL constraints and type checks behave the way you'd expect." },
       { question: "Does it escape single quotes and special characters?", answer: "Yes, single quotes inside values are doubled (SQL-escaped) so strings like O'Brien don't break the generated statement. Table names are stripped down to word characters only." },
-      { question: "Can it handle commas inside quoted CSV fields?", answer: "No — the parser splits on every comma and only strips a leading/trailing quote character, so a field like \"Smith, John\" will be split into two columns incorrectly. Pre-clean fields with embedded commas before pasting." },
+      { question: "Can it handle commas inside quoted CSV fields?", answer: "Yes. Quoted fields follow RFC 4180: they can hold commas, line breaks, and doubled quotes (\"\"), so \"Smith, John\" stays one value." },
       { question: "What SQL dialect does it generate?", answer: "Standard ANSI-style INSERT INTO statements with single-quoted string values — compatible with MySQL, PostgreSQL, and SQLite without modification for typical use." },
     ],
     content: {
@@ -6813,7 +6813,7 @@ export const apps: AppDefinition[] = [
         "Quickly convert a lookup table exported from Excel or Google Sheets into SQL for a migration script.",
       ],
       limitations: [
-        "The CSV parser splits on every comma and does not understand quoted fields — commas embedded inside a quoted value will incorrectly become extra columns.",
+        "Column names are copied from the header row as they are — quote or rename any that contain spaces or reserved words.",
         "Column names are taken directly from the header row, so mismatched or misspelled headers will produce SQL that fails against your actual schema.",
         "There is no data-type inference — every non-empty value is wrapped in single quotes as a string, so numeric and boolean columns may need manual adjustment.",
       ],
@@ -6856,7 +6856,7 @@ export const apps: AppDefinition[] = [
       { question: "What is this tool best for?", answer: "Turning a spreadsheet export into a Markdown table for a GitHub README, wiki page, or pull request description without hand-formatting pipes and dashes." },
       { question: "Does the first row become the header automatically?", answer: "Yes. The first line of your CSV input becomes the header row, and a separator row (---) is generated automatically beneath it." },
       { question: "What happens to pipe characters in my data?", answer: "Any literal | character inside a cell is automatically escaped as \\| so it doesn't get misread as a column boundary in the rendered table." },
-      { question: "Does it support quoted CSV fields with commas inside them?", answer: "No — the parser splits on every comma and only trims a leading/trailing quote character, so a quoted field containing a comma will be split across extra columns incorrectly." },
+      { question: "Does it support quoted CSV fields with commas inside them?", answer: "Yes. Quoted fields follow RFC 4180: they can hold commas, line breaks, and doubled quotes (\"\"). A line break inside a field becomes <br>, because a Markdown table row has to fit on one line." },
       { question: "Will the columns align visually in the raw text?", answer: "No. Markdown table renderers don't require padded, aligned pipes — GitHub, GitLab, and most Markdown processors render the table correctly regardless of raw whitespace." },
       { question: "Can I generate a table with more than a few columns?", answer: "Yes, there's no fixed column limit, though very wide tables can become hard to read in the raw Markdown source even though they render fine." },
     ],
@@ -6874,7 +6874,7 @@ export const apps: AppDefinition[] = [
         "Quickly document a small dataset in a wiki page without manually typing pipe separators.",
       ],
       limitations: [
-        "The CSV parser splits on every comma and does not respect quoted fields, so values containing commas will be split into extra columns incorrectly.",
+        "Reads comma-separated input only — convert semicolon or tab-separated data first.",
         "There's no column alignment control (left/right/center) — every column uses the default left-aligned separator.",
         "Very large CSV inputs can produce a table that's unwieldy to read in raw Markdown form, even though it still renders correctly.",
       ],
@@ -6918,7 +6918,7 @@ export const apps: AppDefinition[] = [
       { question: "Which output delimiters are supported?", answer: "Tab (TSV), semicolon, and pipe (|). Tab is the default if Option A is left blank or set to anything other than 'semicolon' or 'pipe'." },
       { question: "Why would I need semicolon-delimited output?", answer: "Many European locales configure Excel to use a comma as the decimal separator, so Excel expects semicolons between CSV fields instead of commas to avoid ambiguity." },
       { question: "Does it convert from formats other than comma-separated?", answer: "No — the input must be comma-separated. This tool only changes the output delimiter, not the input format." },
-      { question: "Does it handle quoted fields with commas inside them?", answer: "No. The parser splits every line on commas and strips a leading/trailing quote character only, so a quoted field containing a comma will be split into extra columns incorrectly." },
+      { question: "Does it handle quoted fields with commas inside them?", answer: "Yes. Quoted fields follow RFC 4180: they can hold commas, line breaks, and doubled quotes (\"\"). In the output, a field is quoted only when it contains the new delimiter, a quote, or a line break." },
       { question: "Can I convert to TSV for pasting into Excel or Google Sheets?", answer: "Yes — tab-delimited output pastes directly into spreadsheet cells as separate columns, which is one of the most common uses for this converter." },
     ],
     content: {
@@ -6935,7 +6935,6 @@ export const apps: AppDefinition[] = [
         "Prepare data for a database bulk-load utility that expects a specific field separator.",
       ],
       limitations: [
-        "The parser splits on every comma in the input and does not respect quoted fields, so commas embedded inside a quoted value will be split into extra columns incorrectly.",
         "Only comma-separated input is accepted — it doesn't auto-detect or convert from other source delimiters.",
         "Only three target delimiters are supported (tab, semicolon, pipe); custom or multi-character delimiters aren't available.",
       ],

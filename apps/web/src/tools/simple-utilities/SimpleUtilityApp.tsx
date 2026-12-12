@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { parseCsv, toCsv } from "@/lib/csv";
 
 type SimpleTool =
   | "robots-txt-generator"
@@ -209,24 +210,17 @@ function formatSql(sql: string) {
     .trim();
 }
 
-function parseCsvRows(input: string) {
-  return input
-    .split(/\r?\n/)
-    .filter((row) => row.trim())
-    .map((row) => row.split(",").map((cell) => cell.trim().replace(/^"|"$/g, "")));
-}
-
 function sqlValue(value: string) {
   return value === "" ? "NULL" : `'${value.replace(/'/g, "''")}'`;
 }
 
 function csvToMarkdown(input: string) {
-  const rows = parseCsvRows(input);
+  const rows = parseCsv(input);
   if (!rows.length) return "";
   const header = rows[0];
   const separator = header.map(() => "---");
   return [header, separator, ...rows.slice(1)]
-    .map((row) => `| ${row.map((cell) => cell.replace(/\|/g, "\\|")).join(" | ")} |`)
+    .map((row) => `| ${row.map((cell) => cell.replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>")).join(" | ")} |`)
     .join("\n");
 }
 
@@ -447,7 +441,7 @@ export default function SimpleUtilityApp({ tool }: Props) {
           .join("\n");
       }
       case "csv-column-extractor": {
-        const rows = parseCsvRows(primary || "name,email\nAda,ada@example.com\nLinus,linus@example.com");
+        const rows = parseCsv(primary || "name,email\nAda,ada@example.com\nLinus,linus@example.com");
         const selector = (secondary || "email").trim();
         const headers = rows[0] ?? [];
         const index = /^\d+$/.test(selector) ? Number(selector) : headers.indexOf(selector);
@@ -468,7 +462,7 @@ export default function SimpleUtilityApp({ tool }: Props) {
         }
       }
       case "csv-to-sql": {
-        const rows = parseCsvRows(primary || "name,email\nAda,ada@example.com\nLinus,linus@example.com");
+        const rows = parseCsv(primary || "name,email\nAda,ada@example.com\nLinus,linus@example.com");
         const table = (secondary || "users").trim().replace(/[^\w]/g, "") || "table_name";
         const columns = rows[0] ?? [];
         return rows.slice(1).map((row) => `INSERT INTO ${table} (${columns.join(", ")}) VALUES (${row.map(sqlValue).join(", ")});`).join("\n");
@@ -477,7 +471,7 @@ export default function SimpleUtilityApp({ tool }: Props) {
         return csvToMarkdown(primary || "Name,Email\nAda,ada@example.com\nLinus,linus@example.com");
       case "csv-delimiter-converter": {
         const delimiter = (secondary || "tab").toLowerCase() === "semicolon" ? ";" : (secondary || "tab").toLowerCase() === "pipe" ? "|" : "\t";
-        return parseCsvRows(primary || "name,email\nAda,ada@example.com").map((row) => row.join(delimiter)).join("\n");
+        return toCsv(parseCsv(primary || "name,email\nAda,ada@example.com"), delimiter);
       }
       case "css-clamp-generator": {
         const min = Number(primary || 16);
