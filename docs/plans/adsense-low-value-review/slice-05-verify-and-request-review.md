@@ -83,3 +83,33 @@ number, so the owner judges from:
 Still open: the Cloudflare `tubetrace` project, which is the owner's to delete. AdSense also lists
 `tubetrace.pages.dev` as a separate site at "Conteúdo de baixo valor", with ads.txt "Não
 encontrado".
+
+## Progress 2026-10-20
+
+**Index state, URL Inspection API over the 47 sitemap URLs** (`sitestats inspect`), against the
+2026-10-18 snapshot in `url-inspection-2026-10-18.json`:
+
+| coverage | 2026-10-18 | 2026-10-20 |
+|---|---|---|
+| Submitted and indexed | 14 | **20** |
+| Discovered - currently not indexed | 22 | 19 |
+| Crawled - currently not indexed | 7 | 6 |
+| URL is unknown to Google | 4 | 2 |
+
+Six pages went in without a request of their own. About, Contact and Privacy are among the 20. Still
+out: 23 tool pages and 4 guides. The 4 guides were requested on 2026-10-18 and are left to the queue
+rather than asked again.
+
+**Search Console, 28 days to 2026-10-18:** 0 clicks, 93 impressions (+40.9% on the 28 days before),
+average position 5.0. The data stops on the deploy day, so none of it measures the site after the
+fixes yet. The review gate is unchanged: no clicks, no request.
+
+**Indexing requests:** `/apps/ai-image-checker/` confirmed ("Indexação solicitada"). The next one,
+`/apps/exif-viewer/`, came back "A cota foi excedida": the property's daily quota ran out after a
+single request today, so the remaining 22 tool pages go one batch a day.
+
+That is now a scheduled task in the owner's Claude app, `smallwebapps-pedir-indexacao`, daily at
+12:30 local, driving the owner's Chrome. Each run inspects the sitemap, requests the unindexed
+`/apps/` pages not asked in the last 14 days until the quota runs out, logs every result to
+`~/.claude/scheduled-tasks/smallwebapps-pedir-indexacao/requests.tsv`, and reports 28-day clicks.
+It never requests the AdSense review and never touches the repo.
