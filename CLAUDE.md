@@ -49,9 +49,9 @@ Open work: `docs/plans/`.
   without it every click costs a 301. A removed page gets 301s in `apps/web/public/_redirects`, one
   line with the slash and one without.
 - TubeTrace is a tool like any other, in `apps/web/src/tools/tubetrace/`. What the site serves is
-  `YouTubeWatchHistoryAnalyzerApp.tsx` with `history.ts` and `recap.ts`. Nothing reaches the files
-  under `tubetrace/native/`; whether they get deleted or finished is an open owner question, so do
-  not treat `native/` as the tool.
+  `YouTubeWatchHistoryAnalyzerApp.tsx` with `archive.ts`, `history.ts` and `recap.ts`. Nothing
+  reaches the files under `tubetrace/native/`; whether they get deleted or finished is an open owner
+  question, so do not treat `native/` as the tool.
 - `clone/` is an unmaintained snapshot outside the pnpm workspace, not part of the site.
 - `apps/botschannel` is not part of this repository's scope. Do not recreate, build, deploy, commit, or modify it unless the user explicitly changes scope.
 

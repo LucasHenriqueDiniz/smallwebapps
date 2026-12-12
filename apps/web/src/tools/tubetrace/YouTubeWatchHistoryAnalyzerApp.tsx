@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { gunzipSync, unzipSync } from "fflate";
+import { pickHistoryFile, type ArchiveFile } from "./archive";
 import { AD_MARKER, UNKNOWN_CHANNEL, countsAsView, parseJsonHistory, type WatchEntry } from "./history";
 import { recapForYear, stampEntries, yearsIn } from "./recap";
 
@@ -67,23 +68,6 @@ function Spinner() {
   );
 }
 
-function scoreHistoryCandidate(path: string, preview: string) {
-  const lower = path.toLowerCase().replace(/\\/g, "/");
-  const fileName = lower.split("/").pop() || lower;
-  let score = 0;
-
-  if (fileName === "watch-history.json") score += 120;
-  if (fileName === "watch-history.html") score += 110;
-  if (fileName === "myactivity.json") score += 80;
-  if (lower.includes("youtube")) score += 30;
-  if (lower.includes("history") || lower.includes("hist")) score += 20;
-  if (lower.includes("takeout")) score += 10;
-  if (preview.includes("youtube watch history")) score += 80;
-  if (preview.includes("watched ") || preview.includes("content-cell")) score += 40;
-
-  return score;
-}
-
 function readTarString(bytes: Uint8Array, start: number, length: number) {
   const slice = bytes.slice(start, start + length);
   const end = slice.indexOf(0);
@@ -91,7 +75,7 @@ function readTarString(bytes: Uint8Array, start: number, length: number) {
 }
 
 function readTarEntries(bytes: Uint8Array) {
-  const entries: { path: string; bytes: Uint8Array }[] = [];
+  const entries: ArchiveFile[] = [];
   let offset = 0;
 
   while (offset + 512 <= bytes.length) {
@@ -113,22 +97,6 @@ function readTarEntries(bytes: Uint8Array) {
   }
 
   return entries;
-}
-
-function pickHistoryFile(candidates: { path: string; bytes: Uint8Array }[]) {
-  const scored = candidates
-    .filter(({ path, bytes }) => /\.(json|html?)$/i.test(path) && bytes.length > 0)
-    .map(({ path, bytes }) => {
-      const preview = textDecoder.decode(bytes.slice(0, 32768)).toLowerCase();
-      return { path, bytes, score: scoreHistoryCandidate(path, preview) };
-    })
-    .filter((candidate) => candidate.score > 0)
-    .sort((a, b) => b.score - a.score);
-
-  const best = scored[0];
-  if (!best) throw new Error("No YouTube watch history file was found in this archive.");
-
-  return { name: best.path, text: textDecoder.decode(best.bytes) };
 }
 
 async function resolveHistoryFile(file: File) {
