@@ -41,9 +41,9 @@ export default function MarkdownPreviewApp() {
 
   useEffect(() => {
     let cancelled = false;
-    import("marked").then(({ marked }) => {
-      const raw = marked(md) as string;
-      const safe = raw.replace(/<script[\s\S]*?<\/script>/gi, "");
+    Promise.all([import("marked"), import("dompurify")]).then(([{ marked }, { default: DOMPurify }]) => {
+      // Markdown passes raw HTML through, and a pasted README is someone else's.
+      const safe = DOMPurify.sanitize(marked.parse(md, { async: false }));
       if (!cancelled) setHtml(safe);
     });
     return () => { cancelled = true; };

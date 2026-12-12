@@ -4909,8 +4909,8 @@ export const apps: AppDefinition[] = [
       { question: "What Markdown elements are supported?", answer: "Common elements including headings, bold/italic text, links, images, ordered and unordered lists, code blocks, inline code, blockquotes, and tables." },
       { question: "Does it support GitHub-Flavored Markdown (GFM)?", answer: "Common GFM features like tables, task lists, and fenced code blocks with syntax highlighting are supported, covering most README and documentation use cases." },
       { question: "Can I preview a README before publishing it on GitHub?", answer: "Yes — paste your README content to preview how headings, links, code blocks, and tables will render before committing." },
-      { question: "Does it render raw HTML embedded in Markdown?", answer: "Standard Markdown syntax is rendered. Embedded raw HTML support may vary depending on the renderer's safety settings." },
-      { question: "Can I copy the rendered output as HTML?", answer: "The preview shows rendered HTML visually. For copying the underlying HTML markup, check whether your browser's inspect tools or a dedicated export option is needed." },
+      { question: "Does it render raw HTML embedded in Markdown?", answer: "Yes, but scripts, event handlers, and javascript: links are removed first, in the preview and in the copied HTML." },
+      { question: "Can I copy the rendered output as HTML?", answer: "Yes. The Copy HTML button copies the markup behind the preview, and Copy Markdown copies the source." },
     ],
     content: {
       howToUse: [
@@ -4928,7 +4928,7 @@ export const apps: AppDefinition[] = [
       ],
       limitations: [
         "Rendering follows common Markdown/GFM conventions, which may differ slightly from a specific platform's renderer.",
-        "Embedded raw HTML may render differently depending on sanitization settings.",
+        "Scripts, event handlers, and javascript: links in embedded HTML are removed, so interactive snippets will not run in the preview.",
         "Very large documents may take a moment to re-render on each keystroke.",
       ],
       privacy:
