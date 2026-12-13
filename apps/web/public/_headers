@@ -1,3 +1,13 @@
+# smallwebapps.pages.dev and every <hash>.smallwebapps.pages.dev deployment URL
+# serve the same build as smallwebapps.com. The canonical tags already point at
+# the domain; noindex keeps the copies out of search results outright. These
+# rules match only the pages.dev hosts, never the production domain.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
