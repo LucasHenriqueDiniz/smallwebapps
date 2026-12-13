@@ -7,11 +7,3 @@ export const siteConfig = {
     "Free browser-based tools for PDFs, images and YouTube watch history. Files are processed on your device and never uploaded. No accounts."
 };
 
-export const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/apps", label: "Apps" },
-  { href: "/guides", label: "Guides" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/contact", label: "Contact" }
-];
-
