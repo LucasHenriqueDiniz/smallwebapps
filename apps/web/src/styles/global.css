@@ -11,7 +11,10 @@
   --border: #e0e7ef;
   --text: #0f172a;
   --muted: #475569;
-  --accent: #f97316;
+  /* orange-700. In light mode the accent is only ever small text (the section
+     eyebrows), and orange-500 (#f97316) is 2.8:1 on white, under the 4.5:1 AA
+     asks of text. Dark mode keeps orange-500, which passes there. */
+  --accent: #c2410c;
   --accent-soft: #fff2e2;
   --teal-soft: #ddfbf6;
 
@@ -107,9 +110,14 @@ a { color: inherit; }
   color: var(--muted);
 }
 
+/* orange-700 on white is 5.2:1; orange-600 was 3.6:1, under AA for body text.
+   On the dark page it is the other way round (orange-700 drops to 3.6:1), so
+   dark mode keeps orange-600. */
 .prose-link {
-  @apply text-orange-600 underline decoration-orange-300 underline-offset-4 transition hover:text-orange-700;
+  @apply text-orange-700 underline decoration-orange-300 underline-offset-4 transition hover:text-orange-800;
 }
+[data-theme="dark"] .prose-link       { color: #ea580c; }
+[data-theme="dark"] .prose-link:hover { color: #fb923c; }
 
 /* Same look as .prose-link, for a control that acts on the page rather than
    navigating — reopening the cookie banner is a button, not a link. */
