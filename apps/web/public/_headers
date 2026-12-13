@@ -12,3 +12,10 @@
 /.well-known/agent-index.json
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=3600
+
+# Every file under /_astro/ has a content hash in its name, so a changed file is
+# a new URL and the old one can be cached for good. Without this rule they went
+# out with max-age=1800, must-revalidate, so a visitor returning after half an
+# hour revalidated every stylesheet and script.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

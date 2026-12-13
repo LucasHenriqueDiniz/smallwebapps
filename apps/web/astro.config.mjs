@@ -44,7 +44,12 @@ export default defineConfig({
   server: { port: process.env.PORT ? Number(process.env.PORT) : 4321 },
   integrations: [
     react(),
-    tailwind(),
+    // global.css declares the three @tailwind directives itself, and every page
+    // imports it through MainLayout or ToolLayout. Left at its default,
+    // applyBaseStyles injected the integration's own copy of the same
+    // directives: a second render-blocking stylesheet on every page whose rules
+    // all repeat ones already in global.css's bundle.
+    tailwind({ applyBaseStyles: false }),
     sitemap({
       entryLimit: 45000,
       filter: (page) => {
