@@ -1,7 +1,7 @@
 {
   "name": "Small Web Apps",
   "short_name": "SmallWebApps",
-  "description": "Free browser-based tools — PDF, image, developer, AI, and more.",
+  "description": "Free browser-based tools for PDFs, images and YouTube watch history. Files stay on your device.",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

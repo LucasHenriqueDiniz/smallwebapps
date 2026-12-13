@@ -55,7 +55,8 @@ const collectionSchema = {
   canonicalPath="/apps"
   structuredData={collectionSchema}
 >
-  <main class="directory">
+  <!-- A div, not a second <main>: MainLayout already wraps the page in one. -->
+  <div class="directory">
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow-line">{listedApps.length} local browser tools</p>
@@ -149,7 +150,7 @@ const collectionSchema = {
       -->
       <aside class="ad-rail"><AdSlot placement="listing" /></aside>
     </div>
-  </main>
+  </div>
 </MainLayout>
 
 <script>
