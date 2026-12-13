@@ -1,0 +1,8 @@
+Submitted and indexed                  2026-11-24  https://smallwebapps.com/apps/tubetrace/
+Submitted and indexed                  2026-12-02  https://smallwebapps.com/guides/youtube-recap-past-years/
+Submitted and indexed                  2026-12-12  https://smallwebapps.com/guides/how-to-export-youtube-watch-history/
+Discovered - currently not indexed     -           https://smallwebapps.com/guides/youtube-watch-history-json-format/
+Submitted and indexed                  2026-10-20  https://smallwebapps.com/guides/youtube-takeout-json-vs-html/
+Discovered - currently not indexed     -           https://smallwebapps.com/guides/why-youtube-watch-counts-differ/
+Submitted and indexed                  2026-10-21  https://smallwebapps.com/guides/what-your-youtube-history-reveals/
+Submitted and indexed                  2026-09-12  https://smallwebapps.com/guides/pause-delete-youtube-history/
