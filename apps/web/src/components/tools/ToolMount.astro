@@ -166,6 +166,15 @@ const ALL_SLUGS = [
 ];
 ---
 
+{/*
+  client:only="react" marks the tools whose first render depends on the
+  visitor: the clock (timestamp, age, date difference, timezone, ULID), the
+  locale's number and date format (loan, age, date difference, timestamp), or
+  navigator.userAgent. Rendered at build time, their HTML could never match
+  what the browser renders, so React threw a hydration error (#418) on every
+  visit and rebuilt the island from scratch. client:only skips the build-time
+  render; the page's own content, FAQ and limits stay static as before.
+*/}
 {slug === "tubetrace"              && <YouTubeWatchHistoryAnalyzerApp client:load />}
 {slug === "json-formatter"         && <JsonFormatterApp           client:load />}
 {slug === "ai-image-checker"       && <AiImageCheckerApp          client:load />}
@@ -193,11 +202,11 @@ const ALL_SLUGS = [
 
 {slug === "unit-converter"         && <UnitConverterApp           client:load />}
 {slug === "number-base-converter"  && <NumberBaseConverterApp     client:load />}
-{slug === "timestamp-converter"    && <TimestampConverterApp      client:load />}
-{slug === "age-calculator"         && <AgeCalculatorApp           client:load />}
-{slug === "date-diff"              && <DateDiffApp                client:load />}
+{slug === "timestamp-converter"    && <TimestampConverterApp      client:only="react" />}
+{slug === "age-calculator"         && <AgeCalculatorApp           client:only="react" />}
+{slug === "date-diff"              && <DateDiffApp                client:only="react" />}
 {slug === "percentage-calculator"  && <PercentageCalculatorApp    client:load />}
-{slug === "loan-calculator"        && <LoanCalculatorApp          client:load />}
+{slug === "loan-calculator"        && <LoanCalculatorApp          client:only="react" />}
 {slug === "bmi-calculator"         && <BmiCalculatorApp           client:load />}
 {slug === "statistics-calculator"  && <StatisticsCalculatorApp    client:load />}
 
@@ -260,7 +269,7 @@ const ALL_SLUGS = [
 {slug === "qr-code-reader"         && <QrCodeReaderApp            client:visible />}
 {slug === "screen-color-picker"    && <ScreenColorPickerApp       client:load />}
 {slug === "svg-to-png"             && <SvgToPngApp                client:visible />}
-{slug === "timezone-converter"     && <TimezoneConverterApp       client:load />}
+{slug === "timezone-converter"     && <TimezoneConverterApp       client:only="react" />}
 {slug === "url-parser"             && <UrlParserApp               client:load />}
 {slug === "xml-formatter"          && <XmlFormatterApp            client:load />}
 {slug === "xml-to-json"            && <XmlToJsonApp               client:load />}
@@ -290,10 +299,10 @@ const ALL_SLUGS = [
 {slug === "html-minifier"          && <SimpleUtilityApp tool="html-minifier" client:load />}
 {slug === "markdown-table-generator" && <SimpleUtilityApp tool="markdown-table-generator" client:load />}
 {slug === "uuid-validator"         && <SimpleUtilityApp tool="uuid-validator" client:load />}
-{slug === "ulid-generator"         && <SimpleUtilityApp tool="ulid-generator" client:load />}
+{slug === "ulid-generator"         && <SimpleUtilityApp tool="ulid-generator" client:only="react" />}
 {slug === "luhn-validator"         && <SimpleUtilityApp tool="luhn-validator" client:load />}
 {slug === "mime-type-lookup"       && <SimpleUtilityApp tool="mime-type-lookup" client:load />}
-{slug === "user-agent-parser"      && <SimpleUtilityApp tool="user-agent-parser" client:load />}
+{slug === "user-agent-parser"      && <SimpleUtilityApp tool="user-agent-parser" client:only="react" />}
 {slug === "chmod-calculator"       && <SimpleUtilityApp tool="chmod-calculator" client:load />}
 {slug === "email-validator"        && <SimpleUtilityApp tool="email-validator" client:load />}
 {slug === "youtube-url-parser"     && <SimpleUtilityApp tool="youtube-url-parser" client:load />}
