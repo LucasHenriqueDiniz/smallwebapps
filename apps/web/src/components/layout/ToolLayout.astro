@@ -151,11 +151,15 @@ const breadcrumbSchema = {
   <script is:inline type="application/ld+json" set:html={JSON.stringify(softwareSchema)} />
   {faqSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
   <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-  <!-- Anti-FOUC dark theme -->
-  <script is:inline>
+  <!-- Dark theme: apply BEFORE paint to avoid a flash of the light theme.
+       data-cfasync="false" keeps Cloudflare Rocket Loader, which is on for this
+       zone, from deferring this script until after the first paint. Reading
+       localStorage throws when the browser blocks site data, hence the try. -->
+  <script is:inline data-cfasync="false">
     (function(){
-      var t = localStorage.getItem('swa-theme') ||
-              (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var t = null;
+      try { t = localStorage.getItem('swa-theme'); } catch (e) {}
+      t = t || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
