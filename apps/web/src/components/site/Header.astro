@@ -654,8 +654,11 @@ const searchAppsJson = JSON.stringify(searchApps).replace(/</g, "\\u003c");
 .theme-toggle:hover { background: var(--bg); color: var(--blue); border-color: var(--blue); }
 .icon-sun { display: none; }
 .icon-moon { display: block; }
-[data-theme="dark"] .icon-sun { display: block; }
-[data-theme="dark"] .icon-moon { display: none; }
+/* data-theme sits on <html>, outside this component, so it has to be :global.
+   Scoped, the selector compiled to "[data-astro-cid-…][data-theme=dark]",
+   matched nothing, and the toggle showed the moon in both themes. */
+:global([data-theme="dark"]) .icon-sun { display: block; }
+:global([data-theme="dark"]) .icon-moon { display: none; }
 .cta-btn {
   background: var(--blue);
   color: white;

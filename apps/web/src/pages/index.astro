@@ -433,13 +433,17 @@ html.js-reveal [data-reveal-stagger].revealed > * {
 }
 
 /* Eyebrow */
+/* --blue on its own 10% tint is 3.9:1 (3.7:1 on the dark hero), under AA for
+   text this size. --blue-dark gives 6.1:1 in light; dark mode takes the light
+   blue the shared stylesheet already uses for blue text there (7.3:1). */
 .hero-eyebrow {
   display: inline-flex; align-items: center; gap: 7px;
-  background: rgba(26,115,232,.1); color: var(--blue);
+  background: rgba(26,115,232,.1); color: var(--blue-dark);
   border: 1px solid rgba(26,115,232,.18);
   padding: 5px 14px; border-radius: 20px;
   font-size: .75rem; font-weight: 600; letter-spacing: .02em;
 }
+:global([data-theme="dark"]) .hero-eyebrow { color: #7ab0f5; }
 .hero-eyebrow-dot {
   width: 6px; height: 6px; border-radius: 50%;
   background: #22c55e;
@@ -510,7 +514,9 @@ html.js-reveal [data-reveal-stagger].revealed > * {
 .hero-quick {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
 }
-.hero-quick-label { font-size: .73rem; color: var(--muted); opacity: .65; }
+/* No extra opacity: --muted at 65% was 3.0 to 3.3:1, under AA; plain --muted
+   is 7.5:1 in light and 6.3:1 in dark. */
+.hero-quick-label { font-size: .73rem; color: var(--muted); }
 .hero-quick-link {
   font-size: .73rem; font-weight: 600; color: var(--muted);
   background: var(--nav-bg); border: 1px solid var(--border);
@@ -724,15 +730,18 @@ html.js-reveal [data-reveal-stagger].revealed > * {
   max-width: 420px;
 }
 .cta-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+/* orange-700, hover orange-800: white on orange-500 (#f97316) was 2.8:1, under
+   AA for text this size; orange-700 is 5.2:1 and orange-800 7.3:1. The glow
+   keeps the orange-500 tint. */
 .cta-primary {
   display: inline-flex; align-items: center; gap: 8px;
-  background: #f97316; color: white;
+  background: #c2410c; color: white;
   padding: 13px 28px; border-radius: 30px;
   font-weight: 700; font-size: .9rem; text-decoration: none;
   box-shadow: 0 4px 20px rgba(249,115,22,.45);
   transition: background .15s, transform .12s, box-shadow .15s;
 }
-.cta-primary:hover  { background: #ea580c; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(249,115,22,.5); }
+.cta-primary:hover  { background: #9a3412; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(249,115,22,.5); }
 .cta-primary:active { transform: scale(.97); }
 .cta-secondary {
   color: rgba(255,255,255,.55); font-size: .88rem; font-weight: 500;
