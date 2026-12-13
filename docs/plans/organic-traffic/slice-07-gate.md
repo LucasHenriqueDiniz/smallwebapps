@@ -76,3 +76,40 @@ the row of the table above that the totals select, and the AdSense click number.
 
 If Search Console data for the window is still moving (the 2-day lag), read again three days later.
 Do not move the window.
+
+## Day 28 — 2026-12-13
+
+**Reading** (URL Inspection, run around 12:00Z by the scheduled task `smallwebapps-gate-day28`). Raw
+outputs: `docs/research/2026-11-15-organic-traffic/measurements/url-inspection-cluster-2026-12-13.txt`
+(the 8 cluster URLs) and `url-inspection-sitemap-2026-12-13.json` (all 20 URLs of `sitemap-0.xml`).
+
+**Indexed: 6 of 8. Bar: at least 7 of 8. The bar is not met.**
+
+| URL | coverage state | last crawl |
+|---|---|---|
+| `/apps/tubetrace/` | Submitted and indexed | 2026-11-24 |
+| `/guides/youtube-recap-past-years/` | Submitted and indexed | 2026-12-02 |
+| `/guides/how-to-export-youtube-watch-history/` | Submitted and indexed | 2026-12-12 |
+| `/guides/youtube-watch-history-json-format/` | Discovered - currently not indexed | never |
+| `/guides/youtube-takeout-json-vs-html/` | Submitted and indexed | 2026-10-20 |
+| `/guides/why-youtube-watch-counts-differ/` | Discovered - currently not indexed | never |
+| `/guides/what-your-youtube-history-reveals/` | Submitted and indexed | 2026-10-21 |
+| `/guides/pause-delete-youtube-history/` | Submitted and indexed | 2026-09-12 |
+
+Against day 2 (2026-11-17, 5 of 8): `how-to-export` moved from "Crawled - currently not indexed" to
+indexed after a crawl on 2026-12-12. `json-format` and `counts-differ` are where they were: discovered,
+never crawled.
+
+**Sitemap-wide** (20 URLs, inspected minutes after the cluster run):
+
+| coverage state | URLs |
+|---|---|
+| Submitted and indexed | 16 |
+| Discovered - currently not indexed | 2 (`/apps/pdf-ocr/`, `/apps/searchable-pdf/`) |
+| URL is unknown to Google | 2 (`/guides/youtube-watch-history-json-format/`, `/guides/why-youtube-watch-counts-differ/`) |
+
+The same two cluster URLs read "Discovered - currently not indexed" in the cluster run and "URL is
+unknown to Google" in the sitemap run a few minutes later. Both raw outputs are kept as returned; either
+way, neither page has been crawled.
+
+No decision is written here: that is day 42's reading (read on or after 2026-12-30).
