@@ -147,7 +147,9 @@ const grouped = listedCategories
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: .12em;
-  color: rgba(255,255,255,.38);
+  /* 50% is 5.2:1 on the footer; 38% was 3.6:1, under AA. Still dimmer than
+     the links below it (57%), so the column still reads heading-then-links. */
+  color: rgba(255,255,255,.5);
   margin: 0 0 2px;
 }
 .footer-col h4 a {
@@ -217,7 +219,8 @@ const grouped = listedCategories
   flex-wrap: wrap;
   gap: 10px;
   font-size: .76rem;
-  color: rgba(255,255,255,.34);
+  /* 50% is 5.2:1 on the footer; 34% was 3.1:1, under AA. */
+  color: rgba(255,255,255,.5);
 }
 @media (max-width: 1000px) {
   .footer-top {
