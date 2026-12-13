@@ -4,50 +4,40 @@
 
 # Small Web Apps
 
-> Free, fast, private browser tools for everyday PDF, image, developer, data, and YouTube tasks.
+> Free browser tools for YouTube watch history, OCR and photo metadata. Files are processed on your device and never uploaded.
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Website](https://img.shields.io/badge/website-smallwebapps.com-green.svg)](https://smallwebapps.com)
-[![Tools](https://img.shields.io/badge/tools-142-brightgreen.svg)](https://smallwebapps.com/apps)
 
-**Website:** [smallwebapps.com](https://smallwebapps.com)  
-**All Tools:** [smallwebapps.com/apps](https://smallwebapps.com/apps)
+- **Website:** [smallwebapps.com](https://smallwebapps.com)
+- **Tools:** [smallwebapps.com/apps/](https://smallwebapps.com/apps/)
+- **Guides:** [smallwebapps.com/guides/](https://smallwebapps.com/guides/)
 
 ---
 
 ## ✨ Why Small Web Apps?
 
-No uploads. No accounts. No servers. Every tool runs **entirely in your browser** with **zero data leaving your device**.
+The tools run in your browser. Files and pasted text are processed on your device, not uploaded to a server, and there is no account to create.
 
-- ⚡ **Instant** — load and use immediately
-- 🔒 **Private** — nothing sent to servers
-- 📴 **Offline** — works without internet
-- 🎯 **Focused** — one job, done well
-- 🆓 **Forever free** — no ads, no paywalls
+- 🔒 **Private** — your files stay on your device
+- 🎯 **Focused** — one job per tool
+- 🆓 **Free** — no account, no paywall
+
+The OCR tools download the Tesseract engine and language data the first time they run, so they need a connection.
 
 ---
 
-## 🛠️ Featured Tools
+## 🛠️ Tools
 
-**Developer**  
-JSON Formatter · JWT Decoder · Base64 Encoder · Regex Tester · URL Encoder · Hash Generator
+The site lists five tools:
 
-**PDF**  
-Compressor · Merge · Split · Extract Text · Rotate · Watermark · Metadata Editor
+- **YouTube Watch History Analyzer** (TubeTrace) — reads a Google Takeout export and shows totals, top channels, viewing patterns and a recap for any year
+- **Image to Text (OCR)** — text out of a screenshot, scan or photo
+- **PDF OCR** — text out of a scanned, image-only PDF
+- **Searchable PDF** — adds an invisible OCR text layer to a scanned PDF
+- **EXIF Viewer** — the camera, GPS and timestamp metadata inside a photo
 
-**Images**  
-Optimizer · Resizer · Cropper · Format Converter · Color Picker · Favicon Generator
-
-**Data**  
-CSV Cleaner · Word Counter · Keyword Density Checker · Meta Tags Analyzer · Open Graph Checker
-
-**YouTube**  
-Watch History Analyzer · Chapter Generator · Tag Extractor · Title Counter
-
-**Text & More**  
-Case Converter · Line Sorter · Password Generator · Unit Converter · Timestamp Converter · Age Calculator
-
-[→ Browse all 142 tools](https://smallwebapps.com/apps)
+About 120 more utilities (PDF, image, developer, text and data) are still built and served at `/apps/{slug}/`, but kept out of navigation and out of Google's index on purpose. `apps/web/src/data/indexing.ts` decides which tools are listed, and `docs/architecture/ARCHITECTURE.md` explains why.
 
 ---
 
@@ -68,8 +58,8 @@ Each tool is a self-contained React component; the site renders SEO-optimized pa
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js 18+
-- pnpm 10+
+- Node.js 24 (the version is pinned in `.nvmrc`)
+- pnpm 11 (pinned in the `packageManager` field of `package.json`)
 
 ### Development
 
@@ -88,7 +78,12 @@ pnpm preview
 
 # Type check
 pnpm check
+
+# Unit tests
+pnpm --dir apps/web test --run
 ```
+
+`CLAUDE.md` lists the full set of checks CI runs on every pull request.
 
 ### Project Structure
 
@@ -109,28 +104,12 @@ smallwebapps/
 
 ### Adding a Tool
 
-1. **Define metadata** in [`apps/web/src/data/apps.ts`](./apps/web/src/data/apps.ts):
-   ```typescript
-   {
-     slug: "my-tool",
-     name: "My Tool",
-     category: "Developer Tools",
-     shortDescription: "Brief description",
-     longDescription: "Full description shown on tool page",
-     features: ["Feature 1", "Feature 2"],
-     faq: [{ question: "Q?", answer: "A." }],
-     content: { howToUse: ["Step 1", "Step 2"] },
-   }
-   ```
+1. **Define metadata** in [`apps/web/src/data/apps.ts`](./apps/web/src/data/apps.ts): name, category, descriptions, features, FAQ, page content and SEO title. They have to match what the tool does.
+2. **Create the React component** at `apps/web/src/tools/my-tool/MyToolApp.tsx`.
+3. **Register it** in [`apps/web/src/components/tools/ToolMount.astro`](./apps/web/src/components/tools/ToolMount.astro): the import, the mount line and the `ALL_SLUGS` list. A slug missing from `ALL_SLUGS` shows "Tool coming soon".
+4. **Decide its indexing** in `apps/web/src/data/indexing.ts` and `apps/web/src/data/listed.ts`. A new slug is indexable and listed by default.
 
-2. **Create React component** at `apps/web/src/tools/my-tool/MyToolApp.tsx`
-
-3. **Register** in [`apps/web/src/components/tools/ToolMount.astro`](./apps/web/src/components/tools/ToolMount.astro):
-   ```tsx
-   {slug === "my-tool" && <MyToolApp client:load />}
-   ```
-
-That's it—the site auto-generates the page with metadata, breadcrumbs, FAQ, and related tools.
+The site then builds the page with metadata, breadcrumbs, FAQ and related links. `CLAUDE.md` has the full checklist and the content every tool page needs.
 
 ---
 
@@ -138,13 +117,15 @@ That's it—the site auto-generates the page with metadata, breadcrumbs, FAQ, an
 
 **Production:** https://smallwebapps.com (Cloudflare Pages)
 
-### Deploy to Cloudflare Pages
+Cloudflare Pages builds every push, and `main` is the production branch: merging a pull request into `main` publishes the site.
+
+To publish from a local machine instead:
 
 ```bash
 pnpm run deploy:cloudflare
 ```
 
-This runs `pnpm build` then deploys `apps/web/dist` to the `smallwebapps` Pages project.
+This runs `pnpm build`, then deploys `apps/web/dist` to the `smallwebapps` Pages project.
 
 ---
 
@@ -164,6 +145,6 @@ Found a bug or have a feature idea? [Open an issue](https://github.com/LucasHenr
 
 ## 📖 More Info
 
-- **Privacy Policy:** https://smallwebapps.com/privacy
-- **Terms of Service:** https://smallwebapps.com/terms
-- **Contact:** https://smallwebapps.com/contact
+- **Privacy Policy:** https://smallwebapps.com/privacy/
+- **Terms of Service:** https://smallwebapps.com/terms/
+- **Contact:** https://smallwebapps.com/contact/

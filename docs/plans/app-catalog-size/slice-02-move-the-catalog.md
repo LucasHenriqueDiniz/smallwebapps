@@ -11,6 +11,14 @@ kanban: 5e3243d9-2147-4fa3-aa98-3f463284311e
 > and 144 below predates that and has to be re-measured before this slice's "done when" is used.
 > See `docs/plans/adsense-low-value-review/slice-01-retire-the-size-variants.md`.
 
+> **Files changed 2026-12-12, before this slice ran.** PR #33 deleted `.claude/INSTRUCTIONS.md`,
+> `.claude/AGENT_REFERENCE.md`, `.claude/README.md`, `.claude/templates/PULL_REQUEST.md` and
+> `.claude/skills/build-validator.sh`, so the rows and counts below that name them no longer apply:
+> only `CLAUDE.md` and `README.md` are left to update, and the grep in "Done when" runs over those
+> two. The README was rewritten on 2026-12-13, so its line numbers moved. The `d8508be` baseline
+> also predates later work, such as `og/[slug].svg.ts` becoming `og/[slug].png.ts` on 2026-09-05:
+> compare against the commit the slice branches from, not `d8508be`.
+
 Execute the layout decided in `docs/decisions/app-catalog-layout.md` and recorded in the
 `## Decisions` section of `docs/architecture/ARCHITECTURE.md`. Nothing here is a fresh choice: the
 target layout, the disposition of `seoClusterApps`, and the wording the docs get are all written
@@ -54,11 +62,7 @@ Also in this slice, because they go stale the moment the files move:
 |---|---|---|
 | `CLAUDE.md:42-46` | architecture bullet naming `apps.ts` as "today's" surface | new wording, verbatim in the decision document |
 | `CLAUDE.md:68` | step 1 of "Adding or changing tools" | new wording, verbatim in the decision document |
-| `README.md:103,114` | repo tree comment and the public "how to add a tool" section, with a link to the file | rewritten by hand — this is documentation for humans, not a rule to `sed` |
-| `.claude/INSTRUCTIONS.md:21,46,53,72,88` | five separate restatements | rewritten one at a time |
-| `.claude/AGENT_REFERENCE.md:10,26,46,69,76,86,152-153` | seven, one of which is a `grep` command an agent is told to run | rewritten one at a time; the `grep` gets a new path |
-| `.claude/README.md:98,110` | two | rewritten |
-| `.claude/templates/PULL_REQUEST.md:29` | reviewer checklist item | rewritten |
+| `README.md` | repo tree comment and the public "Adding a Tool" section, with a link to the file | rewritten by hand — this is documentation for humans, not a rule to `sed` |
 
 No script or CI job references the path: `grep -rn "data/apps" .claude scripts .github package.json`
 returns only those prose files, so nothing executable breaks.
@@ -81,7 +85,7 @@ returns only those prose files, so nothing executable breaks.
 - `pnpm --dir apps/web run check` passes — `verbatimModuleSyntax` is on
   (`packages/config/tsconfig.astro.json`), so 142 new modules importing a type must use
   `import type`.
-- `./.claude/skills/build-validator.sh` and `./.claude/skills/seo-adsense-validator.sh`.
+- `bash .claude/skills/seo-adsense-validator.sh`, after a build.
 - The move is a refactor, so the real test is that the built output does not change. Build on
   `d8508be` and on the branch and diff `apps/web/dist` — it must be empty. Order is preserved by
   construction, and the two places where source order is visible (the `searchApps` array serialized
@@ -94,7 +98,7 @@ wc -l apps/web/src/data/apps.ts
 git ls-files apps/web/src/data/catalog apps/web/src/data/seo-clusters | wc -l
 git ls-files -- 'apps/web/src/data' | xargs wc -l | sort -rn | sed -n '2,4p'
 git diff --stat d8508be -- apps/web/src/components/site/Footer.astro apps/web/src/components/site/Header.astro 'apps/web/src/pages/.well-known/agent-index.json.ts' apps/web/src/pages/about.astro 'apps/web/src/pages/apps/[slug].astro' apps/web/src/pages/apps/index.astro apps/web/src/pages/index.astro 'apps/web/src/pages/og/[slug].svg.ts'
-git grep -n "apps\.ts" CLAUDE.md README.md .claude | grep -icE "add|define|edit|centraliz|metadata|single source"
+git grep -n "apps\.ts" CLAUDE.md README.md | grep -icE "add|define|edit|centraliz|metadata|single source"
 ```
 
 In order: `apps.ts` is under 100 lines; the two new directories hold 144 tracked files (129 + 13
