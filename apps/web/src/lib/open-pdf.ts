@@ -62,5 +62,7 @@ export async function renderPdfPage(pdf: PDFDocumentProxy, pageNumber: number, s
     },
   }).promise;
   const missingImage = operations ? await hasUndecodedImage(page, operations) : false;
+  // Otherwise pdf.js keeps the decoded images of every page of a long scan.
+  page.cleanup();
   return { canvas, viewport, missingImage };
 }

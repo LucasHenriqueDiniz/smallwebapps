@@ -38,14 +38,16 @@ export default function PdfWatermarkApp() {
       const doc = await PDFDocument.load(pdfData);
       const pages = doc.getPages();
       const colorVal = hexToRgbLib(color);
+      // Text copied from a Mac file name writes "ã" as "a" plus a loose tilde, which the font lacks.
+      const text = watermarkText.normalize("NFC");
 
       for (const page of pages) {
         const { width, height } = page.getSize();
         const x = position === "center" ? width / 2 : width / 2;
         const y = position === "center" ? height / 2 : height / 2;
 
-        page.drawText(watermarkText, {
-          x: x - (watermarkText.length * fontSize * 0.3),
+        page.drawText(text, {
+          x: x - (text.length * fontSize * 0.3),
           y,
           size: fontSize,
           opacity: opacity / 100,

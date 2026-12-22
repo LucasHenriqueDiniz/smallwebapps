@@ -56,7 +56,7 @@ export default function PdfRotateApp() {
       const total = doc.getPageCount();
       const indices = mode === "all" ? Array.from({ length: total }, (_, i) => i) : parseRange(pageRange, total);
       if (indices.length === 0) {
-        setRangeError(`No page was rotated: the range is empty or outside this PDF, which has ${total} page${total !== 1 ? "s" : ""}.`);
+        setRangeError(`No page was rotated. This PDF has ${total} page${total !== 1 ? "s" : ""}, and the range names none of them. Write it like 1-3, 5.`);
         return;
       }
 
@@ -113,7 +113,7 @@ export default function PdfRotateApp() {
               <input
                 type="text"
                 value={pageRange}
-                onChange={(e) => setPageRange(e.target.value)}
+                onChange={(e) => { setPageRange(e.target.value); setRangeError(""); }}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none ring-2 ring-transparent focus:ring-blue-200"
                 placeholder="1, 3-5, 7"
               />
