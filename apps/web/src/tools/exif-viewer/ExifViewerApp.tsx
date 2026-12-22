@@ -54,7 +54,8 @@ export default function ExifViewerApp() {
     try {
       const exifr = (await import("exifr")).default;
       const source = (await isWebp(file)) ? webpExif(new Uint8Array(await file.arrayBuffer())) : file;
-      const data = source && await exifr.parse(source, { tiff: true, exif: true, gps: true, iptc: false });
+      // Without ihdr: false a PNG's own header counts as data, and one with no EXIF is never told so.
+      const data = source && await exifr.parse(source, { tiff: true, exif: true, gps: true, iptc: false, ihdr: false });
       if (!data || Object.keys(data).length === 0) {
         setSections([fileSection]);
         setNoExif(true);

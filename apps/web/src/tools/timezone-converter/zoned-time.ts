@@ -1,7 +1,7 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Milliseconds the zone is ahead of UTC at that instant; negative west of Greenwich. */
-function zoneOffset(instant: number, timeZone: string): number {
+/** What clocks in the zone read at that instant, as if it were a UTC time. */
+function wallClock(instant: number, timeZone: string): number {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
     hourCycle: "h23",
@@ -9,8 +9,20 @@ function zoneOffset(instant: number, timeZone: string): number {
     hour: "numeric", minute: "numeric", second: "numeric",
   }).formatToParts(instant);
   const read = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value);
-  const wallClock = Date.UTC(read("year"), read("month") - 1, read("day"), read("hour"), read("minute"), read("second"));
-  return wallClock - instant;
+  // Not Date.UTC, which takes the year 2 of a half-typed "2026" for 1902.
+  const clock = new Date(0);
+  clock.setUTCFullYear(read("year"), read("month") - 1, read("day"));
+  return clock.setUTCHours(read("hour"), read("minute"), read("second"));
+}
+
+/** Milliseconds the zone is ahead of UTC at that instant; negative west of Greenwich. */
+function zoneOffset(instant: number, timeZone: string): number {
+  return wallClock(instant, timeZone) - instant;
+}
+
+/** What clocks in the zone read at that instant, in the shape a datetime-local field takes. */
+export function wallTimeAt(instant: Date, timeZone: string): string {
+  return new Date(wallClock(instant.getTime(), timeZone)).toISOString().slice(0, "2026-07-01T12:00".length);
 }
 
 /**

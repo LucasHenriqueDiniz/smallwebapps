@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertWallTime, instantInZone } from "./zoned-time";
+import { convertWallTime, instantInZone, wallTimeAt } from "./zoned-time";
 
 const instant = (wallTime: string, zone: string) => instantInZone(wallTime, zone).toISOString();
 
@@ -21,7 +21,19 @@ describe("convertWallTime", () => {
   });
 });
 
+describe("wallTimeAt", () => {
+  it("gives the time on the zone's own clocks", () => {
+    const noonInSaoPaulo = new Date("2026-07-01T15:00:40Z");
+    expect(wallTimeAt(noonInSaoPaulo, "America/Sao_Paulo")).toBe("2026-07-01T12:00");
+    expect(wallTimeAt(noonInSaoPaulo, "Asia/Tokyo")).toBe("2026-07-02T00:00");
+  });
+});
+
 describe("instantInZone", () => {
+  it("survives a year still being typed", () => {
+    expect(instant("0002-07-01T12:00", "UTC")).toBe("0002-07-01T12:00:00.000Z");
+  });
+
   it("uses the offset in force on each side of a daylight saving change", () => {
     expect(instant("2026-03-08T01:59", "America/New_York")).toBe("2026-03-08T06:59:00.000Z");
     expect(instant("2026-03-08T03:00", "America/New_York")).toBe("2026-03-08T07:00:00.000Z");

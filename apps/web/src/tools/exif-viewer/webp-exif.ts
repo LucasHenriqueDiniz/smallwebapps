@@ -6,6 +6,7 @@
 
 const RIFF_HEADER_SIZE = 12;
 const CHUNK_HEADER_SIZE = 8;
+const TIFF_HEADER_SIZE = 8;
 /** What a JPEG puts before its TIFF data. Some converters copy it into the WebP. */
 const JPEG_EXIF_PREFIX = "Exif\0\0";
 
@@ -29,7 +30,8 @@ export function webpExif(bytes: Uint8Array): Uint8Array | null {
     if (ascii(bytes, offset, 4) === "EXIF") {
       const chunk = bytes.subarray(start, start + size);
       const prefixed = ascii(chunk, 0, JPEG_EXIF_PREFIX.length) === JPEG_EXIF_PREFIX;
-      return prefixed ? chunk.subarray(JPEG_EXIF_PREFIX.length) : chunk;
+      const tiff = prefixed ? chunk.subarray(JPEG_EXIF_PREFIX.length) : chunk;
+      return tiff.length < TIFF_HEADER_SIZE ? null : tiff;
     }
     // A chunk with an odd size is followed by one padding byte.
     offset = start + size + (size % 2);

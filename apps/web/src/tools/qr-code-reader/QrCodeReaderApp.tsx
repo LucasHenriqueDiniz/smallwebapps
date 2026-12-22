@@ -42,7 +42,7 @@ export default function QrCodeReaderApp() {
     if (file) processImage(file);
   }
 
-  useImagePaste(processImage, () => setError("No image found in clipboard."));
+  useImagePaste(processImage, () => { if (!result) setError("No image found in clipboard."); });
 
   const isUrl = result && (result.startsWith("http://") || result.startsWith("https://"));
 

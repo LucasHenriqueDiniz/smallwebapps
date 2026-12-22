@@ -80,6 +80,11 @@ describe("webpExif", () => {
   it("answers null when the file has no EXIF chunk", () => {
     expect(webpExif(webp(chunk("VP8 ", new Uint8Array(8))))).toBeNull();
   });
+
+  it("answers null when the EXIF chunk was emptied", () => {
+    expect(webpExif(webp(chunk("EXIF", new Uint8Array(0))))).toBeNull();
+    expect(webpExif(webp(chunk("EXIF", text("Exif\0\0"))))).toBeNull();
+  });
 });
 
 describe("isWebp", () => {

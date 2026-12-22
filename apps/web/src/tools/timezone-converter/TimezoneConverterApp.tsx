@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { convertWallTime } from "./zoned-time";
+import { convertWallTime, wallTimeAt } from "./zoned-time";
 
 const TIMEZONES = [
   "UTC",
@@ -41,16 +41,10 @@ function localTz(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
-function toLocalDateTime(): string {
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
-}
-
 export default function TimezoneConverterApp() {
-  const [dt, setDt] = useState(toLocalDateTime());
-  const [fromTz, setFromTz] = useState(localTz() || "UTC");
   const userTz = localTz();
+  const [fromTz, setFromTz] = useState(userTz || "UTC");
+  const [dt, setDt] = useState(() => wallTimeAt(new Date(), fromTz));
   // A browser may name a zone the list does not carry (America/Fortaleza,
   // Asia/Calcutta). Without it the select would show a zone other than the one used.
   const zones = !userTz || TIMEZONES.includes(userTz) ? TIMEZONES : [userTz, ...TIMEZONES];
@@ -79,7 +73,7 @@ export default function TimezoneConverterApp() {
             </select>
           </div>
           <button
-            onClick={() => setDt(toLocalDateTime())}
+            onClick={() => setDt(wallTimeAt(new Date(), fromTz))}
             className="rounded-lg border border-slate-200 bg-white px-3 py-3 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
           >
             Use current time
