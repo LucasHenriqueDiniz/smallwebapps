@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { convertWallTime } from "./zoned-time";
 
 const TIMEZONES = [
   "UTC",
@@ -36,35 +37,6 @@ const TIMEZONES = [
   "Pacific/Honolulu",
 ];
 
-function formatInTz(dt: string, fromTz: string, toTz: string): string {
-  try {
-    const [date, time] = dt.split("T");
-    const [y, mo, d] = date.split("-").map(Number);
-    const [h, mi] = time.split(":").map(Number);
-    // Build a date as if it's in fromTz, then format in toTz
-    const baseDate = new Date(`${date}T${time}:00`);
-    // Get offset of fromTz at that local time
-    const fromFormatter = new Intl.DateTimeFormat("en-CA", {
-      timeZone: fromTz,
-      year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", second: "2-digit",
-      hour12: false,
-    });
-    void fromFormatter; void y; void mo; void d; void h; void mi;
-    // Simpler approach: treat input datetime as UTC, then show in various TZs
-    const toFormatter = new Intl.DateTimeFormat("en-US", {
-      timeZone: toTz,
-      weekday: "short",
-      month: "short", day: "numeric",
-      hour: "2-digit", minute: "2-digit",
-      hour12: true,
-    });
-    return toFormatter.format(baseDate);
-  } catch {
-    return "—";
-  }
-}
-
 function localTz(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
@@ -79,6 +51,9 @@ export default function TimezoneConverterApp() {
   const [dt, setDt] = useState(toLocalDateTime());
   const [fromTz, setFromTz] = useState(localTz() || "UTC");
   const userTz = localTz();
+  // A browser may name a zone the list does not carry (America/Fortaleza,
+  // Asia/Calcutta). Without it the select would show a zone other than the one used.
+  const zones = !userTz || TIMEZONES.includes(userTz) ? TIMEZONES : [userTz, ...TIMEZONES];
 
   return (
     <>
@@ -100,7 +75,7 @@ export default function TimezoneConverterApp() {
               onChange={(e) => setFromTz(e.target.value)}
               className="rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700"
             >
-              {TIMEZONES.map(tz => <option key={tz} value={tz}>{tz}</option>)}
+              {zones.map(tz => <option key={tz} value={tz}>{tz}</option>)}
             </select>
           </div>
           <button
@@ -115,7 +90,7 @@ export default function TimezoneConverterApp() {
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
         <h3 className="mb-3 text-base font-semibold text-slate-950">All Timezones</h3>
         <div className="divide-y divide-slate-100">
-          {TIMEZONES.map((tz) => (
+          {zones.map((tz) => (
             <div
               key={tz}
               className={`flex items-center justify-between py-2.5 ${tz === userTz ? "bg-blue-50 -mx-2 px-2 rounded-lg" : ""}`}
@@ -125,7 +100,7 @@ export default function TimezoneConverterApp() {
                 {tz === userTz && <span className="ml-2 text-xs text-blue-600 font-semibold">Your timezone</span>}
               </span>
               <span className="text-sm text-slate-800 font-mono">
-                {dt ? formatInTz(dt, fromTz, tz) : "—"}
+                {dt ? convertWallTime(dt, fromTz, tz) : "—"}
               </span>
             </div>
           ))}
