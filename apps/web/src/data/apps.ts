@@ -4527,7 +4527,7 @@ export const apps: AppDefinition[] = [
       { question: "What metadata can I see?", answer: "Common EXIF fields include camera make and model, capture date/time, exposure settings (aperture, shutter speed, ISO), image dimensions, orientation, and GPS coordinates if present." },
       { question: "Why does my image show no EXIF data?", answer: "Many platforms (social media, messaging apps, screenshots) strip EXIF metadata when saving or sharing images. Images straight from a camera or phone typically retain full metadata. The file details (size, type, dimensions, aspect ratio, megapixels) are shown either way." },
       { question: "Does this tool show GPS location data?", answer: "If the image contains embedded GPS coordinates, they are displayed. Be aware that sharing photos with GPS data can reveal where they were taken." },
-      { question: "What image formats support EXIF?", answer: "EXIF metadata is most common in JPEG and TIFF files from cameras and phones. PNG and WebP files typically don't contain standard EXIF data." },
+      { question: "What image formats support EXIF?", answer: "EXIF metadata is most common in JPEG and TIFF files from cameras and phones. HEIC, PNG and WebP files can carry it too, and the tool reads it from those as well. A PNG or WebP often has none, because it was a screenshot or the app that made it dropped the data." },
       { question: "Can I remove EXIF data with this tool?", answer: "This tool is for viewing metadata only. To strip EXIF data before sharing, use an image tool that re-saves or re-encodes the file without metadata." },
     ],
     content: {
@@ -4564,7 +4564,7 @@ export const apps: AppDefinition[] = [
       ],
       limitations: [
         "Many web-shared and social media images have EXIF data already stripped.",
-        "PNG and WebP files typically don't contain standard EXIF metadata.",
+        "PNG and WebP files often carry no EXIF, so an empty result is common for them. If the file does carry it, location included, it is shown.",
         "View-only — does not edit or remove metadata from the file.",
       ],
       privacy:
@@ -5371,10 +5371,10 @@ export const apps: AppDefinition[] = [
         "Handwriting, cursive text, decorative fonts, and dense multi-column layouts are recognized poorly or not at all.",
         "Blurry, low-resolution, skewed, or low-contrast images significantly reduce accuracy.",
         "One recognition language is applied per run — mixed-language images will have errors in the non-selected language.",
-        "The engine and language data (a few megabytes) are downloaded on first use, so the first run needs a network connection and takes longer.",
+        "The engine and language data (a few megabytes) are downloaded from the jsDelivr CDN on first use, so the first run needs a network connection and takes longer.",
       ],
       privacy:
-        "The image is processed entirely on your device by an OCR engine running in your browser. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, and they are cached for later runs.",
+        "The image is processed entirely on your device by an OCR engine running in your browser. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, from the jsDelivr CDN, and they are cached for later runs.",
     },
     seo: {
       title: "Image to Text — Free Browser OCR in 12 Languages",
@@ -5448,10 +5448,10 @@ export const apps: AppDefinition[] = [
         "Password-protected or corrupted PDFs cannot be processed.",
         "Handwriting, cursive text, and complex multi-column layouts are recognized poorly or not at all.",
         "Output is plain text only — formatting, tables, and images are not preserved.",
-        "The engine and language data (a few megabytes) are downloaded on first use, so the first run needs a network connection.",
+        "The engine and language data (a few megabytes) are downloaded from the jsDelivr CDN on first use, so the first run needs a network connection.",
       ],
       privacy:
-        "The PDF is opened, rendered, and recognized entirely on your device. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, and they are cached for later runs.",
+        "The PDF is opened, rendered, and recognized entirely on your device. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, from the jsDelivr CDN, and they are cached for later runs.",
     },
     seo: {
       title: "PDF OCR — Scanned PDF to Editable Text, No Upload",
@@ -5524,10 +5524,10 @@ export const apps: AppDefinition[] = [
         "Limited to Latin-alphabet languages; words with characters outside the Latin-1 set are skipped.",
         "Limited to 50 pages per run — split longer PDFs first.",
         "Password-protected, corrupted, or rotated-page PDFs may fail or misalign.",
-        "The engine and language data (a few megabytes) are downloaded on first use.",
+        "The engine and language data (a few megabytes) are downloaded from the jsDelivr CDN on first use.",
       ],
       privacy:
-        "The PDF is opened, recognized, and rewritten entirely on your device. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, and they are cached for later runs.",
+        "The PDF is opened, recognized, and rewritten entirely on your device. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, from the jsDelivr CDN, and they are cached for later runs.",
     },
     seo: {
       title: "Searchable PDF — Add an OCR Text Layer to a Scan",

@@ -1,5 +1,7 @@
 import { useState, useCallback } from "react";
+import { formatExposure } from "./exposure";
 import { fileFacts } from "./file-facts";
+import { isWebp, webpExif } from "./webp-exif";
 
 /** The decoded size, or null when the browser cannot decode the format. */
 function decodePixels(file: File): Promise<{ width: number; height: number } | null> {
@@ -51,7 +53,9 @@ export default function ExifViewerApp() {
     const fileSection: ExifSection = { title: "File", fields: fileFacts(file, await decodePixels(file)) };
     try {
       const exifr = (await import("exifr")).default;
-      const data = await exifr.parse(file, { tiff: true, exif: true, gps: true, iptc: false });
+      const source = (await isWebp(file)) ? webpExif(new Uint8Array(await file.arrayBuffer())) : file;
+      // Without ihdr: false a PNG's own header counts as data, and one with no EXIF is never told so.
+      const data = source && await exifr.parse(source, { tiff: true, exif: true, gps: true, iptc: false, ihdr: false });
       if (!data || Object.keys(data).length === 0) {
         setSections([fileSection]);
         setNoExif(true);
@@ -72,7 +76,7 @@ export default function ExifViewerApp() {
       if (data.Orientation) image.fields.push({ label: "Orientation", value: String(data.Orientation) });
 
       const exposure: ExifSection = { title: "Exposure", fields: [] };
-      if (data.ExposureTime) exposure.fields.push({ label: "Exposure Time", value: `1/${Math.round(1 / data.ExposureTime)}s` });
+      if (data.ExposureTime) exposure.fields.push({ label: "Exposure Time", value: formatExposure(data.ExposureTime) });
       if (data.FNumber) exposure.fields.push({ label: "Aperture", value: `f/${data.FNumber}` });
       if (data.ISO) exposure.fields.push({ label: "ISO", value: String(data.ISO) });
       if (data.FocalLength) exposure.fields.push({ label: "Focal Length", value: `${data.FocalLength}mm` });
@@ -112,24 +116,29 @@ export default function ExifViewerApp() {
 
   return (
     <>
-      <section
-        className={`rounded-2xl border-2 border-dashed p-10 text-center transition cursor-pointer ${
+      <label
+        className={`block rounded-2xl border-2 border-dashed p-10 text-center transition cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 ${
           isDragging ? "border-blue-400 bg-blue-50" : "border-slate-200 bg-white hover:border-slate-300"
         }`}
         onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={(e) => { e.preventDefault(); setIsDragging(false); const f = e.dataTransfer.files[0]; if (f) processFile(f); }}
-        onClick={() => { const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.onchange = () => { const f = inp.files?.[0]; if (f) processFile(f); }; inp.click(); }}
       >
-        <p className="text-sm font-medium text-slate-700">Drop an image here or click to browse</p>
-        <p className="mt-1 text-xs text-slate-400">JPEG and TIFF files have the richest EXIF data</p>
-      </section>
+        <input
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) processFile(f); e.target.value = ""; }}
+        />
+        <span className="block text-sm font-medium text-slate-700">Drop an image here or click to browse</span>
+        <span className="mt-1 block text-xs text-slate-400">JPEG and TIFF files have the richest EXIF data</span>
+      </label>
 
       {error && <p className="text-sm font-medium text-red-600 rounded-2xl border border-red-200 bg-red-50 p-4">✗ {error}</p>}
       {noExif && (
         <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
-          No EXIF data in this file. Screenshots, PNG and WebP files, and photos that passed through an app
-          that strips metadata usually carry none; the file details below still apply.
+          No EXIF data in this file. Screenshots, and photos that passed through an app that strips
+          metadata, usually carry none; the file details below still apply.
         </p>
       )}
 

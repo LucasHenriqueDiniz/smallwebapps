@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from "react";
+import { useImagePaste } from "@/lib/use-image-paste";
 
 const LANGUAGES = [
   { code: "eng", label: "English" },
@@ -84,15 +85,6 @@ export default function ImageToTextApp({ accept = "image/*", sourceLabel }: Prop
     if (file) processImage(file);
   }
 
-  function onPaste(e: React.ClipboardEvent) {
-    for (const item of e.clipboardData.items) {
-      if (item.type.startsWith("image/")) {
-        const file = item.getAsFile();
-        if (file) { processImage(file); return; }
-      }
-    }
-  }
-
   async function copyText() {
     await navigator.clipboard.writeText(text);
     setCopied(true);
@@ -110,6 +102,7 @@ export default function ImageToTextApp({ accept = "image/*", sourceLabel }: Prop
   }
 
   const busy = status === "loading-engine" || status === "recognizing";
+  useImagePaste((file) => { if (!busy) processImage(file); });
   const wordCount = text ? text.split(/\s+/).filter(Boolean).length : 0;
 
   return (
@@ -141,7 +134,6 @@ export default function ImageToTextApp({ accept = "image/*", sourceLabel }: Prop
         onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={onDrop}
-        onPaste={onPaste}
         tabIndex={0}
         onKeyDown={(e) => { if (e.key === "Enter") fileInputRef.current?.click(); }}
         onClick={() => fileInputRef.current?.click()}

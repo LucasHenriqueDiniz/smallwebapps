@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from "react";
+import { useImagePaste } from "@/lib/use-image-paste";
 
 export default function QrCodeReaderApp() {
   const [result, setResult] = useState("");
@@ -41,16 +42,7 @@ export default function QrCodeReaderApp() {
     if (file) processImage(file);
   }
 
-  async function onPaste(e: React.ClipboardEvent) {
-    const items = e.clipboardData.items;
-    for (const item of items) {
-      if (item.type.startsWith("image/")) {
-        const file = item.getAsFile();
-        if (file) { processImage(file); return; }
-      }
-    }
-    setError("No image found in clipboard.");
-  }
+  useImagePaste(processImage, () => { if (!result) setError("No image found in clipboard."); });
 
   const isUrl = result && (result.startsWith("http://") || result.startsWith("https://"));
 
@@ -65,7 +57,6 @@ export default function QrCodeReaderApp() {
         onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={onDrop}
-        onPaste={onPaste}
         tabIndex={0}
         onKeyDown={(e) => { if (e.key === "Enter") fileInputRef.current?.click(); }}
         onClick={() => fileInputRef.current?.click()}
