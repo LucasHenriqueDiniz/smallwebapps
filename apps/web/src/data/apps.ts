@@ -5371,10 +5371,10 @@ export const apps: AppDefinition[] = [
         "Handwriting, cursive text, decorative fonts, and dense multi-column layouts are recognized poorly or not at all.",
         "Blurry, low-resolution, skewed, or low-contrast images significantly reduce accuracy.",
         "One recognition language is applied per run — mixed-language images will have errors in the non-selected language.",
-        "The engine and language data (a few megabytes) are downloaded on first use, so the first run needs a network connection and takes longer.",
+        "The engine and language data (a few megabytes) are downloaded from the jsDelivr CDN on first use, so the first run needs a network connection and takes longer.",
       ],
       privacy:
-        "The image is processed entirely on your device by an OCR engine running in your browser. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, and they are cached for later runs.",
+        "The image is processed entirely on your device by an OCR engine running in your browser. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, from the jsDelivr CDN, and they are cached for later runs.",
     },
     seo: {
       title: "Image to Text — Free Browser OCR in 12 Languages",
@@ -5448,10 +5448,10 @@ export const apps: AppDefinition[] = [
         "Password-protected or corrupted PDFs cannot be processed.",
         "Handwriting, cursive text, and complex multi-column layouts are recognized poorly or not at all.",
         "Output is plain text only — formatting, tables, and images are not preserved.",
-        "The engine and language data (a few megabytes) are downloaded on first use, so the first run needs a network connection.",
+        "The engine and language data (a few megabytes) are downloaded from the jsDelivr CDN on first use, so the first run needs a network connection.",
       ],
       privacy:
-        "The PDF is opened, rendered, and recognized entirely on your device. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, and they are cached for later runs.",
+        "The PDF is opened, rendered, and recognized entirely on your device. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, from the jsDelivr CDN, and they are cached for later runs.",
     },
     seo: {
       title: "PDF OCR — Scanned PDF to Editable Text, No Upload",
@@ -5524,10 +5524,10 @@ export const apps: AppDefinition[] = [
         "Limited to Latin-alphabet languages; words with characters outside the Latin-1 set are skipped.",
         "Limited to 50 pages per run — split longer PDFs first.",
         "Password-protected, corrupted, or rotated-page PDFs may fail or misalign.",
-        "The engine and language data (a few megabytes) are downloaded on first use.",
+        "The engine and language data (a few megabytes) are downloaded from the jsDelivr CDN on first use.",
       ],
       privacy:
-        "The PDF is opened, recognized, and rewritten entirely on your device. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, and they are cached for later runs.",
+        "The PDF is opened, recognized, and rewritten entirely on your device. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, from the jsDelivr CDN, and they are cached for later runs.",
     },
     seo: {
       title: "Searchable PDF — Add an OCR Text Layer to a Scan",
