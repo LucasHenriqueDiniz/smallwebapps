@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WatchEntry } from "@/tools/tubetrace/history";
+import { UNKNOWN_CHANNEL, type WatchEntry } from "@/tools/tubetrace/history";
 import { recapForYear, stampEntries, yearsIn } from "@/tools/tubetrace/recap";
 
 const view = (time: string, channel: string, url?: string, title = url ?? "removed"): WatchEntry => ({
@@ -32,13 +32,13 @@ describe("recapForYear", () => {
     view("2025-03-08T09:00:00Z", "Beta", "v2", "Talk"),
     view("2025-07-03T21:00:00Z", "Beta", "v2", "Talk"),
     view("2025-01-02T08:00:00Z", "Gamma", "v3", "Clip"),
-    view("2025-08-01T10:00:00Z", "Unknown channel"),
+    view("2025-08-01T10:00:00Z", UNKNOWN_CHANNEL),
   ];
   const recap = recapForYear(stampEntries(entries, "UTC"), 2025)!;
 
   it("counts the year's views and distinct channels, and nothing from other years", () => {
     expect(recap.videos).toBe(7);
-    expect(recap.channels).toBe(4);
+    expect(recap.channels).toBe(3);
   });
 
   it("ranks channels by views, a tie broken by name", () => {
@@ -46,8 +46,14 @@ describe("recapForYear", () => {
       { label: "Alpha", count: 3 },
       { label: "Beta", count: 2 },
       { label: "Gamma", count: 1 },
-      { label: "Unknown channel", count: 1 },
     ]);
+  });
+
+  it("counts views without a channel apart from the channels, however many there are", () => {
+    expect(recap.withoutChannel).toBe(1);
+    const removed = Array.from({ length: 30 }, () => view("2025-05-01T10:00:00Z", UNKNOWN_CHANNEL));
+    const mostlyRemoved = recapForYear(stampEntries([...removed, ...entries], "UTC"), 2025)!;
+    expect(mostlyRemoved).toMatchObject({ videos: 37, channels: 3, withoutChannel: 31, topChannels: recap.topChannels });
   });
 
   it("calls a video watched more than once a rewatch, and leaves removed videos out", () => {

@@ -10,7 +10,7 @@
  * Counts only. Takeout records when a video was opened, not how long it played,
  * so nothing here is a duration.
  */
-import type { WatchEntry } from "./history";
+import { UNKNOWN_CHANNEL, type WatchEntry } from "./history";
 
 export type LocalParts = { year: number; month: number; weekday: number; hour: number };
 
@@ -22,6 +22,8 @@ export type YearRecap = {
   year: number;
   videos: number;
   channels: number;
+  /** Views the export names no channel for. They are not in `channels` or `topChannels`. */
+  withoutChannel: number;
   topChannels: Ranked[];
   rewatched: (Ranked & { url: string })[];
   busiestMonth: Ranked & { month: number };
@@ -84,6 +86,7 @@ export function recapForYear(stamped: readonly StampedEntry[], year: number): Ye
   if (inYear.length === 0) return null;
 
   const channels = new Map<string, number>();
+  let withoutChannel = 0;
   // A video keeps its most recent title: creators rename videos, and the
   // latest name is the one a viewer recognises.
   const views = new Map<string, { title: string; latest: Date; count: number }>();
@@ -93,7 +96,8 @@ export function recapForYear(stamped: readonly StampedEntry[], year: number): Ye
   let first = inYear[0].entry;
 
   for (const { entry, local } of inYear) {
-    channels.set(entry.channel, (channels.get(entry.channel) ?? 0) + 1);
+    if (entry.channel === UNKNOWN_CHANNEL) withoutChannel += 1;
+    else channels.set(entry.channel, (channels.get(entry.channel) ?? 0) + 1);
     if (entry.url) {
       const seen = views.get(entry.url);
       const newer = !seen || entry.time > seen.latest;
@@ -123,6 +127,7 @@ export function recapForYear(stamped: readonly StampedEntry[], year: number): Ye
     year,
     videos: inYear.length,
     channels: channels.size,
+    withoutChannel,
     topChannels: ranked(channels, TOP),
     rewatched,
     busiestMonth: { month, label: MONTH_NAMES[month], count: months[month] },

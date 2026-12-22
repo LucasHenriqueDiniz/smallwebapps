@@ -78,7 +78,7 @@ export const apps: AppDefinition[] = [
       {
         question: "What happens to entries with missing titles or 'Watched a video that has been removed'?",
         answer:
-          "Those entries are still counted toward totals and timestamps, but channel and title information is shown as unavailable since YouTube no longer provides metadata for removed videos.",
+          "Those entries still count toward the totals, dates and hours. A view without a channel is not ranked or counted as a channel: a line under the top channels says how many views have none.",
       },
       {
         question: "Will this work with a multi-gigabyte Takeout export?",
@@ -97,7 +97,7 @@ export const apps: AppDefinition[] = [
           definitions: [
             { term: "title", definition: "A verb, then the title: 'Watched' and the video title for a view, 'Viewed' for a community post you opened. In the export we checked, the verb was English although the account was set to Portuguese." },
             { term: "titleUrl", definition: "The link: https://www.youtube.com/watch?v=VIDEO_ID, or music.youtube.com for YouTube Music. In the export we checked, all 22,422 watch links carried only the v parameter." },
-            { term: "subtitles[0].name", definition: "The channel name. It can be missing: in the export we checked, on 328 views of videos still online and on every ad. This analyzer files those views under 'Unknown channel'." },
+            { term: "subtitles[0].name", definition: "The channel name. It can be missing: in the export we checked, on 328 views of videos still online and on every ad. This analyzer counts those views, keeps them out of the channel list and the channel total, and says how many there are." },
             { term: "subtitles[0].url", definition: "The channel URL, missing on the same entries as the name." },
             { term: "time", definition: "When it happened: an ISO 8601 timestamp in JSON, a date in your account's language in HTML. Every chart on this page is built from it." },
             { term: "activityControls", definition: "An array naming the Google setting that recorded the entry. Watch events list 'YouTube watch history', and so do the community posts you opened, so the setting alone does not mark a video." },

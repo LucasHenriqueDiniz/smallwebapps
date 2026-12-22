@@ -14,6 +14,7 @@ type Analysis = {
   firstDate: Date;
   lastDate: Date;
   uniqueChannels: number;
+  withoutChannel: number;
   undatedNote: string | null;
 };
 
@@ -48,6 +49,15 @@ function chartHeight(value: number, max: number, ready: boolean) {
 function Spinner() {
   return (
     <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-600" />
+  );
+}
+
+function WithoutChannel({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <p className="mt-3 text-xs text-slate-500">
+      {formatNumber(count)} {count === 1 ? "view has" : "views have"} no channel
+    </p>
   );
 }
 
@@ -162,12 +172,14 @@ function undatedMessage(undated: number) {
 function analyze(entries: WatchEntry[]): Omit<Analysis, "undatedNote"> {
   const sorted = [...entries].sort((a, b) => a.time.getTime() - b.time.getTime());
   const channelCounts = new Map<string, number>();
+  let withoutChannel = 0;
   const monthCounts = new Map<string, number>();
   const byHour = new Array(24).fill(0);
   const byDay = new Array(7).fill(0);
 
   sorted.forEach((entry) => {
-    channelCounts.set(entry.channel, (channelCounts.get(entry.channel) || 0) + 1);
+    if (entry.channel === UNKNOWN_CHANNEL) withoutChannel += 1;
+    else channelCounts.set(entry.channel, (channelCounts.get(entry.channel) || 0) + 1);
     byHour[entry.time.getHours()] += 1;
     byDay[entry.time.getDay()] += 1;
     const month = new Intl.DateTimeFormat("en", { month: "short", year: "2-digit" }).format(entry.time);
@@ -182,6 +194,7 @@ function analyze(entries: WatchEntry[]): Omit<Analysis, "undatedNote"> {
     firstDate: sorted[0].time,
     lastDate: sorted[sorted.length - 1].time,
     uniqueChannels: channelCounts.size,
+    withoutChannel,
     topChannels: Array.from(channelCounts.entries())
       .map(([channel, count]) => ({ channel, count, percentage: (count / sorted.length) * 100 }))
       .sort((a, b) => b.count - a.count)
@@ -413,6 +426,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
                       </li>
                     ))}
                   </ol>
+                  <WithoutChannel count={recap.withoutChannel} />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-slate-500">Most rewatched</p>
@@ -470,7 +484,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <h3 className="text-base font-semibold text-slate-950">Top channels</h3>
           <div className="mt-4 space-y-3">
-            {(analysis?.topChannels.length ? analysis.topChannels : [{ channel: "Waiting for file", count: 0, percentage: 0 }]).map((item) => (
+            {(analysis ? analysis.topChannels : [{ channel: "Waiting for file", count: 0, percentage: 0 }]).map((item) => (
               <div key={item.channel}>
                 <div className="mb-1 flex items-center justify-between gap-3 text-sm">
                   <span className="truncate font-medium text-slate-800">{item.channel}</span>
@@ -487,6 +501,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
               </div>
             ))}
           </div>
+          {analysis && <WithoutChannel count={analysis.withoutChannel} />}
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5">

@@ -65,7 +65,7 @@ const contentMap = {
         heading: "Entries without a channel, and removed videos",
         body: [
           "A missing channel is more common than removed videos would explain. In the export we counted, 328 views kept a working video link and a title but had no channel attached, and every ad lacked one too.",
-          "A video taken down after you watched it can lose its link as well. The export we counted had no such entry, so we cannot show what one looks like. Our analyzer counts any entry that begins 'Watched', link or not, and files every view without a channel under 'Unknown channel'. The totals stay whole, and the top-channels list ranks only what is attributed.",
+          "A video taken down after you watched it can lose its link as well. The export we counted had no such entry, so we cannot show what one looks like. Our analyzer counts any entry that begins 'Watched', link or not. A view without a channel stays in the totals but is not counted as a channel: the top-channels list ranks only what is attributed, and a line under it says how many views have no channel.",
         ],
       },
       {
@@ -104,7 +104,7 @@ const contentMap = {
           "Before reading conclusions off a chart, spend thirty seconds confirming the file is what you think it is.",
           "Check the size. Watch history is text only: the HTML history we counted took 24 MB for 22,812 entries, about 1 KB each. A file of a few kilobytes means the export did not include your history. An archive of hundreds of megabytes means you exported far more than history, such as your uploaded videos.",
           "Check the date range against your memory. If the earliest entry is far more recent than when you started using the account, something trimmed the start, often an auto-delete setting on your watch history.",
-          "Check the share without a channel. Some is normal: about 1.5% of views in the export we counted. If nearly everything lands under 'Unknown channel', suspect the parsing before the data.",
+          "Check the share without a channel. Some is normal: about 1.5% of views in the export we counted. If nearly every view is reported as having no channel, suspect the parsing before the data.",
         ],
       },
       {
@@ -142,7 +142,7 @@ const contentMap = {
         body: [
           "Deleted and private videos remain in the export as entries reading 'Watched a video that has been removed', with no title, URL, or channel.",
           "Tools disagree about what to do with them. Some drop them entirely, which lowers the total. Some count them but exclude them from channel rankings, which keeps the total honest while leaving a visible gap between your view count and the sum of your per-channel counts. Some silently attribute them to a placeholder channel, which makes the numbers add up at the cost of inventing a channel that does not exist.",
-          "We count them and label them 'Unknown channel'. If your top-channels list does not sum to your total, that difference is your removed-video count, and it is a genuinely interesting number — it is a measure of how much of your viewing history has rotted away.",
+          "We count them and keep them out of the channel list and the channel total. A line under the top channels, such as '30 views have no channel', gives their number. Do not work it out by subtraction: our main list shows only your eight most-watched channels, and a year's recap five, so their sum also falls short of the total by every view of the channels below. Nor is it only removed videos. In the export we read in November 2026, 328 views of videos still online had no channel either.",
         ],
       },
       {
@@ -624,7 +624,7 @@ const contentMap = {
           "It can count. Views per year, which channels you returned to, which videos you replayed, and when in the day and week you watched, for every year the export covers.",
           "It cannot tell you hours watched. Takeout records when each video was opened, not how long it played, so any hours figure built from it rests on an assumed average length. The analyzer shows counts and says so on the page.",
           "It cannot reproduce YouTube's interest cards or personality types. YouTube does not publish how it assigns them, and the export carries no topic labels: each entry is a title, a channel, a link and a timestamp, plus a few bookkeeping fields.",
-          "The counts follow stated rules: ads are left out, YouTube and YouTube Music views are counted together, and removed videos still count, under an unknown channel. The guide on why watch counts differ between tools explains each rule.",
+          "The counts follow stated rules: ads are left out, YouTube and YouTube Music views are counted together, and removed videos still count as views, but not as a channel. The guide on why watch counts differ between tools explains each rule.",
         ],
       },
       {
