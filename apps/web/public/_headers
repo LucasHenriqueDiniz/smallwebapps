@@ -29,3 +29,8 @@ https://:version.:project.pages.dev/*
 # hour revalidated every stylesheet and script.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Image decoders and character maps of pdf.js. The package version is in the path,
+# so an upgrade is a new URL here too.
+/pdfjs/*
+  Cache-Control: public, max-age=31536000, immutable

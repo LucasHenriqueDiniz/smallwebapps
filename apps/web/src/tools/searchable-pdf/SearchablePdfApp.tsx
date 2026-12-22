@@ -1,4 +1,6 @@
 import { useState, useRef, useCallback } from "react";
+import { openPdf, renderPdfPage } from "@/lib/open-pdf";
+import { undecodedImageMessage } from "@/lib/pdf-error";
 
 // Restricted to languages whose alphabets fit the WinAnsi encoding of the
 // standard PDF fonts — the invisible text layer cannot encode other scripts.
@@ -58,17 +60,12 @@ export default function SearchablePdfApp() {
     setPageProgress(0);
     setStatus("loading");
     try {
-      const [pdfjsLib, { createWorker }, { PDFDocument, StandardFonts, rgb }] = await Promise.all([
-        import("pdfjs-dist"),
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const [pdf, { createWorker }, { PDFDocument, StandardFonts, rgb }] = await Promise.all([
+        openPdf(bytes.slice()),
         import("tesseract.js"),
         import("pdf-lib"),
       ]);
-      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-        "pdfjs-dist/build/pdf.worker.min.mjs",
-        import.meta.url
-      ).toString();
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
       const outDoc = await PDFDocument.load(bytes, { ignoreEncryption: false });
       const font = await outDoc.embedFont(StandardFonts.Helvetica);
       const pageCount = Math.min(pdf.numPages, MAX_PAGES);
@@ -83,19 +80,14 @@ export default function SearchablePdfApp() {
         },
       });
       try {
-        const renderScale = 2;
+        const undecodedPages: number[] = [];
         let recognizedWords = 0;
         for (let i = 1; i <= pageCount; i++) {
           setCurrentPage(i);
           setPageProgress(0);
           setStatus("working");
-          const page = await pdf.getPage(i);
-          const viewport = page.getViewport({ scale: renderScale });
-          const canvas = document.createElement("canvas");
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-          const ctx = canvas.getContext("2d")!;
-          await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+          const { canvas, viewport, missingImage } = await renderPdfPage(pdf, i, 2);
+          if (missingImage) undecodedPages.push(i);
           const { data } = await worker.recognize(canvas, {}, { blocks: true, text: true });
           canvas.width = 0;
           canvas.height = 0;
@@ -130,6 +122,15 @@ export default function SearchablePdfApp() {
               // Word contains characters the standard font cannot encode — skip it.
             }
           }
+        }
+        if (undecodedPages.length > 0) {
+          const message = undecodedImageMessage(undecodedPages);
+          if (recognizedWords === 0) {
+            setError(message);
+            setStatus("error");
+            return;
+          }
+          setNotice((pageLimit) => `${pageLimit} ${message}`.trim());
         }
         const outBytes = await outDoc.save();
         const blob = new Blob([outBytes as BlobPart], { type: "application/pdf" });
@@ -238,7 +239,7 @@ export default function SearchablePdfApp() {
           {notice && <p className="mt-2 text-xs font-medium text-amber-700">{notice}</p>}
           {wordTotal === 0 && (
             <p className="mt-2 text-xs text-slate-600">
-              No text was recognized — the download still works, but nothing will be selectable. Check the language setting and scan quality.
+              No text was recognized — the download still works, but nothing will be selectable. Check the language setting and scan quality. If the text looks clear, the tool may be unable to decode the image it is stored in.
             </p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">

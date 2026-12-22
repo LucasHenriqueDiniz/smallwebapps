@@ -1,4 +1,6 @@
 import { useState, useRef, useCallback } from "react";
+import { openPdf, renderPdfPage } from "@/lib/open-pdf";
+import { undecodedImageMessage } from "@/lib/pdf-error";
 
 const LANGUAGES = [
   { code: "eng", label: "English" },
@@ -51,16 +53,10 @@ export default function PdfOcrApp() {
     setPageProgress(0);
     setStatus("loading");
     try {
-      const [pdfjsLib, { createWorker }] = await Promise.all([
-        import("pdfjs-dist"),
+      const [pdf, { createWorker }] = await Promise.all([
+        file.arrayBuffer().then(openPdf),
         import("tesseract.js"),
       ]);
-      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-        "pdfjs-dist/build/pdf.worker.min.mjs",
-        import.meta.url
-      ).toString();
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       const pageCount = Math.min(pdf.numPages, MAX_PAGES);
       if (pdf.numPages > MAX_PAGES) {
         setNotice(`This PDF has ${pdf.numPages} pages; only the first ${MAX_PAGES} are processed. Split the PDF to handle the rest.`);
@@ -74,22 +70,29 @@ export default function PdfOcrApp() {
       });
       try {
         const parts: string[] = [];
+        const undecodedPages: number[] = [];
+        let foundText = false;
         for (let i = 1; i <= pageCount; i++) {
           setCurrentPage(i);
           setPageProgress(0);
           setStatus("working");
-          const page = await pdf.getPage(i);
-          const viewport = page.getViewport({ scale: 2 });
-          const canvas = document.createElement("canvas");
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-          const ctx = canvas.getContext("2d")!;
-          await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+          const { canvas, missingImage } = await renderPdfPage(pdf, i, 2);
+          if (missingImage) undecodedPages.push(i);
           const { data } = await worker.recognize(canvas);
           const pageText = data.text.trim();
+          foundText ||= pageText !== "";
           parts.push(pageCount > 1 ? `--- Page ${i} ---\n${pageText}` : pageText);
           canvas.width = 0;
           canvas.height = 0;
+        }
+        if (undecodedPages.length > 0) {
+          const message = undecodedImageMessage(undecodedPages);
+          if (!foundText) {
+            setError(message);
+            setStatus("error");
+            return;
+          }
+          setNotice((pageLimit) => `${pageLimit} ${message}`.trim());
         }
         setText(parts.join("\n\n").trim());
         setStatus("done");
@@ -235,7 +238,7 @@ export default function PdfOcrApp() {
             />
           ) : (
             <p className="text-sm text-slate-600">
-              No text was detected in this PDF. If the scan is faint or skewed, try a cleaner scan — and double-check the language setting.
+              No text was detected in this PDF. Double-check the language setting, and try a cleaner scan if this one is faint or skewed. If the text looks clear, the tool may be unable to decode the image it is stored in.
             </p>
           )}
         </section>

@@ -528,6 +528,7 @@ export const apps: AppDefinition[] = [
         "Does not work on scanned or image-only PDFs — there must be an underlying text layer.",
         "Multi-column layouts and tables may extract with text in an unexpected reading order.",
         "Very large PDFs (hundreds of pages) may take longer to process since each page is read individually.",
+        "Some Japanese, Chinese and Korean PDFs need a character map, a small file downloaded from this site when you open one of them.",
       ],
       privacy:
         "Your PDF is read locally using PDF.js running in your browser tab. The file is never uploaded or transmitted to any server — everything happens on your device.",
@@ -598,6 +599,8 @@ export const apps: AppDefinition[] = [
         "Output is PNG only — there is currently no option to export as JPG or WebP.",
         "Very large or high-page-count PDFs may take noticeably longer at higher scale factors due to canvas rendering cost.",
         "Password-protected PDFs cannot be rendered unless the password is removed first.",
+        "An image inside the PDF that cannot be decoded is left out of the PNG.",
+        "CCITT, JBIG2 and JPEG 2000 images need a decoder, and some East Asian PDFs a character map. Both are small files downloaded from this site when a PDF needs them.",
       ],
       privacy:
         "Each page is rendered locally on a canvas element using PDF.js. Your PDF file is never uploaded or sent to a server — the conversion happens entirely on your device.",
@@ -5409,8 +5412,9 @@ export const apps: AppDefinition[] = [
     ],
     faqExpanded: [
       { question: "Is PDF OCR free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
-      { question: "Does this tool upload my PDF?", answer: "No. Each page is rendered to an image and recognized by the Tesseract OCR engine compiled to WebAssembly, all inside your browser tab. Only the engine and language data are downloaded, once, and then cached." },
+      { question: "Does this tool upload my PDF?", answer: "No. Each page is rendered to an image and recognized by the Tesseract OCR engine compiled to WebAssembly, all inside your browser tab. Only program files are downloaded: the engine, its language data and, for a PDF that needs one, an image decoder or a character map. They are cached for later runs." },
       { question: "How is this different from the PDF Text Extractor?", answer: "The PDF Text Extractor reads the text layer embedded in digitally created PDFs — fast and exact. Scanned PDFs have no text layer, only page images, so extraction returns nothing. PDF OCR recognizes the text from those images instead. If you're not sure which you have, try the extractor first; if it comes back empty, your PDF is a scan." },
+      { question: "Which scan formats can it read?", answer: "Page images stored as JPEG, CCITT fax, JBIG2 or JPEG 2000. Office scanners often use CCITT or JBIG2 for black-and-white pages, and digitized books often use JPEG 2000." },
       { question: "How many pages can it handle?", answer: "Up to 50 pages per run, to keep memory use reasonable. For longer documents, split the PDF first (the PDF Split tool on this site works) and run each part." },
       { question: "Why is it slow on my document?", answer: "OCR is computationally heavy: each page is rendered at high resolution and analyzed pixel by pixel on your own device. A few seconds per page is normal; older devices take longer." },
       { question: "Can it handle a password-protected PDF?", answer: "No. Password-protected and encrypted PDFs cannot be opened. Remove the password first with a PDF tool that knows the password." },
@@ -5451,7 +5455,7 @@ export const apps: AppDefinition[] = [
         "The engine and language data (a few megabytes) are downloaded from the jsDelivr CDN on first use, so the first run needs a network connection.",
       ],
       privacy:
-        "The PDF is opened, rendered, and recognized entirely on your device. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, from the jsDelivr CDN, and they are cached for later runs.",
+        "The PDF is opened, rendered, and recognized entirely on your device. It is never uploaded to a server. Only program files are downloaded: the OCR engine and its language data from the jsDelivr CDN and, for a PDF that needs one, an image decoder or a character map from this site. They are cached for later runs.",
     },
     seo: {
       title: "PDF OCR — Scanned PDF to Editable Text, No Upload",
@@ -5523,11 +5527,12 @@ export const apps: AppDefinition[] = [
         "Selection highlights follow OCR bounding boxes and may not align pixel-perfectly with the printed glyphs.",
         "Limited to Latin-alphabet languages; words with characters outside the Latin-1 set are skipped.",
         "Limited to 50 pages per run — split longer PDFs first.",
+        "A page whose image cannot be decoded gets no text layer.",
         "Password-protected, corrupted, or rotated-page PDFs may fail or misalign.",
         "The engine and language data (a few megabytes) are downloaded from the jsDelivr CDN on first use.",
       ],
       privacy:
-        "The PDF is opened, recognized, and rewritten entirely on your device. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, from the jsDelivr CDN, and they are cached for later runs.",
+        "The PDF is opened, recognized, and rewritten entirely on your device. It is never uploaded to a server. Only program files are downloaded: the OCR engine and its language data from the jsDelivr CDN and, for a PDF that needs one, an image decoder or a character map from this site. They are cached for later runs.",
     },
     seo: {
       title: "Searchable PDF — Add an OCR Text Layer to a Scan",

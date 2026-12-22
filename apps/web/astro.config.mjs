@@ -2,6 +2,7 @@ import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwind from "@astrojs/tailwind";
+import { pdfjsAssets } from "./integrations/pdfjs-assets.ts";
 import { isIndexableUrl } from "./src/data/indexing.ts";
 import { guides } from "./src/data/guides.ts";
 
@@ -44,6 +45,7 @@ export default defineConfig({
   server: { port: process.env.PORT ? Number(process.env.PORT) : 4321 },
   integrations: [
     react(),
+    pdfjsAssets(),
     // global.css declares the three @tailwind directives itself, and every page
     // imports it through MainLayout or ToolLayout. Left at its default,
     // applyBaseStyles injected the integration's own copy of the same

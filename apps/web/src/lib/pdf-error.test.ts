@@ -1,7 +1,7 @@
 import { jsPDF } from "jspdf";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { pdfErrorMessage } from "@/lib/pdf-error";
+import { pdfErrorMessage, undecodedImageMessage } from "@/lib/pdf-error";
 
 const load = async (data: ArrayBuffer) => {
   try {
@@ -23,5 +23,12 @@ describe("pdfErrorMessage", () => {
 
   it("says the file could not be read when it is not a PDF", async () => {
     expect(await load(new TextEncoder().encode("not a pdf").buffer)).toContain("could not be read");
+  });
+});
+
+describe("undecodedImageMessage", () => {
+  it("names the pages", () => {
+    expect(undecodedImageMessage([2])).toMatch(/^An image on page 2 could/);
+    expect(undecodedImageMessage([1, 2, 5])).toMatch(/^Images on pages 1, 2, and 5 could/);
   });
 });

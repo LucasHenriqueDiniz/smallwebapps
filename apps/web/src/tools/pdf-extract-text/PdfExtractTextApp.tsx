@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import { Copy, Check, Upload } from "lucide-react";
+import { openPdf } from "@/lib/open-pdf";
 
 export default function PdfExtractTextApp() {
   const [text, setText] = useState("");
@@ -16,13 +17,7 @@ export default function PdfExtractTextApp() {
     setText("");
     setFileName(file.name);
     try {
-      const pdfjsLib = await import("pdfjs-dist");
-      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-        "pdfjs-dist/build/pdf.worker.min.mjs",
-        import.meta.url
-      ).toString();
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const pdf = await openPdf(await file.arrayBuffer());
       setPages(pdf.numPages);
       const parts: string[] = [];
       for (let i = 1; i <= pdf.numPages; i++) {

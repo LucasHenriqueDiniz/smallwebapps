@@ -1,9 +1,17 @@
 import { useState, useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import { Upload, Download } from "lucide-react";
+import { openPdf, renderPdfPage } from "@/lib/open-pdf";
+import { undecodedImageMessage } from "@/lib/pdf-error";
+
+interface PageImage {
+  url: string;
+  page: number;
+  incomplete: boolean;
+}
 
 export default function PdfToImageApp() {
-  const [images, setImages] = useState<{ url: string; page: number }[]>([]);
+  const [images, setImages] = useState<PageImage[]>([]);
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [total, setTotal] = useState(0);
@@ -15,25 +23,13 @@ export default function PdfToImageApp() {
     setError("");
     setImages([]);
     try {
-      const pdfjsLib = await import("pdfjs-dist");
-      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-        "pdfjs-dist/build/pdf.worker.min.mjs",
-        import.meta.url
-      ).toString();
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const pdf = await openPdf(await file.arrayBuffer());
       setTotal(pdf.numPages);
-      const results: { url: string; page: number }[] = [];
+      const results: PageImage[] = [];
       for (let i = 1; i <= pdf.numPages; i++) {
         setProgress(i);
-        const page = await pdf.getPage(i);
-        const viewport = page.getViewport({ scale });
-        const canvas = document.createElement("canvas");
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        const ctx = canvas.getContext("2d")!;
-        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
-        results.push({ url: canvas.toDataURL("image/png"), page: i });
+        const { canvas, missingImage } = await renderPdfPage(pdf, i, scale);
+        results.push({ url: canvas.toDataURL("image/png"), page: i, incomplete: missingImage });
       }
       setImages(results);
     } catch (e) {
@@ -59,6 +55,8 @@ export default function PdfToImageApp() {
   function downloadAll() {
     images.forEach(({ url, page }) => download(url, page));
   }
+
+  const incompletePages = images.filter(({ incomplete }) => incomplete).map(({ page }) => page);
 
   return (
     <>
@@ -115,7 +113,7 @@ export default function PdfToImageApp() {
       {images.length > 0 && (
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-slate-950">{images.length} page{images.length !== 1 ? "s" : ""} converted</h3>
+            <h3 className="text-base font-semibold text-slate-950">{images.length} page{images.length !== 1 ? "s" : ""} converted{incompletePages.length > 0 && `, ${incompletePages.length} incomplete`}</h3>
             {images.length > 1 && (
               <button
                 onClick={downloadAll}
@@ -125,12 +123,17 @@ export default function PdfToImageApp() {
               </button>
             )}
           </div>
+          {incompletePages.length > 0 && (
+            <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              {undecodedImageMessage(incompletePages)}
+            </p>
+          )}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {images.map(({ url, page }) => (
+            {images.map(({ url, page, incomplete }) => (
               <div key={page} className="group relative overflow-hidden rounded-xl border border-slate-200">
                 <img src={url} alt={`Page ${page}`} className="w-full object-contain" />
                 <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/60 to-transparent px-3 py-2 opacity-0 group-hover:opacity-100 transition">
-                  <span className="text-xs font-medium text-white">Page {page}</span>
+                  <span className="text-xs font-medium text-white">Page {page}{incomplete && " (incomplete)"}</span>
                   <button
                     onClick={() => download(url, page)}
                     className="flex items-center gap-1 rounded-md bg-white/20 px-2 py-1 text-xs text-white backdrop-blur hover:bg-white/30"
