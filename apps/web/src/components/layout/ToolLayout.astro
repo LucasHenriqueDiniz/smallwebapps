@@ -456,11 +456,15 @@ body {
 /* `intake` arranges itself exactly like `stack` — a vertical run of sections.
    It keeps its own name because what it declares is what the tool DOES (a file
    goes in), not how wide its columns are, and that is what the intake-specific
-   copy and affordances hang off later. */
+   copy and affordances hang off later.
+
+   The single column is spelled out because an implicit one is `auto`: it grows
+   to the longest line that cannot wrap, and the frame cuts off the rest. */
 .tl-stage[data-layout="stack"],
 .tl-stage[data-layout="intake"],
 .tl-stage[data-layout="intake-split"] {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-content: start;
 }
@@ -468,6 +472,7 @@ body {
 .tl-stage[data-layout="split"],
 .tl-stage[data-layout="split-rail"] {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-content: start;
 }

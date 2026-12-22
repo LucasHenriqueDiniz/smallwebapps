@@ -333,8 +333,8 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
         </div>
       </section>
 
-      <section className="grid gap-4">
-        <div className="grid gap-4 sm:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
             <p className="text-xs font-semibold text-slate-500">Videos</p>
             <p className="mt-2 text-2xl font-extrabold text-slate-950">
@@ -400,7 +400,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
                 First video of {recap.year}: {recap.firstVideo.title} — {recap.firstVideo.channel}
               </p>
 
-              <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div>
                   <p className="text-xs font-semibold text-slate-500">Top channels</p>
                   <ol className="mt-2 space-y-2">
@@ -446,7 +446,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <h3 className="text-base font-semibold text-slate-950">Quick insights</h3>
           {analysis ? (
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="rounded-xl bg-slate-50 p-4">
                 <p className="text-xs font-semibold text-slate-500">Date range</p>
                 <p className="mt-2 text-sm font-semibold text-slate-900">
@@ -514,7 +514,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <h3 className="text-base font-semibold text-slate-950">Days of week</h3>
             <div className="mt-4 space-y-3">
@@ -561,7 +561,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
             <h3 className="text-base font-semibold text-slate-950">Recent entries</h3>
             <div className="mt-4 divide-y divide-slate-100">
               {recentEntries.map((entry, index) => (
-                <div key={`${entry.title}-${entry.time.toISOString()}-${index}`} className="grid gap-1 py-3 first:pt-0 last:pb-0">
+                <div key={`${entry.title}-${entry.time.toISOString()}-${index}`} className="grid grid-cols-1 gap-1 py-3 first:pt-0 last:pb-0">
                   <p className="truncate text-sm font-semibold text-slate-900">{entry.title}</p>
                   <p className="text-xs text-slate-500">
                     {entry.channel} - {formatDate(entry.time)}
