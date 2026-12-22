@@ -5528,7 +5528,8 @@ export const apps: AppDefinition[] = [
         "Limited to Latin-alphabet languages; words with characters outside the Latin-1 set are skipped.",
         "Limited to 50 pages per run — split longer PDFs first.",
         "A page whose image cannot be decoded gets no text layer.",
-        "Password-protected, corrupted, or rotated-page PDFs may fail or misalign.",
+        "Password-protected or corrupted PDFs cannot be processed.",
+        "Pages are read the way they appear on screen. Text that looks sideways or upside down is not recognized reliably, so rotate those pages first.",
         "The engine and language data (a few megabytes) are downloaded from the jsDelivr CDN on first use.",
       ],
       privacy:

@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback } from "react";
 import { openPdf, renderPdfPage } from "@/lib/open-pdf";
 import { undecodedImageMessage } from "@/lib/pdf-error";
+import { placeWord } from "./text-layer";
 
 // Restricted to languages whose alphabets fit the WinAnsi encoding of the
 // standard PDF fonts — the invisible text layer cannot encode other scripts.
@@ -61,7 +62,7 @@ export default function SearchablePdfApp() {
     setStatus("loading");
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const [pdf, { createWorker }, { PDFDocument, StandardFonts, rgb }] = await Promise.all([
+      const [pdf, { createWorker }, { PDFDocument, StandardFonts, degrees, rgb }] = await Promise.all([
         openPdf(bytes.slice()),
         import("tesseract.js"),
         import("pdf-lib"),
@@ -99,20 +100,16 @@ export default function SearchablePdfApp() {
                 for (const w of line.words) words.push({ text: w.text, bbox: w.bbox });
 
           const outPage = outDoc.getPage(i - 1);
-          // Map canvas pixels back to PDF points. Uses the output page's own
-          // size so the overlay stays aligned even if pdf-lib and pdfjs
-          // disagree slightly about the page box.
-          const sx = outPage.getWidth() / viewport.width;
-          const sy = outPage.getHeight() / viewport.height;
           for (const w of words) {
             const text = w.text.trim();
-            const h = (w.bbox.y1 - w.bbox.y0) * sy;
-            if (!text || h <= 0) continue;
+            const { x, y, size, rotation } = placeWord(w.bbox, viewport);
+            if (!text || size === 0) continue;
             try {
               outPage.drawText(text, {
-                x: w.bbox.x0 * sx,
-                y: outPage.getHeight() - w.bbox.y1 * sy,
-                size: h,
+                x,
+                y,
+                size,
+                rotate: degrees(rotation),
                 font,
                 color: rgb(0, 0, 0),
                 opacity: 0,
