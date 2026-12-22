@@ -132,7 +132,7 @@ export default function PdfToImageApp() {
             {images.map(({ url, page, incomplete }) => (
               <div key={page} className="group relative overflow-hidden rounded-xl border border-slate-200">
                 <img src={url} alt={`Page ${page}`} className="w-full object-contain" />
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/60 to-transparent px-3 py-2 opacity-0 group-hover:opacity-100 transition">
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/70 px-3 py-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition">
                   <span className="text-xs font-medium text-white">Page {page}{incomplete && " (incomplete)"}</span>
                   <button
                     onClick={() => download(url, page)}
