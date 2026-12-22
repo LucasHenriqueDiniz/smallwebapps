@@ -528,6 +528,7 @@ export const apps: AppDefinition[] = [
         "Does not work on scanned or image-only PDFs — there must be an underlying text layer.",
         "Multi-column layouts and tables may extract with text in an unexpected reading order.",
         "Very large PDFs (hundreds of pages) may take longer to process since each page is read individually.",
+        "Some Japanese, Chinese and Korean PDFs need a character map, a small file downloaded from this site when you open one of them.",
       ],
       privacy:
         "Your PDF is read locally using PDF.js running in your browser tab. The file is never uploaded or transmitted to any server — everything happens on your device.",
@@ -598,6 +599,8 @@ export const apps: AppDefinition[] = [
         "Output is PNG only — there is currently no option to export as JPG or WebP.",
         "Very large or high-page-count PDFs may take noticeably longer at higher scale factors due to canvas rendering cost.",
         "Password-protected PDFs cannot be rendered unless the password is removed first.",
+        "An image inside the PDF that cannot be decoded is left out of the PNG.",
+        "CCITT, JBIG2 and JPEG 2000 images need a decoder, and some East Asian PDFs a character map. Both are small files downloaded from this site when a PDF needs them.",
       ],
       privacy:
         "Each page is rendered locally on a canvas element using PDF.js. Your PDF file is never uploaded or sent to a server — the conversion happens entirely on your device.",
@@ -3509,7 +3512,7 @@ export const apps: AppDefinition[] = [
     faqExpanded: [
       { question: "Does it stack with existing page rotation?", answer: "Yes. The tool adds the specified rotation on top of any existing page rotation already stored in the PDF, rather than resetting it to zero first." },
       { question: "Can I rotate different pages by different amounts?", answer: "In the current version, all selected pages receive the same rotation amount in one pass. Run the tool again on the output file with a different page range to apply a different rotation to other pages." },
-      { question: "What page range syntax is supported?", answer: "You can specify individual pages and ranges separated by commas, e.g. 1-3, 5, 7-9, using 1-based page numbers." },
+      { question: "What page range syntax is supported?", answer: "You can specify individual pages and ranges separated by commas, e.g. 1-3, 5, 7-9, using 1-based page numbers. Page numbers beyond the end of the PDF are ignored, and if none of them match a page, the tool says how many pages the PDF has instead of downloading a copy." },
       { question: "Does rotating change the page content or just its orientation?", answer: "Only the page's orientation (rotation metadata) changes — the underlying content, text, and images are not redrawn or re-rendered." },
       { question: "Why would I need to rotate PDF pages?", answer: "Common reasons include fixing pages scanned sideways or upside down, or correcting the orientation of pages that were inserted from a different source document." },
       { question: "Will rotation affect text searchability?", answer: "No. Text remains fully searchable and selectable after rotation, since only the display orientation changes." },
@@ -3564,7 +3567,7 @@ export const apps: AppDefinition[] = [
     layoutRail: 280,
     layoutRailFirst: true,
     implemented: true,
-    shortDescription: "Add a text watermark to every page of a PDF with custom font, opacity, and rotation.",
+    shortDescription: "Add a text watermark to every page of a PDF with your own text size, opacity, and rotation.",
     longDescription: "PDF Watermark uses pdf-lib to draw a text overlay on every page of a PDF. Configure the watermark text, font size (12–72pt), opacity (10–100%), rotation angle, and color. A live preview shows how the watermark will look before you apply it and download the result.",
     appUrl: "/apps/pdf-watermark/",
     landingUrl: "/apps/pdf-watermark/",
@@ -3615,6 +3618,7 @@ export const apps: AppDefinition[] = [
       ],
       limitations: [
         "Text watermarks only — no image or logo watermarks.",
+        "The text is drawn in one standard PDF font that covers Western European letters. Cyrillic, Greek, Arabic, Chinese, Japanese and Korean text and emoji cannot be drawn.",
         "The same watermark is applied to every page; no per-page customization.",
         "Encrypted or password-protected PDFs must be unlocked before adding a watermark.",
       ],
@@ -5409,8 +5413,9 @@ export const apps: AppDefinition[] = [
     ],
     faqExpanded: [
       { question: "Is PDF OCR free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
-      { question: "Does this tool upload my PDF?", answer: "No. Each page is rendered to an image and recognized by the Tesseract OCR engine compiled to WebAssembly, all inside your browser tab. Only the engine and language data are downloaded, once, and then cached." },
+      { question: "Does this tool upload my PDF?", answer: "No. Each page is rendered to an image and recognized by the Tesseract OCR engine compiled to WebAssembly, all inside your browser tab. Only program files are downloaded: the engine, its language data and, for a PDF that needs one, an image decoder or a character map. They are cached for later runs." },
       { question: "How is this different from the PDF Text Extractor?", answer: "The PDF Text Extractor reads the text layer embedded in digitally created PDFs — fast and exact. Scanned PDFs have no text layer, only page images, so extraction returns nothing. PDF OCR recognizes the text from those images instead. If you're not sure which you have, try the extractor first; if it comes back empty, your PDF is a scan." },
+      { question: "Which scan formats can it read?", answer: "Page images stored as JPEG, CCITT fax, JBIG2 or JPEG 2000. Office scanners often use CCITT or JBIG2 for black-and-white pages, and digitized books often use JPEG 2000." },
       { question: "How many pages can it handle?", answer: "Up to 50 pages per run, to keep memory use reasonable. For longer documents, split the PDF first (the PDF Split tool on this site works) and run each part." },
       { question: "Why is it slow on my document?", answer: "OCR is computationally heavy: each page is rendered at high resolution and analyzed pixel by pixel on your own device. A few seconds per page is normal; older devices take longer." },
       { question: "Can it handle a password-protected PDF?", answer: "No. Password-protected and encrypted PDFs cannot be opened. Remove the password first with a PDF tool that knows the password." },
@@ -5451,7 +5456,7 @@ export const apps: AppDefinition[] = [
         "The engine and language data (a few megabytes) are downloaded from the jsDelivr CDN on first use, so the first run needs a network connection.",
       ],
       privacy:
-        "The PDF is opened, rendered, and recognized entirely on your device. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, from the jsDelivr CDN, and they are cached for later runs.",
+        "The PDF is opened, rendered, and recognized entirely on your device. It is never uploaded to a server. Only program files are downloaded: the OCR engine and its language data from the jsDelivr CDN and, for a PDF that needs one, an image decoder or a character map from this site. They are cached for later runs.",
     },
     seo: {
       title: "PDF OCR — Scanned PDF to Editable Text, No Upload",
@@ -5523,11 +5528,13 @@ export const apps: AppDefinition[] = [
         "Selection highlights follow OCR bounding boxes and may not align pixel-perfectly with the printed glyphs.",
         "Limited to Latin-alphabet languages; words with characters outside the Latin-1 set are skipped.",
         "Limited to 50 pages per run — split longer PDFs first.",
-        "Password-protected, corrupted, or rotated-page PDFs may fail or misalign.",
+        "A page whose image cannot be decoded gets no text layer.",
+        "Password-protected or corrupted PDFs cannot be processed.",
+        "Pages are read the way they appear on screen. Text that looks sideways or upside down is not recognized reliably, so rotate those pages first.",
         "The engine and language data (a few megabytes) are downloaded from the jsDelivr CDN on first use.",
       ],
       privacy:
-        "The PDF is opened, recognized, and rewritten entirely on your device. It is never uploaded to a server. Only the OCR engine and language data files are downloaded, from the jsDelivr CDN, and they are cached for later runs.",
+        "The PDF is opened, recognized, and rewritten entirely on your device. It is never uploaded to a server. Only program files are downloaded: the OCR engine and its language data from the jsDelivr CDN and, for a PDF that needs one, an image decoder or a character map from this site. They are cached for later runs.",
     },
     seo: {
       title: "Searchable PDF — Add an OCR Text Layer to a Scan",

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { openPdf } from "@/lib/open-pdf";
 
 interface MetaRow {
   label: string;
@@ -25,16 +26,7 @@ export default function PdfMetadataApp() {
     setFileName(file.name);
     setLoading(true);
     try {
-      // Dynamic import to avoid SSR issues with pdfjs-dist
-      const pdfjsLib = await import("pdfjs-dist");
-      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-        "pdfjs-dist/build/pdf.worker.min.mjs",
-        import.meta.url
-      ).toString();
-
-      const buf = await file.arrayBuffer();
-      const loadingTask = pdfjsLib.getDocument({ data: buf });
-      const doc = await loadingTask.promise;
+      const doc = await openPdf(await file.arrayBuffer());
       const meta = await doc.getMetadata();
       const info = (meta.info ?? {}) as Record<string, unknown>;
       const pageCount = doc.numPages;

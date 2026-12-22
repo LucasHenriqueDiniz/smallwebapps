@@ -9,6 +9,8 @@ yarn.lock
 .env.*
 .logs/
 .audit-tmp/
+# Copied from the installed pdfjs-dist by apps/web/integrations/pdfjs-assets.ts.
+apps/web/public/pdfjs/
 smallwebapps.com-audit/
 
 # Claude Code's local permission file. Never commit it: allow-rules accumulate by

@@ -38,14 +38,16 @@ export default function PdfWatermarkApp() {
       const doc = await PDFDocument.load(pdfData);
       const pages = doc.getPages();
       const colorVal = hexToRgbLib(color);
+      // Text copied from a Mac file name writes "ã" as "a" plus a loose tilde, which the font lacks.
+      const text = watermarkText.normalize("NFC");
 
       for (const page of pages) {
         const { width, height } = page.getSize();
         const x = position === "center" ? width / 2 : width / 2;
         const y = position === "center" ? height / 2 : height / 2;
 
-        page.drawText(watermarkText, {
-          x: x - (watermarkText.length * fontSize * 0.3),
+        page.drawText(text, {
+          x: x - (text.length * fontSize * 0.3),
           y,
           size: fontSize,
           opacity: opacity / 100,
@@ -76,7 +78,6 @@ export default function PdfWatermarkApp() {
           <button onClick={() => fileRef.current?.click()} className="w-full rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-500 hover:bg-slate-100 transition">
             {pdfData ? fileName : "Click to upload a PDF"}
           </button>
-          {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -144,6 +145,7 @@ export default function PdfWatermarkApp() {
         >
           {processing ? "Applying…" : "Apply & Download"}
         </button>
+        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
       </section>
     </>
   );
