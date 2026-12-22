@@ -304,7 +304,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
           onDragOver={(event) => event.preventDefault()}
           onDragLeave={() => setDragActive(false)}
           onDrop={handleDrop}
-          className={`flex min-h-52 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 py-8 text-center transition ${
+          className={`flex min-h-52 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 py-8 text-center transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 ${
             dragActive
               ? "border-red-400 bg-red-50"
               : "border-slate-300 bg-slate-50 hover:border-red-300 hover:bg-red-50/40"
