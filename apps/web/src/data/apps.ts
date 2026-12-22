@@ -3567,7 +3567,7 @@ export const apps: AppDefinition[] = [
     layoutRail: 280,
     layoutRailFirst: true,
     implemented: true,
-    shortDescription: "Add a text watermark to every page of a PDF with custom font, opacity, and rotation.",
+    shortDescription: "Add a text watermark to every page of a PDF with your own text size, opacity, and rotation.",
     longDescription: "PDF Watermark uses pdf-lib to draw a text overlay on every page of a PDF. Configure the watermark text, font size (12–72pt), opacity (10–100%), rotation angle, and color. A live preview shows how the watermark will look before you apply it and download the result.",
     appUrl: "/apps/pdf-watermark/",
     landingUrl: "/apps/pdf-watermark/",
@@ -3618,6 +3618,7 @@ export const apps: AppDefinition[] = [
       ],
       limitations: [
         "Text watermarks only — no image or logo watermarks.",
+        "The text is drawn in one standard PDF font that covers Western European letters. Cyrillic, Greek, Arabic, Chinese, Japanese and Korean text and emoji cannot be drawn.",
         "The same watermark is applied to every page; no per-page customization.",
         "Encrypted or password-protected PDFs must be unlocked before adding a watermark.",
       ],

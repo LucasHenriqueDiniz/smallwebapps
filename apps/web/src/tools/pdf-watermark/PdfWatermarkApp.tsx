@@ -76,7 +76,6 @@ export default function PdfWatermarkApp() {
           <button onClick={() => fileRef.current?.click()} className="w-full rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-500 hover:bg-slate-100 transition">
             {pdfData ? fileName : "Click to upload a PDF"}
           </button>
-          {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -144,6 +143,7 @@ export default function PdfWatermarkApp() {
         >
           {processing ? "Applying…" : "Apply & Download"}
         </button>
+        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
       </section>
     </>
   );

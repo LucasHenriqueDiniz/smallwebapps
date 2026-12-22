@@ -6,9 +6,16 @@
  * pages or saves as a file that asks for a password nobody has.
  */
 export function pdfErrorMessage(error: unknown): string {
-  return error instanceof Error && /is encrypted/.test(error.message)
-    ? "This PDF is encrypted or restricts editing. Remove the protection first, then try again."
-    : "This PDF could not be read. The file may be damaged.";
+  const reason = error instanceof Error ? error.message : "";
+  if (reason.includes("is encrypted")) {
+    return "This PDF is encrypted or restricts editing. Remove the protection first, then try again.";
+  }
+  // The code point, not the character next to it, which pdf-lib garbles for emoji.
+  const missingLetter = reason.match(/cannot encode .* \((0x[0-9a-f]+)\)/is)?.[1];
+  if (missingLetter) {
+    return `The PDF is fine, but the font this tool writes with has no "${String.fromCodePoint(Number(missingLetter))}". It covers Western European letters, numbers and common punctuation. Change the text and try again.`;
+  }
+  return "This PDF could not be read. The file may be damaged.";
 }
 
 /**
