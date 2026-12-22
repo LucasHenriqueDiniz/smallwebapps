@@ -53,8 +53,8 @@ export default function SlugGeneratorApp() {
       <h3 className="mb-4 text-base font-semibold text-slate-950">Converted variants</h3>
       <div className="space-y-3">
         {variants.map(({ label, value }) => (
-          <div key={label} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
-            <span className="w-44 shrink-0 text-xs font-semibold text-slate-500">{label}</span>
+          <div key={label} className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 sm:flex-nowrap">
+            <span className="w-full shrink-0 text-xs font-semibold text-slate-500 sm:w-44">{label}</span>
             <span className="flex-1 break-all font-mono text-sm text-slate-800">{value || <span className="text-slate-400">—</span>}</span>
             <button
               onClick={() => handleCopy(label, value)}
