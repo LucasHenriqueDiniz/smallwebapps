@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { gunzipSync, unzipSync } from "fflate";
 import { pickHistoryFile, type ArchiveFile } from "./archive";
-import { AD_MARKER, UNKNOWN_CHANNEL, countsAsView, parseJsonHistory, type WatchEntry } from "./history";
+import { parseHtmlDate } from "./dates";
+import { AD_MARKER, UNKNOWN_CHANNEL, countsAsView, parseJsonHistory, type ParsedHistory, type WatchEntry } from "./history";
 import { recapForYear, stampEntries, yearsIn } from "./recap";
 
 type Analysis = {
@@ -13,32 +14,14 @@ type Analysis = {
   firstDate: Date;
   lastDate: Date;
   uniqueChannels: number;
+  undatedNote: string | null;
 };
 
 const MAX_ARCHIVE_BYTES = 300 * 1024 * 1024;
 const textDecoder = new TextDecoder("utf-8");
 const dayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const monthMap: Record<string, number> = {
-  jan: 0,
-  fev: 1,
-  feb: 1,
-  mar: 2,
-  abr: 3,
-  apr: 3,
-  mai: 4,
-  may: 4,
-  jun: 5,
-  jul: 6,
-  ago: 7,
-  aug: 7,
-  set: 8,
-  sep: 8,
-  out: 9,
-  oct: 9,
-  nov: 10,
-  dez: 11,
-  dec: 11,
-};
+const HTML_DATE_HELP =
+  "HTML dates are read when they name the month in English or Portuguese. For any other date, export again with history set to JSON.";
 
 function formatNumber(value: number) {
   return value.toLocaleString("en-US");
@@ -123,24 +106,10 @@ async function resolveHistoryFile(file: File) {
   throw new Error("Use a Google Takeout .zip, .tgz, watch-history.json, or watch-history.html file.");
 }
 
-function parseDateText(value: string) {
-  const trimmed = value.replace(/\s+/g, " ").replace(/\b(BRT|BRST|UTC)\b/g, "").trim();
-  const direct = new Date(trimmed);
-  if (!Number.isNaN(direct.getTime())) return direct;
-
-  const match = trimmed.match(/(\d{1,2})\s+de\s+([a-zA-Z.]+)\s+de\s+(\d{4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/i);
-  if (match) {
-    const [, day, monthText, year, hour, minute, second = "0"] = match;
-    const month = monthMap[monthText.toLowerCase().replace(".", "").slice(0, 3)] ?? 0;
-    return new Date(Number(year), month, Number(day), Number(hour), Number(minute), Number(second));
-  }
-
-  return null;
-}
-
-function parseHtmlHistory(text: string) {
+function parseHtmlHistory(text: string): ParsedHistory {
   const doc = new DOMParser().parseFromString(text, "text/html");
   const entries: WatchEntry[] = [];
+  let undated = 0;
 
   doc.querySelectorAll(".content-cell").forEach((cell) => {
     const cellText = cell.textContent?.trim() || "";
@@ -161,8 +130,11 @@ function parseHtmlHistory(text: string) {
       if (node.nodeType === Node.TEXT_NODE && /\d{4}/.test(value)) dateText = value;
     });
 
-    const time = parseDateText(dateText);
-    if (!time) return;
+    const time = parseHtmlDate(dateText);
+    if (!time) {
+      undated += 1;
+      return;
+    }
 
     entries.push({
       title: videoLink?.textContent?.trim() || cellText.replace(/^Watched\s+/, "").trim() || "Unknown video",
@@ -172,10 +144,22 @@ function parseHtmlHistory(text: string) {
     });
   });
 
-  return entries;
+  return { entries, undated };
 }
 
-function analyze(entries: WatchEntry[]): Analysis {
+function noneDatedMessage(undated: number) {
+  return undated === 1
+    ? "This file holds 1 watch entry, but its date could not be read."
+    : `This file holds ${formatNumber(undated)} watch entries, but none of their dates could be read.`;
+}
+
+function undatedMessage(undated: number) {
+  return undated === 1
+    ? "1 entry was skipped because its date could not be read, so no count here includes it."
+    : `${formatNumber(undated)} entries were skipped because their dates could not be read, so no count here includes them.`;
+}
+
+function analyze(entries: WatchEntry[]): Omit<Analysis, "undatedNote"> {
   const sorted = [...entries].sort((a, b) => a.time.getTime() - b.time.getTime());
   const channelCounts = new Map<string, number>();
   const monthCounts = new Map<string, number>();
@@ -205,17 +189,21 @@ function analyze(entries: WatchEntry[]): Analysis {
   };
 }
 
-async function parseFile(file: File) {
+async function parseFile(file: File): Promise<Analysis> {
   const historyFile = await resolveHistoryFile(file);
-  const entries = historyFile.name.toLowerCase().endsWith(".json")
-    ? parseJsonHistory(historyFile.text)
-    : parseHtmlHistory(historyFile.text);
+  const isJson = historyFile.name.toLowerCase().endsWith(".json");
+  const { entries, undated } = isJson ? parseJsonHistory(historyFile.text) : parseHtmlHistory(historyFile.text);
+  const withHelp = (message: string) => (isJson ? message : `${message} ${HTML_DATE_HELP}`);
 
   if (entries.length === 0) {
-    throw new Error("No watch entries were found. Make sure the file contains YouTube watch history.");
+    throw new Error(
+      undated > 0
+        ? withHelp(noneDatedMessage(undated))
+        : "No watch entries were found. Make sure the file contains YouTube watch history.",
+    );
   }
 
-  return analyze(entries);
+  return { ...analyze(entries), undatedNote: undated > 0 ? withHelp(undatedMessage(undated)) : null };
 }
 
 export default function YouTubeWatchHistoryAnalyzerApp() {
@@ -330,6 +318,12 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
         {error && (
           <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700">
             {error}
+          </div>
+        )}
+
+        {analysis?.undatedNote && (
+          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-800">
+            {analysis.undatedNote}
           </div>
         )}
 

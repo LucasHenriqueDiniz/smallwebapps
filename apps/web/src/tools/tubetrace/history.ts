@@ -15,6 +15,9 @@ export type WatchEntry = {
   time: Date;
 };
 
+/** `undated` counts the views left out because their date could not be read. */
+export type ParsedHistory = { entries: WatchEntry[]; undated: number };
+
 export const UNKNOWN_CHANNEL = "Unknown channel";
 
 /** The `details` name Takeout writes on an ad that played as a video. */
@@ -66,15 +69,19 @@ function timeOf(item: TakeoutItem): Date | null {
   return date && !Number.isNaN(date.getTime()) ? date : null;
 }
 
-export function parseJsonHistory(text: string): WatchEntry[] {
+export function parseJsonHistory(text: string): ParsedHistory {
   const data = JSON.parse(text);
   const items: TakeoutItem[] = Array.isArray(data) ? data : data?.BrowserHistory || [];
   const entries: WatchEntry[] = [];
+  let undated = 0;
 
   for (const item of items) {
     if (!item || !isWatchEvent(item) || isAd(item)) continue;
     const time = timeOf(item);
-    if (!time) continue;
+    if (!time) {
+      undated += 1;
+      continue;
+    }
     const name = item.subtitles?.[0]?.name;
     entries.push({
       title: String(item.title || "Unknown video").replace(/^Watched\s+/, ""),
@@ -84,5 +91,5 @@ export function parseJsonHistory(text: string): WatchEntry[] {
     });
   }
 
-  return entries;
+  return { entries, undated };
 }

@@ -12,7 +12,8 @@ const watch = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const parse = (items: unknown[]) => parseJsonHistory(JSON.stringify(items));
+const read = (items: unknown[]) => parseJsonHistory(JSON.stringify(items));
+const parse = (items: unknown[]) => read(items).entries;
 
 describe("parseJsonHistory", () => {
   it("reads a watch event into title, channel, link and time", () => {
@@ -67,5 +68,14 @@ describe("parseJsonHistory", () => {
   it("reads the no-break space the export can put after 'Watched'", () => {
     const removed = { title: "Watched\u00a0a video that has been removed", time: "2025-06-01T12:00:00Z" };
     expect(parse([removed]).map((entry) => entry.title)).toEqual(["a video that has been removed"]);
+  });
+
+  it("counts the views whose date cannot be read, and not the ads or searches it leaves out anyway", () => {
+    const undated = { time: "not a date" };
+    const ad = watch({ ...undated, details: [{ name: AD_MARKER }] });
+    const search = { title: "Searched for lofi", ...undated };
+    const { entries, undated: count } = read([watch(), watch(undated), watch({ time: undefined }), ad, search]);
+    expect(entries).toHaveLength(1);
+    expect(count).toBe(2);
   });
 });

@@ -68,7 +68,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Why does Takeout offer both JSON and HTML formats?",
         answer:
-          "HTML is a page meant to be read in a browser, and it is what Takeout sends unless you change it. JSON is structured data. This analyzer reads either, and the .zip as Takeout sends it. We checked it in November 2026 on a real HTML export from an account set to Portuguese: 22,812 entries, and its yearly counts matched an independent count. The difference is the date: HTML writes it in your account's language, and dates in languages other than English and Portuguese may not be read, while JSON timestamps carry their own time zone.",
+          "HTML is a page meant to be read in a browser, and it is what Takeout sends unless you change it. JSON is structured data. This analyzer reads either, and the .zip as Takeout sends it. We checked it in November 2026 on a real HTML export from an account set to Portuguese: 22,812 entries, and its yearly counts matched an independent count. The difference is the date: HTML writes it in your account's language, and this analyzer reads it when it names the month in English or Portuguese. Entries with a date it cannot read are skipped, and it says how many. JSON timestamps are the same in every language and carry their own time zone.",
       },
       {
         question: "Can I analyze search history or only watch history?",
@@ -117,7 +117,7 @@ export const apps: AppDefinition[] = [
           body: [
             "Takeout sends watch history as HTML unless you switch it to JSON. This analyzer reads either, plus the .zip or .tgz archive straight from Takeout without you having to unpack it first; the archive is opened in the browser alongside everything else.",
             "You do not need to switch. We checked it in November 2026 against a real HTML export from an account set to Portuguese, 22,812 entries: the analyzer found the file inside the .zip under its Portuguese name, and its yearly counts matched an independent count. In HTML each entry is a .content-cell block: the verb and the first link are the video, the second link is the channel, and the date is the last line.",
-            "The one real difference is the date. HTML writes it in your account's language with a time-zone abbreviation, and this analyzer reads it as your browser's local time. English and Portuguese dates are read; dates in another language may be misread or skipped, and a skipped date leaves that entry out. JSON timestamps carry their own time zone, so if your totals look short or your charts look shifted, export again with history set to JSON.",
+            "The one real difference is the date. HTML writes it in your account's language with a time-zone abbreviation, and this analyzer reads it as your browser's local time, whichever abbreviation or offset it ends with. English and Portuguese dates that name the month are read; a date in another language, or written only in numbers, may not be, and its entry is skipped. The analyzer says how many it skipped. JSON timestamps carry their own time zone, so if entries were skipped or your charts look shifted, export again with history set to JSON.",
           ],
         },
       ],
