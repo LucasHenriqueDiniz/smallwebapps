@@ -4527,7 +4527,7 @@ export const apps: AppDefinition[] = [
       { question: "What metadata can I see?", answer: "Common EXIF fields include camera make and model, capture date/time, exposure settings (aperture, shutter speed, ISO), image dimensions, orientation, and GPS coordinates if present." },
       { question: "Why does my image show no EXIF data?", answer: "Many platforms (social media, messaging apps, screenshots) strip EXIF metadata when saving or sharing images. Images straight from a camera or phone typically retain full metadata. The file details (size, type, dimensions, aspect ratio, megapixels) are shown either way." },
       { question: "Does this tool show GPS location data?", answer: "If the image contains embedded GPS coordinates, they are displayed. Be aware that sharing photos with GPS data can reveal where they were taken." },
-      { question: "What image formats support EXIF?", answer: "EXIF metadata is most common in JPEG and TIFF files from cameras and phones. PNG and WebP files typically don't contain standard EXIF data." },
+      { question: "What image formats support EXIF?", answer: "EXIF metadata is most common in JPEG and TIFF files from cameras and phones. HEIC, PNG and WebP files can carry it too, and the tool reads it from those as well. A PNG or WebP often has none, because it was a screenshot or the app that made it dropped the data." },
       { question: "Can I remove EXIF data with this tool?", answer: "This tool is for viewing metadata only. To strip EXIF data before sharing, use an image tool that re-saves or re-encodes the file without metadata." },
     ],
     content: {
@@ -4564,7 +4564,7 @@ export const apps: AppDefinition[] = [
       ],
       limitations: [
         "Many web-shared and social media images have EXIF data already stripped.",
-        "PNG and WebP files typically don't contain standard EXIF metadata.",
+        "PNG and WebP files often carry no EXIF, so an empty result is common for them. If the file does carry it, location included, it is shown.",
         "View-only — does not edit or remove metadata from the file.",
       ],
       privacy:
