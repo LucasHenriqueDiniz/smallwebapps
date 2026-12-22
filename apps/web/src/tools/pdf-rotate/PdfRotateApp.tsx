@@ -11,6 +11,7 @@ export default function PdfRotateApp() {
   const [pageRange, setPageRange] = useState("");
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
+  const [rangeError, setRangeError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -19,6 +20,7 @@ export default function PdfRotateApp() {
     setFileName(file.name);
     setPdfData(null);
     setError("");
+    setRangeError("");
     try {
       const data = await file.arrayBuffer();
       const doc = await PDFDocument.load(data);
@@ -48,10 +50,15 @@ export default function PdfRotateApp() {
     if (!pdfData) return;
     setProcessing(true);
     setError("");
+    setRangeError("");
     try {
       const doc = await PDFDocument.load(pdfData);
       const total = doc.getPageCount();
       const indices = mode === "all" ? Array.from({ length: total }, (_, i) => i) : parseRange(pageRange, total);
+      if (indices.length === 0) {
+        setRangeError(`No page was rotated: the range is empty or outside this PDF, which has ${total} page${total !== 1 ? "s" : ""}.`);
+        return;
+      }
 
       for (const i of indices) {
         const page = doc.getPage(i);
@@ -110,6 +117,7 @@ export default function PdfRotateApp() {
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none ring-2 ring-transparent focus:ring-blue-200"
                 placeholder="1, 3-5, 7"
               />
+              {rangeError && <p className="mt-2 text-sm text-red-600">{rangeError}</p>}
             </div>
           )}
 

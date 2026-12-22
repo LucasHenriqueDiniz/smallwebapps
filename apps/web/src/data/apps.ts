@@ -3512,7 +3512,7 @@ export const apps: AppDefinition[] = [
     faqExpanded: [
       { question: "Does it stack with existing page rotation?", answer: "Yes. The tool adds the specified rotation on top of any existing page rotation already stored in the PDF, rather than resetting it to zero first." },
       { question: "Can I rotate different pages by different amounts?", answer: "In the current version, all selected pages receive the same rotation amount in one pass. Run the tool again on the output file with a different page range to apply a different rotation to other pages." },
-      { question: "What page range syntax is supported?", answer: "You can specify individual pages and ranges separated by commas, e.g. 1-3, 5, 7-9, using 1-based page numbers." },
+      { question: "What page range syntax is supported?", answer: "You can specify individual pages and ranges separated by commas, e.g. 1-3, 5, 7-9, using 1-based page numbers. Page numbers beyond the end of the PDF are ignored, and if none of them match a page, the tool says how many pages the PDF has instead of downloading a copy." },
       { question: "Does rotating change the page content or just its orientation?", answer: "Only the page's orientation (rotation metadata) changes — the underlying content, text, and images are not redrawn or re-rendered." },
       { question: "Why would I need to rotate PDF pages?", answer: "Common reasons include fixing pages scanned sideways or upside down, or correcting the orientation of pages that were inserted from a different source document." },
       { question: "Will rotation affect text searchability?", answer: "No. Text remains fully searchable and selectable after rotation, since only the display orientation changes." },
