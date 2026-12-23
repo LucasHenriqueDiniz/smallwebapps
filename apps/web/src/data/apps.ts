@@ -4754,7 +4754,7 @@ export const apps: AppDefinition[] = [
         "Does not make live requests or inspect your actual network traffic — it's a static reference only.",
       ],
       privacy:
-        "The full reference list is bundled with the page and searched locally in your browser — no network requests are made.",
+        "The full reference list is bundled with the page and searched locally in your browser — what you search for is never sent.",
     },
     seo: {
       title: "HTTP Status Codes - Free Browser Tool",
