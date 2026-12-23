@@ -69,6 +69,15 @@ function timeOf(item: TakeoutItem): Date | null {
   return date && !Number.isNaN(date.getTime()) ? date : null;
 }
 
+/**
+ * The title of an HTML entry whose video has no link, such as a removed one. The
+ * cell's text is all there is to read, and it ends in the entry's date.
+ */
+export function titleWithoutLink(cellText: string, dateText: string): string {
+  const text = dateText && cellText.endsWith(dateText) ? cellText.slice(0, -dateText.length) : cellText;
+  return text.replace(/^Watched\s+/, "").trim();
+}
+
 export function parseJsonHistory(text: string): ParsedHistory {
   const data = JSON.parse(text);
   const items: TakeoutItem[] = Array.isArray(data) ? data : data?.BrowserHistory || [];

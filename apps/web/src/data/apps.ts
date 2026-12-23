@@ -175,7 +175,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Is it safe to paste sensitive JSON here?",
         answer:
-          "Yes — all processing happens locally in your browser. Nothing is sent to any server. You can verify this by inspecting network requests.",
+          "Yes — all processing happens locally in your browser, and your JSON is never sent to a server. You can verify this in the browser's Network tab: no request carries it.",
       },
       {
         question: "Does it handle large JSON files?",
@@ -192,7 +192,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Is it safe to paste sensitive JSON here?",
         answer:
-          "Yes — all processing happens locally in your browser. Nothing is sent to any server. You can verify this by inspecting network requests.",
+          "Yes — all processing happens locally in your browser, and your JSON is never sent to a server. You can verify this in the browser's Network tab: no request carries it.",
       },
       {
         question: "Does it handle large JSON files?",
@@ -4754,7 +4754,7 @@ export const apps: AppDefinition[] = [
         "Does not make live requests or inspect your actual network traffic — it's a static reference only.",
       ],
       privacy:
-        "The full reference list is bundled with the page and searched locally in your browser — no network requests are made.",
+        "The full reference list is bundled with the page and searched locally in your browser — what you search for is never sent.",
     },
     seo: {
       title: "HTTP Status Codes - Free Browser Tool",

@@ -99,7 +99,7 @@ export default function UnitConverterApp() {
       </div>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-slate-500">From</label>
             <div className="flex gap-2">
@@ -107,7 +107,7 @@ export default function UnitConverterApp() {
                 type="number"
                 value={inputVal}
                 onChange={(e) => setInputVal(e.target.value)}
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200"
+                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200"
               />
               <select
                 value={fromIdx}
@@ -132,7 +132,7 @@ export default function UnitConverterApp() {
           <div>
             <label className="mb-1.5 block text-xs font-medium text-slate-500">To</label>
             <div className="flex gap-2">
-              <div className="flex-1 rounded-xl border border-slate-200 bg-blue-50 px-3 py-2.5 text-sm font-bold text-blue-700 outline-none">
+              <div className="min-w-0 flex-1 break-all rounded-xl border border-slate-200 bg-blue-50 px-3 py-2.5 text-sm font-bold text-blue-700 outline-none">
                 {result || "—"}
               </div>
               <select

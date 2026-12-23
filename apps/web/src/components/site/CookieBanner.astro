@@ -28,10 +28,11 @@
    * visitor change it or close without changing anything.
    *
    * Deliberately still one choice rather than per-purpose toggles. There is
-   * exactly one processing purpose on this site today — advertising — and no
-   * analytics product runs at all, so an "analytics" switch would be a control
-   * that does nothing. Splitting it is a change to make alongside a real
-   * consent-management platform, not before one.
+   * exactly one purpose that needs consent on this site today — advertising.
+   * Cloudflare Web Analytics counts visits without storing anything on the
+   * device, so an "analytics" switch would be a control that does nothing.
+   * Splitting it is a change to make alongside a real consent-management
+   * platform, not before one.
    */
   const COOKIE_KEY = 'swa_consent';
   const banner  = document.getElementById('cookie-banner')!;
