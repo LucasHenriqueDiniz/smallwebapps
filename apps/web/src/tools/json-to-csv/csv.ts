@@ -12,8 +12,12 @@ export function jsonToCsv(input: string, delimiter: Delimiter, includeHeaders: b
     const data = JSON.parse(input);
     if (!Array.isArray(data)) return { csv: "", error: "Input must be a JSON array of objects.", rows: 0 };
     if (data.length === 0) return { csv: "", error: "Array is empty.", rows: 0 };
+    const stray = data.findIndex((row: unknown) => row === null || typeof row !== "object");
+    if (stray >= 0) {
+      return { csv: "", error: `Input must be a JSON array of objects. Item ${stray + 1} is ${JSON.stringify(data[stray])}.`, rows: 0 };
+    }
 
-    const keys = Array.from(new Set(data.flatMap((row: unknown) => (row && typeof row === "object" ? Object.keys(row as object) : []))));
+    const keys = Array.from(new Set(data.flatMap((row: object) => Object.keys(row))));
     const rows = data.map((row: Record<string, unknown>) => keys.map((key) => toCell(row[key])));
     return { csv: toCsv(includeHeaders ? [keys, ...rows] : rows, delimiter), error: "", rows: data.length };
   } catch (e) {

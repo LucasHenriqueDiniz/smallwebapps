@@ -26,4 +26,9 @@ describe("jsonToCsv", () => {
     expect(jsonToCsv("[]", ",", true).error).toBe("Array is empty.");
     expect(jsonToCsv("[{]", ",", true)).toMatchObject({ csv: "", rows: 0, error: expect.stringMatching(/JSON/) });
   });
+
+  it("says which item is not an object", () => {
+    expect(jsonToCsv('[{"a":1},null]', ",", true).error).toBe("Input must be a JSON array of objects. Item 2 is null.");
+    expect(jsonToCsv("[1,2]", ",", true).error).toBe("Input must be a JSON array of objects. Item 1 is 1.");
+  });
 });
