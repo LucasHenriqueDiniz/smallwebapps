@@ -44,7 +44,7 @@ const categories = listedCategories.map((category) => {
   const meta = categoryCardMeta[category];
   return {
     ...meta,
-    count: `${listedInCategory(category).length} tools`,
+    count: `${listedInCategory(category).length} ${listedInCategory(category).length === 1 ? 'tool' : 'tools'}`,
     href: categoryPath(category),
     featuredTool: appMap[meta.featured].name,
   };
