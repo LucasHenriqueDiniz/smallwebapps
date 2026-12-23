@@ -871,8 +871,8 @@ export const apps: AppDefinition[] = [
         "Upload an image by clicking the upload area or dragging it in.",
         "Choose an aspect ratio preset (1:1, 16:9, 4:3, 3:2) or select 'Free' to enter your own dimensions.",
         "Enter the crop region's X, Y position and width/height in pixels.",
-        "Check the live preview to confirm the crop area looks correct.",
-        "Click Crop, then download the result as a PNG.",
+        "Click Crop image and check the result that appears below the button.",
+        "Download the result as a PNG, or change the area and crop again.",
       ],
       useCases: [
         "Crop a wide photo down to a square for a profile picture or avatar.",
