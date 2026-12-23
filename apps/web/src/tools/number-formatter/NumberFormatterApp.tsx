@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MAX_DECIMALS, toDecimals } from "./decimals";
+import { MAX_DECIMALS, toDecimals, toEngineering } from "./decimals";
 
 const LOCALES = [
   { code: "en-US", label: "en-US (English, US)" },
@@ -24,7 +24,7 @@ export default function NumberFormatterApp() {
   const [copied, setCopied] = useState<string | null>(null);
 
   const num = parseFloat(input);
-  const isValid = !isNaN(num);
+  const isValid = Number.isFinite(num);
 
   function format(opts: Intl.NumberFormatOptions = {}): string {
     if (!isValid) return "—";
@@ -43,11 +43,20 @@ export default function NumberFormatterApp() {
 
   const formatted = format();
   const scientific = isValid ? num.toExponential(maxDec) : "—";
-  const engineering = isValid ? (() => {
-    const exp = Math.floor(Math.log10(Math.abs(num)) / 3) * 3;
-    const mantissa = (num / Math.pow(10, exp)).toFixed(maxDec);
-    return `${mantissa} × 10^${exp}`;
-  })() : "—";
+  const engineering = isValid ? toEngineering(num, maxDec) : "—";
+
+  // Intl refuses a minimum above the maximum, so one field carries the other along.
+  function changeMinDec(typed: string) {
+    const decimals = toDecimals(typed);
+    setMinDec(decimals);
+    setMaxDec((max) => Math.max(max, decimals));
+  }
+
+  function changeMaxDec(typed: string) {
+    const decimals = toDecimals(typed);
+    setMaxDec(decimals);
+    setMinDec((min) => Math.min(min, decimals));
+  }
 
   function copy(val: string) {
     navigator.clipboard.writeText(val).then(() => {
@@ -89,11 +98,11 @@ export default function NumberFormatterApp() {
         )}
         <div>
           <label className="mb-1.5 block text-xs font-medium text-slate-500">Min decimals</label>
-          <input type="number" min={0} max={MAX_DECIMALS} value={minDec} onChange={(e) => setMinDec(toDecimals(e.target.value))} className="w-20 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200" />
+          <input type="number" min={0} max={MAX_DECIMALS} value={minDec} onChange={(e) => changeMinDec(e.target.value)} className="w-20 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200" />
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-medium text-slate-500">Max decimals</label>
-          <input type="number" min={0} max={MAX_DECIMALS} value={maxDec} onChange={(e) => setMaxDec(toDecimals(e.target.value))} className="w-20 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200" />
+          <input type="number" min={0} max={MAX_DECIMALS} value={maxDec} onChange={(e) => changeMaxDec(e.target.value)} className="w-20 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200" />
         </div>
       </div>
     </section>

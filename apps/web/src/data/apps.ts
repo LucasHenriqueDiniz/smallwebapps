@@ -5097,7 +5097,7 @@ export const apps: AppDefinition[] = [
       { question: "What's the difference between the three styles?", answer: "Decimal formats a plain number with locale-appropriate separators. Currency adds a currency symbol and follows that currency's typical decimal convention. Percent multiplies the value by 100 and appends a % sign." },
       { question: "Why does 1234567.89 look different in en-US vs de-DE?", answer: "en-US uses a comma for thousands and a period for decimals (1,234,567.89), while de-DE swaps them (1.234.567,89) — the tool applies each locale's actual formatting convention." },
       { question: "What are scientific and engineering notation used for?", answer: "Scientific notation (e.g. 1.235e+6) is compact for very large or small numbers in technical contexts. Engineering notation restricts the exponent to multiples of 3 (e.g. 1.235 × 10^6), aligning with SI unit prefixes like kilo, mega, and giga." },
-      { question: "Can I control the number of decimal places shown?", answer: "Yes — set the minimum and maximum decimal digits independently (0-20), which controls both padding with trailing zeros and rounding of longer decimals." },
+      { question: "Can I control the number of decimal places shown?", answer: "Yes — set the minimum and maximum decimal digits (0-20), which control padding with trailing zeros and rounding of longer decimals. The minimum can't be above the maximum, so moving one past the other moves both." },
       { question: "Which currencies are available?", answer: "USD, EUR, GBP, BRL, JPY, CNY, INR, CHF, CAD, and AUD — selectable when Currency style is chosen." },
     ],
     content: {
