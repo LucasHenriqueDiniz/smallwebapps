@@ -17,3 +17,33 @@ export function flatten(root: unknown, sep = "."): unknown {
   recurse(root);
   return result;
 }
+
+/** The keys of an array of that many items, in order: "0", "1", "2". */
+const areIndexes = (keys: string[]) => keys.length > 0 && keys.every((key, index) => key === String(index));
+
+function withArrays(node: Map<string, unknown>): unknown {
+  const entries = [...node].map(([key, child]) => [key, child instanceof Map ? withArrays(child) : child] as const);
+  const keys = entries.map(([key]) => key);
+  if (areIndexes(keys)) return entries.map(([, child]) => child);
+  // `fromEntries` defines each key on the object itself, so `__proto__` is a key like any other.
+  return Object.fromEntries(entries);
+}
+
+/** The way back from `flatten`. Throws when a path runs through a key that already holds a value. */
+export function unflatten(flat: Record<string, unknown>, sep = "."): unknown {
+  const root = new Map<string, unknown>();
+  for (const [path, value] of Object.entries(flat)) {
+    const keys = path.split(sep);
+    const last = keys.pop()!;
+    let node = root;
+    for (const key of keys) {
+      if (!node.has(key)) node.set(key, new Map());
+      const next = node.get(key);
+      if (!(next instanceof Map)) throw new Error(`"${path}" needs "${key}" to hold other keys, but it already has a value.`);
+      node = next;
+    }
+    if (node.has(last)) throw new Error(`"${path}" already holds other keys, so it cannot have a value too.`);
+    node.set(last, value);
+  }
+  return withArrays(root);
+}

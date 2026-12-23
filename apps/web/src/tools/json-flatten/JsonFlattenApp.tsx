@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { flatten } from "./flatten";
+import { flatten, unflatten } from "./flatten";
 
 const SAMPLE_NESTED = `{
   "user": {
@@ -25,21 +25,6 @@ const SAMPLE_FLAT = `{
   "meta.version": 2,
   "meta.active": true
 }`;
-
-function unflatten(obj: Record<string, unknown>, sep = "."): unknown {
-  const result: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(obj)) {
-    const parts = key.split(sep);
-    let current = result;
-    for (let i = 0; i < parts.length - 1; i++) {
-      const part = parts[i];
-      if (!(part in current)) current[part] = {};
-      current = current[part] as Record<string, unknown>;
-    }
-    current[parts[parts.length - 1]] = value;
-  }
-  return result;
-}
 
 export default function JsonFlattenApp() {
   const [mode, setMode] = useState<"flatten" | "unflatten">("flatten");
