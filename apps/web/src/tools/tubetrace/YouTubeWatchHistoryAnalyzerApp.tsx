@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { gunzipSync, unzipSync } from "fflate";
 import { pickHistoryFile, type ArchiveFile } from "./archive";
 import { parseHtmlDate } from "./dates";
-import { AD_MARKER, UNKNOWN_CHANNEL, countsAsView, parseJsonHistory, type ParsedHistory, type WatchEntry } from "./history";
+import { AD_MARKER, UNKNOWN_CHANNEL, countsAsView, parseJsonHistory, titleWithoutLink, type ParsedHistory, type WatchEntry } from "./history";
 import { recapForYear, stampEntries, yearsIn } from "./recap";
 
 type Analysis = {
@@ -147,7 +147,7 @@ function parseHtmlHistory(text: string): ParsedHistory {
     }
 
     entries.push({
-      title: videoLink?.textContent?.trim() || cellText.replace(/^Watched\s+/, "").trim() || "Unknown video",
+      title: videoLink?.textContent?.trim() || titleWithoutLink(cellText, dateText) || "Unknown video",
       channel: channelLink?.textContent?.trim() || UNKNOWN_CHANNEL,
       url: videoLink?.getAttribute("href") || undefined,
       time,

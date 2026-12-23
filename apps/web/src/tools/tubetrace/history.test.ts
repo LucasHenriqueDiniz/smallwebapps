@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AD_MARKER, UNKNOWN_CHANNEL, parseJsonHistory } from "@/tools/tubetrace/history";
+import { AD_MARKER, UNKNOWN_CHANNEL, parseJsonHistory, titleWithoutLink } from "@/tools/tubetrace/history";
 
 const watch = (over: Record<string, unknown> = {}) => ({
   header: "YouTube",
@@ -77,5 +77,13 @@ describe("parseJsonHistory", () => {
     const { entries, undated: count } = read([watch(), watch(undated), watch({ time: undefined }), ad, search]);
     expect(entries).toHaveLength(1);
     expect(count).toBe(2);
+  });
+});
+
+describe("titleWithoutLink", () => {
+  it("leaves the date of the entry out of the title", () => {
+    const date = "5 Jul 2026, 20:31:04 BST";
+    expect(titleWithoutLink(`Watched a video that has been removed${date}`, date)).toBe("a video that has been removed");
+    expect(titleWithoutLink("Watched\u00a0a video from 2019", "")).toBe("a video from 2019");
   });
 });
