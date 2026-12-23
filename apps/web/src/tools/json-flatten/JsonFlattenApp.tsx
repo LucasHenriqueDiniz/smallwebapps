@@ -43,6 +43,7 @@ export default function JsonFlattenApp() {
       if (mode === "flatten") {
         result = flatten(obj, sep);
       } else {
+        if (obj === null || typeof obj !== "object") throw new Error("Unflatten needs a JSON object, such as {\"user.name\": \"Ada\"}.");
         result = unflatten(obj as Record<string, unknown>, sep);
       }
       setOutput(stringifyExact(result, 2));

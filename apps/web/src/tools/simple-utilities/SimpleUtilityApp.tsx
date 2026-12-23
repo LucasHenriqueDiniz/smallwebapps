@@ -241,9 +241,12 @@ function extractJsonPath(input: string, path: string) {
     .split(".")
     .filter(Boolean)
     .reduce<unknown>((current, segment) => {
-      if (current == null) return undefined;
+      if (current === null || typeof current !== "object") return undefined;
       const match = segment.match(/^(.+)\[(\d+)\]$/);
-      if (match) return (current as Record<string, unknown[]>)[match[1]]?.[Number(match[2])];
+      if (match) {
+        const list = (current as Record<string, unknown>)[match[1]];
+        return Array.isArray(list) ? list[Number(match[2])] : undefined;
+      }
       return (current as Record<string, unknown>)[segment];
     }, parsed);
   return stringifyExact(value, 2);
