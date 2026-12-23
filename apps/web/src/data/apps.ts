@@ -1826,11 +1826,11 @@ export const apps: AppDefinition[] = [
       "'Now' button fills current time instantly",
     ],
     faq: [
-      { question: "How does auto-detection of seconds vs milliseconds work?", answer: "If the timestamp has 13 or more digits it is treated as milliseconds; otherwise as seconds. This correctly handles all timestamps from 1970 through the year 2286." },
+      { question: "How does auto-detection of seconds vs milliseconds work?", answer: "If the timestamp has 13 or more digits before the decimal point it is treated as milliseconds; otherwise as seconds, and a fraction such as 1717200000.123 is kept to the millisecond. Millisecond timestamps from before September 2001 have fewer digits, so they are read as seconds." },
       { question: "What timezone is used for local time display?", answer: "The local timezone display uses your browser's system timezone, so it reflects the timezone configured on your device." },
     ],
     faqExpanded: [
-      { question: "How does auto-detection of seconds vs milliseconds work?", answer: "If the timestamp has 13 or more digits it is treated as milliseconds; otherwise as seconds. This correctly handles all timestamps from 1970 through the year 2286." },
+      { question: "How does auto-detection of seconds vs milliseconds work?", answer: "If the timestamp has 13 or more digits before the decimal point it is treated as milliseconds; otherwise as seconds, and a fraction such as 1717200000.123 is kept to the millisecond. Millisecond timestamps from before September 2001 have fewer digits, so they are read as seconds." },
       { question: "What timezone is used for local time display?", answer: "The local timezone display uses your browser's system timezone, reflecting whatever timezone is configured on your device." },
       { question: "What is a Unix timestamp?", answer: "A Unix timestamp (or epoch time) is the number of seconds (or milliseconds) that have elapsed since January 1, 1970, 00:00:00 UTC. It's used widely in databases, APIs, and log files." },
       { question: "Why do some APIs return 10-digit and others 13-digit timestamps?", answer: "10-digit timestamps are seconds-based (the original Unix standard), while 13-digit timestamps are milliseconds-based, common in JavaScript (Date.now()) and many web APIs. Both are common — the tool auto-detects which one you've pasted." },
