@@ -8,15 +8,25 @@
 import { gunzipSync, unzipSync } from "fflate";
 import { pickHistoryFile, type ArchiveFile } from "./archive";
 import { parseHtmlDate } from "./dates";
-import { AD_MARKER, UNKNOWN_CHANNEL, countsAsView, parseJsonHistory, titleWithoutLink, type ParsedHistory, type WatchEntry } from "./history";
+import { AD_MARKER, UNKNOWN_CHANNEL, countsAsView, htmlPieces, parseJsonHistory, titleWithoutLink, type ParsedHistory, type WatchEntry } from "./history";
 
 const MAX_ARCHIVE_BYTES = 300 * 1024 * 1024;
 const TAR_BLOCK = 512;
+const WORK_MS = 40;
 const HTML_DATE_HELP =
   "HTML dates are read when they name the month in English or Portuguese. For any other date, export again with history set to JSON.";
 const textDecoder = new TextDecoder("utf-8");
 
 export type ReadHistory = { entries: WatchEntry[]; note: string | null };
+type OnProgress = (share: number) => void;
+
+/** Gives the browser a turn. A message, not a timer: timers slow down to one a second in a background tab. */
+const rest = () =>
+  new Promise<void>((resolve) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => { port1.close(); resolve(); };
+    port2.postMessage(null);
+  });
 
 function readTarString(bytes: Uint8Array, start: number, length: number) {
   const slice = bytes.slice(start, start + length);
@@ -71,8 +81,8 @@ function dateLineOf(cell: Element): string {
   return line;
 }
 
-function parseHtmlHistory(text: string): ParsedHistory {
-  const doc = new DOMParser().parseFromString(text, "text/html");
+function readHtmlPiece(html: string): ParsedHistory {
+  const doc = new DOMParser().parseFromString(html, "text/html");
   const entries: WatchEntry[] = [];
   let undated = 0;
 
@@ -104,6 +114,27 @@ function parseHtmlHistory(text: string): ParsedHistory {
   return { entries, undated };
 }
 
+/**
+ * A long history is 50 MB of HTML, and parsing it in one go froze a slow phone
+ * for 13 seconds. In pieces, the page keeps answering and can say how far it is.
+ */
+async function parseHtmlHistory(text: string, onProgress: OnProgress): Promise<ParsedHistory> {
+  const pieces = htmlPieces(text);
+  const entries: WatchEntry[] = [];
+  let undated = 0;
+  let restAt = performance.now() + WORK_MS;
+  for (const [index, piece] of pieces.entries()) {
+    const read = readHtmlPiece(piece);
+    for (const entry of read.entries) entries.push(entry);
+    undated += read.undated;
+    if (performance.now() < restAt) continue;
+    onProgress((index + 1) / pieces.length);
+    await rest();
+    restAt = performance.now() + WORK_MS;
+  }
+  return { entries, undated };
+}
+
 function noneDatedMessage(undated: number) {
   return undated === 1
     ? "This file holds 1 watch entry, but its date could not be read."
@@ -116,10 +147,10 @@ function undatedMessage(undated: number) {
     : `${undated.toLocaleString("en-US")} entries were skipped because their dates could not be read, so no count here includes them.`;
 }
 
-export async function readHistory(file: File): Promise<ReadHistory> {
+export async function readHistory(file: File, onProgress: OnProgress = () => {}): Promise<ReadHistory> {
   const { name, text } = await historyFileIn(file);
   const isJson = name.toLowerCase().endsWith(".json");
-  const { entries, undated } = isJson ? parseJsonHistory(text) : parseHtmlHistory(text);
+  const { entries, undated } = isJson ? parseJsonHistory(text) : await parseHtmlHistory(text, onProgress);
   const withHelp = (message: string) => (isJson ? message : `${message} ${HTML_DATE_HELP}`);
 
   if (entries.length === 0) {

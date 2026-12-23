@@ -5,7 +5,7 @@ import { DropZone } from "@/components/tools/DropZone";
 
 export const ACCEPT = ".zip,.tgz,.tar.gz,.gz,.json,.html,application/zip,application/json,text/html";
 
-type IntakeProps = { peek: ReactNode; error: string; busy: string | null; onFile: (file: File) => void; onExample: () => void };
+type IntakeProps = { peek: ReactNode; error: string; busy: string | null; progress: number | null; onFile: (file: File) => void; onExample: () => void };
 
 const Steps = () => (
   <div className="tt-steps">
@@ -20,7 +20,7 @@ const Steps = () => (
   </div>
 );
 
-export function Intake({ peek, error, busy, onFile, onExample }: IntakeProps) {
+export function Intake({ peek, error, busy, progress, onFile, onExample }: IntakeProps) {
   return (
     <div className="tt-intake">
       <DropZone
@@ -30,6 +30,7 @@ export function Intake({ peek, error, busy, onFile, onExample }: IntakeProps) {
         accept={ACCEPT}
         onFile={onFile}
         busy={busy}
+        progress={progress}
       >
         <button type="button" className="btn btn-quiet" onClick={onExample}>See an example</button>
       </DropZone>

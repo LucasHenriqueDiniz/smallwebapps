@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useRef, useState, type ReactNode } from "react";
 import { FilePicker } from "@/components/tools/DropZone";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { readHistory } from "./read-file";
@@ -19,11 +19,17 @@ const nextPaint = () => new Promise((resolve) => requestAnimationFrame(() => set
 export default function YouTubeWatchHistoryAnalyzerApp({ peek }: { peek?: ReactNode }) {
   const [open, setOpen] = useState<Open | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
   const top = useRef<HTMLDivElement>(null);
 
   function show(next: Open | null) {
-    setOpen(next);
+    // A transition: a long history takes a slow phone a second to draw, and the page answers meanwhile.
+    startTransition(() => {
+      setOpen(next);
+      setBusy(null);
+      setProgress(null);
+    });
     history.replaceState(null, "", next?.isExample ? EXAMPLE_HASH : window.location.pathname);
     top.current?.scrollIntoView({ block: "start" });
   }
@@ -34,13 +40,13 @@ export default function YouTubeWatchHistoryAnalyzerApp({ peek }: { peek?: ReactN
     setOpen(null);
     await nextPaint();
     try {
-      const { entries, note } = await readHistory(file);
+      const { entries, note } = await readHistory(file, setProgress);
       const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
       show({ name: file.name, all: stampEntries(entries, timeZone), note, isExample: false });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not read this file.");
-    } finally {
       setBusy(null);
+      setProgress(null);
     }
   }
 
@@ -70,7 +76,7 @@ export default function YouTubeWatchHistoryAnalyzerApp({ peek }: { peek?: ReactN
           <Report key={open.name} all={open.all} isExample={open.isExample} />
         </>
       ) : (
-        <Intake busy={busy} error={error} peek={peek} onFile={openFile} onExample={openExample} />
+        <Intake busy={busy} progress={progress} error={error} peek={peek} onFile={openFile} onExample={openExample} />
       )}
     </div>
   );

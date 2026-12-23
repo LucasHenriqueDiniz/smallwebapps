@@ -11,6 +11,8 @@ type Props = {
   onFile: (file: File) => void;
   /** What is being read right now; the file on the panel moves while it is set. */
   busy?: string | null;
+  /** How far the reading is, from 0 to 1, when the tool can tell. */
+  progress?: number | null;
   /** The file being read or already read. The panel folds to one line, so the result is what shows. */
   file?: string | null;
   /** Further controls beside "Choose a file". */
@@ -37,7 +39,7 @@ export function FilePicker({ accept, onFile, children }: Pick<Props, "accept" | 
 }
 
 /** The panel every file tool opens with: the kind of file it takes, drawn, and a place to let one go. */
-export function DropZone({ kind, title, hint, accept, onFile, busy = null, file: held = null, children }: Props) {
+export function DropZone({ kind, title, hint, accept, onFile, busy = null, progress = null, file: held = null, children }: Props) {
   const [over, setOver] = useState(false);
   function drop(event: DragEvent) {
     event.preventDefault();
@@ -66,6 +68,7 @@ export function DropZone({ kind, title, hint, accept, onFile, busy = null, file:
           {children}
         </div>
       )}
+      {busy && progress !== null && <progress className="drop-zone-progress" value={progress} aria-label={`Reading ${busy}`} />}
     </section>
   );
 }

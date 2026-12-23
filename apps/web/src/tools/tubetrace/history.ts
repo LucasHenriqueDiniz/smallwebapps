@@ -78,6 +78,28 @@ export function titleWithoutLink(cellText: string, dateText: string): string {
   return text.replace(/^Watched\s+/, "").trim();
 }
 
+/** Where an entry begins in the HTML export. */
+const ENTRY_START = '<div class="outer-cell';
+const ENTRIES_PER_PIECE = 200;
+
+/**
+ * The HTML export cut between entries, so it can be parsed a piece at a time. A
+ * page that is not built the way Takeout builds it comes back whole.
+ */
+export function htmlPieces(html: string): string[] {
+  const pieces: string[] = [];
+  let start = 0;
+  let next = html.indexOf(ENTRY_START);
+  for (let entries = 0; next >= 0; entries += 1) {
+    if (entries % ENTRIES_PER_PIECE === 0) {
+      pieces.push(html.slice(start, next));
+      start = next;
+    }
+    next = html.indexOf(ENTRY_START, next + ENTRY_START.length);
+  }
+  return [...pieces, html.slice(start)];
+}
+
 export function parseJsonHistory(text: string): ParsedHistory {
   const data = JSON.parse(text);
   const items: TakeoutItem[] = Array.isArray(data) ? data : data?.BrowserHistory || [];
