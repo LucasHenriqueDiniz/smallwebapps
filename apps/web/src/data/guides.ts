@@ -182,7 +182,7 @@ export const guides: GuideDefinition[] = [
     category: "YouTube Analysis",
     publishedLabel: "Year in review",
     publishedDate: "2026-11-15",
-    modifiedDate: "2026-12-22",
+    modifiedDate: "2026-12-23",
     image: "/og/site.png",
     relatedToolSlug: "tubetrace",
     relatedToolLabel: "Build a recap from your Takeout"

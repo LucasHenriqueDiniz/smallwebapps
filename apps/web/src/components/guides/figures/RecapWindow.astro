@@ -1,0 +1,24 @@
+---
+/** The months each one counts. Dates from YouTube's help page for the 2025 Recap, cited in the section. */
+const months = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+const RECAP_MONTHS = 9.8;
+---
+
+<figure class="window">
+  <div class="months" aria-hidden="true">{months.map((month) => <span>{month}</span>)}</div>
+  <p>YouTube's Recap, 2025</p>
+  <div class="bar"><i style={`width: ${(RECAP_MONTHS / 12) * 100}%`}></i><span>not counted</span></div>
+  <p>A recap from your Takeout file</p>
+  <div class="bar full"><i style="width: 100%"></i></div>
+  <figcaption>What each one looks at. Recap asked for history from January through late October; the file has every month.</figcaption>
+</figure>
+
+<style>
+.window p { margin: 16px 0 6px; font-weight: 600; font-size: 1rem; }
+.months { display: grid; grid-template-columns: repeat(12, 1fr); font-size: .95rem; color: var(--muted); }
+.bar { display: flex; align-items: center; height: 40px; border-radius: 12px; background: repeating-linear-gradient(-45deg, var(--border) 0 2px, transparent 2px 9px); overflow: hidden; }
+.bar i { align-self: stretch; background: var(--link); }
+.full i { background: var(--tube); }
+.bar span { flex: 1; text-align: center; font-size: .9rem; font-weight: 600; }
+@media (max-width: 640px) { .bar span { font-size: .78rem; line-height: 1.1; } }
+</style>

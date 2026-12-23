@@ -11,79 +11,80 @@ export const apps: AppDefinition[] = [
     implemented: true,
     shortDescription: "Analyze your YouTube watch history from a Google Takeout export.",
     longDescription:
-      "YouTube Watch History Analyzer turns your Google Takeout export into readable viewing insights inside your browser. Upload a local file, inspect watch-entry volume, surface timestamps and channel patterns, and understand viewing habits without sending data to a server.",
+      "Google keeps a list of every video you opened on YouTube, with the date and the time, and Takeout gives you that list as a file nobody would read for fun. This tool reads it in your browser tab and draws it: the hours you watch, the channels you had a phase with, the ones you dropped and came back to, your longest sittings, and a recap for every year in the file.",
     appUrl: "/apps/tubetrace/",
     landingUrl: "/apps/tubetrace/",
     tags: ["YouTube", "Google Takeout", "Watch History", "Privacy-First", "Local Analysis"],
     features: [
-      "See how many videos you've watched and when — without uploading anything",
-      "Spot your most-watched channels and peak viewing times",
-      "Surface timestamps, watch links, and viewing patterns from your own export",
-      "Runs entirely in the browser — your history never leaves your device",
-      "Pick any year in your export for its recap: top channels, most rewatched videos, busiest month, weekday and hour",
+      "A square for every week and every day, with the videos you opened in it",
+      "The hours you watch, weekday by weekday",
+      "Phases: the months when one channel was the one you opened most",
+      "The first video you opened from each channel, and the channels you left for six months and came back to",
+      "Your longest sittings, the videos you opened again and again, and any two years next to each other",
+      "A recap for any year in the file: top channels, most rewatched videos, busiest month, weekday and hour",
     ],
     faq: [
       {
         question: "Does this tool upload my watch history file?",
         answer:
-          "No. The entire analysis runs inside your browser tab. The file is never transmitted to any server.",
+          "No. Your browser opens the file and the code on this page counts it there. Load the page, switch off your internet and drop the file: it still works.",
       },
       {
         question: "Is this a full YouTube analytics replacement?",
         answer:
-          "No. It is a lightweight inspection tool designed to give you quick insights from a Takeout export. It does not track future views or connect to the YouTube API.",
+          "No. It counts what is in one file. It does not sign in to your account or use the YouTube API, and it will not know about anything you watch after the export.",
       },
       {
         question: "How do I get my Google Takeout export?",
         answer:
-          "Visit takeout.google.com, select YouTube data, and download the archive. We have a step-by-step guide linked from the tool page.",
+          "Go to takeout.google.com, tick only YouTube and YouTube Music, and download the archive when Google emails you. The step-by-step guide is linked from this page.",
       },
       {
         question: "Can I see a YouTube recap for 2024 or an earlier year?",
         answer:
-          "Yes, for any year your Takeout export covers. After the file loads, pick a year to see its views, channels, top five channels, most rewatched videos, busiest month, weekday and hour, and the first video of that year. It shows counts only: the export records when each video was opened, not how long it played, so there are no hours watched.",
+          "Yes, for any year your file covers. Pick the year at the top and you get its number of videos, its channels, the top five, the most rewatched videos, the busiest month, weekday and hour, and the first video of that year. There are no hours watched in it, because the export records when each video was opened and not how long it played.",
       },
     ],
     faqExpanded: [
       {
         question: "Does this tool upload my watch history file?",
         answer:
-          "No. The entire analysis runs inside your browser tab. The file is never transmitted to any server.",
+          "No. Your browser opens the file and the code on this page counts it there. You can check: load the page, switch off your internet and drop the file. It still works.",
       },
       {
         question: "Is this a full YouTube analytics replacement?",
         answer:
-          "No. It is a lightweight inspection tool designed to give you quick insights from a Takeout export. It does not track future views or connect to the YouTube API.",
+          "No. It counts what is in one file. It does not sign in to your account or use the YouTube API, and it will not know about anything you watch after the export. For a newer picture, ask Google for a new file.",
       },
       {
         question: "How do I get my Google Takeout export?",
         answer:
-          "Visit takeout.google.com, deselect everything except 'YouTube and YouTube Music', and request the export. The default format works; switching history to JSON is optional. Google emails a download link, and says most people get it the same day.",
+          "Go to takeout.google.com, click “Deselect all”, tick only “YouTube and YouTube Music” and create the export. The default format works; switching the history to JSON is optional. Google emails you a download link and says most people get it the same day.",
       },
       {
         question: "Can I see a YouTube recap for 2024 or an earlier year?",
         answer:
-          "Yes, for any year your Takeout export covers. After the file loads, pick a year to see its views, channels, top five channels, most rewatched videos, busiest month, weekday and hour, and the first video of that year. It shows counts only: the export records when each video was opened, not how long it played, so there are no hours watched.",
+          "Yes, for any year your file covers. Pick the year at the top and you get its number of videos, its channels, the top five, the most rewatched videos, the busiest month, weekday and hour, and the first video of that year. There are no hours watched in it, because the export records when each video was opened and not how long it played.",
       },
       {
         question: "Why does Takeout offer both JSON and HTML formats?",
         answer:
-          "HTML is a page meant to be read in a browser, and it is what Takeout sends unless you change it. JSON is structured data. This analyzer reads either, and the .zip as Takeout sends it. We checked it in November 2026 on a real HTML export from an account set to Portuguese: 22,812 entries, and its yearly counts matched an independent count. The difference is the date: HTML writes it in your account's language, and this analyzer reads it when it names the month in English or Portuguese. Entries with a date it cannot read are skipped, and it says how many. JSON timestamps are the same in every language and carry their own time zone.",
+          "HTML is a page for people to read, and it is what Takeout sends unless you change it. JSON is the same list written for programs. This analyzer reads both, and the .zip as Google sends it. In November 2026 we ran it on a real HTML export from an account set to Portuguese: 22,812 entries, and the yearly counts matched a count made separately. The catch with HTML is the date, which is written in your account's language. The analyzer reads dates that name the month in English or Portuguese, skips the ones it cannot read, and tells you how many it skipped. JSON dates look the same in every language and carry their own time zone.",
       },
       {
         question: "Can I analyze search history or only watch history?",
         answer:
-          "This version reads watch history, in JSON or HTML. Search history is stored in a separate file and is not currently parsed, but the same privacy-first approach would apply if support is added.",
+          "Only watch history, in JSON or HTML. Your searches are in another file of the same export, and this tool does not read that one.",
       },
       {
         question: "What happens to entries with missing titles or 'Watched a video that has been removed'?",
         answer:
-          "Those entries still count toward the totals, dates and hours. A view without a channel is not ranked or counted as a channel: a line under the top channels says how many views have none.",
+          "They count as views, with their day and hour. What is lost is the channel: the file no longer names it, so those views stay out of the channel ranking. A line under the channels says how many there are.",
       },
       {
         question: "Will this work with a multi-gigabyte Takeout export?",
         answer:
-          "Watch history is text only. The HTML history we checked held 22,812 entries in 24 MB, and the analyzer read the 41 MB .zip it came in, uploaded videos included, in about a second on a laptop. Archives over 300 MB are refused in the browser: export only YouTube, or only its history.",
+          "Not in one piece: archives over 300 MB are refused. The history itself is small, because it is only text. In the export we tested, 22,812 entries took 24 MB, and the 41 MB .zip around them, with uploaded videos inside, was read in about a second on a laptop. What makes an export huge is your own uploads. Export again with only the history ticked, or unzip yours and drop the history file by itself.",
       },
     ],
     content: {
@@ -91,58 +92,73 @@ export const apps: AppDefinition[] = [
         {
           heading: "What the watch history export contains",
           body: [
-            "Google Takeout writes your YouTube history as one record per event: a JSON array in watch-history.json, or an HTML page if you keep the default format. The field names are Google's own, from its published schema for My Activity records. Knowing them explains what this analyzer can and cannot tell you.",
-            "The export is text only. It records that you watched something and when, but carries no watch duration, no percentage watched, and no video length. Any tool claiming to show your total hours watched from a Takeout export is estimating, not measuring.",
+            "One record for each thing you did. In watch-history.json the records are a JSON array; in the default format they are blocks on an HTML page. The names below are Google's own, from the schema it publishes for My Activity.",
+            "What is missing matters as much. The file has no duration, no percentage watched and no video length. A tool that shows you total hours from it took your number of videos and multiplied it by a guess.",
           ],
           definitions: [
-            { term: "title", definition: "A verb, then the title: 'Watched' and the video title for a view, 'Viewed' for a community post you opened. In the export we checked, the verb was English although the account was set to Portuguese." },
-            { term: "titleUrl", definition: "The link: https://www.youtube.com/watch?v=VIDEO_ID, or music.youtube.com for YouTube Music. In the export we checked, all 22,422 watch links carried only the v parameter." },
+            { term: "title", definition: "A verb, then the title: “Watched” and the name of the video for a view, “Viewed” for a community post you opened. In the export we checked the verb was in English, although the account was set to Portuguese." },
+            { term: "titleUrl", definition: "The link: https://www.youtube.com/watch?v=VIDEO_ID, or music.youtube.com for YouTube Music. All 22,422 watch links in the export we checked carried the v parameter and nothing else." },
             { term: "subtitles[0].name", definition: "The channel name. It can be missing: in the export we checked, on 328 views of videos still online and on every ad. This analyzer counts those views, keeps them out of the channel list and the channel total, and says how many there are." },
-            { term: "subtitles[0].url", definition: "The channel URL, missing on the same entries as the name." },
-            { term: "time", definition: "When it happened: an ISO 8601 timestamp in JSON, a date in your account's language in HTML. Every chart on this page is built from it." },
-            { term: "activityControls", definition: "An array naming the Google setting that recorded the entry. Watch events list 'YouTube watch history', and so do the community posts you opened, so the setting alone does not mark a video." },
-            { term: "details", definition: "Present only on ads, reading 'From Google Ads': 103 of 22,812 entries in the export we checked. This analyzer drops those entries." },
+            { term: "subtitles[0].url", definition: "The channel's address, missing on the same entries as the name." },
+            { term: "time", definition: "When it happened: an ISO 8601 timestamp in JSON, a date in your account's language in HTML. Every chart on this page comes from it." },
+            { term: "activityControls", definition: "The Google setting that recorded the entry. Videos list “YouTube watch history”, and so do the community posts you opened, so this field alone does not tell you what is a video." },
+            { term: "details", definition: "Only on ads, where it reads “From Google Ads”: 103 of the 22,812 entries in the export we checked. This analyzer drops them." },
           ],
         },
         {
           heading: "How this analyzer decides what counts as a view",
           body: [
-            "An entry counts as a view when its title begins with 'Watched' or its link points at a YouTube video. Everything else in the file is discarded, including the community posts you opened: Takeout records those under the same 'YouTube watch history' setting as videos, with a title beginning 'Viewed'.",
-            "That matters more than it looks. A combined MyActivity.json export mixes searches, comments, and subscriptions into the same array. Searches carry neither sign — their title begins 'Searched for' and their link goes to a results page — so they stay out of your view count. In an export from an account set to Portuguese, read in November 2026, the prefix was still the English 'Watched'; the link is the second sign, and it does not depend on that wording. It also means this tool reports a lower number than any tool that simply counts array length — that difference is intentional, not a bug.",
-            "Ads are left out. An entry whose details read 'From Google Ads' is dropped before anything is counted, in the totals and in every yearly recap. YouTube and YouTube Music views are counted together.",
+            "An entry is a view when its title begins with “Watched” or its link points at a YouTube video. Everything else is left out. That includes the community posts you opened, which Takeout files under the same “YouTube watch history” setting as videos but with a title that begins “Viewed”.",
+            "The rule earns its keep with a combined MyActivity.json, which has your searches, comments and subscriptions in the same list. A search has neither sign: its title begins “Searched for” and its link goes to a results page. The link is there as the second sign because it does not depend on the language of your account.",
+            "So the total here is lower than the one from a tool that counts every line of the file. Ads are out too: an entry whose details read “From Google Ads” is dropped before anything is counted. YouTube and YouTube Music are counted together.",
+          ],
+        },
+        {
+          heading: "How phases, sittings and comebacks are worked out",
+          body: [
+            "Nothing here guesses at your mood or your interests. Each name on the page stands for a rule you could follow with the file and a pencil.",
+          ],
+          definitions: [
+            { term: "Phase", definition: "Two months or more in which one channel was the one you opened most. One month off does not end it. A month in which the leader had fewer than five videos does not start one." },
+            { term: "Sitting", definition: "Videos opened with less than 30 minutes between one and the next. Its length runs from the first video opened to the last one opened. The file does not say when you stopped watching, so that is not time watched." },
+            { term: "Left and came back", definition: "A channel you did not open for 180 days or more, with at least five videos before the break and five after it." },
+            { term: "Went quiet", definition: "A channel you opened 20 times or more, and not once in the last year of the file." },
+            { term: "Opened again", definition: "The same video ID, more than once. YouTube and YouTube Music share the ID, so both count. A removed video has no link and cannot be matched." },
+            { term: "Shades", definition: "The squares of the calendar are split into four groups of about the same size. One marathon day would otherwise leave every normal day looking empty." },
           ],
         },
         {
           heading: "JSON or HTML: both work",
           body: [
-            "Takeout sends watch history as HTML unless you switch it to JSON. This analyzer reads either, plus the .zip or .tgz archive straight from Takeout without you having to unpack it first; the archive is opened in the browser alongside everything else.",
-            "You do not need to switch. We checked it in November 2026 against a real HTML export from an account set to Portuguese, 22,812 entries: the analyzer found the file inside the .zip under its Portuguese name, and its yearly counts matched an independent count. In HTML each entry is a .content-cell block: the verb and the first link are the video, the second link is the channel, and the date is the last line.",
-            "The one real difference is the date. HTML writes it in your account's language with a time-zone abbreviation, and this analyzer reads it as your browser's local time, whichever abbreviation or offset it ends with. English and Portuguese dates that name the month are read; a date in another language, or written only in numbers, may not be, and its entry is skipped. The analyzer says how many it skipped. JSON timestamps carry their own time zone, so if entries were skipped or your charts look shifted, export again with history set to JSON.",
+            "Takeout sends the history as HTML unless you switch it to JSON. Drop either one, or the .zip or .tgz it came in. The archive is opened in your browser like the rest.",
+            "You do not need to switch. In November 2026 we checked the analyzer against a real HTML export from an account set to Portuguese, with 22,812 entries. It found the file inside the .zip under its Portuguese name, and its yearly counts matched a count made separately. In HTML each entry is a .content-cell block: the first link is the video, the second link is the channel, and the date is the last line.",
+            "The date is the one real difference. HTML writes it in your account's language with a time-zone abbreviation, and the analyzer takes the hour as written. Dates in English and Portuguese that name the month are read. A date in another language, or written only in numbers, may not be, and then its entry is skipped and counted as skipped. If that happens to you, or the hours look shifted, export again with the history set to JSON.",
           ],
         },
       ],
       howToUse: [
-        "Go to takeout.google.com while signed into the Google account whose YouTube history you want to inspect.",
-        "Click 'Deselect all', then check only 'YouTube and YouTube Music'. The default format works; switching history to JSON is optional.",
-        "Request the export. Google prepares a .zip file and emails you a download link; it says most people get it the same day.",
-        "You do not need to unzip it. If you do, the history is in the 'YouTube and YouTube Music/history/' folder. The names follow your account's language: an account set to Portuguese gets 'YouTube e YouTube Music/histórico/histórico-de-visualização.html'. The analyzer finds the file inside the .zip by its contents, whatever it is called.",
-        "Open this tool and drop the .zip, or the history file inside it, into the upload area, or click to browse for it.",
-        "Review the totals, top channels and activity charts, then pick a year to see that year's recap.",
+        "Go to takeout.google.com, signed in to the Google account you watch YouTube with.",
+        "Click “Deselect all”, then tick only “YouTube and YouTube Music”. The default format works; switching the history to JSON is optional.",
+        "Create the export. Google prepares a .zip and emails you a download link. It says most people get it the same day.",
+        "Leave the .zip as it is. If you did unzip it, the history is in the “YouTube and YouTube Music/history/” folder, under a name in your account's language: an account set to Portuguese gets “YouTube e YouTube Music/histórico/histórico-de-visualização.html”. Inside the .zip, the analyzer finds the file by what is in it, whatever it is called.",
+        "Drop the .zip, or the history file, on this page. You can also click to browse for it.",
+        "Look at the whole history first, then pick a year at the top to see that year alone.",
       ],
       useCases: [
-        "Find out how many videos you've watched from a specific channel over the past year before deciding whether to unsubscribe.",
-        "Spot binge-watching patterns — late-night sessions or sudden spikes — as part of a digital wellbeing review.",
-        "Recover links to videos you watched but lost track of, without scrolling through YouTube's slow built-in history page.",
-        "Audit your own data before requesting Google to delete your account or clear your watch history.",
-        "See a recap of any year in your export, not only the current one, for a year-in-review post or a personal record.",
+        "Find a video you watched years ago and lost: open the day or the channel, and the links are there.",
+        "Count how often you really open a channel before you unsubscribe from it.",
+        "See how many of your videos were opened between midnight and 5 am, if you suspect YouTube is eating your sleep.",
+        "Look at what Google has on you before you clear your history or delete your account.",
+        "Make a recap for 2024, or for any other year YouTube has no Recap to show you for.",
       ],
       limitations: [
-        "Only reads the watch history file from Google Takeout, JSON or HTML — it does not connect to your live YouTube account or the YouTube API.",
-        "Only includes videos watched while signed in with watch history enabled; private or paused-history sessions are not recorded by Google in the first place.",
-        "Removed or deleted videos appear in the list but without title, channel, or thumbnail information, since YouTube no longer serves that metadata.",
+        "It reads the watch history file from Google Takeout, in JSON or HTML, and nothing else. It does not connect to your YouTube account.",
+        "Videos you opened while signed out, or with your history paused, are not in the file, because Google did not record them.",
+        "A removed video still counts as a view, but its title and its channel are gone from the file.",
+        "There are no hours watched. The file does not have them.",
       ],
       privacy:
-        "Your Takeout file is read and parsed entirely in your browser using JavaScript. It is never uploaded, transmitted, or stored on Small Web Apps servers — closing the tab clears everything from memory.",
+        "The file is opened and counted by code running in your tab. It is never uploaded, there is no copy of it on our servers, and closing the tab clears it. The recap image is made in the tab too, with channel names and counts and no video titles.",
     },
     seo: {
       title: "YouTube Watch History Analyzer — Read Your Takeout",
