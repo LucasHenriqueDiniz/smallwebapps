@@ -37,12 +37,13 @@ const lines: [string, string][] = [
 .entry dt { color: #ffb27a; }
 .entry dd { margin: 0; overflow-wrap: anywhere; }
 .times { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0; font-weight: 600; }
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+/* A thousand shapes each, so they are left for when they come near the screen; the size is the one they will have. */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; content-visibility: auto; contain-intrinsic-height: auto 282px; }
 .cards :global(.tt-sheet) { display: block; width: 100%; height: auto; border-radius: 16px; }
 .sticker { font: 700 .95rem/1.5 var(--font-body); padding: 1px 9px; margin-right: 6px; }
 @media (max-width: 640px) {
   .entry { padding: 18px; } .entry dl div { grid-template-columns: 1fr; } .entry dd { margin-bottom: 6px; }
-  .cards { grid-template-columns: 1fr 1fr; }
+  .cards { grid-template-columns: 1fr 1fr; contain-intrinsic-height: auto 640px; }
   .cards :global(.tt-sheet:first-child) { grid-column: 1 / -1; }
 }
 </style>

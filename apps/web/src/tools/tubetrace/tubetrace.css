@@ -45,7 +45,8 @@
 .tt-peek { grid-column: 1 / -1; display: grid; gap: 22px; padding: 36px 40px 40px; }
 .tt-peek header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
 .tt-peek > p, .tt-peek header p { max-width: 86ch; color: var(--muted); }
-.tt-peek-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; border-radius: 18px; }
+/* Not drawn until they come near the screen. The padding is the room they rise into. */
+.tt-peek-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: -6px; padding-top: 6px; border-radius: 18px; content-visibility: auto; contain-intrinsic-height: auto 330px; }
 .tt-peek-cards .tt-sheet { border-radius: 18px; transition: transform .25s cubic-bezier(.2,1.3,.4,1); }
 .tt-peek-cards:hover .tt-sheet { transform: translateY(-5px); }
 .tt-peek .btn { justify-self: start; }
@@ -306,7 +307,7 @@ a.tt-title:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tt-thirds, .tt-split-top, .tt-marathons, .tt-rewatched { display: flex; gap: 14px; margin-inline: -20px !important; padding-inline: 20px !important; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
   .tt-thirds > *, .tt-split-top > *, .tt-marathons > * { flex: 0 0 86%; scroll-snap-align: start; }
   .tt-rewatched > * { flex: 0 0 62%; scroll-snap-align: start; }
-  .tt-peek-cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tt-peek-cards { grid-template-columns: 1fr 1fr; gap: 10px; contain-intrinsic-height: auto 385px; }
   .tt-covers { flex-wrap: wrap; }
   .tt-covers .btn { width: 100%; }
   .tt-ends .tt-cover { width: 128px; }
