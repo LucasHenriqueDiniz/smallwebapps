@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback } from "react";
 import { openPdf, renderPdfPage } from "@/lib/open-pdf";
 import { undecodedImageMessage } from "@/lib/pdf-error";
+import { countWords, joinPages } from "./page-text";
 
 const LANGUAGES = [
   { code: "eng", label: "English" },
@@ -69,9 +70,8 @@ export default function PdfOcrApp() {
         },
       });
       try {
-        const parts: string[] = [];
+        const pages: string[] = [];
         const undecodedPages: number[] = [];
-        let foundText = false;
         for (let i = 1; i <= pageCount; i++) {
           setCurrentPage(i);
           setPageProgress(0);
@@ -79,22 +79,21 @@ export default function PdfOcrApp() {
           const { canvas, missingImage } = await renderPdfPage(pdf, i, 2);
           if (missingImage) undecodedPages.push(i);
           const { data } = await worker.recognize(canvas);
-          const pageText = data.text.trim();
-          foundText ||= pageText !== "";
-          parts.push(pageCount > 1 ? `--- Page ${i} ---\n${pageText}` : pageText);
+          pages.push(data.text.trim());
           canvas.width = 0;
           canvas.height = 0;
         }
+        const recognized = joinPages(pages);
         if (undecodedPages.length > 0) {
           const message = undecodedImageMessage(undecodedPages);
-          if (!foundText) {
+          if (!recognized) {
             setError(message);
             setStatus("error");
             return;
           }
           setNotice((pageLimit) => `${pageLimit} ${message}`.trim());
         }
-        setText(parts.join("\n\n").trim());
+        setText(recognized);
         setStatus("done");
       } finally {
         await worker.terminate();
@@ -130,7 +129,7 @@ export default function PdfOcrApp() {
 
   const busy = status === "loading" || status === "working";
   const overall = totalPages > 0 ? (currentPage - 1 + pageProgress) / totalPages : 0;
-  const wordCount = text ? text.split(/\s+/).filter(Boolean).length : 0;
+  const wordCount = countWords(text);
 
   return (
     <>
