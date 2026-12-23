@@ -42,11 +42,15 @@
   type Consent = 'granted' | 'denied';
 
   function getConsent(): Consent | null {
-    const stored = localStorage.getItem(COOKIE_KEY);
+    let stored: string | null = null;
+    // A browser set to block site data throws here, and still needs the banner.
+    try { stored = localStorage.getItem(COOKIE_KEY); } catch {}
     return stored === 'granted' || stored === 'denied' ? stored : null;
   }
 
   function applyConsent(value: Consent) {
+    // What AdSense obeys. See ConsentMode.astro, which sets it on page load.
+    ((window as any).adsbygoogle ??= []).pauseAdRequests = value === 'granted' ? 0 : 1;
     if (typeof (window as any).gtag !== 'function') return;
     (window as any).gtag('consent', 'update', {
       ad_storage:         value,
@@ -74,9 +78,15 @@
   }
 
   function setConsent(value: Consent) {
-    localStorage.setItem(COOKIE_KEY, value);
     applyConsent(value);
     hide();
+    // Without storage the choice holds for this page only.
+    try { localStorage.setItem(COOKIE_KEY, value); } catch {}
+  }
+
+  /** For a page that was open, or kept for the Back button, while the choice changed elsewhere. */
+  function syncConsent() {
+    applyConsent(getConsent() ?? 'denied');
   }
 
   if (!getConsent()) show();
@@ -84,6 +94,13 @@
   document.getElementById('cb-accept')?.addEventListener('click',  () => setConsent('granted'));
   document.getElementById('cb-decline')?.addEventListener('click', () => setConsent('denied'));
   closeBtn.addEventListener('click', hide);
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === COOKIE_KEY || event.key === null) syncConsent();
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) syncConsent();
+  });
 
   // Delegated, so any page can offer the entry point without importing anything.
   document.addEventListener('click', (event) => {

@@ -92,6 +92,15 @@ else
   check_fail "Consent choice persistence missing"
 fi
 
+# AdSense ignores Consent Mode; this is what keeps it from asking for ads and
+# setting cookies before the visitor accepts.
+if grep -q "pauseAdRequests = saved === 'granted' ? 0 : 1" "$consent_component" &&
+  grep -q "pauseAdRequests = value === 'granted' ? 0 : 1" apps/web/src/components/site/CookieBanner.astro; then
+  check_pass "Ad requests wait for the visitor to accept"
+else
+  check_fail "Ad requests are not held until the visitor accepts"
+fi
+
 # The component is worth nothing if a layout puts the ad loader above it.
 for layout in apps/web/src/components/layout/MainLayout.astro apps/web/src/components/layout/ToolLayout.astro; do
   if [ "$(grep -n "ConsentMode" "$layout" | tail -1 | cut -d: -f1)" -lt "$(grep -n "<AdSenseHead" "$layout" | tail -1 | cut -d: -f1)" ]; then

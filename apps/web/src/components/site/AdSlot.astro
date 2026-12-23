@@ -16,6 +16,10 @@ import { shouldLoadAds } from "@/lib/ads";
  * anything, which put ~594 bytes of dead CSS on all 143 pages the first time
  * this was written.
  *
+ * Ad requests wait for the visitor to accept cookies (ConsentMode.astro). Until
+ * then a unit would hold its reserved height with nothing in it, so hide it
+ * while requests are paused before setting the first slot ID.
+ *
  * It also renders nothing wherever src/lib/ads.ts says ads may not run — dev,
  * previews, the 404 page, and every noindex page.
  */
