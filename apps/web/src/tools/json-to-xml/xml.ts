@@ -1,3 +1,4 @@
+import { exactText } from "@/lib/exact-json";
 import { escapeMarkup } from "@/lib/markup";
 
 // The name characters of XML 1.0, minus two that parsers reject here: the colon,
@@ -46,7 +47,7 @@ function childrenOf(value: object): [name: string, child: unknown][] {
 
 function toElement(name: string, value: unknown, indent: string, pad: string): string {
   if (value === null) return `${pad}<${name}/>`;
-  if (typeof value !== "object") return `${pad}<${name}>${toXmlText(String(value))}</${name}>`;
+  if (typeof value !== "object") return `${pad}<${name}>${toXmlText(exactText(value))}</${name}>`;
 
   const children = childrenOf(value);
   if (children.length === 0) return `${pad}<${name}/>`;
@@ -54,7 +55,7 @@ function toElement(name: string, value: unknown, indent: string, pad: string): s
   return `${pad}<${name}>\n${lines.join("\n")}\n${pad}</${name}>`;
 }
 
-/** `value` is parsed JSON. The result is well formed whatever its keys and strings hold. */
+/** `value` comes from `parseExactJson`. The result is well formed whatever its keys and strings hold. */
 export function jsonToXml(value: unknown, rootName: string, indent = "  "): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n${toElement(toXmlName(rootName || "root"), value, indent, "")}`;
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseExactJson, stringifyExact } from "@/lib/exact-json";
 import { flatten, unflatten } from "./flatten";
 
 const SAMPLE_NESTED = `{
@@ -37,14 +38,14 @@ export default function JsonFlattenApp() {
   function process() {
     if (!input.trim()) { setOutput(""); setError(""); return; }
     try {
-      const obj = JSON.parse(input) as unknown;
+      const obj = parseExactJson(input);
       let result: unknown;
       if (mode === "flatten") {
         result = flatten(obj, sep);
       } else {
         result = unflatten(obj as Record<string, unknown>, sep);
       }
-      setOutput(JSON.stringify(result, null, 2));
+      setOutput(stringifyExact(result, 2));
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Invalid JSON");

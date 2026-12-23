@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { parseCsv, toCsv } from "@/lib/csv";
+import { parseExactJson, stringifyExact } from "@/lib/exact-json";
 import { batchSize } from "./batch";
 import { formatSql, minifyCss, minifyHtml, parseUserAgent, sitemapXml } from "./transforms";
 
@@ -234,7 +235,7 @@ function inferJsonSchema(value: unknown): unknown {
 }
 
 function extractJsonPath(input: string, path: string) {
-  const parsed = JSON.parse(input);
+  const parsed = parseExactJson(input);
   const value = path
     .replace(/^\$\.?/, "")
     .split(".")
@@ -245,7 +246,7 @@ function extractJsonPath(input: string, path: string) {
       if (match) return (current as Record<string, unknown[]>)[match[1]]?.[Number(match[2])];
       return (current as Record<string, unknown>)[segment];
     }, parsed);
-  return JSON.stringify(value, null, 2);
+  return stringifyExact(value, 2);
 }
 
 function luhnValid(input: string) {
