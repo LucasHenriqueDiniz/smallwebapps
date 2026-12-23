@@ -4,7 +4,7 @@
 .prose { font-size: 1.125rem; line-height: 1.7; }
 .prose p { margin: 0 0 1.05em; text-wrap: pretty; }
 .prose .intro { font-size: 1.3rem; line-height: 1.6; }
-.prose h2 { margin: 60px 0 18px; font: 800 clamp(1.6rem, 2.9vw, 2.15rem)/1.12 var(--font-display); letter-spacing: -.03em; scroll-margin-top: 92px; }
+.prose h2 { margin: 60px 0 18px; font: 800 clamp(1.6rem, 2.9vw, 2.15rem)/1.12 var(--font-display); letter-spacing: -.03em; scroll-margin-top: 12px; }
 .prose > h2:first-child { margin-top: 0; }
 .prose :is(p, li, dd, figcaption) a:not(.btn) { color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .prose code { padding: .1em .38em; border-radius: 7px; background: var(--bg); font: 500 .9em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }

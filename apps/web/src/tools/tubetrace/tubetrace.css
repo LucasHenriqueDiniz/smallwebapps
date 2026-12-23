@@ -8,7 +8,7 @@
   --shade-2: #dc5c73;
   --shade-3: #b81a35;
   --shade-4: #720c21;
-  scroll-margin-top: 84px;
+  scroll-margin-top: 8px;
   min-width: 0;
 }
 [data-theme="dark"] .tt {
@@ -80,7 +80,7 @@
 .tt-video small { display: block; }
 
 /* ── The rewind: a wall of posters, a row to swipe where there is no room for a wall ── */
-.tt-rewind { padding: 26px 0 8px; scroll-margin-top: 136px; }
+.tt-rewind { padding: 26px 0 8px; scroll-margin-top: 52px; }
 .tt-rewind header { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-bottom: 20px; }
 .tt-rewind h3 { flex: 1 1 auto; font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1; letter-spacing: -.04em; }
 .tt-covers { display: flex; flex: 1 1 100%; align-items: center; gap: 10px 20px; }
@@ -139,7 +139,7 @@
 .tt-facts-column .tt-fact:first-child { padding-top: 0; }
 
 /* ── Sections ── */
-.tt-section { margin-top: 20px; padding: 40px; border-radius: 28px; background: var(--card-bg); scroll-margin-top: 150px; }
+.tt-section { margin-top: 20px; padding: 40px; border-radius: 28px; background: var(--card-bg); scroll-margin-top: 66px; }
 .tt-section-head { margin-bottom: 26px; }
 .tt-section-head p { margin-top: 10px; max-width: 70ch; color: var(--muted); text-wrap: pretty; }
 .tt-split { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px 48px; margin-top: 28px; }
@@ -312,7 +312,7 @@ a.tt-title:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tt-covers .btn { width: 100%; }
   .tt-ends .tt-cover { width: 128px; }
   .tt-bar { top: 60px; margin: 10px -8px; border-radius: 16px; }
-  .tt-rewind, .tt-section { scroll-margin-top: 134px; }
+  .tt-rewind, .tt-section { scroll-margin-top: 50px; }
   .tt-steps, .tt-peek { padding: 28px 22px; }
   .tt-open { padding: 16px 18px; }
   .tt-open .btn { flex: 1 1 auto; padding: 0 14px; }
