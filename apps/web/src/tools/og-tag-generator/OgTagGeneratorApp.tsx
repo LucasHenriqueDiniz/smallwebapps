@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { buildOgTags } from "./tags";
 
 export default function OgTagGeneratorApp() {
   const [ogTitle, setOgTitle] = useState("My Awesome Page");
@@ -10,22 +11,10 @@ export default function OgTagGeneratorApp() {
   const [twitterSite, setTwitterSite] = useState("@yourhandle");
   const [copied, setCopied] = useState(false);
 
-  const tags = useMemo(() => {
-    const lines: string[] = [];
-    lines.push(`<!-- Open Graph -->`);
-    if (ogTitle) lines.push(`<meta property="og:title" content="${ogTitle}">`);
-    if (ogDescription) lines.push(`<meta property="og:description" content="${ogDescription}">`);
-    if (ogUrl) lines.push(`<meta property="og:url" content="${ogUrl}">`);
-    if (ogImage) lines.push(`<meta property="og:image" content="${ogImage}">`);
-    if (ogType) lines.push(`<meta property="og:type" content="${ogType}">`);
-    lines.push(`\n<!-- Twitter Card -->`);
-    if (twitterCard) lines.push(`<meta name="twitter:card" content="${twitterCard}">`);
-    if (twitterSite) lines.push(`<meta name="twitter:site" content="${twitterSite}">`);
-    if (ogTitle) lines.push(`<meta name="twitter:title" content="${ogTitle}">`);
-    if (ogDescription) lines.push(`<meta name="twitter:description" content="${ogDescription}">`);
-    if (ogImage) lines.push(`<meta name="twitter:image" content="${ogImage}">`);
-    return lines.join("\n");
-  }, [ogTitle, ogDescription, ogUrl, ogImage, ogType, twitterCard, twitterSite]);
+  const tags = useMemo(
+    () => buildOgTags({ title: ogTitle, description: ogDescription, url: ogUrl, image: ogImage, type: ogType, twitterCard, twitterSite }),
+    [ogTitle, ogDescription, ogUrl, ogImage, ogType, twitterCard, twitterSite],
+  );
 
   function copy() {
     navigator.clipboard.writeText(tags).then(() => {

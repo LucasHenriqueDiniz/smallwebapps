@@ -4983,7 +4983,7 @@ export const apps: AppDefinition[] = [
         "Enter your page title, description, and canonical URL.",
         "Fill in Open Graph fields (og:title, og:description, og:image, og:url).",
         "Fill in Twitter Card fields, or reuse the Open Graph values.",
-        "Copy the generated <meta> tags and paste them into your page's <head>.",
+        "Copy the generated tags, already escaped for HTML, and paste them into your page's <head>.",
       ],
       useCases: [
         "Prepare a complete meta tag set for a new landing page.",
@@ -5168,7 +5168,7 @@ export const apps: AppDefinition[] = [
         "Enter the page title, description, and image URL.",
         "Set the canonical og:url and choose an og:type (e.g. website, article).",
         "Add the site name if you want it shown in previews.",
-        "Copy the generated <meta property=\"og:...\"> tags into your page's <head>.",
+        "Copy the generated <meta property=\"og:...\"> tags, already escaped for HTML, into your page's <head>.",
       ],
       useCases: [
         "Make sure a blog post shows a custom image and summary when shared on Slack.",
