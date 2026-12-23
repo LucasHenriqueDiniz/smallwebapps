@@ -62,7 +62,7 @@ export default function ContrastCheckerApp() {
   return (
     <>
     <section className="rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-xs font-medium text-slate-500">Foreground</label>
           <div className="flex items-center gap-2">
