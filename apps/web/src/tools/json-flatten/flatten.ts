@@ -18,13 +18,16 @@ export function flatten(root: unknown, sep = "."): unknown {
   return result;
 }
 
-/** The keys of an array of that many items, in order: "0", "1", "2". */
-const areIndexes = (keys: string[]) => keys.length > 0 && keys.every((key, index) => key === String(index));
+/** Whether these are the keys of an array of that many items, in any order. */
+const areIndexes = (keys: string[]) => {
+  const present = new Set(keys);
+  return keys.length > 0 && keys.every((_, index) => present.has(String(index)));
+};
 
 function withArrays(node: Map<string, unknown>): unknown {
   const entries = [...node].map(([key, child]) => [key, child instanceof Map ? withArrays(child) : child] as const);
   const keys = entries.map(([key]) => key);
-  if (areIndexes(keys)) return entries.map(([, child]) => child);
+  if (areIndexes(keys)) return entries.sort(([a], [b]) => Number(a) - Number(b)).map(([, child]) => child);
   // `fromEntries` defines each key on the object itself, so `__proto__` is a key like any other.
   return Object.fromEntries(entries);
 }

@@ -36,6 +36,12 @@ describe("unflatten", () => {
     expect(unflatten(flatten(value) as Record<string, unknown>)).toEqual(value);
   });
 
+  it("rebuilds an array whose keys were sorted as text", () => {
+    const letters = [..."abcdefghijkl"];
+    const sorted = Object.entries(flatten({ l: letters }) as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : 1));
+    expect(unflatten(Object.fromEntries(sorted))).toEqual({ l: letters });
+  });
+
   it("treats the names of built-in properties as plain keys", () => {
     const flat = JSON.parse('{"__proto__.x":1,"constructor.name":"a"}');
     expect(JSON.stringify(unflatten(flat))).toBe('{"__proto__":{"x":1},"constructor":{"name":"a"}}');
