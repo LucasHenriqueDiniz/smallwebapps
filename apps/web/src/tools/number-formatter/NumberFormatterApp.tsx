@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MAX_DECIMALS, toDecimals } from "./decimals";
 
 const LOCALES = [
   { code: "en-US", label: "en-US (English, US)" },
@@ -88,11 +89,11 @@ export default function NumberFormatterApp() {
         )}
         <div>
           <label className="mb-1.5 block text-xs font-medium text-slate-500">Min decimals</label>
-          <input type="number" min={0} max={20} value={minDec} onChange={(e) => setMinDec(Number(e.target.value))} className="w-20 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200" />
+          <input type="number" min={0} max={MAX_DECIMALS} value={minDec} onChange={(e) => setMinDec(toDecimals(e.target.value))} className="w-20 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200" />
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-medium text-slate-500">Max decimals</label>
-          <input type="number" min={0} max={20} value={maxDec} onChange={(e) => setMaxDec(Number(e.target.value))} className="w-20 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200" />
+          <input type="number" min={0} max={MAX_DECIMALS} value={maxDec} onChange={(e) => setMaxDec(toDecimals(e.target.value))} className="w-20 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200" />
         </div>
       </div>
     </section>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { parseCsv, toCsv } from "@/lib/csv";
+import { batchSize } from "./batch";
 import { formatSql, minifyCss, minifyHtml, parseUserAgent, sitemapXml } from "./transforms";
 
 type SimpleTool =
@@ -129,7 +130,7 @@ const toolLabels: Record<SimpleTool, { title: string; helper: string }> = {
   },
   "ulid-generator": {
     title: "ULID Generator",
-    helper: "Generate sortable ULID identifiers locally in the browser.",
+    helper: "Generate up to 1,000 sortable ULID identifiers at a time, locally in the browser.",
   },
   "luhn-validator": {
     title: "Luhn Validator",
@@ -468,7 +469,7 @@ export default function SimpleUtilityApp({ tool }: Props) {
         return match ? `Valid UUID v${match[1]}` : "Invalid UUID";
       }
       case "ulid-generator":
-        return Array.from({ length: Number(primary || 5) || 5 }, generateUlid).join("\n");
+        return Array.from({ length: batchSize(primary) }, generateUlid).join("\n");
       case "luhn-validator":
         return luhnValid(primary || "4242 4242 4242 4242") ? "Valid Luhn checksum" : "Invalid Luhn checksum";
       case "mime-type-lookup": {
