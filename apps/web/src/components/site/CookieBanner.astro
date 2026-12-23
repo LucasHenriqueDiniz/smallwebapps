@@ -122,34 +122,40 @@
 <style>
 .cookie-banner {
   display: none; /* shown by JS when no consent stored */
-  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  position: fixed; bottom: 16px; inset-inline: 16px; margin-inline: auto;
   z-index: 250;
-  width: calc(100% - 32px); max-width: 720px;
+  max-width: 720px;
   padding: 14px 14px 14px 20px; border-radius: 20px;
-  background: var(--ink); color: #fff;
-  box-shadow: 0 0 0 1px rgba(180,196,230,.25), var(--paper-shadow);
+  background: var(--card-bg); color: var(--text);
+  box-shadow: 0 0 0 1px var(--border), var(--paper-shadow);
   animation: slide-up .3s cubic-bezier(.2,.8,.2,1) both;
 }
-@keyframes slide-up { from { opacity: 0; transform: translateX(-50%) translateY(16px); } }
+@keyframes slide-up { from { opacity: 0; transform: translateY(16px); } }
 .cb-inner { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
 .cb-text { display: flex; align-items: center; gap: 12px; flex: 1 1 260px; font-size: .95rem; line-height: 1.45; }
-.cb-text svg { flex: none; color: var(--on-ink-muted); }
+.cb-text svg { flex: none; color: var(--muted); }
 .cb-text p { margin: 0; }
 .cb-text a { text-underline-offset: 3px; }
 /* A plain `display: block` would beat the UA rule for [hidden]. */
-.cb-current:not([hidden]) { display: block; margin-top: 2px; color: var(--on-ink-muted); }
+.cb-current:not([hidden]) { display: block; margin-top: 2px; color: var(--muted); }
 .cb-actions { display: flex; align-items: center; gap: 8px; }
-/* Same size and weight on both, so neither answer is the easy one. */
+/* Same size and weight on both. */
 .cb-decline, .cb-accept { min-height: 44px; padding: 0 20px; border: 0; border-radius: 13px; font: 600 .95rem var(--font-body); cursor: pointer; }
-.cb-decline { background: rgba(180,196,230,.18); color: #fff; }
-.cb-decline:hover { background: rgba(180,196,230,.3); }
-.cb-accept { background: #fff; color: #101f45; }
-.cb-accept:hover { background: #d3e4ff; }
-.cb-close { width: 44px; height: 44px; border: 0; border-radius: 13px; background: none; color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
-.cb-close:not([hidden]):hover { background: rgba(180,196,230,.18); }
-.cookie-banner :focus-visible { outline-color: #8db8ff; }
+.cb-decline { background: var(--sky); color: var(--text); }
+.cb-decline:hover { background: var(--sky-deep); }
+.cb-accept { background: var(--blue); color: #fff; }
+.cb-accept:hover { background: var(--blue-dark); }
+.cb-close { width: 44px; height: 44px; border: 0; border-radius: 13px; background: none; color: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.cb-close:not([hidden]):hover { background: var(--input-bg); }
+/* In the corner, where it covers neither the tools bar of the home page nor a result. */
+@media (min-width: 1366px) {
+  .cookie-banner { inset-inline: 12px auto; width: 292px; padding: 18px; }
+  .cb-text svg { display: none; }
+  .cb-actions { flex: 1; }
+  .cb-decline, .cb-accept { flex: 1; padding: 0 12px; }
+}
 @media (max-width: 540px) {
-  .cookie-banner { bottom: 10px; width: calc(100% - 20px); padding: 14px; }
+  .cookie-banner { bottom: 10px; inset-inline: 10px; padding: 14px; }
   .cb-actions { flex: 1; }
   .cb-decline, .cb-accept { flex: 1; }
 }

@@ -20,7 +20,15 @@ const searchApps = tools.map(({ name, shortDescription, category, tags, appUrl, 
   appUrl,
   tone: look.tone,
 }));
-const searchAppsJson = JSON.stringify(searchApps).replace(/</g, "\\u003c");
+const searchGuides = navGuides.map(({ slug, title, description }) => ({
+  name: title,
+  shortDescription: description,
+  category: "Guide",
+  tags: [],
+  appUrl: `/guides/${slug}/`,
+  tone: "site",
+}));
+const searchDataJson = JSON.stringify([...searchApps, ...searchGuides]).replace(/</g, "\\u003c");
 ---
 
 <a href="#main" class="skip">Skip to content</a>
@@ -108,7 +116,7 @@ const searchAppsJson = JSON.stringify(searchApps).replace(/</g, "\\u003c");
   <div class="search-modal" role="dialog" aria-label="Search tools">
     <div class="search-modal-input">
       <Search size={20} aria-hidden="true" />
-      <input type="text" id="overlay-search" aria-label="Search tools" placeholder={`Search ${listedApps.length} tools`} autocomplete="off" spellcheck="false" />
+      <input type="text" id="overlay-search" aria-label="Search tools" placeholder="Search tools and guides" autocomplete="off" spellcheck="false" />
       <button class="round-btn" id="search-close" aria-label="Close"><X size={20} aria-hidden="true" /></button>
     </div>
     <div class="search-results" id="search-results"></div>
@@ -118,7 +126,7 @@ const searchAppsJson = JSON.stringify(searchApps).replace(/</g, "\\u003c");
   </div>
 </div>
 
-<script type="application/json" id="search-data" set:html={searchAppsJson} />
+<script type="application/json" id="search-data" set:html={searchDataJson} />
 
 <script>
   const byId = (id: string) => document.getElementById(id);
@@ -208,7 +216,7 @@ const searchAppsJson = JSON.stringify(searchApps).replace(/</g, "\\u003c");
     }
     const empty = document.createElement("p");
     empty.className = "sr-empty";
-    empty.textContent = `No tool here matches “${term}”.`;
+    empty.textContent = `Nothing here matches “${term}”.`;
     results.replaceChildren(empty);
   }
 
