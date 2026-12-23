@@ -25,7 +25,7 @@
   .drop-zone-file.is-scan { width: 72px; }
   .drop-zone-text { align-self: center; }
   .drop-zone-actions { grid-column: 1 / -1; }
-  .drop-zone-actions > * { flex: 1 1 150px; }
+  .drop-zone-actions > * { flex: 1 1 auto; padding-inline: 12px; white-space: nowrap; }
   .drop-zone[data-folded] { grid-template-columns: 52px 1fr; gap: 12px 16px; padding: 18px; }
   .drop-zone[data-folded] :is(.drop-zone-file, .drop-zone-file.is-scan) { width: 48px; }
 }

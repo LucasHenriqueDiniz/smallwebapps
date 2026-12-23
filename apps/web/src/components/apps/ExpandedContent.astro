@@ -16,6 +16,9 @@ interface Props {
 
 const { howToUse = [], useCases = [], limitations = [], privacy, deepDive = [] } = Astro.props;
 
+/** Names a program wrote, such as titleUrl or GPSAltitude, are set as code; "Phase" is a word. */
+const FIELD_NAME = /^[a-z]|[a-z][A-Z]|[A-Z]{3}/;
+
 const hasContent = howToUse.length > 0 || useCases.length > 0 || limitations.length > 0 || !!privacy || deepDive.length > 0;
 ---
 
@@ -59,7 +62,7 @@ const hasContent = howToUse.length > 0 || useCases.length > 0 || limitations.len
             <dl>
               {section.definitions.map((d) => (
                 <div>
-                  <dt>{d.term}</dt>
+                  <dt class:list={{ code: FIELD_NAME.test(d.term) }}>{d.term}</dt>
                   <dd>{d.definition}</dd>
                 </div>
               ))}
@@ -100,7 +103,8 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 .deep-body > :last-child { margin-bottom: 0; }
 dl { margin: 26px 0 0; }
 dl div { display: grid; grid-template-columns: 190px 1fr; gap: 4px 24px; padding: 14px 0; border-top: 1px solid var(--border); }
-dt { font: 600 .98rem/1.75 ui-monospace, Menlo, monospace; color: var(--tone); overflow-wrap: anywhere; }
+dt { font-weight: 600; font-size: 1.05rem; line-height: 1.65; color: var(--tone); overflow-wrap: anywhere; }
+dt.code { font: 600 .98rem/1.75 ui-monospace, Menlo, monospace; }
 dd { margin: 0; }
 .deep-source { font-size: .98rem; color: var(--muted); }
 .deep-source a { text-underline-offset: 3px; }
