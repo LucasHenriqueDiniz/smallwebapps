@@ -993,8 +993,8 @@ export const apps: AppDefinition[] = [
     faqExpanded: [
       { question: "Does it support SCSS or Less?", answer: "No — this tool handles plain CSS only. SCSS and Less use preprocessor syntax (variables, nesting, mixins) that plain CSS parsers don't understand." },
       { question: "Is it safe to paste sensitive CSS here?", answer: "Yes — all formatting and minification happens locally in your browser. Your CSS is never sent to a server." },
-      { question: "What's the difference between formatting and minifying?", answer: "Formatting (pretty-print) adds consistent indentation and line breaks for readability. Minifying removes all unnecessary whitespace, comments, and line breaks to produce the smallest possible file size." },
-      { question: "Will minifying break my CSS?", answer: "No — minification only removes whitespace, comments, and redundant characters. The actual selectors, properties, and values remain functionally identical." },
+      { question: "What's the difference between formatting and minifying?", answer: "Formatting (pretty-print) adds consistent indentation and line breaks for readability. Minifying removes comments, line breaks, and the whitespace CSS doesn't need, which makes the file smaller." },
+      { question: "Will minifying break my CSS?", answer: "No — minification only removes comments and whitespace. Quoted strings, url() values, and the spaces that calc() and descendant selectors depend on stay as they are." },
       { question: "Can I format a single CSS rule or a whole stylesheet?", answer: "Both work — paste anything from a single rule to a full stylesheet with multiple rules, media queries, and nested at-rules." },
       { question: "Does it catch syntax errors?", answer: "Basic structural issues like mismatched braces are flagged. It is not a full CSS validator and won't catch invalid property names or values." },
       { question: "Why would I minify CSS before deploying?", answer: "Minified CSS is smaller, which reduces page load time. Most build tools do this automatically, but this tool is useful for quick one-off snippets or manual workflows." },
@@ -4672,7 +4672,7 @@ export const apps: AppDefinition[] = [
       { question: "Will it preserve inline scripts and styles?", answer: "Yes, <script> and <style> blocks are preserved within the formatted output, though their internal contents are not separately re-formatted." },
       { question: "Can I use this for JSX or template syntax?", answer: "Plain HTML formats reliably. JSX, Vue templates, or Handlebars syntax may format inconsistently since the tool expects standard HTML tags and attributes." },
       { question: "How does indentation work?", answer: "Nested elements are indented based on their depth in the DOM tree, using consistent 2-space indentation for readability." },
-      { question: "Can I minify HTML with this tool?", answer: "No, this tool formats and indents HTML for readability. For minification (removing whitespace to reduce file size), use a dedicated HTML minifier." },
+      { question: "Can I minify HTML with this tool?", answer: "Yes. The Minify button strips comments, removes the whitespace between two tags when either one is a block tag such as <div> or <p>, and reduces every other run of whitespace to one space. The contents of <pre>, <textarea>, <script>, and <style>, attribute values, and conditional comments are left as they are." },
     ],
     content: {
       howToUse: [
@@ -4691,7 +4691,7 @@ export const apps: AppDefinition[] = [
       limitations: [
         "Doesn't validate HTML syntax or fix unclosed/mismatched tags.",
         "JSX, Vue, and other template syntaxes may not format reliably.",
-        "Doesn't minify — use a separate minifier to reduce file size.",
+        "Minifying collapses the extra spacing of elements that only your CSS makes whitespace-sensitive, such as a <code> block set to white-space: pre.",
       ],
       privacy:
         "Your HTML is processed entirely in your browser and never uploaded.",
@@ -7045,7 +7045,7 @@ export const apps: AppDefinition[] = [
       { question: "Is CSS Minifier free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
       { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your input is not sent to a server." },
       { question: "What is this tool best for?", answer: "Shrinking a small CSS snippet for a code embed, style prototype, or quick inline <style> block before shipping it." },
-      { question: "What exactly does it remove?", answer: "It strips /* comments */, collapses all whitespace and line breaks into single spaces, removes the space around { } ; , and > characters, and removes the space after a colon. Quoted strings are left alone." },
+      { question: "What exactly does it remove?", answer: "It strips /* comments */, collapses all whitespace and line breaks into single spaces, removes the space around { } ; , and > characters, and removes the space after a colon. Quoted strings and url() values are left alone." },
       { question: "Does it rename or shorten CSS variable names, hex colors, or class selectors?", answer: "No. This is a whitespace-and-comment minifier only — it doesn't shorten hex colors (like #ffffff to #fff), merge duplicate rules, or rename custom properties the way a build-tool minifier like cssnano would." },
       { question: "Is it safe for production stylesheets?", answer: "It's designed for small snippets, embeds, and prototypes. For a full production build, a build-time minifier integrated into your bundler will catch more optimizations and is easier to keep in a repeatable pipeline." },
       { question: "Will it break CSS that relies on specific whitespace, like content properties?", answer: "Whitespace inside string values (e.g. content: \" \";) is preserved since the minifier only touches whitespace between selectors and declarations, not inside quoted strings." },
@@ -7106,8 +7106,8 @@ export const apps: AppDefinition[] = [
       { question: "Is HTML Minifier free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
       { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your input is not sent to a server." },
       { question: "What is this tool best for?", answer: "Compacting a small HTML snippet — an email template, a widget embed, or a static page fragment — before pasting it somewhere space-constrained." },
-      { question: "What exactly does it remove?", answer: "It strips <!-- HTML comments -->, removes the whitespace between two tags when either one is a block tag such as <div>, <p>, or <li>, and reduces every other run of whitespace to one space." },
-      { question: "Will it break whitespace-sensitive elements like <pre> or inline scripts?", answer: "The contents of <pre>, <textarea>, <script>, and <style> are left exactly as they are. Any other element that your CSS sets to white-space: pre, such as a formatted <code> block, does lose its extra spacing — review those sections after minifying." },
+      { question: "What exactly does it remove?", answer: "It strips <!-- HTML comments --> except the conditional ones that Outlook and old Internet Explorer read, removes the whitespace between two tags when either one is a block tag such as <div>, <p>, or <li>, and reduces every other run of whitespace to one space." },
+      { question: "Will it break whitespace-sensitive elements like <pre> or inline scripts?", answer: "The contents of <pre>, <textarea>, <script>, and <style>, and all attribute values, are left exactly as they are. Any other element that your CSS sets to white-space: pre, such as a formatted <code> block, does lose its extra spacing — review those sections after minifying." },
       { question: "Does it minify inline CSS and JavaScript inside <style> and <script> tags?", answer: "No. It only processes HTML markup and whitespace — CSS inside <style> tags and JS inside <script> tags pass through unchanged." },
       { question: "Does it remove optional closing tags or attributes to shrink further?", answer: "No — this minifier only removes comments and collapses whitespace. It doesn't rewrite markup structure, drop optional tags, or shorten attribute syntax the way a build-tool HTML minifier does." },
       { question: "Is this safe for a full production page?", answer: "It's best suited to small snippets and embeds where you can visually verify the result. For a full page or build pipeline, a dedicated build-time HTML minifier gives more control and avoids surprises in whitespace-sensitive sections." },

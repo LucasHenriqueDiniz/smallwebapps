@@ -34,16 +34,32 @@ export function formatSql(sql: string): string {
     .trim();
 }
 
-const CSS_STRING = `"(?:[^"\\\\]|\\\\[\\s\\S])*"|'(?:[^'\\\\]|\\\\[\\s\\S])*'`;
+// What CSS reads as one token whatever is inside: a quoted string, an unquoted
+// url() and an escaped character, such as the quotes in `.content-\[\'\'\]`.
+const CSS_TOKEN =
+  `"[^"\\\\]*(?:\\\\[\\s\\S][^"\\\\]*)*"|'[^'\\\\]*(?:\\\\[\\s\\S][^'\\\\]*)*'` +
+  `|\\burl\\((?!\\s*["'])[^)\\\\]*(?:\\\\[\\s\\S][^)\\\\]*)*\\)|\\\\[\\s\\S]`;
+const CSS_COMMENT = "/\\*[\\s\\S]*?\\*/";
+
+/** Matches every part of a stylesheet that a whitespace change must not reach. */
+export const CSS_VERBATIM = new RegExp(`${CSS_TOKEN}|${CSS_COMMENT}`, "gi");
+
+const CSS_SEPARATOR = /[\s{}:;,>]/;
 
 /**
- * Quoted strings pass through. The space before a colon stays, because
+ * Strings and URLs pass through. The space before a colon stays, because
  * `.a :hover` and `.a:hover` select different elements.
  */
 export function minifyCss(input: string): string {
   return input
-    .replace(new RegExp(`(${CSS_STRING})|/\\*[\\s\\S]*?\\*/`, "g"), (_, string?: string) => string ?? "")
-    .split(new RegExp(`(${CSS_STRING})`))
+    .replace(CSS_VERBATIM, (token, at: number) => {
+      if (!token.startsWith("/*")) return token;
+      // A comment also keeps its neighbours apart: `0/**/auto` is not `0auto`.
+      const before = input[at - 1] ?? " ";
+      const after = input[at + token.length] ?? " ";
+      return CSS_SEPARATOR.test(before) || CSS_SEPARATOR.test(after) ? "" : "/**/";
+    })
+    .split(new RegExp(`(${CSS_TOKEN})`, "i"))
     .map((part, index) =>
       index % 2
         ? part
@@ -56,36 +72,65 @@ export function minifyCss(input: string): string {
     .trim();
 }
 
-const HTML_VERBATIM = "(<(pre|textarea|script|style)\\b[\\s\\S]*?<\\/\\2\\s*>)";
+// HTML's own whitespace. `\s` would also turn a no-break space into a plain one.
+const HTML_SPACES = /[ \t\n\f\r]+/g;
+const TAG_SPACES = /("[^"]*"|'[^']*')|[ \t\n\f\r]+/g;
+
+// What HTML reads as one unit: an element whose content is not markup, a
+// comment, or a tag along with its quoted attribute values.
+const HTML_TOKEN =
+  "<(?<raw>pre|textarea|script|style)(?=[\\s/>])[\\s\\S]*?(?:</\\k<raw>\\s*>|$)" +
+  "|<!--(?:-?>|[\\s\\S]*?-->)" +
+  `|<(?:/?[a-z]|!doctype)[^'">]*(?:(?:"[^"]*"|'[^']*')[^'">]*)*>`;
+
+const HTML_VERBATIM = /^<(?:!--|(?:pre|textarea|script|style)[\s/>])/i;
+
+// Outlook and old Internet Explorer read the markup inside these.
+const CONDITIONAL_COMMENT = /^<!--\s*(?:\[if\b|<!\[endif\])/i;
 
 // Whitespace next to one of these never shows. Next to any other tag it is the
 // space between two words.
 const BLOCK_TAGS = new Set(
   (
-    "address article aside blockquote body br caption col colgroup dd details dialog div dl dt fieldset " +
-    "figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hgroup hr html legend li link main menu " +
-    "meta nav ol optgroup option p script section source style summary table tbody td template tfoot th " +
-    "thead title tr track ul"
+    "!doctype address article aside blockquote body br caption col colgroup dd details div dl dt fieldset " +
+    "figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hgroup hr html legend li main menu nav " +
+    "ol optgroup option p pre section source summary table tbody td tfoot th thead title tr track ul"
   ).split(" "),
 );
 
+// These take no room on the page, so the space beside one separates whatever is
+// on the other side of it.
+const UNSEEN_TAGS = new Set("base link meta script style".split(" "));
+
+/** Whether the first thing on the page in that direction is a block, or the end of the document. */
+function isBesideBlock(parts: string[], index: number, step: 1 | -1): boolean {
+  for (let at = index + step; at >= 0 && at < parts.length; at += step) {
+    const tag = /^<\/?(!?[a-z][^\s/>]*)/i.exec(parts[at])?.[1].toLowerCase();
+    if (tag && UNSEEN_TAGS.has(tag)) continue;
+    if (tag) return BLOCK_TAGS.has(tag);
+    if (/[^ \t\n\f\r]/.test(parts[at])) return false; // text, or a conditional comment
+  }
+  return true;
+}
+
 export function minifyHtml(input: string): string {
-  return input
-    .replace(new RegExp(`${HTML_VERBATIM}|<!--[\\s\\S]*?-->`, "gi"), (_, verbatim?: string) => verbatim ?? "")
-    .split(new RegExp(HTML_VERBATIM, "i"))
+  const parts = input
+    .replace(new RegExp(HTML_TOKEN, "gi"), (token) =>
+      token.startsWith("<!--") && !CONDITIONAL_COMMENT.test(token) ? "" : token,
+    )
+    .split(new RegExp(`(${HTML_TOKEN})`, "i"))
+    .filter((_, index) => index % 3 !== 2); // the tag name that \k<raw> captured
+
+  return parts
     .map((part, index) => {
-      if (index % 3 === 1) return part;
-      if (index % 3 === 2) return ""; // the tag name the backreference captured
-      return part
-        .replace(/\s+/g, " ")
-        .replace(
-          /(<\/?([a-z!][\w-]*)[^>]*>) (?=<\/?([a-z][\w-]*))/gi,
-          (match, tag: string, left: string, right: string) =>
-            BLOCK_TAGS.has(left.toLowerCase()) || BLOCK_TAGS.has(right.toLowerCase()) ? tag : match,
-        );
+      if (index % 2) {
+        return HTML_VERBATIM.test(part) ? part : part.replace(TAG_SPACES, (_, value?: string) => value ?? " ");
+      }
+      const text = part.replace(HTML_SPACES, " ");
+      return text === " " && (isBesideBlock(parts, index, -1) || isBesideBlock(parts, index, 1)) ? "" : text;
     })
     .join("")
-    .trim();
+    .replace(/^ | $/g, "");
 }
 
 const XML_ESCAPES: Record<string, string> = {
