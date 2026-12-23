@@ -9,13 +9,18 @@ import { widthOf, wrap } from "./svg-text";
 
 const withoutYear = (text: string) => text.replace(/, \d{4}$/, "");
 
-/** A title of up to three lines with its channel under it, ending above the credit. */
+const TITLE = 66;
+/** The lowest line that still clears the credit. */
+const CAPTION_END = 1226;
+
+/** A title of up to three lines with its channel under it. It starts at `y`, or higher when it needs the room. */
 function Caption({ title, channel, y, color, soft, room = ROOM }: { title: string; channel: string; y: number; color: string; soft: string; room?: number }) {
-  const lines = wrap(title, "display", 66, room, 3).length;
+  const height = (wrap(title, "display", TITLE, room, 3).length - 1) * TITLE + 62;
+  const top = Math.min(y, CAPTION_END - height);
   return (
     <>
-      <Words x={MARGIN} y={y} size={66} color={color} room={room} lines={3}>{title}</Words>
-      <Words x={MARGIN} y={y + (lines - 1) * 66 + 62} size={46} font="body" color={soft} room={FOOT_ROOM}>{channelName(channel)}</Words>
+      <Words x={MARGIN} y={top} size={TITLE} color={color} room={room} lines={3}>{title}</Words>
+      <Words x={MARGIN} y={top + height} size={46} font="body" color={soft} room={FOOT_ROOM}>{channelName(channel)}</Words>
     </>
   );
 }
