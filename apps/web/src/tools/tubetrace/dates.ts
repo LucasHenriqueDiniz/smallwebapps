@@ -46,7 +46,7 @@ const DAY_FIRST = /^(?<day>\d{1,2}) (?:de )?(?<month>\p{L}{3,})\.? (?:de )?(?<ye
 // Whatever follows the time has to be AM/PM or a zone label. Another language's
 // "p. m." or "m.d." is neither, and skipping it would put the view 12 hours off.
 const CLOCK =
-  /^(?<hour>[01]?\d|2[0-3]):(?<minute>[0-5]\d)(?::(?<second>[0-5]\d))?(?: ?(?<half>[AaPp])\.?[Mm]\.?)?(?: (?:[A-Z][A-Za-z]{1,4}|(?:GMT|UTC)[+\-\u2212]\d{1,2}(?::?\d{2})?))?$/;
+  /^(?<hour>[01]?\d|2[0-3]):(?<minute>[0-5]\d)(?::(?<second>[0-5]\d))?(?: ?(?<half>[AaPp])\.?[Mm]\.?)?(?: (?:[A-Z][A-Za-z]{1,4}|(?:GMT|UTC)?[+\-\u2212]\d{1,2}(?::?\d{2})?))?$/;
 
 /** The hour on a 24-hour clock, or null for one that no 12-hour clock shows. */
 function hourOf(hour: number, half: string | undefined): number | null {

@@ -14,7 +14,7 @@ const LABELS = [
   "GMT", "BST", "IST", "WET", "WEST", "CET", "CEST", "EET", "EEST", "MSK", "SAST", "PKT", "SGT", "HKT", "JST",
   "AWST", "ACST", "ACWST", "AEST", "AEDT", "NZST", "NZDT", "ChST", "EST", "EDT", "CST", "CDT", "MST", "MDT", "PST",
   "PDT", "AKST", "HST", "BRT", "BRST", "AMT", "ART", "UTC",
-  "GMT-03:00", "GMT-3", "GMT+5:30", "GMT+05:30", "UTC+1", "UTC\u22123", "GMT+0530",
+  "GMT-03:00", "GMT-3", "GMT+5:30", "GMT+05:30", "UTC+1", "UTC\u22123", "GMT+0530", "+03", "-0300",
 ];
 
 describe("parseHtmlDate", () => {

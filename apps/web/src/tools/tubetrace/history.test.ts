@@ -47,7 +47,7 @@ describe("parseJsonHistory", () => {
     expect(parse([localized])).toHaveLength(1);
   });
 
-  it("counts a removed video under the unknown channel", () => {
+  it("keeps a removed video as a view with no channel", () => {
     const removed = { title: "Watched a video that has been removed", time: "2025-06-01T12:00:00Z", activityControls: ["YouTube watch history"] };
     expect(parse([removed])[0]).toMatchObject({ channel: UNKNOWN_CHANNEL, url: undefined });
   });
