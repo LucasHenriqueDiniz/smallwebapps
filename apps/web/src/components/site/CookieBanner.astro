@@ -41,7 +41,11 @@
 
   type Consent = 'granted' | 'denied';
 
+  // The choice made here when the browser refuses to store it. It lasts as long as the page.
+  let unstored: Consent | null = null;
+
   function getConsent(): Consent | null {
+    if (unstored) return unstored; // newer than a stored one that could not be replaced
     let stored: string | null = null;
     // A browser set to block site data throws here, and still needs the banner.
     try { stored = localStorage.getItem(COOKIE_KEY); } catch {}
@@ -49,15 +53,14 @@
   }
 
   function applyConsent(value: Consent) {
-    // What AdSense obeys. See ConsentMode.astro, which sets it on page load.
-    ((window as any).adsbygoogle ??= []).pauseAdRequests = value === 'granted' ? 0 : 1;
-    if (typeof (window as any).gtag !== 'function') return;
-    (window as any).gtag('consent', 'update', {
+    (window as any).gtag?.('consent', 'update', {
       ad_storage:         value,
       analytics_storage:  value,
       ad_user_data:       value,
       ad_personalization: value,
     });
+    // What AdSense obeys. See ConsentMode.astro, which sets it on page load.
+    ((window as any).adsbygoogle ??= []).pauseAdRequests = value === 'granted' ? 0 : 1;
   }
 
   function hide() {
@@ -78,15 +81,20 @@
   }
 
   function setConsent(value: Consent) {
+    unstored = value;
+    try {
+      localStorage.setItem(COOKIE_KEY, value);
+      unstored = null;
+    } catch {}
     applyConsent(value);
     hide();
-    // Without storage the choice holds for this page only.
-    try { localStorage.setItem(COOKIE_KEY, value); } catch {}
   }
 
   /** For a page that was open, or kept for the Back button, while the choice changed elsewhere. */
   function syncConsent() {
-    applyConsent(getConsent() ?? 'denied');
+    const choice = getConsent();
+    applyConsent(choice ?? 'denied');
+    if (choice) hide(); else show();
   }
 
   if (!getConsent()) show();
