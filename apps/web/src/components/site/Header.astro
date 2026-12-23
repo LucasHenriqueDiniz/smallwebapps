@@ -64,7 +64,7 @@ const searchAppsJson = JSON.stringify(searchApps).replace(/</g, "\\u003c");
                     </svg>
                   </div>
                   <p class="mega-label">{category}</p>
-                  <strong>{categoryApps.length} tools</strong>
+                  <strong>{categoryApps.length} {categoryApps.length === 1 ? 'tool' : 'tools'}</strong>
                   <a href={meta.href} class="mega-all">Browse all {meta.label} tools</a>
                 </div>
 
