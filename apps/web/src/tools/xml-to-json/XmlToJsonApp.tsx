@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DEFAULT_OPTIONS, xmlToJson } from "./convert";
 
 const DEFAULT_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <catalog>
@@ -18,22 +19,14 @@ export default function XmlToJsonApp() {
   const [xml, setXml] = useState(DEFAULT_XML);
   const [json, setJson] = useState("");
   const [error, setError] = useState("");
-  const [ignoreAttrs, setIgnoreAttrs] = useState(false);
-  const [parseNums, setParseNums] = useState(true);
+  const [ignoreAttrs, setIgnoreAttrs] = useState(DEFAULT_OPTIONS.ignoreAttributes);
+  const [parseNums, setParseNums] = useState(DEFAULT_OPTIONS.parseNumbers);
   const [copied, setCopied] = useState(false);
 
   async function convert() {
     if (!xml.trim()) { setJson(""); setError(""); return; }
     try {
-      const { XMLParser } = await import("fast-xml-parser");
-      const parser = new XMLParser({
-        ignoreAttributes: ignoreAttrs,
-        attributeNamePrefix: "@_",
-        parseAttributeValue: parseNums,
-        parseTagValue: parseNums,
-      });
-      const result = parser.parse(xml);
-      setJson(JSON.stringify(result, null, 2));
+      setJson(await xmlToJson(xml, { ignoreAttributes: ignoreAttrs, parseNumbers: parseNums }));
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Parse error");
