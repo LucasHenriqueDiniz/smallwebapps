@@ -45,4 +45,20 @@ describe("xmlToJson", () => {
       a: { b: "", c: { "@_d": "x/>y" }, e: "<f/> & g" },
     });
   });
+
+  it("accepts blank space above the declaration and still counts its lines", async () => {
+    expect(await read('\n  <?xml version="1.0"?><a>1</a>')).toMatchObject({ a: "1" });
+    await expect(read('\n\n<?xml version="1.0"?>\n<a><b></a>')).rejects.toThrow(/^Line 4: /);
+  });
+
+  it("names the tags left open", async () => {
+    await expect(read("<a>\n<b>\n<c>")).rejects.toThrow(/^Tags left open: a, b, c\.$/);
+  });
+
+  it("decodes character references once", async () => {
+    expect(await read('<a t="&#233;">caf&#233; &#x1F600; &amp;#233; &copy;</a>')).toEqual({
+      a: { "@_t": "é", "#text": "café 😀 &#233; ©" },
+    });
+    expect(await read("<a><![CDATA[&#233;]]></a>")).toEqual({ a: "&#233;" });
+  });
 });
