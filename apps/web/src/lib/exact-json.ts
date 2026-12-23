@@ -7,7 +7,7 @@
  * which no real document has a reason to contain.
  */
 const MARK = "\uE000number:";
-const MARKED = new RegExp(`(["']?)${MARK}([-+.\\deE]+)\\1`, "g");
+const MARKED = new RegExp(`(["']?)${MARK}([-+.\\deE]+)\\1(:?)`, "g");
 const JSON_NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
 const STRING_OR_NUMBER = /"[^"\\]*(?:\\.[^"\\]*)*"|-?\d[\d.eE+-]*/g;
 
@@ -34,7 +34,8 @@ export function parseExactJson(json: string): unknown {
 
 /** Output that went through a serializer, with the marked strings turned back into numbers. */
 export function unmarkNumbers(text: string): string {
-  return text.replace(MARKED, "$2");
+  // A colon follows a key, which stays a string. YAML allows a number there and JSON does not.
+  return text.replace(MARKED, (_, quote, number, colon) => (colon ? quote + number + quote + colon : number));
 }
 
 /** Like `JSON.stringify`, undefined for undefined. */

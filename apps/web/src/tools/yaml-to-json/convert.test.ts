@@ -11,6 +11,10 @@ describe("YAML and JSON", () => {
     );
   });
 
+  it("writes a long number used as a key as a string, which JSON requires", async () => {
+    expect(await yamlToJson("12345678901234567890: 12345678901234567891\n")).toBe('{\n  "12345678901234567890": 12345678901234567891\n}');
+  });
+
   it("reads other values as before", async () => {
     const yaml = 'port: 8080\nhex: 0x1F\nratio: 1.50\nid: "12345678901234567890"\non: true\nday: 2026-07-01\nnone: ~\n';
     expect(JSON.parse(await yamlToJson(yaml))).toEqual({
