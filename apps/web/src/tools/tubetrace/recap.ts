@@ -12,7 +12,15 @@
  */
 import { UNKNOWN_CHANNEL, type WatchEntry } from "./history";
 
-export type LocalParts = { year: number; month: number; weekday: number; hour: number };
+export type LocalParts = {
+  year: number;
+  month: number;
+  weekday: number;
+  hour: number;
+  minute: number;
+  /** Days since 1 January 1970 on the local calendar, so two days subtract. */
+  day: number;
+};
 
 export type StampedEntry = { entry: WatchEntry; local: LocalParts };
 
@@ -33,32 +41,64 @@ export type YearRecap = {
 };
 
 const TOP = 5;
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTH_NAMES = [
+export const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+export const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
 
-export function stampEntries(entries: readonly WatchEntry[], timeZone: string): StampedEntry[] {
+const DAY_MS = 86_400_000;
+
+/**
+ * Local time minus UTC, in milliseconds, for any instant in one zone.
+ *
+ * Asking Intl once per view is what made a long history slow to open, so the
+ * answer is kept per UTC day. Only the two days a year when the clocks change
+ * are asked about view by view.
+ */
+function zoneOffset(timeZone: string): (ms: number) => number {
   const format = new Intl.DateTimeFormat("en-US", {
     timeZone,
     year: "numeric",
     month: "numeric",
-    weekday: "short",
+    day: "numeric",
     hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
     hourCycle: "h23",
   });
+  const ask = (ms: number) => {
+    const parts: Record<string, number> = {};
+    for (const { type, value } of format.formatToParts(ms)) parts[type] = Number(value);
+    const local = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour % 24, parts.minute, parts.second);
+    return local - Math.floor(ms / 1000) * 1000;
+  };
+  const known = new Map<number, number>();
+  const atDay = (day: number) => {
+    const offset = known.get(day) ?? ask(day * DAY_MS);
+    known.set(day, offset);
+    return offset;
+  };
+  return (ms) => {
+    const day = Math.floor(ms / DAY_MS);
+    const offset = atDay(day);
+    return offset === atDay(day + 1) ? offset : ask(ms);
+  };
+}
+
+export function stampEntries(entries: readonly WatchEntry[], timeZone: string): StampedEntry[] {
+  const offsetAt = zoneOffset(timeZone);
   return entries.map((entry) => {
-    const parts: Record<string, string> = {};
-    for (const part of format.formatToParts(entry.time)) parts[part.type] = part.value;
+    const local = new Date(entry.time.getTime() + offsetAt(entry.time.getTime()));
     return {
       entry,
       local: {
-        year: Number(parts.year),
-        month: Number(parts.month) - 1,
-        weekday: WEEKDAYS.indexOf(parts.weekday),
-        hour: Number(parts.hour) % 24,
+        year: local.getUTCFullYear(),
+        month: local.getUTCMonth(),
+        weekday: local.getUTCDay(),
+        hour: local.getUTCHours(),
+        minute: local.getUTCMinutes(),
+        day: Math.floor(local.getTime() / DAY_MS),
       },
     };
   });
@@ -69,7 +109,7 @@ export function yearsIn(stamped: readonly StampedEntry[]): number[] {
   return [...new Set(stamped.map(({ local }) => local.year))].sort((a, b) => b - a);
 }
 
-function ranked(counts: Map<string, number>, limit: number): Ranked[] {
+export function ranked(counts: Map<string, number>, limit: number): Ranked[] {
   return [...counts]
     .map(([label, count]) => ({ label, count }))
     .sort((a, b) => b.count - a.count || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0))
@@ -77,7 +117,7 @@ function ranked(counts: Map<string, number>, limit: number): Ranked[] {
 }
 
 /** Index of the largest bucket; the earliest wins a tie. */
-function peak(buckets: number[]): number {
+export function peak(buckets: number[]): number {
   return buckets.reduce((best, count, index) => (count > buckets[best] ? index : best), 0);
 }
 

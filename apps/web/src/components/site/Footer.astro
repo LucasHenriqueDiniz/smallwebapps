@@ -1,245 +1,57 @@
 ---
-import { listedApps, listedCategories, listedInCategory, navGuides } from "@/data/listed";
-import { categoryPath } from "@/lib/urls";
-
-const categoryLabel: Record<string, string> = {
-  "PDF Tools": "PDF",
-  "Image / Inspection": "Image",
-  "Developer Tools": "Developer",
-  "Data Tools": "Data",
-  "YouTube / Data": "YouTube Analysis",
-};
-
-const grouped = listedCategories
-  .map((category) => ({
-    category,
-    apps: listedInCategory(category)
-      .sort((a, b) => Number(b.status === "live") - Number(a.status === "live") || a.name.localeCompare(b.name)),
-  }))
-  .filter((group) => group.apps.length > 0);
+import { listedApps, navGuides } from "@/data/listed";
 ---
 
 <footer class="footer">
-  <div class="footer-top">
+  <div class="wrap footer-top">
     <div class="footer-brand">
       <a href="/" class="footer-logo">
-        <img src="/favicon-96x96.png" alt="Small Web Apps" width="36" height="36" />
-        <span><span class="fn-small">Small</span><span class="fn-web">Web</span> <span class="fn-apps">Apps</span></span>
+        <img src="/favicon-96x96.png" alt="" width="40" height="40" loading="lazy" />
+        <span>Small Web Apps</span>
       </a>
       <p>{listedApps.length} free browser-based tools for PDFs, images and YouTube watch history. No uploads, no accounts.</p>
-      <div class="footer-badges">
-        <span class="fbadge">Privacy first</span>
-        <span class="fbadge">Client-side tools</span>
-        <span class="fbadge">No accounts</span>
-      </div>
     </div>
-
-    <div class="footer-directory">
-      {grouped.map(({ category, apps: groupApps }) => (
-        <div class="footer-col">
-          <h4>
-            <a href={categoryPath(category)}>{categoryLabel[category] ?? category}</a>
-            <span>{groupApps.length}</span>
-          </h4>
-          <a href={categoryPath(category)} class="see-all">Browse all {groupApps.length}</a>
-        </div>
-      ))}
-
-      <div class="footer-col footer-nav">
-        <h4><a href="/guides/">Guides</a></h4>
-        {navGuides.map((guide) => <a href={`/guides/${guide.slug}/`}>{guide.navLabel}</a>)}
-      </div>
-
-      <div class="footer-col footer-nav">
-        <h4>Site</h4>
-        <a href="/">Home</a>
-        <a href="/about/">About</a>
-        <a href="/apps/">All tools</a>
-        <a href="/guides/">Guides</a>
-        <a href="/contact/">Contact</a>
-        <a href="/privacy/">Privacy Policy</a>
-        <a href="/terms/">Terms of Service</a>
-        <button type="button" class="footer-link-btn" data-cookie-settings>Cookie settings</button>
-      </div>
-    </div>
+    <nav class="footer-col" aria-label="Tools">
+      <p><a href="/apps/">All tools</a></p>
+      {listedApps.map((app) => <a href={app.appUrl}>{app.name}</a>)}
+    </nav>
+    <nav class="footer-col" aria-label="Guides">
+      <p><a href="/guides/">Guides</a></p>
+      {navGuides.map((guide) => <a href={`/guides/${guide.slug}/`}>{guide.navLabel}</a>)}
+    </nav>
+    <nav class="footer-col" aria-label="Site">
+      <p>Site</p>
+      <a href="/">Home</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy Policy</a>
+      <a href="/terms/">Terms of Service</a>
+      <button type="button" data-cookie-settings>Cookie settings</button>
+    </nav>
   </div>
-
-  <div class="footer-bottom">
-    <span>© {new Date().getFullYear()} Small Web Apps. Built by <a href="/about/" style="color: inherit; text-decoration: underline;">Lucas Diniz</a>. All rights reserved.</span>
-    <span>Browser-first · No file uploads · Consent-gated ads</span>
+  <div class="wrap footer-bottom">
+    <span>© {new Date().getFullYear()} Small Web Apps. Built by <a href="/about/">Lucas Diniz</a>. All rights reserved.</span>
+    <span>No file uploads. Ads only if you accept them.</span>
   </div>
 </footer>
 
 <style>
-.footer {
-  background: #0f172a;
-  font-family: 'Inter', sans-serif;
-  color: rgba(255,255,255,.66);
-}
-.footer-top {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 50px 24px 38px;
-  display: grid;
-  grid-template-columns: 290px 1fr;
-  gap: 54px;
-}
-.footer-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.footer-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: white;
-  font-size: 1.08rem;
-  font-weight: 800;
-}
-.footer-logo img {
-  border-radius: 8px;
-  opacity: .94;
-}
-.fn-small { color: white; }
-.fn-web { color: #60a5fa; }
-.fn-apps { font-weight: 500; opacity: .58; font-size: .9rem; }
-.footer-brand p {
-  font-size: .84rem;
-  line-height: 1.7;
-  color: rgba(255,255,255,.55);
-  margin: 0;
-}
-.footer-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.fbadge {
-  display: inline-flex;
-  align-items: center;
-  background: rgba(255,255,255,.07);
-  border: 1px solid rgba(255,255,255,.1);
-  padding: 5px 10px;
-  border-radius: 999px;
-  font-size: .7rem;
-  font-weight: 700;
-  color: rgba(255,255,255,.68);
-}
-.footer-directory {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px 30px;
-}
-.footer-col {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.footer-col h4 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: .7rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .12em;
-  /* 50% is 5.2:1 on the footer; 38% was 3.6:1, under AA. Still dimmer than
-     the links below it (57%), so the column still reads heading-then-links. */
-  color: rgba(255,255,255,.5);
-  margin: 0 0 2px;
-}
-.footer-col h4 a {
-  color: inherit;
-  text-decoration: none;
-}
-.footer-col h4 a:hover { color: white; }
-.footer-col h4 span {
-  font-size: .66rem;
-  letter-spacing: 0;
-  background: rgba(255,255,255,.08);
-  color: rgba(255,255,255,.55);
-  border-radius: 999px;
-  padding: 2px 7px;
-}
-.footer-col > a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: rgba(255,255,255,.57);
-  text-decoration: none;
-  font-size: .82rem;
-  line-height: 1.35;
-}
-.footer-col > a:hover { color: white; }
-.footer-col em {
-  font-style: normal;
-  flex-shrink: 0;
-  color: #fde68a;
-  background: rgba(245,158,11,.14);
-  border-radius: 999px;
-  padding: 1px 6px;
-  font-size: .62rem;
-  font-weight: 800;
-}
-.footer-link-btn {
-  align-self: flex-start;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: .82rem;
-  line-height: 1.35;
-  color: rgba(255,255,255,.57);
-  text-align: left;
-}
-.footer-link-btn:hover { color: white; }
-.see-all {
-  color: #93c5fd !important;
-  font-weight: 800;
-  margin-top: 2px;
-}
-.footer-nav {
-  border-left: 1px solid rgba(255,255,255,.08);
-  padding-left: 24px;
-}
-.footer-bottom {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 16px 24px;
-  border-top: 1px solid rgba(255,255,255,.08);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: .76rem;
-  /* 50% is 5.2:1 on the footer; 34% was 3.1:1, under AA. */
-  color: rgba(255,255,255,.5);
-}
-@media (max-width: 1000px) {
-  .footer-top {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-  .footer-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .footer-nav {
-    border-left: none;
-    padding-left: 0;
-  }
-}
-@media (max-width: 620px) {
-  .footer-top { padding: 42px 16px 32px; }
-  .footer-directory { grid-template-columns: 1fr; }
-  .footer-bottom {
-    padding: 16px;
-    flex-direction: column;
-    align-items: flex-start;
-  }
+.footer { margin-top: 96px; background: var(--footer-bg); color: var(--on-ink-muted); }
+.footer-top { display: grid; grid-template-columns: 1.3fr 1.1fr 1.1fr .7fr; gap: 40px; padding-block: 60px 44px; }
+.footer-logo { display: inline-flex; align-items: center; gap: 12px; color: #fff; font: 700 1.2rem/1 var(--font-display); letter-spacing: -.02em; text-decoration: none; }
+.footer-logo img { border-radius: 11px; }
+.footer-brand p { margin: 18px 0 0; max-width: 30ch; }
+.footer-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.footer-col p { margin: 0 0 6px; font: 700 1rem/1.4 var(--font-display); color: #fff; }
+.footer-col a, .footer-col button { padding: 6px 0; border: 0; background: none; color: inherit; font: 500 .95rem/1.35 var(--font-body); text-align: left; text-decoration: none; cursor: pointer; }
+.footer-col p a { padding: 0; font: inherit; }
+.footer-col a:hover, .footer-col button:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 20px 28px; border-top: 1px solid rgba(180,196,230,.2); font-size: .9rem; }
+.footer :focus-visible { outline-color: #8db8ff; }
+@media (max-width: 960px) { .footer-top { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) {
+  .footer { margin-top: 64px; }
+  .footer-top { grid-template-columns: 1fr; gap: 30px; padding-block: 44px 32px; }
+  .footer-col a, .footer-col button { padding: 10px 0; }
 }
 </style>

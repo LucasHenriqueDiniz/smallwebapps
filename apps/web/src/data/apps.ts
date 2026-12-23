@@ -7,7 +7,7 @@ export const apps: AppDefinition[] = [
     category: "YouTube / Data",
     status: "live",
     mode: "embedded",
-    layout: "intake-split",
+    layout: "intake",
     implemented: true,
     shortDescription: "Analyze your YouTube watch history from a Google Takeout export.",
     longDescription:

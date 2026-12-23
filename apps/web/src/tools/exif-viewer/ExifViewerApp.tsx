@@ -1,4 +1,7 @@
-import { useState, useCallback } from "react";
+import { useCallback, useState } from "react";
+import { DropZone } from "@/components/tools/DropZone";
+import { ToolError } from "@/components/tools/OcrParts";
+import { useHandedFile } from "@/lib/use-handed-file";
 import { formatExposure } from "./exposure";
 import { fileFacts } from "./file-facts";
 import { isWebp, webpExif } from "./webp-exif";
@@ -38,7 +41,6 @@ function toDMS(decimal: number, isLat: boolean): string {
 export default function ExifViewerApp() {
   const [sections, setSections] = useState<ExifSection[]>([]);
   const [error, setError] = useState("");
-  const [isDragging, setIsDragging] = useState(false);
   const [fileName, setFileName] = useState("");
   const [copied, setCopied] = useState(false);
   const [noExif, setNoExif] = useState(false);
@@ -103,6 +105,8 @@ export default function ExifViewerApp() {
     }
   }, []);
 
+  useHandedFile(processFile);
+
   function copyAll() {
     const json = JSON.stringify(
       Object.fromEntries(sections.map(s => [s.title, Object.fromEntries(s.fields.map(f => [f.label, f.value]))])),
@@ -116,27 +120,17 @@ export default function ExifViewerApp() {
 
   return (
     <>
-      <label
-        className={`block rounded-2xl border-2 border-dashed p-10 text-center transition cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 ${
-          isDragging ? "border-blue-400 bg-blue-50" : "border-slate-200 bg-white hover:border-slate-300"
-        }`}
-        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={(e) => { e.preventDefault(); setIsDragging(false); const f = e.dataTransfer.files[0]; if (f) processFile(f); }}
-      >
-        <input
-          type="file"
-          accept="image/*"
-          className="sr-only"
-          onChange={(e) => { const f = e.target.files?.[0]; if (f) processFile(f); e.target.value = ""; }}
-        />
-        <span className="block text-sm font-medium text-slate-700">Drop an image here or click to browse</span>
-        <span className="mt-1 block text-xs text-slate-400">JPEG and TIFF files have the richest EXIF data</span>
-      </label>
+      <DropZone
+        kind="photo"
+        title="Drop a photo here"
+        hint="See the camera, the date and, if the phone saved it, the place. JPEG and TIFF files carry the most."
+        accept="image/*"
+        onFile={processFile}
+      />
 
-      {error && <p className="text-sm font-medium text-red-600 rounded-2xl border border-red-200 bg-red-50 p-4">✗ {error}</p>}
+      {error && <ToolError>{error}</ToolError>}
       {noExif && (
-        <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+        <p className="m-0 rounded-2xl bg-white p-6 text-slate-600">
           No EXIF data in this file. Screenshots, and photos that passed through an app that strips
           metadata, usually carry none; the file details below still apply.
         </p>
@@ -144,20 +138,20 @@ export default function ExifViewerApp() {
 
       {sections.length > 0 && (
         <>
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-slate-600">{fileName}</p>
-            <button onClick={copyAll} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
-              {copied ? "✓ Copied" : "Copy all as JSON"}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="m-0 font-semibold">{fileName}</p>
+            <button onClick={copyAll} className="btn btn-quiet">
+              {copied ? "Copied" : "Copy all as JSON"}
             </button>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             {sections.map((section) => (
-              <section key={section.title} className="rounded-2xl border border-slate-200 bg-white p-5">
-                <h3 className="mb-3 text-base font-semibold text-slate-950">{section.title}</h3>
+              <section key={section.title} className="rounded-2xl bg-white p-6">
+                <h3 className="mb-3 mt-0 text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{section.title}</h3>
                 <dl className="space-y-2">
                   {section.fields.map(({ label, value }) => (
-                    <div key={label} className="flex justify-between gap-4 text-sm">
-                      <dt className="shrink-0 font-medium text-slate-500">{label}</dt>
+                    <div key={label} className="flex justify-between gap-4">
+                      <dt className="shrink-0 text-slate-600">{label}</dt>
                       <dd className="text-right text-slate-800 break-all">
                         {value.startsWith("https://maps") ? (
                           <a href={value} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Open in Maps</a>

@@ -122,83 +122,35 @@
 <style>
 .cookie-banner {
   display: none; /* shown by JS when no consent stored */
-  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-  z-index: 9999;
-  width: calc(100% - 40px); max-width: 760px;
-  background: #1a1a2e;
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 16px;
-  padding: 16px 20px;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.35);
-  font-family: 'Inter', sans-serif;
-  animation: slideUp 0.3s cubic-bezier(.4,0,.2,1) both;
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  z-index: 250;
+  width: calc(100% - 32px); max-width: 720px;
+  padding: 14px 14px 14px 20px; border-radius: 20px;
+  background: var(--ink); color: #fff;
+  box-shadow: 0 0 0 1px rgba(180,196,230,.25), var(--paper-shadow);
+  animation: slide-up .3s cubic-bezier(.2,.8,.2,1) both;
 }
-/* Light mode: use a white banner */
-:root:not([data-theme="dark"]) .cookie-banner {
-  background: #ffffff;
-  border: 1px solid #e4edf8;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.14);
-}
-:root:not([data-theme="dark"]) .cb-text { color: #475569; }
-:root:not([data-theme="dark"]) .cb-text svg { color: #1a73e8; }
-:root:not([data-theme="dark"]) .cb-text a { color: #1a73e8; }
-:root:not([data-theme="dark"]) .cb-decline {
-  color: #64748b; border-color: #e0e7ef; background: transparent;
-}
-:root:not([data-theme="dark"]) .cb-decline:hover { background: #f1f5fb; }
-@keyframes slideUp {
-  from { opacity: 0; transform: translateX(-50%) translateY(16px); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
-
-.cb-inner {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; flex-wrap: wrap;
-}
-
-.cb-text {
-  display: flex; align-items: center; gap: 10px;
-  color: rgba(255,255,255,0.8); font-size: 0.84rem; line-height: 1.5; flex: 1;
-}
-.cb-text svg { flex-shrink: 0; color: #60a5fa; }
-.cb-text p   { margin: 0; }
-.cb-text a   { color: #60a5fa; text-decoration: underline; text-underline-offset: 2px; }
-.cb-text a:hover { color: #93c5fd; }
-
+@keyframes slide-up { from { opacity: 0; transform: translateX(-50%) translateY(16px); } }
+.cb-inner { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
+.cb-text { display: flex; align-items: center; gap: 12px; flex: 1 1 260px; font-size: .95rem; line-height: 1.45; }
+.cb-text svg { flex: none; color: var(--on-ink-muted); }
+.cb-text p { margin: 0; }
+.cb-text a { text-underline-offset: 3px; }
 /* A plain `display: block` would beat the UA rule for [hidden]. */
-.cb-current:not([hidden]) { display: block; margin-top: 4px; font-weight: 600; opacity: .85; }
-
-.cb-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.cb-close {
-  background: transparent; border: none; cursor: pointer;
-  color: rgba(255,255,255,0.5); font-size: 1.25rem; line-height: 1;
-  padding: 4px 8px; border-radius: 8px;
-}
-.cb-close:hover { color: white; }
-:root:not([data-theme="dark"]) .cb-close { color: #94a3b8; }
-:root:not([data-theme="dark"]) .cb-close:hover { color: #0f172a; }
-.cb-decline {
-  background: transparent; color: rgba(255,255,255,0.55);
-  border: 1px solid rgba(255,255,255,0.2);
-  padding: 8px 18px; border-radius: 20px;
-  font-size: 0.82rem; font-weight: 500; cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  transition: border-color 0.15s, color 0.15s;
-}
-.cb-decline:hover { border-color: rgba(255,255,255,0.4); color: white; }
-.cb-accept {
-  background: #1a73e8; color: white;
-  border: none; padding: 8px 20px; border-radius: 20px;
-  font-size: 0.82rem; font-weight: 600; cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  box-shadow: 0 2px 8px rgba(26,115,232,0.4);
-  transition: background 0.15s, transform 0.1s;
-}
-.cb-accept:hover  { background: #1557b0; }
-.cb-accept:active { transform: scale(0.97); }
-
+.cb-current:not([hidden]) { display: block; margin-top: 2px; color: var(--on-ink-muted); }
+.cb-actions { display: flex; align-items: center; gap: 8px; }
+/* Same size and weight on both, so neither answer is the easy one. */
+.cb-decline, .cb-accept { min-height: 44px; padding: 0 20px; border: 0; border-radius: 13px; font: 600 .95rem var(--font-body); cursor: pointer; }
+.cb-decline { background: rgba(180,196,230,.18); color: #fff; }
+.cb-decline:hover { background: rgba(180,196,230,.3); }
+.cb-accept { background: #fff; color: #101f45; }
+.cb-accept:hover { background: #d3e4ff; }
+.cb-close { width: 44px; height: 44px; border: 0; border-radius: 13px; background: none; color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.cb-close:not([hidden]):hover { background: rgba(180,196,230,.18); }
+.cookie-banner :focus-visible { outline-color: #8db8ff; }
 @media (max-width: 540px) {
-  .cb-inner { flex-direction: column; align-items: stretch; }
-  .cb-actions { justify-content: flex-end; }
+  .cookie-banner { bottom: 10px; width: calc(100% - 20px); padding: 14px; }
+  .cb-actions { flex: 1; }
+  .cb-decline, .cb-accept { flex: 1; }
 }
 </style>
