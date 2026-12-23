@@ -68,7 +68,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Why does Takeout offer both JSON and HTML formats?",
         answer:
-          "HTML is a page meant to be read in a browser, and it is what Takeout sends unless you change it. JSON is structured data. This analyzer reads either, and the .zip as Takeout sends it. We checked it in November 2026 on a real HTML export from an account set to Portuguese: 22,812 entries, and its yearly counts matched an independent count. The difference is the date: HTML writes it in your account's language, and dates in languages other than English and Portuguese may not be read, while JSON timestamps carry their own time zone.",
+          "HTML is a page meant to be read in a browser, and it is what Takeout sends unless you change it. JSON is structured data. This analyzer reads either, and the .zip as Takeout sends it. We checked it in November 2026 on a real HTML export from an account set to Portuguese: 22,812 entries, and its yearly counts matched an independent count. The difference is the date: HTML writes it in your account's language, and this analyzer reads it when it names the month in English or Portuguese. Entries with a date it cannot read are skipped, and it says how many. JSON timestamps are the same in every language and carry their own time zone.",
       },
       {
         question: "Can I analyze search history or only watch history?",
@@ -78,7 +78,7 @@ export const apps: AppDefinition[] = [
       {
         question: "What happens to entries with missing titles or 'Watched a video that has been removed'?",
         answer:
-          "Those entries are still counted toward totals and timestamps, but channel and title information is shown as unavailable since YouTube no longer provides metadata for removed videos.",
+          "Those entries still count toward the totals, dates and hours. A view without a channel is not ranked or counted as a channel: a line under the top channels says how many views have none.",
       },
       {
         question: "Will this work with a multi-gigabyte Takeout export?",
@@ -97,7 +97,7 @@ export const apps: AppDefinition[] = [
           definitions: [
             { term: "title", definition: "A verb, then the title: 'Watched' and the video title for a view, 'Viewed' for a community post you opened. In the export we checked, the verb was English although the account was set to Portuguese." },
             { term: "titleUrl", definition: "The link: https://www.youtube.com/watch?v=VIDEO_ID, or music.youtube.com for YouTube Music. In the export we checked, all 22,422 watch links carried only the v parameter." },
-            { term: "subtitles[0].name", definition: "The channel name. It can be missing: in the export we checked, on 328 views of videos still online and on every ad. This analyzer files those views under 'Unknown channel'." },
+            { term: "subtitles[0].name", definition: "The channel name. It can be missing: in the export we checked, on 328 views of videos still online and on every ad. This analyzer counts those views, keeps them out of the channel list and the channel total, and says how many there are." },
             { term: "subtitles[0].url", definition: "The channel URL, missing on the same entries as the name." },
             { term: "time", definition: "When it happened: an ISO 8601 timestamp in JSON, a date in your account's language in HTML. Every chart on this page is built from it." },
             { term: "activityControls", definition: "An array naming the Google setting that recorded the entry. Watch events list 'YouTube watch history', and so do the community posts you opened, so the setting alone does not mark a video." },
@@ -117,7 +117,7 @@ export const apps: AppDefinition[] = [
           body: [
             "Takeout sends watch history as HTML unless you switch it to JSON. This analyzer reads either, plus the .zip or .tgz archive straight from Takeout without you having to unpack it first; the archive is opened in the browser alongside everything else.",
             "You do not need to switch. We checked it in November 2026 against a real HTML export from an account set to Portuguese, 22,812 entries: the analyzer found the file inside the .zip under its Portuguese name, and its yearly counts matched an independent count. In HTML each entry is a .content-cell block: the verb and the first link are the video, the second link is the channel, and the date is the last line.",
-            "The one real difference is the date. HTML writes it in your account's language with a time-zone abbreviation, and this analyzer reads it as your browser's local time. English and Portuguese dates are read; dates in another language may be misread or skipped, and a skipped date leaves that entry out. JSON timestamps carry their own time zone, so if your totals look short or your charts look shifted, export again with history set to JSON.",
+            "The one real difference is the date. HTML writes it in your account's language with a time-zone abbreviation, and this analyzer reads it as your browser's local time, whichever abbreviation or offset it ends with. English and Portuguese dates that name the month are read; a date in another language, or written only in numbers, may not be, and its entry is skipped. The analyzer says how many it skipped. JSON timestamps carry their own time zone, so if entries were skipped or your charts look shifted, export again with history set to JSON.",
           ],
         },
       ],

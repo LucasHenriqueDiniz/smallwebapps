@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { gunzipSync, unzipSync } from "fflate";
 import { pickHistoryFile, type ArchiveFile } from "./archive";
-import { AD_MARKER, UNKNOWN_CHANNEL, countsAsView, parseJsonHistory, type WatchEntry } from "./history";
+import { parseHtmlDate } from "./dates";
+import { AD_MARKER, UNKNOWN_CHANNEL, countsAsView, parseJsonHistory, type ParsedHistory, type WatchEntry } from "./history";
 import { recapForYear, stampEntries, yearsIn } from "./recap";
 
 type Analysis = {
@@ -13,32 +14,15 @@ type Analysis = {
   firstDate: Date;
   lastDate: Date;
   uniqueChannels: number;
+  withoutChannel: number;
+  undatedNote: string | null;
 };
 
 const MAX_ARCHIVE_BYTES = 300 * 1024 * 1024;
 const textDecoder = new TextDecoder("utf-8");
 const dayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const monthMap: Record<string, number> = {
-  jan: 0,
-  fev: 1,
-  feb: 1,
-  mar: 2,
-  abr: 3,
-  apr: 3,
-  mai: 4,
-  may: 4,
-  jun: 5,
-  jul: 6,
-  ago: 7,
-  aug: 7,
-  set: 8,
-  sep: 8,
-  out: 9,
-  oct: 9,
-  nov: 10,
-  dez: 11,
-  dec: 11,
-};
+const HTML_DATE_HELP =
+  "HTML dates are read when they name the month in English or Portuguese. For any other date, export again with history set to JSON.";
 
 function formatNumber(value: number) {
   return value.toLocaleString("en-US");
@@ -65,6 +49,15 @@ function chartHeight(value: number, max: number, ready: boolean) {
 function Spinner() {
   return (
     <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-600" />
+  );
+}
+
+function WithoutChannel({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <p className="mt-3 text-xs text-slate-500">
+      {formatNumber(count)} {count === 1 ? "view has" : "views have"} no channel
+    </p>
   );
 }
 
@@ -123,24 +116,10 @@ async function resolveHistoryFile(file: File) {
   throw new Error("Use a Google Takeout .zip, .tgz, watch-history.json, or watch-history.html file.");
 }
 
-function parseDateText(value: string) {
-  const trimmed = value.replace(/\s+/g, " ").replace(/\b(BRT|BRST|UTC)\b/g, "").trim();
-  const direct = new Date(trimmed);
-  if (!Number.isNaN(direct.getTime())) return direct;
-
-  const match = trimmed.match(/(\d{1,2})\s+de\s+([a-zA-Z.]+)\s+de\s+(\d{4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/i);
-  if (match) {
-    const [, day, monthText, year, hour, minute, second = "0"] = match;
-    const month = monthMap[monthText.toLowerCase().replace(".", "").slice(0, 3)] ?? 0;
-    return new Date(Number(year), month, Number(day), Number(hour), Number(minute), Number(second));
-  }
-
-  return null;
-}
-
-function parseHtmlHistory(text: string) {
+function parseHtmlHistory(text: string): ParsedHistory {
   const doc = new DOMParser().parseFromString(text, "text/html");
   const entries: WatchEntry[] = [];
+  let undated = 0;
 
   doc.querySelectorAll(".content-cell").forEach((cell) => {
     const cellText = cell.textContent?.trim() || "";
@@ -161,8 +140,11 @@ function parseHtmlHistory(text: string) {
       if (node.nodeType === Node.TEXT_NODE && /\d{4}/.test(value)) dateText = value;
     });
 
-    const time = parseDateText(dateText);
-    if (!time) return;
+    const time = parseHtmlDate(dateText);
+    if (!time) {
+      undated += 1;
+      return;
+    }
 
     entries.push({
       title: videoLink?.textContent?.trim() || cellText.replace(/^Watched\s+/, "").trim() || "Unknown video",
@@ -172,18 +154,32 @@ function parseHtmlHistory(text: string) {
     });
   });
 
-  return entries;
+  return { entries, undated };
 }
 
-function analyze(entries: WatchEntry[]): Analysis {
+function noneDatedMessage(undated: number) {
+  return undated === 1
+    ? "This file holds 1 watch entry, but its date could not be read."
+    : `This file holds ${formatNumber(undated)} watch entries, but none of their dates could be read.`;
+}
+
+function undatedMessage(undated: number) {
+  return undated === 1
+    ? "1 entry was skipped because its date could not be read, so no count here includes it."
+    : `${formatNumber(undated)} entries were skipped because their dates could not be read, so no count here includes them.`;
+}
+
+function analyze(entries: WatchEntry[]): Omit<Analysis, "undatedNote"> {
   const sorted = [...entries].sort((a, b) => a.time.getTime() - b.time.getTime());
   const channelCounts = new Map<string, number>();
+  let withoutChannel = 0;
   const monthCounts = new Map<string, number>();
   const byHour = new Array(24).fill(0);
   const byDay = new Array(7).fill(0);
 
   sorted.forEach((entry) => {
-    channelCounts.set(entry.channel, (channelCounts.get(entry.channel) || 0) + 1);
+    if (entry.channel === UNKNOWN_CHANNEL) withoutChannel += 1;
+    else channelCounts.set(entry.channel, (channelCounts.get(entry.channel) || 0) + 1);
     byHour[entry.time.getHours()] += 1;
     byDay[entry.time.getDay()] += 1;
     const month = new Intl.DateTimeFormat("en", { month: "short", year: "2-digit" }).format(entry.time);
@@ -198,6 +194,7 @@ function analyze(entries: WatchEntry[]): Analysis {
     firstDate: sorted[0].time,
     lastDate: sorted[sorted.length - 1].time,
     uniqueChannels: channelCounts.size,
+    withoutChannel,
     topChannels: Array.from(channelCounts.entries())
       .map(([channel, count]) => ({ channel, count, percentage: (count / sorted.length) * 100 }))
       .sort((a, b) => b.count - a.count)
@@ -205,17 +202,21 @@ function analyze(entries: WatchEntry[]): Analysis {
   };
 }
 
-async function parseFile(file: File) {
+async function parseFile(file: File): Promise<Analysis> {
   const historyFile = await resolveHistoryFile(file);
-  const entries = historyFile.name.toLowerCase().endsWith(".json")
-    ? parseJsonHistory(historyFile.text)
-    : parseHtmlHistory(historyFile.text);
+  const isJson = historyFile.name.toLowerCase().endsWith(".json");
+  const { entries, undated } = isJson ? parseJsonHistory(historyFile.text) : parseHtmlHistory(historyFile.text);
+  const withHelp = (message: string) => (isJson ? message : `${message} ${HTML_DATE_HELP}`);
 
   if (entries.length === 0) {
-    throw new Error("No watch entries were found. Make sure the file contains YouTube watch history.");
+    throw new Error(
+      undated > 0
+        ? withHelp(noneDatedMessage(undated))
+        : "No watch entries were found. Make sure the file contains YouTube watch history.",
+    );
   }
 
-  return analyze(entries);
+  return { ...analyze(entries), undatedNote: undated > 0 ? withHelp(undatedMessage(undated)) : null };
 }
 
 export default function YouTubeWatchHistoryAnalyzerApp() {
@@ -333,14 +334,20 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
           </div>
         )}
 
+        {analysis?.undatedNote && (
+          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-800">
+            {analysis.undatedNote}
+          </div>
+        )}
+
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600">
           ZIP support is still enabled. The archive is opened locally only to find
           watch-history.json or watch-history.html from Google Takeout.
         </div>
       </section>
 
-      <section className="grid gap-4">
-        <div className="grid gap-4 sm:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
             <p className="text-xs font-semibold text-slate-500">Videos</p>
             <p className="mt-2 text-2xl font-extrabold text-slate-950">
@@ -406,7 +413,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
                 First video of {recap.year}: {recap.firstVideo.title} — {recap.firstVideo.channel}
               </p>
 
-              <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div>
                   <p className="text-xs font-semibold text-slate-500">Top channels</p>
                   <ol className="mt-2 space-y-2">
@@ -419,6 +426,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
                       </li>
                     ))}
                   </ol>
+                  <WithoutChannel count={recap.withoutChannel} />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-slate-500">Most rewatched</p>
@@ -452,7 +460,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <h3 className="text-base font-semibold text-slate-950">Quick insights</h3>
           {analysis ? (
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="rounded-xl bg-slate-50 p-4">
                 <p className="text-xs font-semibold text-slate-500">Date range</p>
                 <p className="mt-2 text-sm font-semibold text-slate-900">
@@ -476,7 +484,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <h3 className="text-base font-semibold text-slate-950">Top channels</h3>
           <div className="mt-4 space-y-3">
-            {(analysis?.topChannels.length ? analysis.topChannels : [{ channel: "Waiting for file", count: 0, percentage: 0 }]).map((item) => (
+            {(analysis ? analysis.topChannels : [{ channel: "Waiting for file", count: 0, percentage: 0 }]).map((item) => (
               <div key={item.channel}>
                 <div className="mb-1 flex items-center justify-between gap-3 text-sm">
                   <span className="truncate font-medium text-slate-800">{item.channel}</span>
@@ -493,6 +501,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
               </div>
             ))}
           </div>
+          {analysis && <WithoutChannel count={analysis.withoutChannel} />}
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -520,7 +529,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <h3 className="text-base font-semibold text-slate-950">Days of week</h3>
             <div className="mt-4 space-y-3">
@@ -567,7 +576,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
             <h3 className="text-base font-semibold text-slate-950">Recent entries</h3>
             <div className="mt-4 divide-y divide-slate-100">
               {recentEntries.map((entry, index) => (
-                <div key={`${entry.title}-${entry.time.toISOString()}-${index}`} className="grid gap-1 py-3 first:pt-0 last:pb-0">
+                <div key={`${entry.title}-${entry.time.toISOString()}-${index}`} className="grid grid-cols-1 gap-1 py-3 first:pt-0 last:pb-0">
                   <p className="truncate text-sm font-semibold text-slate-900">{entry.title}</p>
                   <p className="text-xs text-slate-500">
                     {entry.channel} - {formatDate(entry.time)}

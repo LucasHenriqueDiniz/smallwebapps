@@ -65,7 +65,7 @@ const contentMap = {
         heading: "Entries without a channel, and removed videos",
         body: [
           "A missing channel is more common than removed videos would explain. In the export we counted, 328 views kept a working video link and a title but had no channel attached, and every ad lacked one too.",
-          "A video taken down after you watched it can lose its link as well. The export we counted had no such entry, so we cannot show what one looks like. Our analyzer counts any entry that begins 'Watched', link or not, and files every view without a channel under 'Unknown channel'. The totals stay whole, and the top-channels list ranks only what is attributed.",
+          "A video taken down after you watched it can lose its link as well. The export we counted had no such entry, so we cannot show what one looks like. Our analyzer counts any entry that begins 'Watched', link or not. A view without a channel stays in the totals but is not counted as a channel: the top-channels list ranks only what is attributed, and a line under it says how many views have no channel.",
         ],
       },
       {
@@ -79,9 +79,9 @@ const contentMap = {
       {
         heading: "Reading timestamps correctly",
         body: [
-          "The JSON time field carries its own zone, so there is one way to read it. The HTML date carries only an abbreviation such as BRT, in the account's language, so a parser has to know that language's month names and decide which zone the abbreviation means.",
-          "Our analyzer reads English and Portuguese HTML dates as your browser's local time. That is right when the abbreviation is your browser's zone, as it was in the export we counted: BRT dates, read in a browser set to São Paulo time. Dates in other languages may not be read at all, and an entry whose date cannot be read is left out. JSON avoids both problems.",
-          "The analyzer places every view in your browser's time zone as it is today, whichever format you load. Viewing done during a month abroad therefore lands at shifted hours.",
+          "The JSON time field carries its own zone, so there is one way to read it. The HTML date carries only an abbreviation such as BRT, in the account's language, so a parser has to know that language's month names and decide which zone the abbreviation means. That is not always possible: IST is India, Ireland and Israel.",
+          "Our analyzer reads English and Portuguese HTML dates as your browser's local time and ignores the label at the end, whether it says BST, CEST or GMT-03:00. That is right when the label is your browser's zone, as it was in the export we counted: BRT dates, read in a browser set to São Paulo time. A date in another language, or written only in numbers, may not be read; its entry is left out, and the analyzer says how many were. JSON avoids both problems.",
+          "With JSON, the analyzer places every view in your browser's time zone as it is today. With HTML, it keeps the clock time written in the file. Either way, viewing done during a month abroad lands at shifted hours.",
         ],
       },
       {
@@ -104,7 +104,7 @@ const contentMap = {
           "Before reading conclusions off a chart, spend thirty seconds confirming the file is what you think it is.",
           "Check the size. Watch history is text only: the HTML history we counted took 24 MB for 22,812 entries, about 1 KB each. A file of a few kilobytes means the export did not include your history. An archive of hundreds of megabytes means you exported far more than history, such as your uploaded videos.",
           "Check the date range against your memory. If the earliest entry is far more recent than when you started using the account, something trimmed the start, often an auto-delete setting on your watch history.",
-          "Check the share without a channel. Some is normal: about 1.5% of views in the export we counted. If nearly everything lands under 'Unknown channel', suspect the parsing before the data.",
+          "Check the share without a channel. Some is normal: about 1.5% of views in the export we counted. If nearly every view is reported as having no channel, suspect the parsing before the data.",
         ],
       },
       {
@@ -142,7 +142,7 @@ const contentMap = {
         body: [
           "Deleted and private videos remain in the export as entries reading 'Watched a video that has been removed', with no title, URL, or channel.",
           "Tools disagree about what to do with them. Some drop them entirely, which lowers the total. Some count them but exclude them from channel rankings, which keeps the total honest while leaving a visible gap between your view count and the sum of your per-channel counts. Some silently attribute them to a placeholder channel, which makes the numbers add up at the cost of inventing a channel that does not exist.",
-          "We count them and label them 'Unknown channel'. If your top-channels list does not sum to your total, that difference is your removed-video count, and it is a genuinely interesting number — it is a measure of how much of your viewing history has rotted away.",
+          "We count them and keep them out of the channel list and the channel total. A line under the top channels, such as '30 views have no channel', gives their number. Do not work it out by subtraction: our main list shows only your eight most-watched channels, and a year's recap five, so their sum also falls short of the total by every view of the channels below. Nor is it only removed videos. In the export we read in November 2026, 328 views of videos still online had no channel either.",
         ],
       },
       {
@@ -202,7 +202,7 @@ const contentMap = {
         body: [
           "Here is the part that catches people. In the HTML export, the date is written the way your Google account displays dates — in your account's language, with localised month names and a local timezone abbreviation.",
           "So the same view might be written as 'Jan 5, 2026, 8:31:04 PM EST' for one account and '5 de jan. de 2026, 20:31:04 BRT' for another. A parser has to recognise the language before it can read the date, and there is no field telling it which language to expect.",
-          "Our HTML parser handles the English format and the Portuguese 'DD de MMM de YYYY' form, including the BRT and BRST abbreviations; we checked the Portuguese one on a real export of 22,812 entries in November 2026. Anything else falls through to the browser's own date parser, which will either produce a wrong date or refuse the string, and a refused date leaves that entry out of every count. If your account displays dates in German, Japanese, or Hindi and you exported HTML, export again as JSON.",
+          "Our HTML parser handles English dates on a 12-hour or 24-hour clock, with the month before or after the day, and the Portuguese 'DD de MMM de YYYY' form; we checked the Portuguese one on a real export of 22,812 entries in November 2026. It ignores the zone at the end, whatever it is, and reads the time as your browser's local time. It does not guess at the rest. A date it does not recognise, in another language or written only in numbers, where 05/01 could be May or January, leaves that entry out of every count, and the analyzer says how many it left out. If your account displays dates in German, Japanese, or Hindi and you exported HTML, export again as JSON.",
           "The JSON export has none of this ambiguity, because ISO 8601 is not localised.",
         ],
       },
@@ -217,7 +217,7 @@ const contentMap = {
         heading: "If you already have an HTML export",
         body: [
           "You do not necessarily have to redo the export. Our analyzer reads watch-history.html as well as watch-history.json, and will accept either from inside a .zip or .tgz archive without unpacking.",
-          "Check the results before trusting them. Look at the total and the date range and ask whether they match your memory. Our analyzer leaves out an entry whose date it cannot read, so a total far below what you expect, or a range that starts years late, means the dates did not parse and you should export again as JSON.",
+          "Check the results before trusting them. Look at the total and the date range and ask whether they match your memory. Our analyzer leaves out an entry whose date it cannot read and says how many it skipped; if it reports any, export again as JSON.",
           "Re-exporting is not expensive if you ask for history only, since that is text rather than the uploaded videos that make Takeout archives large. Google says an export can take from a few minutes to a few days, and that most people get the link the same day.",
         ],
       },
@@ -231,8 +231,8 @@ const contentMap = {
       {
         heading: "Checking whether your HTML dates parsed at all",
         body: [
-          "If you already loaded an HTML export into a tool, the failure can be quiet. Our analyzer leaves out any entry whose date it cannot read. Other tools may fall back to some date instead, and then you get charts, and the charts are wrong.",
-          "Three symptoms give it away. A total far below what you expect means entries were dropped, which is what our analyzer does with a date it cannot read. A large share of views landing on a single day, usually today, means a tool fell back to the current date. An hour-of-day histogram that looks flat, with viewing spread evenly across 3am and 3pm alike, means the times are noise — real human viewing is never uniform across the clock.",
+          "If you already loaded an HTML export into a tool, the failure can be quiet. Our analyzer leaves out any entry whose date it cannot read and shows how many it skipped. Other tools may drop entries without saying so, or fall back to some date instead, and then you get charts, and the charts are wrong.",
+          "Three symptoms give it away. A total far below what you expect means entries were dropped. A large share of views landing on a single day, usually today, means a tool fell back to the current date. An hour-of-day histogram that looks flat, with viewing spread evenly across 3am and 3pm alike, means the times are noise — real human viewing is never uniform across the clock.",
           "If you see any of those, do not try to interpret the result. Re-export as JSON.",
         ],
       },
@@ -248,7 +248,7 @@ const contentMap = {
         heading: "What to do if you cannot re-export",
         body: [
           "Occasionally re-exporting is not practical — you are working from an archive someone kept years ago, or from an account you no longer control.",
-          "In that case, load the HTML and check the total first. With English or Portuguese dates nothing is lost. With dates in another language, our analyzer leaves out every entry whose date it cannot read, so the total, the top channels and every chart come out short by those entries.",
+          "In that case, load the HTML and see whether the analyzer reports skipped entries. With English or Portuguese dates that name the month, nothing is lost. With any other date, it leaves out the entries it cannot read and says how many, so the total, the top channels and every chart come out short by that number.",
           "That is worth knowing generally: in this dataset every conclusion about when something happened rests on one field being read correctly, and in our analyzer so does whether an entry is counted at all.",
         ],
       },
@@ -624,7 +624,7 @@ const contentMap = {
           "It can count. Views per year, which channels you returned to, which videos you replayed, and when in the day and week you watched, for every year the export covers.",
           "It cannot tell you hours watched. Takeout records when each video was opened, not how long it played, so any hours figure built from it rests on an assumed average length. The analyzer shows counts and says so on the page.",
           "It cannot reproduce YouTube's interest cards or personality types. YouTube does not publish how it assigns them, and the export carries no topic labels: each entry is a title, a channel, a link and a timestamp, plus a few bookkeeping fields.",
-          "The counts follow stated rules: ads are left out, YouTube and YouTube Music views are counted together, and removed videos still count, under an unknown channel. The guide on why watch counts differ between tools explains each rule.",
+          "The counts follow stated rules: ads are left out, YouTube and YouTube Music views are counted together, and removed videos still count as views, but not as a channel. The guide on why watch counts differ between tools explains each rule.",
         ],
       },
       {

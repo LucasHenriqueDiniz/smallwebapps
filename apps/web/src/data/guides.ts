@@ -117,7 +117,7 @@ export const guides: GuideDefinition[] = [
     category: "YouTube Analysis",
     publishedLabel: "Format reference",
     publishedDate: "2026-08-27",
-    modifiedDate: "2026-11-17",
+    modifiedDate: "2026-12-22",
     image: "/og/site.png",
     relatedToolSlug: "tubetrace",
     relatedToolLabel: "Open the watch history analyzer"
@@ -130,7 +130,7 @@ export const guides: GuideDefinition[] = [
     category: "YouTube Analysis",
     publishedLabel: "Data accuracy",
     publishedDate: "2026-08-27",
-    modifiedDate: "2026-11-17",
+    modifiedDate: "2026-12-22",
     image: "/og/site.png",
     relatedToolSlug: "tubetrace",
     relatedToolLabel: "Open the watch history analyzer"
@@ -143,7 +143,7 @@ export const guides: GuideDefinition[] = [
     category: "YouTube Analysis",
     publishedLabel: "Export formats",
     publishedDate: "2026-08-27",
-    modifiedDate: "2026-11-17",
+    modifiedDate: "2026-12-22",
     image: "/og/site.png",
     relatedToolSlug: "tubetrace",
     relatedToolLabel: "Open the watch history analyzer"
@@ -182,7 +182,7 @@ export const guides: GuideDefinition[] = [
     category: "YouTube Analysis",
     publishedLabel: "Year in review",
     publishedDate: "2026-11-15",
-    modifiedDate: "2026-11-15",
+    modifiedDate: "2026-12-22",
     image: "/og/site.png",
     relatedToolSlug: "tubetrace",
     relatedToolLabel: "Build a recap from your Takeout"

@@ -652,7 +652,7 @@ html.js-reveal [data-reveal-stagger].revealed > * {
 .tab-btn:active { transform: scale(0.95); }
 
 .tools-grid {
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px; margin-bottom: 36px;
 }
 
@@ -776,7 +776,7 @@ html.js-reveal [data-reveal-stagger].revealed > * {
 
 /* ─ Responsive ─ */
 @media (max-width: 900px) {
-  .tools-grid    { grid-template-columns: repeat(2, 1fr); }
+  .tools-grid    { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .featured-cards{ grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 768px) {
@@ -787,7 +787,7 @@ html.js-reveal [data-reveal-stagger].revealed > * {
   .cta-stat   { border-right: none; }
 }
 @media (max-width: 540px) {
-  .tools-grid     { grid-template-columns: 1fr; }
+  .tools-grid     { grid-template-columns: minmax(0, 1fr); }
   .featured-cards { grid-template-columns: 1fr; }
 }
 </style>
