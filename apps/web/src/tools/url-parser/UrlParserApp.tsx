@@ -90,8 +90,8 @@ export default function UrlParserApp() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {searchParams.map(({ key, value }) => (
-                  <tr key={key}>
+                {searchParams.map(({ key, value }, index) => (
+                  <tr key={index}>
                     <td className="py-2 pr-4 font-mono text-slate-700">{key}</td>
                     <td className="py-2 font-mono text-slate-800 break-all">{value}</td>
                   </tr>
