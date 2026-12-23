@@ -106,7 +106,7 @@ const collectionSchema = {
             <section class="category-section" data-section={category}>
               <div class="section-head">
                 <div>
-                  <p class="section-kicker" style={`color:${p.color}`}>{groupApps.length} tools</p>
+                  <p class="section-kicker" style={`color:${p.color}`}>{groupApps.length} {groupApps.length === 1 ? 'tool' : 'tools'}</p>
                   <h2>{categoryDisplay[category] ?? category}</h2>
                 </div>
                 <a href={categoryPath(category)} style={`color:${p.color}`}>Filter category</a>
