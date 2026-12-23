@@ -4850,9 +4850,9 @@ export const apps: AppDefinition[] = [
     faqExpanded: [
       { question: "Is JSON to XML Converter free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
       { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your JSON is not sent to a server." },
-      { question: "How are JSON arrays represented in XML?", answer: "Array items are typically converted into repeated sibling XML elements with the same tag name, since XML doesn't have a native array concept." },
-      { question: "What happens to JSON keys that aren't valid XML tag names?", answer: "Keys with characters that aren't valid in XML element names (like spaces or special characters) may be sanitized or wrapped to produce valid XML." },
-      { question: "How are null and boolean values handled?", answer: "null, true, and false values are converted to their string representations as text content within their XML elements, since XML has no native types beyond text." },
+      { question: "How are JSON arrays represented in XML?", answer: "Each item becomes an element named after the array's key, so an array turns into repeated sibling elements. An array with no key of its own — the whole document, or one inside another array — gets <item> elements. An empty array produces no element." },
+      { question: "What happens to JSON keys that aren't valid XML tag names?", answer: "Each character that isn't allowed becomes an underscore, and a name that would start with a digit, a hyphen, or a dot gets an underscore in front: 'first name' becomes first_name, '1st' becomes _1st, and an empty key becomes _. If the same object already has that name, a number is added, as in first_name_2. Colons are replaced too, because the output declares no namespaces." },
+      { question: "How are null and boolean values handled?", answer: "true and false are written as text, since XML has no native types beyond text. null becomes an empty element." },
       { question: "Can I convert deeply nested JSON?", answer: "Yes — nested objects become nested XML elements, preserving the structure of the original JSON." },
       { question: "Why would I need XML instead of JSON?", answer: "Some legacy systems, SOAP APIs, configuration formats, and enterprise integrations still require XML, even when your application logic works natively with JSON." },
     ],
@@ -4871,8 +4871,9 @@ export const apps: AppDefinition[] = [
         "Quickly check what an XML representation of your JSON data would look like.",
       ],
       limitations: [
-        "JSON keys that aren't valid XML element names may need manual adjustment.",
+        "Keys that aren't valid XML element names are renamed, so converting the XML back to JSON doesn't restore them.",
         "XML attributes vs elements is a design choice — this tool produces a straightforward element-based mapping.",
+        "Control characters that XML 1.0 can't hold, such as \\u0000, are replaced with the � character.",
         "Very large JSON documents may take longer to convert and render.",
       ],
       privacy:

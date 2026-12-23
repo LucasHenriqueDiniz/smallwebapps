@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { jsonToXml } from "./xml";
 
 const DEFAULT_JSON = `{
   "catalog": {
@@ -8,28 +9,6 @@ const DEFAULT_JSON = `{
     ]
   }
 }`;
-
-function jsonToXml(value: unknown, tagName: string, indent = 0, indentStr = "  "): string {
-  const pad = indentStr.repeat(indent);
-  const innerPad = indentStr.repeat(indent + 1);
-
-  if (value === null || value === undefined) {
-    return `${pad}<${tagName}/>`;
-  }
-
-  if (Array.isArray(value)) {
-    return value.map(item => jsonToXml(item, tagName, indent, indentStr)).join("\n");
-  }
-
-  if (typeof value === "object") {
-    const children = Object.entries(value as Record<string, unknown>)
-      .map(([k, v]) => jsonToXml(v, k, indent + 1, indentStr))
-      .join("\n");
-    return `${pad}<${tagName}>\n${children}\n${pad}</${tagName}>`;
-  }
-
-  return `${pad}<${tagName}>${String(value)}</${tagName}>`;
-}
 
 export default function JsonToXmlApp() {
   const [json, setJson] = useState(DEFAULT_JSON);
@@ -43,9 +22,7 @@ export default function JsonToXmlApp() {
     if (!json.trim()) { setOutput(""); setError(""); return; }
     try {
       const obj = JSON.parse(json) as unknown;
-      const indentStr = " ".repeat(indentSize);
-      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n${jsonToXml(obj, rootName, 0, indentStr)}`;
-      setOutput(xml);
+      setOutput(jsonToXml(obj, rootName, " ".repeat(indentSize)));
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Invalid JSON");
