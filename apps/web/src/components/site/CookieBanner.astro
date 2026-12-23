@@ -41,19 +41,26 @@
 
   type Consent = 'granted' | 'denied';
 
+  // The choice made here when the browser refuses to store it. It lasts as long as the page.
+  let unstored: Consent | null = null;
+
   function getConsent(): Consent | null {
-    const stored = localStorage.getItem(COOKIE_KEY);
+    if (unstored) return unstored; // newer than a stored one that could not be replaced
+    let stored: string | null = null;
+    // A browser set to block site data throws here, and still needs the banner.
+    try { stored = localStorage.getItem(COOKIE_KEY); } catch {}
     return stored === 'granted' || stored === 'denied' ? stored : null;
   }
 
   function applyConsent(value: Consent) {
-    if (typeof (window as any).gtag !== 'function') return;
-    (window as any).gtag('consent', 'update', {
+    (window as any).gtag?.('consent', 'update', {
       ad_storage:         value,
       analytics_storage:  value,
       ad_user_data:       value,
       ad_personalization: value,
     });
+    // What AdSense obeys. See ConsentMode.astro, which sets it on page load.
+    ((window as any).adsbygoogle ??= []).pauseAdRequests = value === 'granted' ? 0 : 1;
   }
 
   function hide() {
@@ -74,9 +81,20 @@
   }
 
   function setConsent(value: Consent) {
-    localStorage.setItem(COOKIE_KEY, value);
+    unstored = value;
+    try {
+      localStorage.setItem(COOKIE_KEY, value);
+      unstored = null;
+    } catch {}
     applyConsent(value);
     hide();
+  }
+
+  /** For a page that was open, or kept for the Back button, while the choice changed elsewhere. */
+  function syncConsent() {
+    const choice = getConsent();
+    applyConsent(choice ?? 'denied');
+    if (choice) hide(); else show();
   }
 
   if (!getConsent()) show();
@@ -84,6 +102,13 @@
   document.getElementById('cb-accept')?.addEventListener('click',  () => setConsent('granted'));
   document.getElementById('cb-decline')?.addEventListener('click', () => setConsent('denied'));
   closeBtn.addEventListener('click', hide);
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === COOKIE_KEY || event.key === null) syncConsent();
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) syncConsent();
+  });
 
   // Delegated, so any page can offer the entry point without importing anything.
   document.addEventListener('click', (event) => {
