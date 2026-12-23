@@ -77,7 +77,7 @@ describe("text in a poster", () => {
   });
 
   it("wraps at spaces, and ends in an ellipsis when the lines run out", () => {
-    expect(wrap("Losing on time, a study", "display", 60, 500, 2)).toEqual(["Losing on time,", "a study"]);
+    expect(wrap("Losing on time, a study", "display", 60, 400, 2)).toEqual(["Losing on time,", "a study"]);
     const cut = wrap("one two three four five six seven eight nine ten", "body", 60, 300, 2);
     expect(cut).toHaveLength(2);
     expect(cut[1]).toMatch(/…$/);

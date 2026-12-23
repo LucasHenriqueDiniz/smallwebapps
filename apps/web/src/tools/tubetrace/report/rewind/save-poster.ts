@@ -10,6 +10,8 @@ import { HEIGHT, WIDTH } from "./frame";
 const SVG = "http://www.w3.org/2000/svg";
 const FONT_FACE = /@font-face\s*{[^}]*}/g;
 const FONT_FILE = /url\((https:[^)]+)\)/;
+/** WebKit can report an SVG as loaded before the fonts and pictures written inside it are, so it is drawn twice. */
+const SECOND_COAT_MS = 150;
 
 function dataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -67,6 +69,8 @@ async function toPng(poster: SVGSVGElement): Promise<Blob | null> {
   const canvas = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
   const pen = canvas.getContext("2d");
   if (!pen) return null;
+  pen.drawImage(image, 0, 0, WIDTH, HEIGHT);
+  await new Promise((resolve) => setTimeout(resolve, SECOND_COAT_MS));
   pen.drawImage(image, 0, 0, WIDTH, HEIGHT);
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
