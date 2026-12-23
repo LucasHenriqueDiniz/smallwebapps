@@ -52,6 +52,8 @@ import { listedApps, navGuides } from "@/data/listed";
 @media (max-width: 640px) {
   .footer { margin-top: 64px; }
   .footer-top { grid-template-columns: 1fr; gap: 30px; padding-block: 44px 32px; }
-  .footer-col a, .footer-col button { padding: 10px 0; }
+  .footer-col a, .footer-col button { display: flex; align-items: center; min-height: 44px; padding: 0; }
+  .footer-col p a { display: inline; min-height: 0; }
+  .footer-logo { min-height: 44px; }
 }
 </style>

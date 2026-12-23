@@ -28,9 +28,9 @@
 
   /* Fill for a primary action, and the same hue as text. In dark the two part:
      white needs a darker blue under it than the page needs on it. */
-  --blue: #1763d1;
+  --blue: #155ac2;
   --blue-dark: #104b9f;
-  --link: #1763d1;
+  --link: #155ac2;
   --focus: #1763d1;
 
   /* One colour per kind of file: PDF, image, YouTube. */
