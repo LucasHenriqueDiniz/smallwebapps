@@ -5,7 +5,17 @@ export interface GuideSource {
 }
 
 /** Drawings and examples a section can show; each is a component in components/guides/figures. */
-export type GuideFigure = "recap-window" | "entry-to-card" | "can-and-cannot";
+export type GuideFigure =
+  | "recap-window"
+  | "entry-to-card"
+  | "can-and-cannot"
+  | "inside-the-zip"
+  | "annotated-entry"
+  | "two-formats"
+  | "count-funnel"
+  | "example-clock"
+  | "history-gaps"
+  | "network-tab";
 
 /**
  * Text takes two marks: `code` in backticks and [a link](/path/). See

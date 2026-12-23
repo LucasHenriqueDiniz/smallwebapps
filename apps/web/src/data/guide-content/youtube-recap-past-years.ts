@@ -12,7 +12,7 @@ export const content: GuideContent = {
   answer: [
     "YouTube has no Recap to show you for a past year.",
     "Ask Google for your watch history at takeout.google.com. Most people get the file the same day.",
-    "Drop the .zip in the [watch history analyzer](/apps/tubetrace/), pick 2024 or any other year, and save the card as an image.",
+    "Drop the .zip in the [watch history analyzer](/apps/tubetrace/), pick 2024 or any other year, and save its cards as images.",
   ],
   sections: [
     {
@@ -54,8 +54,8 @@ export const content: GuideContent = {
         "Go to [takeout.google.com](https://takeout.google.com/), click “Deselect all”, then tick only “YouTube and YouTube Music”. The default format works. If your account is in a language other than English or Portuguese, set the history to JSON. [This guide](/guides/how-to-export-youtube-watch-history/) goes through every screen.",
         "When Google's email arrives, download the .zip. Leave it zipped.",
         "Open the [analyzer](/apps/tubetrace/) and drop the .zip on it. If you did unzip it, drop the `watch-history.json` or `watch-history.html` you find inside.",
-        "Pick a year at the top. You get the number of videos you opened, your channels, the top five, your busiest month, weekday and hour, the first video of the year and the ones you opened again and again.",
-        "Click “Save as an image” if you want to post it. The image has channel names and counts, and no video titles.",
+        "Pick a year at the top. You get nine cards: the number of videos you opened, your channel of the year, the top five, the first video, the one you opened again and again, your hour, your longest sitting, the channels that were new to you, and every day of the year. The busiest month and weekday are right under them.",
+        "Each card has a button that saves it as an image, or opens the share menu on a phone. Some cards name a video you watched, so look before you post. The covers are drawings until you press “Show video covers”; the real ones come from YouTube.",
       ],
       figure: "entry-to-card",
     },

@@ -1,69 +1,62 @@
 import type { GuideContent } from "./types";
 
 export const content: GuideContent = {
-  intro: "When you export YouTube history, Takeout gives you HTML unless you switch it to JSON. Both carry the same viewing events, but they write the timestamp very differently, and that one difference decides how far a time-based analysis can be trusted. If you only read one thing here: for the analyzer on this site either works when your account is in English or Portuguese. Choose JSON if it is in another language, or if you will process the file yourself.",
+  intro:
+    "Takeout gives you your YouTube history as HTML unless you switch it to JSON. Both have the same videos in them. The difference that matters is how they write the date.",
+  answer: [
+    "Your account is in English or Portuguese and you want to use the [analyzer](/apps/tubetrace/) here: either one works. Leave it as it is.",
+    "Your account is in another language: choose JSON.",
+    "You want to work on the file yourself: choose JSON.",
+  ],
   sections: [
     {
-      heading: "What each format actually is",
+      heading: "The same view in both formats",
       body: [
-        "The JSON export is structured data. Every viewing event is an object with named fields, and the timestamp is an ISO 8601 string that carries its own UTC offset. There is exactly one way to read it, and every parser reads it the same way.",
-        "The HTML export is a rendered web page meant for a human to scroll. Entries live in elements with the class content-cell. Inside one of those, the word 'Watched ' is a bare text node sitting before the links, the first link is the video, a later link is the channel, and the date is whichever remaining text node happens to contain a four-digit year. Nothing is labelled; the structure has to be inferred from position.",
+        "JSON is made for programs. Each view is an object, each piece of it has a name, and the date is written the same way in every country.",
+        "HTML is a page made for people. Nothing on it is labelled. A program has to know that the first link is the video, the second is the channel, and the last line is the date.",
+      ],
+      figure: "two-formats",
+    },
+    {
+      heading: "Why the date decides it",
+      body: [
+        "HTML writes the date in the language of your account, with its month names and its own time-zone abbreviation. The same evening is `Jan 5, 2026, 8:31:04 PM EST` in one account and `5 de jan. de 2026, 20:31:04 BRT` in another, and nothing in the file says which language it is.",
+        "The analyzer here reads English dates, with a 12-hour or a 24-hour clock and the month before or after the day, and Portuguese ones. We checked the Portuguese ones on a real export of 22,812 entries in November 2026. It takes the hour as written and ignores the zone.",
+        "It does not guess the rest. In `05/01/2026` the 05 could be a day or a month, so an entry like that is left out of every count, and the page tells you how many were. If yours is in German, Japanese or Hindi, export again as JSON.",
       ],
     },
     {
-      heading: "The timestamp problem",
+      heading: "How to switch to JSON",
       body: [
-        "Here is the part that catches people. In the HTML export, the date is written the way your Google account displays dates — in your account's language, with localised month names and a local timezone abbreviation.",
-        "So the same view might be written as 'Jan 5, 2026, 8:31:04 PM EST' for one account and '5 de jan. de 2026, 20:31:04 BRT' for another. A parser has to recognise the language before it can read the date, and there is no field telling it which language to expect.",
-        "Our HTML parser handles English dates on a 12-hour or 24-hour clock, with the month before or after the day, and the Portuguese 'DD de MMM de YYYY' form; we checked the Portuguese one on a real export of 22,812 entries in November 2026. It ignores the zone at the end, whatever it is, and reads the time as your browser's local time. It does not guess at the rest. A date it does not recognise, in another language or written only in numbers, where 05/01 could be May or January, leaves that entry out of every count, and the analyzer says how many it left out. If your account displays dates in German, Japanese, or Hindi and you exported HTML, export again as JSON.",
-        "The JSON export has none of this ambiguity, because ISO 8601 is not localised.",
+        "On [takeout.google.com](https://takeout.google.com/), after you tick “YouTube and YouTube Music”, click “Multiple formats”. Scroll to “history” and change HTML to JSON. The [export guide](/guides/how-to-export-youtube-watch-history/) has every step.",
+        "While you are there, click “All YouTube data included” and keep only the history. Your uploaded videos are what makes an export large.",
       ],
     },
     {
-      heading: "Fragility beyond dates",
+      heading: "If you already have the HTML",
       body: [
-        "Positional parsing is brittle in other ways too. The HTML export's markup is a Google implementation detail, not a documented format, and it has changed before. A layout change that a human reader would not even notice — an extra link, a reordered element — can break a parser that depends on 'the second anchor is the channel'.",
-        "HTML is also heavier. Every entry is wrapped in markup and repeated class attributes: the HTML history we counted took 24 MB for 22,812 entries, about 1 KB each, for what is a verb, a title, two links and a date.",
+        "Drop it in the analyzer, or drop the .zip it came in. If the page does not mention skipped entries, every date was read and you are done.",
+        "If it does, ask for the export again as JSON. With only the history in it, most people get the file the same day.",
+        "Sometimes you cannot ask again, because the file is an old copy or the account is gone. Then the totals, the channels and the charts are short by the number of entries the page says it skipped. The rest is right.",
       ],
     },
     {
-      heading: "If you already have an HTML export",
-      body: [
-        "You do not necessarily have to redo the export. Our analyzer reads watch-history.html as well as watch-history.json, and will accept either from inside a .zip or .tgz archive without unpacking.",
-        "Check the results before trusting them. Look at the total and the date range and ask whether they match your memory. Our analyzer leaves out an entry whose date it cannot read and says how many it skipped; if it reports any, export again as JSON.",
-        "Re-exporting is not expensive if you ask for history only, since that is text rather than the uploaded videos that make Takeout archives large. Google says an export can take from a few minutes to a few days, and that most people get the link the same day.",
+      heading: "How to tell that a tool misread the dates",
+      body: ["Not every tool says what it left out. These three signs show it:"],
+      list: [
+        "The total is far below what you expected. Entries were dropped.",
+        "A large part of your views falls on one day, usually today. The tool put today's date wherever it could not read one.",
+        "The chart of hours is flat, with as many videos at 3 am as at 3 pm. Nobody watches like that, so those hours are noise.",
       ],
     },
     {
-      heading: "Choosing at export time",
+      heading: "Size and speed",
       body: [
-        "In Takeout, click 'Deselect all', tick 'YouTube and YouTube Music', then click 'All YouTube data included' and keep only history. That single step is the difference between a download of text and an archive that includes every video you ever uploaded.",
-        "To get JSON, click 'Multiple formats' and change 'history' from HTML, the default, to JSON. Most people skip past it, and for the analyzer on this site that is fine in English or Portuguese. It matters when your account uses another language, or when you intend to process the file yourself.",
+        "HTML is larger, because every entry carries its layout with it: 24 MB for 22,812 entries in the export we checked, about 1 KB for a title, two links and a date.",
+        "On a laptop that hardly matters. That file, inside a 41 MB .zip, opened in about a second. A phone takes longer with either format, and longest with HTML: with 50,000 invented entries the analyzer needs several seconds, and shows how far it has got.",
+        "The layout of the HTML page is not documented, and Google can change it on any day. A program that counts on “the second link is the channel” breaks when that happens. The names in the JSON are published, so they are the safer ground if you write your own code.",
       ],
-    },
-    {
-      heading: "Checking whether your HTML dates parsed at all",
-      body: [
-        "If you already loaded an HTML export into a tool, the failure can be quiet. Our analyzer leaves out any entry whose date it cannot read and shows how many it skipped. Other tools may drop entries without saying so, or fall back to some date instead, and then you get charts, and the charts are wrong.",
-        "Three symptoms give it away. A total far below what you expect means entries were dropped. A large share of views landing on a single day, usually today, means a tool fell back to the current date. An hour-of-day histogram that looks flat, with viewing spread evenly across 3am and 3pm alike, means the times are noise — real human viewing is never uniform across the clock.",
-        "If you see any of those, do not try to interpret the result. Re-export as JSON.",
-      ],
-    },
-    {
-      heading: "Why the size difference is not just cosmetic",
-      body: [
-        "The HTML export carries the same events wrapped in markup: a container per entry, inline styling, repeated class attributes, and link markup around every title and channel. That is where the 24 MB for 22,812 entries goes.",
-        "That matters because this analysis runs in your browser tab, on your device. A larger file means more memory to hold the parsed document and more work to walk it, and the gap is felt most on phones and older laptops — exactly the devices where a tab is most likely to be killed mid-analysis.",
-        "JSON is read by the browser's native JSON reader, which does less work than building a whole page and querying it. In our check the 24 MB HTML history, inside a 41 MB archive, still loaded in about a second on a laptop, so the difference shows on much larger histories and slower devices.",
-      ],
-    },
-    {
-      heading: "What to do if you cannot re-export",
-      body: [
-        "Occasionally re-exporting is not practical — you are working from an archive someone kept years ago, or from an account you no longer control.",
-        "In that case, load the HTML and see whether the analyzer reports skipped entries. With English or Portuguese dates that name the month, nothing is lost. With any other date, it leaves out the entries it cannot read and says how many, so the total, the top channels and every chart come out short by that number.",
-        "That is worth knowing generally: in this dataset every conclusion about when something happened rests on one field being read correctly, and in our analyzer so does whether an entry is counted at all.",
-      ],
+      sources: [{ label: "Google for Developers, Data Portability API: My Activity schema reference", href: "https://developers.google.com/data-portability/schema-reference/my_activity" }],
     },
   ],
 };

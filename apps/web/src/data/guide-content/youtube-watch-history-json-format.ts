@@ -1,82 +1,82 @@
 import type { GuideContent } from "./types";
 
+const SCHEMA = { label: "Google for Developers, Data Portability API: My Activity schema reference", href: "https://developers.google.com/data-portability/schema-reference/my_activity" };
+
 export const content: GuideContent = {
-  intro: "Google Takeout writes your YouTube watch history as one record per event: a JSON array in watch-history.json if you switch the format, an HTML page if you keep the default. Both carry the same fields. The field names below are Google's own, from its published schema for My Activity records. What each field holds comes from a real export we counted in November 2026: 22,812 entries from an account set to Portuguese, read field by field. Where that export had no example of something, this page says so instead of guessing.",
+  intro:
+    "Takeout writes your YouTube history as one record for each thing you did. In `watch-history.json` the records are a list of objects. In the default format they are blocks on an HTML page, with the same fields. The names below are Google's own. What each one holds comes from a real export we counted in November 2026: 22,812 entries from an account set to Portuguese. Where that export had no example of something, this page says so.",
+  answer: [
+    "`title` begins with “Watched” for a video. Anything else is not a view.",
+    "`titleUrl` has the video ID, `subtitles[0].name` the channel and `time` the moment you opened it.",
+    "There is no watch time, no video length, no device and no place.",
+  ],
   sections: [
     {
-      heading: "The fields of an entry",
-      body: [
-        "Each entry is a flat object. Google's schema says the fields vary by service and action, so not every entry has every field. These are the ones a YouTube history entry carries, with what we found in each.",
-      ],
+      heading: "One entry, piece by piece",
+      body: ["Google's schema says the fields change with the service and the action, so an entry can lack some of them. A normal view looks like this:"],
+      figure: "annotated-entry",
+      sources: [SCHEMA],
+    },
+    {
+      heading: "What each field held in a real export",
+      body: ["Counted over the 22,812 entries:"],
       list: [
-        "header — the product: 'YouTube', or 'YouTube Music' for what you played there (2,733 of the 22,812 entries).",
-        "title — a verb, then the title. 'Watched' and the video title for a view (22,422 entries), 'Viewed' for a community post you opened (389), and one 'Used Shorts creation tools'. The verb was in English although the account was set to Portuguese. The HTML export follows it with a no-break space, so a parser that strips 'Watched ' with an ordinary space misses it.",
-        "titleUrl — the link in the title: https://www.youtube.com/watch?v=VIDEO_ID, music.youtube.com for YouTube Music, or a /post/ link for a community post. There is no separate video ID field.",
-        "subtitles — the channel, as a name and a URL. It is not always there: 328 views of videos that are still online had no channel, and neither did any ad.",
-        "time — when it happened. In JSON this is an ISO 8601 timestamp; the example in Google's schema is 2023-08-23T03:49:28.734Z, in UTC. In HTML it is a date in the account's language with a time-zone abbreviation, such as '16 de nov. de 2026, 20:55:06 BRT'.",
-        "products — 'YouTube' on every entry we counted, the YouTube Music ones included.",
-        "details — only on ads, reading 'From Google Ads': 103 entries. That is the marker to drop ads by, and Google's schema gives the same text as its YouTube example.",
-        "activityControls — the account setting that saved the entry. It read 'YouTube watch history' on all 22,812, community posts included, with 'Web & App Activity' added on the ads. It tells you which setting recorded something, not that a video was watched.",
+        "`header`: the product. “YouTube”, or “YouTube Music” for what was played there, 2,733 times.",
+        "`title`: a verb and the title. “Watched” 22,422 times, “Viewed” 389 times for community posts, and one “Used Shorts creation tools”. The verb was in English although the account was in Portuguese. In HTML a no-break space follows it, so code that strips “Watched ” with an ordinary space finds nothing.",
+        "`titleUrl`: the link. A video on youtube.com or music.youtube.com, or a `/post/` address for a community post. No separate field has the video ID.",
+        "`subtitles`: the channel, as a name and an address. It was missing on 328 views of videos that are still online, and on every ad.",
+        "`time`: when it happened. In JSON it is an ISO 8601 timestamp such as `2023-08-23T03:49:28.734Z`, the example in Google's schema. In HTML it is a date in the account's language, such as `16 de nov. de 2026, 20:55:06 BRT`.",
+        "`products`: “YouTube” on every entry, the YouTube Music ones included.",
+        "`details`: only on ads, where it says “From Google Ads”. 103 entries had it.",
+        "`activityControls`: the account setting that saved the entry. It said “YouTube watch history” on all 22,812, community posts included, so it does not tell you that something is a video.",
       ],
-      sources: [
-        {
-          label: "Google for Developers, Data Portability API: My Activity schema reference",
-          href: "https://developers.google.com/data-portability/schema-reference/my_activity",
-        },
+      sources: [SCHEMA],
+    },
+    {
+      heading: "What is not in the file",
+      body: [
+        "How long you watched. There is no duration and no video length, so nobody can work it out from this file. A tool that shows you hours has multiplied your number of videos by an average it picked. If you watch a lot of Shorts, or a lot of three-hour streams, that average is far off.",
+        "Your device and where you were. Neither is on these entries.",
+        "Comments, subscriptions and playlists. They are in the same .zip, as CSV files in other folders.",
       ],
     },
     {
       heading: "Entries without a channel, and removed videos",
       body: [
-        "A missing channel is more common than removed videos would explain. In the export we counted, 328 views kept a working video link and a title but had no channel attached, and every ad lacked one too.",
-        "A video taken down after you watched it can lose its link as well. The export we counted had no such entry, so we cannot show what one looks like. Our analyzer counts any entry that begins 'Watched', link or not. A view without a channel stays in the totals but is not counted as a channel: the top-channels list ranks only what is attributed, and a line under it says how many views have no channel.",
+        "You would expect a missing channel to mean a removed video. In the export we counted it did not: 328 views had a working link and a title, and no channel.",
+        "A video taken down after you watched it can lose its link as well. That export had no such entry, so we cannot show you one. The analyzer here counts every entry that begins with “Watched”, link or no link. A view with no channel stays in the totals and out of the channel ranking, and a line under the ranking says how many there are.",
       ],
     },
     {
-      heading: "What the export does not contain",
+      heading: "Getting the video ID out",
       body: [
-        "The history is a log of events, not of engagement. Each entry is a verb, a title, a link, a channel, a time and the setting that saved it, and nothing more.",
-        "There is no watch duration and no video length, so how long you watched cannot be derived either. Any tool that shows 'total hours watched' from a Takeout export is multiplying your view count by an assumed average length. That is an estimate wearing the costume of a measurement, and it can be wrong by an order of magnitude if you watch a lot of Shorts or a lot of long-form video.",
-        "There is no device and no location on these entries. Comments, subscriptions and playlists come as separate CSV files in other folders of the same YouTube export, not in the history.",
+        "Read `titleUrl` as an address: `new URL(entry.titleUrl).searchParams.get(\"v\")`. All 22,422 watch links in our export had `v` and nothing else, so splitting at `v=` would have worked there. Reading it as an address keeps working if a link comes with a second parameter.",
+        "Count the different IDs and you have the number of different videos. YouTube and YouTube Music use the same ID for the same video.",
       ],
     },
     {
-      heading: "Reading timestamps correctly",
+      heading: "Reading the time",
       body: [
-        "The JSON time field carries its own zone, so there is one way to read it. The HTML date carries only an abbreviation such as BRT, in the account's language, so a parser has to know that language's month names and decide which zone the abbreviation means. That is not always possible: IST is India, Ireland and Israel.",
-        "Our analyzer reads English and Portuguese HTML dates as your browser's local time and ignores the label at the end, whether it says BST, CEST or GMT-03:00. That is right when the label is your browser's zone, as it was in the export we counted: BRT dates, read in a browser set to São Paulo time. A date in another language, or written only in numbers, may not be read; its entry is left out, and the analyzer says how many were. JSON avoids both problems.",
-        "With JSON, the analyzer places every view in your browser's time zone as it is today. With HTML, it keeps the clock time written in the file. Either way, viewing done during a month abroad lands at shifted hours.",
+        "In JSON there is one way to read it, because the time zone is written in it.",
+        "In HTML there is only an abbreviation, in the language of the account, and some of those are ambiguous: IST is India, Ireland and Israel. The analyzer here reads HTML dates in English and Portuguese as the local time of your browser and ignores the abbreviation. That is right as long as your browser is in the zone the file was made for. A date in another language, or written only in numbers, may not be read. Its entry is then left out, and the page says how many were.",
+        "With JSON, every view is placed in the time zone your browser has today. With HTML, it keeps the hour that is written. Either way, a month abroad shows up at the wrong hours.",
       ],
     },
     {
-      heading: "Where the file sits in the archive",
+      heading: "Finding the file in the .zip",
       body: [
-        "Inside the Takeout archive, the history is in the 'YouTube and YouTube Music' folder, in a 'history' subfolder, as watch-history.json if you chose JSON. The names follow the account's language: the Portuguese export we counted had 'YouTube e YouTube Music/histórico/histórico-de-visualização.html'.",
-        "You do not have to go looking for it. Our analyzer accepts the .zip or .tgz straight from Takeout and finds the history inside by its name and its contents. It found that Portuguese file inside a 41 MB archive, next to uploaded videos and CSV files. The archive is opened in your browser, so nothing is uploaded.",
+        "It is in the YouTube folder, in `history`, as `watch-history.json` or `watch-history.html`. An account in another language gets translated names. Ours was `YouTube e YouTube Music/histórico/histórico-de-visualização.html`.",
+        "You do not have to look for it. The analyzer takes the .zip or .tgz and gives every file in it a score, first by its name and then by how it begins, and opens the best one. That is how it found the Portuguese file in a 41 MB archive, between uploaded videos and CSV files.",
       ],
+      figure: "inside-the-zip",
     },
     {
-      heading: "Getting a video ID out of titleUrl",
-      body: [
-        "There is no id field, so the video ID comes out of titleUrl. In the export we counted, all 22,422 watch links carried a single parameter, v, so splitting on 'v=' would have worked there.",
-        "Parse it as a URL anyway: new URL(entry.titleUrl).searchParams.get('v'). It costs nothing and keeps working if a link ever arrives with a second parameter, as links copied out of a playlist or the mobile app do. A distinct count on that ID is the number of different videos you saw, lower than the view count by every rewatch.",
-      ],
-    },
-    {
-      heading: "Sanity checks before you trust any analysis",
-      body: [
-        "Before reading conclusions off a chart, spend thirty seconds confirming the file is what you think it is.",
-        "Check the size. Watch history is text only: the HTML history we counted took 24 MB for 22,812 entries, about 1 KB each. A file of a few kilobytes means the export did not include your history. An archive of hundreds of megabytes means you exported far more than history, such as your uploaded videos.",
-        "Check the date range against your memory. If the earliest entry is far more recent than when you started using the account, something trimmed the start, often an auto-delete setting on your watch history.",
-        "Check the share without a channel. Some is normal: about 1.5% of views in the export we counted. If nearly every view is reported as having no channel, suspect the parsing before the data.",
-      ],
-    },
-    {
-      heading: "How a history file is recognised inside an archive",
-      body: [
-        "You can hand our analyzer the whole Takeout archive rather than hunting for the right file, because it scores every candidate it finds and takes the best one rather than trusting a fixed path. An account set to another language gets translated folder and file names, as the Portuguese export we counted did.",
-        "The scoring is weighted toward filename first: watch-history.json scores highest, watch-history.html slightly lower, and a combined MyActivity.json lower again but still eligible. Path hints add to the score when the route contains 'youtube', 'history', or 'takeout'.",
-        "Content is then checked as a tiebreak. A file whose opening bytes mention 'youtube watch history' gains a large bonus, and one containing 'watched ' or the content-cell class used by the HTML export gains a smaller one. The result is that a correctly named file in an unexpected folder still wins, and a plausible-looking file with the wrong contents loses.",
+      heading: "Three checks before you trust a chart",
+      body: ["They take less than a minute."],
+      list: [
+        "The size. The history is only text: 24 MB for 22,812 entries in HTML, about 1 KB each. A file of a few kilobytes has no history in it.",
+        "The first date. If it is much later than the day you started using the account, something cut the beginning off, often [auto-delete](/guides/pause-delete-youtube-history/).",
+        "The views with no channel. They were 1.5% in our export. If almost every view has none, the reading went wrong, not your history.",
       ],
     },
   ],

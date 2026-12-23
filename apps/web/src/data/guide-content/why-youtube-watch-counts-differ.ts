@@ -1,69 +1,66 @@
 import type { GuideContent } from "./types";
 
 export const content: GuideContent = {
-  intro: "Run the same Takeout export through two different watch-history analyzers and you will often get two different totals, sometimes differing by thousands. Neither tool is necessarily broken. The number depends entirely on what each one decides counts as a view, and that decision is rarely documented. This guide explains the filtering choices that produce the gap, so you can work out which number is answering your actual question.",
+  intro:
+    "Give the same Takeout file to two tools and you can get two totals, sometimes thousands apart. Usually neither one is broken. They disagree about what counts as a video you watched, and few of them say what they decided. This page shows the decisions, with the numbers from a real export.",
+  answer: [
+    "The number of lines in the file is always too high. Some lines are not videos.",
+    "The number of views leaves out posts, searches and ads. That is what the [analyzer](/apps/tubetrace/) here shows.",
+    "The number of different videos is lower again, because you open some of them more than once.",
+  ],
   sections: [
     {
-      heading: "The array length is not your view count",
+      heading: "One real file, three totals",
+      body: ["We counted a Takeout export of 22,812 entries in November 2026. This is what was left after each step:"],
+      figure: "count-funnel",
+    },
+    {
+      heading: "What is in the file besides videos",
       body: [
-        "The laziest possible implementation reads the JSON file and reports its array length. That number is always the largest, and it is almost always wrong.",
-        "It is wrong because the array may contain entries that are not watch events at all, and because it treats degraded entries and real ones identically without saying so. If a tool gives you a suspiciously round, suspiciously large number instantly, this is usually why.",
+        "Community posts. Takeout writes down every post you opened, with the same setting on it as your videos, “YouTube watch history”. The only sign is in the title, which begins with “Viewed” and not “Watched”. A tool that trusts the setting counts each one as a video. There were 389 in our export.",
+        "Ads. An ad that played as a video is in the list like any other, with “From Google Ads” in its details. There were 101.",
+        "Searches, if your file is a `MyActivity.json`. That one mixes everything you did in one list. A search begins with “Searched for” and links to a page of results.",
+        "The analyzer here keeps an entry when its title begins with “Watched” or its link goes to a video, and then drops the ads. YouTube and YouTube Music count together.",
       ],
     },
     {
-      heading: "Combined exports mix in searches and other activity",
+      heading: "Views that have no channel",
       body: [
-        "If you exported all YouTube data rather than just history, or if you took a combined Google activity export, you may be holding a MyActivity.json rather than a clean watch-history.json. Those files interleave several activity types in one array: videos watched, searches performed, and other recorded actions, all as sibling objects.",
-        "Search entries look structurally similar to watch entries. They have a title, a time, and an activityControls array. The distinguishing detail is the title prefix: watch events begin with 'Watched ', searches begin with 'Searched for '.",
-        "Our analyzer keeps an entry when its title begins with 'Watched' or its link points at a YouTube video. Searches have neither, since their link goes to a results page, so they never reach the count. A tool that checks nothing will report your searches as videos. This is the single largest source of inflated counts.",
-        "Community posts are the quieter one. Takeout records every post you opened as 'Viewed' plus a link to the post, under the same 'YouTube watch history' setting as your videos. A tool that trusts that setting counts each post as a video watched. In one export we read in November 2026 they were 389 of 22,812 entries.",
+        "Some views are in the file without the name of the channel. Removed videos are one reason. They are not the only one: in our export, 328 views of videos that are still online had no channel either.",
+        "Tools handle them in three ways. Some drop them, and the total goes down. Some put them all under an invented channel, and that channel climbs the ranking. We count them in the total and leave them out of the ranking, and a line under it says how many there are.",
+        "You cannot get that number by adding up the channels on the screen. The list starts with your top eight, so the sum is also missing everyone below them.",
       ],
     },
     {
-      heading: "Removed videos: counted, but not attributable",
+      heading: "Views and videos are two different questions",
       body: [
-        "Deleted and private videos remain in the export as entries reading 'Watched a video that has been removed', with no title, URL, or channel.",
-        "Tools disagree about what to do with them. Some drop them entirely, which lowers the total. Some count them but exclude them from channel rankings, which keeps the total honest while leaving a visible gap between your view count and the sum of your per-channel counts. Some silently attribute them to a placeholder channel, which makes the numbers add up at the cost of inventing a channel that does not exist.",
-        "We count them and keep them out of the channel list and the channel total. A line under the top channels, such as '30 views have no channel', gives their number. Do not work it out by subtraction: our main list shows only your eight most-watched channels, and a year's recap five, so their sum also falls short of the total by every view of the channels below. Nor is it only removed videos. In the export we read in November 2026, 328 views of videos still online had no channel either.",
+        "Watch a video three times and the file has three entries. So “videos opened” and “different videos” are both right, and a tool should say which one it shows you. Here you get both, next to each other.",
+        "Shorts are entries like any other. An evening of swiping can put a hundred of them in the file, and they count as much as a hundred films. That is one more reason not to believe a tool that turns this number into hours.",
       ],
     },
     {
-      heading: "Rewatches, Shorts, and ads",
+      heading: "How to check a total yourself",
       body: [
-        "Watching the same video three times produces three entries with three timestamps. That is correct behaviour for a log of events, but it means 'videos watched' and 'unique videos watched' are different questions with different answers, and tools do not always say which one they are showing you.",
-        "Shorts are recorded as ordinary watch events. Because they are seconds long and easy to scroll through by the dozen, a heavy Shorts habit can dominate a view count in a way that badly misrepresents time spent. This is another reason 'hours watched' estimates derived from view counts fall apart.",
-        "Ads are separated out. An entry whose details read 'From Google Ads' is dropped before anything is counted, in the totals and in every yearly recap. A tool that skips this check counts those ads as views. YouTube and YouTube Music views, on the other hand, are counted together.",
+        "Open `watch-history.json` in a text editor that can count matches, and search for `\"Watched`, with the quotation mark. That is the number of videos with the ads in it. Search for `From Google Ads` and take that number away.",
+        "If a tool's total is close to the result, it filtered the file. If it is far higher, it counted things that are not videos.",
       ],
     },
     {
-      heading: "Which number should you trust",
-      body: [
-        "Ask what you want to know. For 'how many times did I open a video', the filtered event count is right. For 'how many different videos have I seen', you want a distinct count on video ID, which will be substantially lower. For 'how much time did I spend', the honest answer is that this export cannot tell you.",
-        "The more useful test of any analyzer is whether it tells you which question it answered. A tool that states its filters can be checked. A tool that shows one big number and no methodology cannot, and the fact that its number is bigger is not evidence that it is better.",
+      heading: "Why a newer export can be smaller",
+      body: ["Two exports from the same account, months apart, do not match either. What changed tells you why:"],
+      list: [
+        "The total grew. You kept watching.",
+        "The beginning moved forward. Auto-delete is on, and removes what is older than the period you chose.",
+        "A stretch in the middle is gone. Somebody deleted it.",
+        "Nothing was added since a certain day. The history is paused.",
       ],
     },
     {
-      heading: "A worked example of where the numbers diverge",
+      heading: "Which number to use",
       body: [
-        "Picture an export whose array holds 12,000 objects. Four tools can legitimately report four different totals from it.",
-        "A tool reporting array length says 12,000. A tool that filters to genuine watch events — activityControls containing 'YouTube watch history' and a title beginning 'Watched ' — might say 9,400, having set aside 2,600 search entries that were riding along in a combined export. A tool that also discards degraded entries says 8,900, dropping 500 removed videos. A tool reporting distinct video IDs says 6,100, because rewatches collapse.",
-        "Every one of those four numbers is defensible. They answer different questions: how many records exist, how many views happened, how many views can be attributed, and how many different videos were seen. The problem is not that the numbers differ; it is that most tools present one of them as 'videos watched' without saying which.",
-      ],
-    },
-    {
-      heading: "Auditing a count yourself",
-      body: [
-        "You do not need to trust anyone's arithmetic. The raw file is text, and a couple of checks will tell you which question a tool answered.",
-        "Open the JSON in any editor with a search-count function and count occurrences of '\"Watched ' including the quote and the trailing space. That approximates the genuine watch events. Then count occurrences of 'has been removed' to get your degraded entries. If a tool's headline number matches the first figure, it filtered properly; if it is noticeably higher, it counted things that are not views.",
-        "For distinct videos, the honest answer needs deduplication on the extracted ID rather than a text search, which is where a tool earns its keep. But the two counts above are enough to tell whether a total is inflated.",
-      ],
-    },
-    {
-      heading: "Why the same account gives different totals over time",
-      body: [
-        "Two exports taken months apart will disagree even if no tool changed, and the direction of the change is informative.",
-        "The total normally grows as you keep watching. It shrinks at the tail if auto-delete is enabled, because activity older than your chosen window of 3, 18, or 36 months is being removed continuously. It shrinks in the middle if you cleared a range by hand. And it stops growing while watch history is paused, which produces a plateau rather than a gap at the edge.",
-        "So a falling total is not evidence of a broken export. It usually means one of Google's retention controls is doing exactly what it was set to do.",
+        "How often do I open YouTube videos? The views, without posts and ads.",
+        "How many different videos have I seen? The different videos.",
+        "How much time did I spend? This file cannot answer that. It says when you opened each video and never when you stopped.",
       ],
     },
   ],

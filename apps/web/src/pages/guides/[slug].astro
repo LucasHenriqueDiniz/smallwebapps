@@ -1,15 +1,24 @@
 ---
 import MainLayout from "@/components/layout/MainLayout.astro";
+import AnnotatedEntry from "@/components/guides/figures/AnnotatedEntry.astro";
 import CanAndCannot from "@/components/guides/figures/CanAndCannot.astro";
+import CountFunnel from "@/components/guides/figures/CountFunnel.astro";
 import EntryToCard from "@/components/guides/figures/EntryToCard.astro";
+import ExampleClock from "@/components/guides/figures/ExampleClock.astro";
+import HistoryGaps from "@/components/guides/figures/HistoryGaps.astro";
+import InsideTheZip from "@/components/guides/figures/InsideTheZip.astro";
+import NetworkTab from "@/components/guides/figures/NetworkTab.astro";
 import RecapWindow from "@/components/guides/figures/RecapWindow.astro";
+import TwoFormats from "@/components/guides/figures/TwoFormats.astro";
 import GuideCover from "@/components/guides/GuideCover.astro";
 import RelatedGuides from "@/components/guides/RelatedGuides.astro";
+import Contents from "@/components/layout/Contents.astro";
 import { guideContent } from "@/data/guide-content";
 import type { GuideFigure } from "@/data/guide-content/types";
 import { guides, isGuideIndexable, relatedGuides } from "@/data/guides";
 import { isIndexable } from "@/data/indexing";
 import { inlineMarkup, withoutMarkup } from "@/lib/inline-markup";
+import "@/styles/prose.css";
 
 export function getStaticPaths() {
   return guides.map((guide) => ({
@@ -56,7 +65,7 @@ const howToSchema = points.length > 0 ? {
   step: points.map((point, idx) => ({
     "@type": "HowToStep",
     position: idx + 1,
-    name: withoutMarkup(point).split(".")[0],
+    name: withoutMarkup(point).split(/\.(?:\s|$)/)[0],
     text: withoutMarkup(point)
   }))
 } : null;
@@ -102,6 +111,13 @@ const figures: Record<GuideFigure, typeof RecapWindow> = {
   "recap-window": RecapWindow,
   "entry-to-card": EntryToCard,
   "can-and-cannot": CanAndCannot,
+  "inside-the-zip": InsideTheZip,
+  "annotated-entry": AnnotatedEntry,
+  "two-formats": TwoFormats,
+  "count-funnel": CountFunnel,
+  "example-clock": ExampleClock,
+  "history-gaps": HistoryGaps,
+  "network-tab": NetworkTab,
 };
 const idFor = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const isAboutTubetrace = guide.relatedToolSlug === "tubetrace";
@@ -133,17 +149,10 @@ const isAboutTubetrace = guide.relatedToolSlug === "tubetrace";
     </div>
   </header>
 
-  <div class="wrap guide-grid">
-    {sections.length > 0 && (
-      <aside class="contents">
-        <details open>
-          <summary>In this guide</summary>
-          <ol>{sections.map(({ heading }) => <li><a href={`#${idFor(heading)}`}>{heading}</a></li>)}</ol>
-        </details>
-      </aside>
-    )}
+  <div class="wrap reading">
+    <Contents title="In this guide" items={sections.map(({ heading }) => ({ id: idFor(heading), label: heading }))} />
 
-    <article class="guide-article">
+    <article class="prose guide-article">
       <p class="intro" set:html={inlineMarkup(intro)} />
 
       {answer.length > 0 && (
@@ -158,11 +167,11 @@ const isAboutTubetrace = guide.relatedToolSlug === "tubetrace";
       {sections.map(({ heading, body, steps, list, figure, sources }) => {
         const Figure = figure && figures[figure];
         return (
-          <section id={idFor(heading)}>
-            <h2>{heading}</h2>
+          <section>
+            <h2 id={idFor(heading)}>{heading}</h2>
             {body.map((para) => <p set:html={inlineMarkup(para)} />)}
             {steps && <ol class="steps">{steps.map((step) => <li set:html={inlineMarkup(step)} />)}</ol>}
-            {list && <ul class="points">{list.map((item) => <li set:html={inlineMarkup(item)} />)}</ul>}
+            {list && <ul>{list.map((item) => <li set:html={inlineMarkup(item)} />)}</ul>}
             {Figure && <Figure />}
             {sources && (
               <p class="sources">
@@ -190,25 +199,6 @@ const isAboutTubetrace = guide.relatedToolSlug === "tubetrace";
   {siblingGuides.length > 0 && <div class="wrap siblings"><RelatedGuides items={siblingGuides} title="Related guides" /></div>}
 </MainLayout>
 
-<script>
-  // Marks where the reader is in the list of contents, and folds the list on a phone.
-  const contents = document.querySelector<HTMLDetailsElement>(".contents details");
-  if (contents && window.matchMedia("(max-width: 1000px)").matches) contents.open = false;
-
-  const links = new Map(
-    [...document.querySelectorAll<HTMLAnchorElement>(".contents a")].map((link) => [link.hash.slice(1), link]),
-  );
-  const watcher = new IntersectionObserver(
-    (entries) => {
-      const current = entries.find((entry) => entry.isIntersecting);
-      if (!current) return;
-      links.forEach((link, id) => link.toggleAttribute("aria-current", id === current.target.id));
-    },
-    { rootMargin: "-90px 0px -70% 0px" },
-  );
-  document.querySelectorAll(".guide-article > section").forEach((section) => watcher.observe(section));
-</script>
-
 <style>
 .guide-head { background: var(--sky); padding: 14px 0 56px; }
 .guide-head .wrap { display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px 64px; align-items: center; }
@@ -218,36 +208,15 @@ const isAboutTubetrace = guide.relatedToolSlug === "tubetrace";
 .meta { display: flex; flex-wrap: wrap; gap: 2px 22px; margin: 20px 0 0; color: var(--nav-text); font-size: .98rem; }
 .meta a { text-underline-offset: 3px; }
 
-.guide-grid { display: grid; grid-template-columns: 270px minmax(0, 700px); gap: 80px; margin-top: 56px; }
-.contents details { position: sticky; top: 96px; }
-.contents summary { font: 700 1.1rem/1.4 var(--font-display); cursor: default; list-style: none; pointer-events: none; }
-.contents summary::-webkit-details-marker { display: none; }
-.contents ol { list-style: none; margin: 10px 0 0; padding: 0; }
-.contents li a { display: block; padding: 9px 0 9px 16px; border-left: 3px solid var(--border); line-height: 1.35; color: var(--muted); text-decoration: none; }
-.contents li a:hover { color: var(--text); }
-.contents li a[aria-current] { border-color: var(--sticker); color: var(--text); font-weight: 600; }
-
-.guide-article { font-size: 1.125rem; line-height: 1.7; }
-.guide-article p { margin: 0 0 1.05em; text-wrap: pretty; }
-.guide-article .intro { font-size: 1.3rem; line-height: 1.6; }
-.guide-article section { scroll-margin-top: 92px; margin-top: 60px; }
-.guide-article h2 { margin: 0 0 18px; font: 800 clamp(1.6rem, 2.9vw, 2.15rem)/1.12 var(--font-display); letter-spacing: -.03em; }
-.guide-article :global(p a), .guide-article :global(li a), .guide-article :global(figcaption a) { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.guide-article :global(code) { padding: .1em .38em; border-radius: 7px; background: var(--bg); font: 500 .9em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
-
-.answer { margin: 34px 0; padding: 28px 32px; border-radius: 24px; background: var(--sticker); color: var(--on-sticker); }
-.answer strong { font: 800 1.35rem/1.2 var(--font-display); letter-spacing: -.02em; }
+.guide-article .answer { margin-block: 34px; }
 .answer ol { list-style: none; margin: 12px 0 0; padding: 0; counter-reset: line; }
 .answer li { position: relative; padding: 7px 0 7px 34px; font-weight: 500; line-height: 1.5; counter-increment: line; }
 .answer li::before { content: counter(line); position: absolute; left: 0; font: 800 1.35rem/1.3 var(--font-display); }
-.answer :global(li a) { color: inherit; font-weight: 700; }
 
 .steps { list-style: none; margin: 26px 0 0; padding: 0; counter-reset: step; }
 .steps li { position: relative; min-height: 66px; padding: 0 0 24px 64px; counter-increment: step; }
 .steps li::before { content: counter(step); position: absolute; left: 0; top: -3px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--sky); color: var(--link); font: 800 1.3rem/1 var(--font-display); }
 .steps li:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 48px; bottom: 10px; width: 2px; background: var(--border); }
-.points { list-style: none; margin: 18px 0 0; padding: 0; }
-.points li { padding: 14px 0; border-top: 1px solid var(--border); }
 .guide-article p.sources { margin: 22px 0 0; font-size: .98rem; line-height: 1.55; color: var(--muted); }
 .sources a { color: inherit !important; }
 .guide-article :global(figure) { margin: 32px 0; padding: 28px 30px; border-radius: 24px; background: var(--card-bg); }
@@ -258,23 +227,10 @@ const isAboutTubetrace = guide.relatedToolSlug === "tubetrace";
 .next p { flex-basis: 100%; margin: 0 0 8px; }
 .siblings { margin-top: 72px; }
 
-@media (max-width: 1000px) {
-  .guide-grid { grid-template-columns: minmax(0, 700px); gap: 28px; justify-content: center; margin-top: 28px; }
-  .contents details { position: static; padding: 4px 20px; border-radius: 18px; background: var(--card-bg); }
-  .contents summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; pointer-events: auto; }
-  .contents summary::after { content: "+"; font-size: 1.6rem; font-weight: 500; }
-  .contents details[open] summary::after { content: "–"; }
-  .contents ol { margin: 0 0 14px; }
-  .contents li a { display: flex; align-items: center; min-height: 44px; }
-}
 @media (max-width: 860px) {
   .guide-head { padding-bottom: 30px; }
   .guide-head .wrap { grid-template-columns: minmax(0, 1fr); }
   .guide-head :global(.cover) { max-width: 320px; margin-inline: auto; }
-  .guide-article { font-size: 1.08rem; }
-  .guide-article .intro { font-size: 1.18rem; }
-  .guide-article section { margin-top: 48px; }
-  .answer { padding: 24px 22px; }
   .steps li { padding-left: 56px; }
   .guide-article :global(figure) { margin-inline: -8px; padding: 22px 18px; }
   .next { padding: 26px 22px; }

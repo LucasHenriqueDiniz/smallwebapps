@@ -1,23 +1,65 @@
 import type { GuideContent } from "./types";
 
 export const content: GuideContent = {
-  intro: "Every time you upload a file to process it—compress a PDF, clean CSV data, resize an image—you're trusting that service with your file. Cloud services say they delete files after processing, but you can't verify that, and terms of service often reserve the right to scan and analyze your data. Browser-based (client-side) file tools work differently: they process everything on your device and never send the file to a server. This guide explains the technical difference, what 'local processing' actually means, and how to verify that a tool respects your privacy.\n\nThis distinction matters most for exactly the files people worry about most: tax documents, ID scans, medical records, private photos, internal company spreadsheets. The good news is that you don't have to take a site's privacy claim on faith — the difference between a site that truly processes locally and one that just says it does is directly observable in your browser's own developer tools, and this guide shows you how to check it yourself.",
+  intro:
+    "Most sites that convert, compress or read a file ask you to upload it. The work is done on their computer and the result comes back. A tool that runs in your browser does the same work on your own device, and the file never leaves it. Both kinds of site can say “we respect your privacy”. This page shows how to tell which one you are on.",
+  answer: [
+    "If the tool still works with the internet off, your file is not going anywhere.",
+    "If it needs the internet, open the browser's Network tab and look for a request as large as your file.",
+    "A sentence on the page proves nothing. These two checks do.",
+  ],
   points: [
-    "Understand the technical difference: client-side tools run JavaScript in your browser that processes files using APIs like FileReader, Canvas, and Web Workers. The file is read into your browser's memory, processed locally, and the result is either displayed or downloaded—nothing is sent to a server. Server-side tools receive the file via HTTP, process it on a remote server, and send back the result. Client-side is faster and more private for a single file; server-side is more capable for heavy batch jobs but requires trusting the operator.",
-    "Know what stays on your device with browser-based tools: the file itself, all intermediate data, and the final output are all processed in your browser's memory. Memory is cleared when you close the tab or refresh the page. This means no log files, no temporary storage, no record of what you processed—even if someone breached the server (which never received your file in the first place).",
-    "Verify privacy claims yourself rather than trusting a badge or a sentence in the footer: read the privacy policy to see if the site makes any server calls (many do, even if they claim to be local). Check the browser's Network tab (in Chrome/Edge/Firefox DevTools, usually F12) while processing a file—if you see a POST or PUT request carrying the file's data to a remote domain, the site is uploading despite claiming otherwise. On Small Web Apps you will see the page load with its fonts and third-party scripts, a small visit count to Cloudflare, and, in the text-recognition tools, the recognition engine being downloaded. None of those requests carries your file.",
-    "Recognize the limitations of client-side processing: browser tools can't persist files permanently, can't integrate with external databases, and are limited by browser memory (typically 512 MB to a few gigabytes depending on the device and browser). Very large files (long videos, multi-gigabyte datasets) may be too big to process locally without the tab slowing down or crashing. For genuinely heavy batch processing across hundreds of files, a dedicated server-side pipeline is still the more practical choice.",
-    "Use local tools as the default, cloud tools as the exception: if a browser-based tool exists for your task, use it first. Save cloud or desktop tools for when you need features that local tools don't have yet (OCR, advanced batch automation), or when processing is genuinely too heavy for the browser. This simple rule keeps sensitive data private for the large majority of everyday file tasks.",
-    "Watch for the difference between 'local processing' and 'no analytics at all' — a tool can process your file entirely client-side while still using standard page-view analytics or ads that load third-party scripts. That's a different, lower-risk category than the file itself being uploaded; check a site's privacy policy for what it says specifically about file/tool inputs versus what it says about general site analytics.",
-    "Understand why 'delete after 24 hours' claims from cloud services aren't the same guarantee as never uploading at all: even a short retention window means the file existed on someone else's infrastructure, was potentially logged, backed up, or scanned during that window, and its deletion is something you have to trust rather than verify. Local-only tools remove that entire category of trust dependency.",
-    "Be extra cautious with tools that ask for file uploads plus an email address or account signup before processing — that combination usually signals a server-side pipeline built for lead generation as much as (or more than) the stated tool functionality, and it's worth checking the Network tab before entering any personal information.",
-    "Apply the same scrutiny to browser extensions and desktop apps that claim local processing, not just websites — an extension with broad permissions can still silently exfiltrate file contents over the network even without a visible upload button, so the same DevTools Network-tab check (or a firewall/traffic monitor for desktop apps) is worth doing for any tool handling sensitive files, not just web pages.",
-    "Understand that 'local processing' is about the file's contents, not about the page being entirely offline: a browser-based tool can still load its own JavaScript, fonts, and stylesheets from a server on page load (that's normal for any website) while still never transmitting your file's data. The distinction that matters for privacy is whether the file itself — the thing you selected or dropped in — ever leaves the browser tab.",
-    "Consider organizational and compliance requirements, not just personal preference: many companies have policies against uploading internal documents to unapproved third-party services, even briefly. Local-processing tools sidestep this category of risk entirely, since no data transmission occurs that would need to be logged, approved, or audited by an IT or compliance team.",
-    "Recognize that browser sandboxing adds a second layer of protection beyond the tool's own behavior: even if a local-processing tool had a bug, the browser's security sandbox limits what a web page's JavaScript can access on your device — it cannot read arbitrary files from your hard drive, only the specific file you explicitly selected or dropped into that page.",
-    "Keep a simple mental checklist for any new file tool you're unsure about: does it explain what happens to your file, does the Network tab show no request carrying your file while it works, does it avoid requiring an account or email before you can use it, and does it work if you disconnect from the internet after the page has loaded (a text-recognition tool may have to download its engine once first). A tool that passes all four is behaving the way it claims to.",
-    "Extend the same checklist to mobile browsers, not just desktop: the Network tab check is harder to run on a phone, but the same underlying question applies — does the tool need an internet connection to actually perform the operation, or only to load the page itself. Testing in airplane mode after the page has loaded is a rough mobile equivalent of checking the desktop Network tab.",
-    "Share this evaluation habit with less technical people in your life who handle sensitive files regularly — a parent scanning tax documents, a small-business owner processing customer PDFs. Most people have never been shown that this distinction is checkable, and a five-minute demonstration of the Network tab can change which tools they reach for by default going forward.",
-    "Ultimately, local processing is not a guarantee that a tool is trustworthy in every other respect — a site can process files locally and still have poor security practices elsewhere, misleading claims about its other features, or intrusive advertising. Treat 'does it upload my file' as one specific, verifiable question worth answering clearly, not as a substitute for exercising normal judgment about a website as a whole.",
+    "Open the tool's page and then the developer tools: F12 on most computers, or Option, Command and I on a Mac. Go to the Network tab.",
+    "Drop a file on the tool and let it finish. Use a file you do not mind losing, a few megabytes large, so an upload would stand out.",
+    "Look at the requests that appeared. An upload is a POST or a PUT, and its size is close to your file's. Fonts, scripts and visit counters are small and come with the page.",
+    "Turn off the Wi-Fi with the page still open and try another file. If the tool finishes, the work happened on your device.",
+  ],
+  sections: [
+    {
+      heading: "What the Network tab shows",
+      body: ["On the left, a tool that works on your device. On the right, one that uploads. These lists are drawn, not recorded, but yours will look like one of them."],
+      figure: "network-tab",
+    },
+    {
+      heading: "What happens to the file on your device",
+      body: [
+        "You choose the file, and the browser lets the page read that one and no other. A page cannot look through your folders. The code reads it into the memory of the tab, does its work there and shows you the result or saves it to your downloads.",
+        "Close the tab and that memory is gone. There was no second copy, so there is nothing to delete and nothing to steal from a server.",
+      ],
+    },
+    {
+      heading: "What still goes over the internet",
+      body: [
+        "A page that works on your device is still a page. It loads its code, its fonts and often a visit counter or ads, and those requests tell the other side your IP address and your browser. What matters is whether your file is in one of them.",
+        "Here is what goes out on this site. Every page loads fonts from Google, counts the visit with Cloudflare, and on some pages loads Google's ad code, which waits for your permission. The three tools that read text in pictures download their recognition engine from a public server the first time. The YouTube tool downloads video covers from YouTube, only if you ask. The [privacy policy](/privacy/) lists all of it. Your file is in none of it.",
+      ],
+    },
+    {
+      heading: "“We delete your files after an hour”",
+      body: [
+        "That may be true. You have no way to check it. For that hour the file was on somebody else's computer, where it could be copied, logged or put in a backup.",
+        "It is not always a reason to refuse. For a file that is public anyway, it does not matter. For a tax form, a passport, a medical exam or a client's contract, use something you can check.",
+      ],
+    },
+    {
+      heading: "When uploading is the better choice",
+      body: [
+        "Your device does the work, so its memory is the limit. A long video, a file of several gigabytes or a few hundred files in one go can be too much for a tab, above all on a phone. The tools here say on their pages where they stop: the YouTube analyzer, for example, refuses archives over 300 MB.",
+        "Some work needs a large machine, or a program too big to send to your browser. Then the question is no longer whether to upload but to whom.",
+      ],
+    },
+    {
+      heading: "Extensions and programs",
+      body: [
+        "A browser extension or an installed program can also say it works on your device. The Network tab of the page does not show what an extension sends. Turning the internet off still works as a check for both.",
+        "An extension that asks to read the data on every site can see much more than one file. Take a page over an extension when both do the job.",
+      ],
+    },
+    {
+      heading: "At work",
+      body: [
+        "Many companies forbid sending internal documents to sites they have not approved, even for a minute. A tool that never sends them does not break that rule. Yours may have other rules about tools, so ask if you are not sure.",
+      ],
+    },
   ],
 };
