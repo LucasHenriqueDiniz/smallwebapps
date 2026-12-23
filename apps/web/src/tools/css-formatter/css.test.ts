@@ -35,4 +35,10 @@ describe("format", () => {
       "a {\n  color:red;\n  margin:0\n}\nb , i {\n  top:0;\n}",
     );
   });
+
+  it.each(["  ", "    ", "\t"])("keeps what follows a comment in line with its rule, indented by %j", (indent) => {
+    expect(convertCss(`a {\n${indent}/* note */\n${indent}margin: 0;\n${indent}/* end */\n}\n/* next */\n\nb{top:0}`, "format")).toBe(
+      "a {\n  /* note */\n  margin: 0;\n  /* end */\n}\n/* next */\n\nb {\n  top:0\n}",
+    );
+  });
 });

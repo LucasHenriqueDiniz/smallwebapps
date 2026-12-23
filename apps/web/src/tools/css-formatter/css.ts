@@ -15,7 +15,12 @@ function formatCss(css: string): string {
     .replace(/\s*\}\s*/g, "\n}\n").replace(/\n  \n/g, "\n")
     .replace(/  \n\}/g, "\n}").replace(/\n{3,}/g, "\n\n").trim();
   // Fix selector spacing
-  s = s.replace(/([^\n{};])\n  (?=[^{])/g, "$1\n");
+  s = s.replace(/([^\n{};\0])\n  (?=[^{])/g, "$1\n");
+  // What follows a comment on a line of its own lines up with the rule it is in
+  s = s.replace(/\0[ \t]*(\n+)[ \t]*(?=[^\s}])/g, (_, lines: string, at: number) => {
+    const isInRule = s.lastIndexOf("{", at) > s.lastIndexOf("}", at);
+    return `\0${lines}${isInRule ? "  " : ""}`;
+  });
 
   let next = 0;
   return s.replace(/\0/g, () => verbatim[next++]);
