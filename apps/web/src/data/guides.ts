@@ -102,7 +102,7 @@ export const guides: GuideDefinition[] = [
     category: "Data Tools",
     publishedLabel: "Privacy & security guide",
     publishedDate: "2026-06-26",
-    modifiedDate: "2026-06-26",
+    modifiedDate: "2026-12-22",
     image: "/og/site.png",
     relatedToolSlug: "",
     relatedToolLabel: "Browse all tools",

@@ -175,7 +175,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Is it safe to paste sensitive JSON here?",
         answer:
-          "Yes — all processing happens locally in your browser. Nothing is sent to any server. You can verify this by inspecting network requests.",
+          "Yes — all processing happens locally in your browser, and your JSON is never sent to a server. You can verify this in the browser's Network tab: no request carries it.",
       },
       {
         question: "Does it handle large JSON files?",
@@ -192,7 +192,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Is it safe to paste sensitive JSON here?",
         answer:
-          "Yes — all processing happens locally in your browser. Nothing is sent to any server. You can verify this by inspecting network requests.",
+          "Yes — all processing happens locally in your browser, and your JSON is never sent to a server. You can verify this in the browser's Network tab: no request carries it.",
       },
       {
         question: "Does it handle large JSON files?",
