@@ -112,6 +112,7 @@ export default function PdfOcrApp() {
         accept="application/pdf,.pdf"
         onFile={processPdf}
         busy={busy ? fileName : null}
+        file={fileName || null}
       />
       <OcrLanguage value={language} disabled={busy} onChange={changeLanguage} />
 

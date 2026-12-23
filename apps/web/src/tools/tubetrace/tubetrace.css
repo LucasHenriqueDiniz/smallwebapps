@@ -78,7 +78,7 @@
 .tt-card { position: relative; padding: 36px 40px 32px; background: #c51f3a; color: #fff; overflow: hidden; }
 .tt-card h3 { position: relative; font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; }
 .tt-card-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 30px 0 26px; }
-.tt-card-views { font-size: 1.15rem; font-weight: 600; }
+.tt-card-views { flex: none; font-size: 1.15rem; font-weight: 600; }
 .tt-card-shape { flex: 0 1 230px; min-width: 0; color: #ffdce1; font-size: .92rem; line-height: 1.9; text-align: right; }
 .tt-card-shape div { display: flex; align-items: flex-end; gap: 4px; height: 84px; }
 .tt-card-shape i { flex: 1; min-height: 2px; border-radius: 3px 3px 0 0; background: #ff9aa9; transform-origin: bottom; animation: tt-grow-y .7s cubic-bezier(.2,.8,.2,1) backwards; }
@@ -262,7 +262,7 @@ a.tt-title:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tt-steps, .tt-peek { padding: 28px 22px; }
   .tt-peek .tt-night { margin: 0 -8px; padding: 18px 14px; }
   .tt-open { padding: 16px 18px; }
-  .tt-open .btn { flex: 1; }
+  .tt-open .btn { flex: 1 1 auto; padding: 0 14px; }
   .tt-card { padding: 28px 22px 26px; }
   .tt-card-head { gap: 16px; margin: 22px 0; }
   .tt-card-shape div { height: 58px; gap: 3px; }

@@ -163,6 +163,7 @@ export default function SearchablePdfApp() {
         accept="application/pdf,.pdf"
         onFile={processPdf}
         busy={busy ? fileName : null}
+        file={fileName || null}
       />
       <OcrLanguage value={language} disabled={busy} onChange={changeLanguage} only={LANGUAGES} />
 

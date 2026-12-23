@@ -126,7 +126,10 @@ export default function ExifViewerApp() {
         hint="See the camera, the date and, if the phone saved it, the place. JPEG and TIFF files carry the most."
         accept="image/*"
         onFile={processFile}
-      />
+        file={fileName || null}
+      >
+        {sections.length > 0 && <button type="button" onClick={copyAll} className="btn btn-quiet">{copied ? "Copied" : "Copy all as JSON"}</button>}
+      </DropZone>
 
       {error && <ToolError>{error}</ToolError>}
       {noExif && (
@@ -137,33 +140,25 @@ export default function ExifViewerApp() {
       )}
 
       {sections.length > 0 && (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="m-0 font-semibold">{fileName}</p>
-            <button onClick={copyAll} className="btn btn-quiet">
-              {copied ? "Copied" : "Copy all as JSON"}
-            </button>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {sections.map((section) => (
-              <section key={section.title} className="rounded-2xl bg-white p-6">
-                <h3 className="mb-3 mt-0 text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{section.title}</h3>
-                <dl className="space-y-2">
-                  {section.fields.map(({ label, value }) => (
-                    <div key={label} className="flex justify-between gap-4">
-                      <dt className="shrink-0 text-slate-600">{label}</dt>
-                      <dd className="text-right text-slate-800 break-all">
-                        {value.startsWith("https://maps") ? (
-                          <a href={value} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Open in Maps</a>
-                        ) : value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            ))}
-          </div>
-        </>
+        <div className="grid gap-4 md:grid-cols-2">
+          {sections.map((section) => (
+            <section key={section.title} className="rounded-2xl bg-white p-6">
+              <h3 className="mb-3 mt-0 text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{section.title}</h3>
+              <dl className="space-y-2">
+                {section.fields.map(({ label, value }) => (
+                  <div key={label} className="flex justify-between gap-4">
+                    <dt className="shrink-0 text-slate-600">{label}</dt>
+                    <dd className="text-right text-slate-800 break-all">
+                      {value.startsWith("https://maps") ? (
+                        <a href={value} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Open in Maps</a>
+                      ) : value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </div>
       )}
     </>
   );

@@ -80,6 +80,7 @@ export default function ImageToTextApp() {
         accept="image/*"
         onFile={processImage}
         busy={busy ? fileName : null}
+        file={fileName || null}
       />
       <OcrLanguage value={language} disabled={busy} onChange={changeLanguage} />
 

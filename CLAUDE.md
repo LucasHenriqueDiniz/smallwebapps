@@ -41,7 +41,8 @@ Open work: `docs/plans/`.
   loader all follow it. A tool is linked from navigation, related blocks and guides if and only if it
   is indexable, so anything that links or counts tools reads `listed.ts`, not `apps.ts`.
 - Guides have metadata in `apps/web/src/data/guides.ts` (`indexable: false` unlists one) and body text
-  in `apps/web/src/pages/guides/[slug].astro`. A listed guide also needs an entry in `GUIDE_NAV` in
+  in `apps/web/src/data/guide-content/{slug}.ts`, drawn by `apps/web/src/pages/guides/[slug].astro`.
+  A guide's picture is a branch in `components/guides/GuideCover.astro`. A listed guide also needs an entry in `GUIDE_NAV` in
   `listed.ts`, and `modifiedDate` is the date of the last real edit, because the sitemap publishes it.
 - Tool pages are data-driven through `apps/web/src/pages/apps/[slug].astro` and `ToolLayout.astro`.
   Tool implementations live in `apps/web/src/tools/{slug}`.
@@ -49,9 +50,12 @@ Open work: `docs/plans/`.
   without it every click costs a 301. A removed page gets 301s in `apps/web/public/_redirects`, one
   line with the slash and one without.
 - TubeTrace is a tool like any other, in `apps/web/src/tools/tubetrace/`. What the site serves is
-  `YouTubeWatchHistoryAnalyzerApp.tsx` with `archive.ts`, `history.ts` and `recap.ts`. Nothing
+  `YouTubeWatchHistoryAnalyzerApp.tsx` with the readers and counters beside it and the screens in
+  `report/`. `sample.ts` is the invented example, stamped in UTC so server and browser agree. Nothing
   reaches the files under `tubetrace/native/`; whether they get deleted or finished is an open owner
   question, so do not treat `native/` as the tool.
+- The home page hands a dropped file to a tool through `lib/handoff.ts`; a tool that takes files reads
+  it with `useHandedFile` and is listed under its file type in `lib/file-kind.ts`.
 - `clone/` is an unmaintained snapshot outside the pnpm workspace, not part of the site.
 - `apps/botschannel` is not part of this repository's scope. Do not recreate, build, deploy, commit, or modify it unless the user explicitly changes scope.
 

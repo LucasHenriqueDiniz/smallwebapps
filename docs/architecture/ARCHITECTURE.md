@@ -10,6 +10,29 @@ explains.
 Newest first. A superseded decision stays, marked — knowing why an alternative lost is worth as
 much as knowing why the winner won.
 
+### 2026-12-23 — One look for the site: files on a desk, and the home page takes the file (proposed)
+
+**Status.** Proposed, in PR #75. It binds when the owner approves the look and the PR merges, not
+before 2026-12-30: the Search reading of the recap guide runs until then.
+
+**Context.** The owner called the guides ugly, the home page generic, and the watch history page short
+of things worth looking at. Two directions were drawn; he asked for a mix of both.
+
+**Decision.**
+- The home page takes a file, names what the site can do with it and hands it to the tool. The file
+  waits in IndexedDB for at most two minutes (`lib/handoff.ts`), and the tool deletes it on pick-up.
+  A URL cannot carry it, and a server would break the promise in the title.
+- Each file type has a colour (`data/tool-looks.ts`): red for YouTube, orange for pictures, purple for
+  PDF. The orange sticker marks the promise in the home title and anything invented.
+- TubeTrace draws one file nine ways. Every number has a rule the page states, and none needs data
+  Takeout does not have, so there are still no hours watched.
+- The example is an invented history from a fixed seed (`tubetrace/sample.ts`), run through the same
+  code as a real file and labelled on every screen. A real person's history was not an option.
+- Guide text moved to `data/guide-content/`, one file per guide, away from the template that draws it.
+
+**What this rules out.** Tool windows drawn as desktop windows, category menus in the header, and a
+second search box in the home page.
+
 ### 2026-11-15 — Search work goes to the YouTube Takeout cluster, and the index narrows to it (proposed)
 
 **Status.** Proposed. The owner chose **option A** on 2026-11-15. It binds when the plan merges.
