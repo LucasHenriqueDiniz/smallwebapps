@@ -1,5 +1,5 @@
 /** The channels: the ranking, any one of them up close, and the ones that left or came back. */
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { comebacks, monthIndex, openedOnce, topVideosOf, wentQuiet, type ChannelStats } from "../channels";
 import type { StampedEntry } from "../recap";
 import { count, day, gap, month, number, percent } from "./format";
@@ -66,12 +66,12 @@ function LeftAndBack({ all, channels }: { all: StampedEntry[]; channels: Channel
   const once = useMemo(() => openedOnce(channels), [channels]);
   return (
     <div className="tt-thirds">
-      <SideList title="Left and came back" intro="Six months or more without one video, then at least five." empty="No channel stopped for six months and returned.">
+      <SideList title="Left and came back" intro="In the whole file: six months or more without one video, then at least five." empty="No channel stopped for six months and returned.">
         {back.map(({ channel, leftOn, backOn, gapDays, after }) => (
           <li key={channel}><strong>{channel}</strong>Stopped {day(leftOn)}, back {day(backOn)}, {gap(gapDays)} later. {count(after, "video")} since.</li>
         ))}
       </SideList>
-      <SideList title="Gone quiet" intro="Twenty videos or more, and none in the last year of the file." empty="Every channel you opened 20 times is still around.">
+      <SideList title="Gone quiet" intro="In the whole file: twenty videos or more, and none in its last year." empty="Every channel you opened 20 times is still around.">
         {quiet.map(({ channel, views }) => (
           <li key={channel}><strong>{channel}</strong>{count(views.length, "video")}, the last on {day(views[views.length - 1].local.day)}.</li>
         ))}
@@ -111,7 +111,7 @@ export function ChannelsSection({ scope, whole }: { scope: Scope; whole: Scope }
                   <span className="tt-rank">{rank}</span>
                   <span className="tt-ranking-name">{channel}</span>
                   <span className="tt-count">{number(views.length)}</span>
-                  <i style={{ width: `${(views.length / channels[0].views.length) * 100}%` }} aria-hidden="true" />
+                  <i style={{ "--share": views.length / channels[0].views.length } as CSSProperties} aria-hidden="true" />
                 </button>
               </li>
             ))}

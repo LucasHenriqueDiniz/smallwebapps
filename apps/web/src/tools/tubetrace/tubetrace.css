@@ -66,8 +66,8 @@
 .tt-bar { position: sticky; top: 68px; z-index: 20; display: flex; align-items: center; gap: 6px 20px; margin: 14px 0; padding: 7px; border-radius: 18px; background: var(--ink); color: #fff; }
 [data-theme="dark"] .tt-bar { box-shadow: 0 0 0 1px var(--border); }
 .tt-years-bar, .tt-bar nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
-.tt-bar button, .tt-bar nav a { flex: none; display: grid; place-items: center; min-height: 44px; padding: 0 13px; border: 0; border-radius: 12px; background: none; color: inherit; font: 600 .98rem var(--font-body); text-decoration: none; cursor: pointer; }
-.tt-bar nav { margin-left: auto; }
+.tt-bar button, .tt-bar nav a { flex: none; display: grid; place-items: center; min-height: 44px; padding: 0 11px; border: 0; border-radius: 12px; background: none; color: inherit; font: 600 .96rem var(--font-body); text-decoration: none; cursor: pointer; }
+.tt-bar nav { flex: none; margin-left: auto; }
 .tt-bar nav a { color: var(--on-ink-muted); font-weight: 500; }
 .tt-bar button:hover, .tt-bar nav a:hover { background: rgba(180,196,230,.18); color: #fff; }
 .tt-bar button[aria-pressed="true"] { background: #fff; color: #101f45; }
@@ -77,8 +77,11 @@
 .tt-recap { display: grid; grid-template-columns: 1fr 1fr; background: var(--card-bg); border-radius: 28px; overflow: hidden; scroll-margin-top: 150px; }
 .tt-card { position: relative; padding: 36px 40px 32px; background: #c51f3a; color: #fff; overflow: hidden; }
 .tt-card h3 { position: relative; font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; }
-.tt-card-label { position: absolute; right: -10px; top: -26px; font: 800 9.5rem/1 var(--font-display); letter-spacing: -.06em; color: #b3152f; white-space: nowrap; }
-.tt-card-views { position: relative; margin: 34px 0 26px !important; font-size: 1.15rem; font-weight: 600; }
+.tt-card-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 30px 0 26px; }
+.tt-card-views { font-size: 1.15rem; font-weight: 600; }
+.tt-card-shape { flex: 0 1 230px; min-width: 0; color: #ffdce1; font-size: .92rem; line-height: 1.9; text-align: right; }
+.tt-card-shape div { display: flex; align-items: flex-end; gap: 4px; height: 84px; }
+.tt-card-shape i { flex: 1; min-height: 2px; border-radius: 3px 3px 0 0; background: #ff9aa9; transform-origin: bottom; animation: tt-grow-y .7s cubic-bezier(.2,.8,.2,1) backwards; }
 .tt-card-views strong { display: block; font: 800 clamp(4rem, 8vw, 6.4rem)/.92 var(--font-display); letter-spacing: -.05em; }
 .tt-card-top li { position: relative; display: flex; justify-content: space-between; gap: 14px; margin-bottom: 6px; padding: 9px 14px; border-radius: 11px; font-weight: 600; overflow: hidden; }
 .tt-card-bar { position: absolute; inset: 0 auto 0 0; border-radius: 11px; background: rgba(255,255,255,.17); transform-origin: left; animation: tt-grow-x .7s cubic-bezier(.2,.8,.2,1) backwards; }
@@ -163,10 +166,10 @@ a.tt-title:hover { text-decoration: underline; text-underline-offset: 3px; }
 .tt-clock-day { font-size: .95rem; color: var(--muted); }
 .tt-clock-row { display: grid; grid-template-columns: repeat(24, 1fr); gap: 4px; }
 .tt-clock-row i { aspect-ratio: 1.35; border-radius: 5px; background: #1b2c58; }
-.tt-clock-row i[data-glow="1"] { background: #6b2d4a; }
-.tt-clock-row i[data-glow="2"] { background: #a4364f; }
-.tt-clock-row i[data-glow="3"] { background: #dd5167; }
-.tt-clock-row i[data-glow="4"] { background: #ff9aa6; }
+.tt-clock-row i[data-glow="1"] { background: #86355a; }
+.tt-clock-row i[data-glow="2"] { background: #b5405f; }
+.tt-clock-row i[data-glow="3"] { background: #e2606f; }
+.tt-clock-row i[data-glow="4"] { background: #ffa3ad; }
 .tt-clock-row i[data-glow="5"] { background: #fff0f2; }
 .tt-clock-total { display: flex; align-items: center; gap: 9px; }
 .tt-clock-total i { flex: none; max-width: 62px; height: 12px; border-radius: 0 4px 4px 0; background: #5b71a8; }
@@ -196,7 +199,7 @@ a.tt-title:hover { text-decoration: underline; text-underline-offset: 3px; }
 .tt-ranking button[aria-pressed="true"] { background: var(--tube-soft); }
 .tt-rank, .tt-count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .tt-ranking-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tt-ranking i { position: absolute; left: 50px; bottom: 6px; max-width: calc(100% - 62px); height: 4px; border-radius: 0 4px 4px 0; background: var(--mark); }
+.tt-ranking i { position: absolute; left: 50px; bottom: 6px; width: calc((100% - 62px) * var(--share)); min-width: 4px; height: 4px; border-radius: 0 4px 4px 0; background: var(--mark); }
 .tt-channel { align-self: start; padding: 28px 30px; border-radius: 20px; background: var(--input-bg); }
 .tt-channel h4 { font-size: 1.5rem; }
 .tt-channel > p, .tt-channel dt { color: var(--muted); }
@@ -248,7 +251,7 @@ a.tt-title:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 1080px) {
   .tt-bar { flex-direction: column; align-items: stretch; }
-  .tt-bar nav { margin-left: 0; }
+  .tt-bar nav { flex: initial; margin-left: 0; }
   .tt-peek { grid-template-columns: 1fr 1fr; }
   .tt-peek figure:first-of-type { grid-column: 1 / -1; }
 }
@@ -261,7 +264,8 @@ a.tt-title:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tt-open { padding: 16px 18px; }
   .tt-open .btn { flex: 1; }
   .tt-card { padding: 28px 22px 26px; }
-  .tt-card-label { font-size: 7rem; top: -16px; }
+  .tt-card-head { gap: 16px; margin: 22px 0; }
+  .tt-card-shape div { height: 58px; gap: 3px; }
   .tt-recap .tt-facts { padding: 14px 22px; }
   .tt-section { margin-inline: -8px; padding: 28px 20px; border-radius: 24px; }
   .tt-facts, .tt-night .tt-facts { gap: 0 20px; }

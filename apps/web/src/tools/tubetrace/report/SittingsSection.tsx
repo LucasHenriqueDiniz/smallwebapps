@@ -16,7 +16,7 @@ function Marathon({ sitting: { views, minutes, topChannel } }: { sitting: Sittin
       <h4>{dayWithWeekday(first.local.day)}</h4>
       <p>
         <strong>{count(views.length, "video")}</strong> opened in {duration(minutes)}
-        {topChannel && topChannel.count > 1 && <>, {number(topChannel.count)} of them from {topChannel.label}</>}.
+        {topChannel && topChannel.count > 1 && <>, {topChannel.count === views.length ? "all" : `${number(topChannel.count)} of them`} from {topChannel.label}</>}.
       </p>
       <TipLayer className="tt-track">
         {views.map(({ entry, local }, i) => (

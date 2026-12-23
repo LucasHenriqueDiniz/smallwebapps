@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, Github, Undo2, Upload } from "lucide-react";
 import MainLayout from "@/components/layout/MainLayout.astro";
+import GuideCover from "@/components/guides/GuideCover.astro";
 import AdSlot from "@/components/site/AdSlot.astro";
 import { FileObject } from "@/components/site/FileObject";
 import { appMap } from "@/data/apps";
@@ -134,6 +135,7 @@ const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
   <section class="wrap guides" aria-labelledby="guides-title">
     <h2 class="block-title" id="guides-title">Guides</h2>
     <a class="main-guide" href={`/guides/${mainGuide.slug}/`}>
+      <div class="main-guide-art"><GuideCover slug={mainGuide.slug} /></div>
       <h3>{mainGuide.title}</h3>
       <p>{mainGuide.description}</p>
     </a>
@@ -367,9 +369,11 @@ const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
 /* ── Guides ── */
 .guides { display: grid; grid-template-columns: 1fr 1.35fr; gap: 28px 56px; margin-top: 104px; }
 .guides .block-title { grid-column: 1 / -1; }
-.main-guide { display: flex; flex-direction: column; justify-content: flex-end; min-height: 300px; padding: 30px; border-radius: 28px; background: var(--sticker); color: var(--on-sticker); text-decoration: none; }
-.main-guide h3 { margin: 0; font: 800 clamp(1.7rem, 2.7vw, 2.3rem)/1.05 var(--font-display); letter-spacing: -.03em; }
-.main-guide p { margin: 14px 0 0; font-weight: 500; }
+.main-guide { text-decoration: none; }
+.main-guide-art { border-radius: 28px; background: var(--sky); }
+.main-guide-art :global(.cover) { aspect-ratio: 16 / 9; }
+.main-guide h3 { margin: 22px 0 0; font: 800 clamp(1.7rem, 2.7vw, 2.3rem)/1.05 var(--font-display); letter-spacing: -.03em; }
+.main-guide p { margin: 10px 0 0; color: var(--muted); }
 .main-guide:hover h3 { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 3px; }
 .guides ul { list-style: none; margin: 0; padding: 0; align-self: center; }
 .guides li { border-bottom: 1px solid var(--border); }
@@ -400,7 +404,6 @@ const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
   .or { display: none; }
   .table { height: auto; }
   .table[data-empty] { display: grid; grid-template-columns: 1.05fr .95fr 1.25fr; gap: 14px; align-items: end; }
-  .table[data-empty][hidden] { display: none; }
   .table > p { position: static; order: -1; grid-column: 1 / -1; }
   .paper { position: relative; inset: auto; width: auto; }
   .paper span { font-size: .84rem; padding: 4px 9px; }
@@ -416,7 +419,6 @@ const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
   .history-chart :global(.tt-phase-axis) { margin-left: 0; }
   .others, .guides, .check { margin-top: 72px; }
   .guides { grid-template-columns: minmax(0, 1fr); }
-  .main-guide { min-height: 240px; }
   .check { grid-template-columns: minmax(0, 1fr); padding: 34px 24px; margin-inline: auto; }
 }
 @media (max-width: 560px) {

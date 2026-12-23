@@ -182,7 +182,7 @@ const breadcrumbSchema = {
         <div class="tl-crumbs">
           <nav aria-label="Breadcrumb">
             <a href="/apps/">All tools</a>
-            {categoryIsListed && <Fragment><span aria-hidden="true">/</span><a href={categoryPath(category)}>{categoryNames[category] ?? category}</a></Fragment>}
+            {categoryIsListed && <Fragment><span aria-hidden="true">/</span><a href={categoryPath(category)}><span class="tl-cat">{categoryNames[category] ?? category}</span></a></Fragment>}
           </nav>
           <ContentInfoLink content={content} />
         </div>

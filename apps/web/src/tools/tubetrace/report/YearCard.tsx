@@ -1,6 +1,6 @@
 /** The recap: one year, or the whole file, on a card that can be saved as an image. */
 import { useContext, useMemo, useState } from "react";
-import { recapForYear } from "../recap";
+import { recapForYear, type StampedEntry } from "../recap";
 import { isMusic, differentVideos } from "../videos";
 import { count, day, hour, number, percent } from "./format";
 import { ExampleContext, Fact, VideoTitle } from "./parts";
@@ -8,6 +8,21 @@ import type { Scope } from "./scope";
 import { saveCardImage } from "./year-card-image";
 
 const TOP = 5;
+
+/** The shape of the year, a bar a month, or of the whole file, a bar a year. The calendar below has the numbers. */
+function CardShape({ stamped, year }: { stamped: StampedEntry[]; year: number | null }) {
+  const firstYear = stamped[0].local.year;
+  const length = year === null ? stamped[stamped.length - 1].local.year - firstYear + 1 : 12;
+  const bars = new Array<number>(length).fill(0);
+  for (const { local } of stamped) bars[year === null ? local.year - firstYear : local.month] += 1;
+  const max = Math.max(...bars);
+  return (
+    <div className="tt-card-shape" aria-hidden="true">
+      <div>{bars.map((value, i) => <i key={i} style={{ height: `${(value / max) * 100}%` }} />)}</div>
+      by {year === null ? "year" : "month"}
+    </div>
+  );
+}
 
 export function YearCard({ scope }: { scope: Scope }) {
   const isExample = useContext(ExampleContext);
@@ -34,8 +49,10 @@ export function YearCard({ scope }: { scope: Scope }) {
     <section id="tt-recap" className="tt-recap" aria-labelledby="tt-recap-title">
       <div className="tt-card">
         <h3 id="tt-recap-title">{title}</h3>
-        <p className="tt-card-label" aria-hidden="true">{label}</p>
-        <p className="tt-card-views"><strong>{number(stamped.length)}</strong> {stamped.length === 1 ? "video" : "videos"} opened</p>
+        <div className="tt-card-head">
+          <p className="tt-card-views"><strong>{number(stamped.length)}</strong> {stamped.length === 1 ? "video" : "videos"} opened</p>
+          <CardShape stamped={stamped} year={year} />
+        </div>
         <ol className="tt-card-top" aria-label="Top channels">
           {top.map((item) => (
             <li key={item.label}>

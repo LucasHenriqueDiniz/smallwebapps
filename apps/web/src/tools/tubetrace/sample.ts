@@ -184,6 +184,8 @@ const CHANNELS: SampleChannel[] = [
 
 const PASSING_FIRST = ["Copper", "Paper", "Second", "Harbour", "Tiny", "Plain", "Northern", "Borrowed", "Folding", "Left", "Salt", "Spare"];
 const PASSING_LAST = ["Ladder", "Workshop", "Almanac", "Kitchen", "Signal", "Garden", "Atlas", "Garage", "Notebook", "Balcony", "Theory", "Minutes"];
+/** Picked by the date, so most passing channels turn up once, as they do in a real history. */
+const PASSING_ENDINGS = ["", " TV", " Daily", " Lab", " Club", " Films", " Archive", " Live", " Weekly", " Studio", " Explained", " at Home", " Abroad", " for Two", " Diaries", " Unboxed", " Collective", " & Sons", " Radio"];
 const PASSING_TITLES = [
   "How to fix a dripping tap",
   "The bridge that hums",
@@ -243,7 +245,8 @@ function sittingWith(channel: SampleChannel, most: number, day: number, random: 
 }
 
 function passingView(day: number, random: Random): WatchEntry {
-  const channel = `${pick(PASSING_FIRST, random)} ${pick(PASSING_LAST, random)}`;
+  const ending = PASSING_ENDINGS[(day / DAY_MS) % PASSING_ENDINGS.length];
+  const channel = `${pick(PASSING_FIRST, random)} ${pick(PASSING_LAST, random)}${ending}`;
   const title = pick(PASSING_TITLES, random);
   const time = new Date(startOf(day, [...EVENING, 12, 13, 17], random));
   // A few videos keep their link and lose their channel, as in a real export.

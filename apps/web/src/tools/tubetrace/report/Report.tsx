@@ -25,7 +25,7 @@ const JUMPS = [
   ["channels", "Channels"],
   ["marathons", "Marathons"],
   ["videos", "Rewatched"],
-  ["years", "Year vs year"],
+  ["years", "Years"],
 ] as const;
 
 type Props = { all: StampedEntry[]; isExample: boolean };
