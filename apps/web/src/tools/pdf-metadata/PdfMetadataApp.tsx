@@ -23,8 +23,7 @@ export default function PdfMetadataApp() {
       const meta = await doc.getMetadata();
       const info = (meta.info ?? {}) as Record<string, unknown>;
       const pageCount = doc.numPages;
-      const { PDFDateString } = await import("pdfjs-dist");
-      const showDate = (raw: unknown) => (raw ? formatPdfDate(String(raw), PDFDateString.toDateObject(String(raw))) : "—");
+      const showDate = (raw: unknown) => (raw ? formatPdfDate(String(raw)) : "—");
 
       const result: MetaRow[] = [
         { label: "File name", value: file.name },
