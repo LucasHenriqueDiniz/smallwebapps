@@ -17,7 +17,7 @@ export const content: GuideContent = {
   sections: [
     {
       heading: "What the Network tab shows",
-      body: ["On the left, a tool that works on your device. On the right, one that uploads. These lists are drawn, not recorded, but yours will look like one of them."],
+      body: ["First, a tool that works on your device. Then one that uploads. These lists are drawn, not recorded, but yours will look like one of them."],
       figure: "network-tab",
     },
     {

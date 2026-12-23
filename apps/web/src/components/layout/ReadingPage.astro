@@ -20,12 +20,13 @@ const { title, description, canonicalPath, heading, lead } = Astro.props;
 
 const items: { id: string; label: string }[] = [];
 const idFor = (label: string) => label.toLowerCase().replace(/&[a-z]+;/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const html = (await Astro.slots.render("default")).replace(/<h2>([\s\S]*?)<\/h2>/g, (_, text: string) => {
+const html = (await Astro.slots.render("default")).replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (_, attributes: string, text: string) => {
   const label = text.trim().replace(/\s+/g, " ").replaceAll("&amp;", "&");
   const id = idFor(text);
   items.push({ id, label });
-  return `<h2 id="${id}">${text}</h2>`;
+  return `<h2${attributes} id="${id}">${text}</h2>`;
 });
+if (items.length === 0) throw new Error(`${canonicalPath} has no <h2> to list`);
 ---
 
 <MainLayout title={title} description={description} canonicalPath={canonicalPath} headerTone="sky">

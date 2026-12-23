@@ -41,7 +41,7 @@ const tools = TOOL_NAV_ORDER.map((slug) => ({ ...appMap[slug], look: toolLook(ap
 .lost .wrap { display: grid; grid-template-columns: 1fr auto; gap: 32px 80px; align-items: center; }
 .lead { margin-top: 18px; max-width: 44ch; color: var(--nav-text); }
 .ways { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-svg { width: 250px; transform: rotate(5deg); filter: drop-shadow(0 16px 16px rgba(16,31,69,.24)); }
+.lost svg { width: 250px; transform: rotate(5deg); filter: drop-shadow(0 16px 16px rgba(16,31,69,.24)); }
 text { font-family: var(--font-display); font-weight: 800; letter-spacing: -.05em; fill: #101a33; }
 .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 6px 20px; margin-top: 44px; }
 .tools a { display: flex; align-items: center; gap: 16px; padding: 12px; border-radius: 18px; font-weight: 600; text-decoration: none; }
@@ -50,7 +50,7 @@ text { font-family: var(--font-display); font-weight: 800; letter-spacing: -.05e
 @media (max-width: 760px) {
   .lost { padding: 20px 0 40px; }
   .lost .wrap { grid-template-columns: minmax(0, 1fr); }
-  svg { width: 170px; justify-self: center; grid-row: 1; }
+  .lost svg { width: 170px; justify-self: center; grid-row: 1; }
   .ways .btn { flex: 1 1 200px; }
 }
 </style>

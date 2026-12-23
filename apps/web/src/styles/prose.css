@@ -17,6 +17,7 @@
 .answer strong { font: 800 1.35rem/1.2 var(--font-display); letter-spacing: -.02em; }
 .prose .answer p { margin: 8px 0 0; }
 .prose .answer a:not(.btn) { color: inherit; font-weight: 700; }
+.prose .answer code { background: rgba(255,255,255,.45); }
 
 @media (max-width: 1000px) { .reading { grid-template-columns: minmax(0, 700px); gap: 28px; justify-content: center; margin-top: 28px; } }
 @media (max-width: 860px) {
