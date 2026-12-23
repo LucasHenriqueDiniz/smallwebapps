@@ -1,24 +1,29 @@
 /**
- * Everything the file can prove, on one page. The year picked at the top scopes
- * each section but two: phases and year against year only make sense whole.
+ * The year as a rewind, then everything else the file can prove. The year picked
+ * at the top scopes each section but two: phases and year against year only
+ * make sense whole.
  */
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { forgetCovers, keepChoice, readChoice } from "../covers";
 import { yearsIn, type StampedEntry } from "../recap";
+import { openingYear } from "../rewind";
+import { PicturesContext, videosByChannel, type SampleArt } from "./art/pictures";
 import { CalendarSection } from "./CalendarSection";
 import { ChannelsSection } from "./ChannelsSection";
 import { ClockSection } from "./ClockSection";
 import { clockTime, dayWithWeekday } from "./format";
-import { channelName, ExampleContext, Section, VideoTitle } from "./parts";
+import { NumbersSection } from "./NumbersSection";
+import { ExampleContext, Section, VideoLine } from "./parts";
 import { PhasesSection } from "./PhasesSection";
-import { scopeOf } from "./scope";
+import { Rewind, type CoverChoice } from "./rewind/Rewind";
+import { scopeOf, type Scope } from "./scope";
 import { SittingsSection } from "./SittingsSection";
 import { VideosSection } from "./VideosSection";
-import { YearCard } from "./YearCard";
 import { YearsSection } from "./YearsSection";
 
 const LATEST = 5;
 const JUMPS = [
-  ["recap", "Recap"],
+  ["recap", "Rewind"],
   ["calendar", "Calendar"],
   ["clock", "Hours"],
   ["phases", "Phases"],
@@ -88,7 +93,7 @@ function LatestVideos({ all }: { all: StampedEntry[] }) {
         {all.slice(-LATEST).reverse().map(({ entry, local }, i) => (
           <li key={i}>
             <time>{dayWithWeekday(local.day)}, {clockTime(local)}</time>
-            <span><VideoTitle entry={entry} /><small>{channelName(entry.channel)}</small></span>
+            <VideoLine entry={entry} />
           </li>
         ))}
       </ol>
@@ -99,12 +104,11 @@ function LatestVideos({ all }: { all: StampedEntry[] }) {
   );
 }
 
-type PartsProps = { all: StampedEntry[]; years: number[]; year: number | null };
+type PartsProps = { all: StampedEntry[]; whole: Scope; years: number[]; year: number | null; covers: CoverChoice };
 
-const Parts = memo(function Parts({ all, years, year }: PartsProps) {
+const Parts = memo(function Parts({ all, whole, years, year, covers }: PartsProps) {
   const [today, setToday] = useState({ month: all[all.length - 1].local.month, date: 1 });
   const scope = useMemo(() => scopeOf(all, years, year), [all, years, year]);
-  const whole = useMemo(() => scopeOf(all, years, null), [all, years]);
 
   // Read after mounting: the page is built ahead of time, on another day.
   useEffect(() => {
@@ -114,7 +118,8 @@ const Parts = memo(function Parts({ all, years, year }: PartsProps) {
 
   return (
     <>
-      <YearCard scope={scope} />
+      <Rewind scope={scope} whole={whole} covers={covers} />
+      <NumbersSection scope={scope} />
       <CalendarSection scope={scope} years={years} />
       <ClockSection scope={scope} />
       <PhasesSection all={all} />
@@ -127,23 +132,43 @@ const Parts = memo(function Parts({ all, years, year }: PartsProps) {
   );
 });
 
-export function Report({ all, isExample }: { all: StampedEntry[]; isExample: boolean }) {
+/** Whether covers may be asked for. The choice outlives the visit; the pictures do not outlive the file. */
+function useCoverChoice(): CoverChoice {
+  const [shown, setShown] = useState(readChoice);
+  useEffect(() => forgetCovers, []);
+  return useMemo(() => ({
+    shown,
+    onChange: (next) => {
+      keepChoice(next);
+      setShown(next);
+    },
+  }), [shown]);
+}
+
+/** `art` is there only for the example, whose channels need their pictures drawn. */
+export function Report({ all, art }: { all: StampedEntry[]; art?: SampleArt }) {
   const years = useMemo(() => yearsIn(all), [all]);
-  const [year, setYear] = useState<number | null>(years[0] ?? null);
+  const whole = useMemo(() => scopeOf(all, years, null), [all, years]);
+  const [year, setYear] = useState<number | null>(() => openingYear(all, years));
   // The bar answers at once; the parts follow when a long history has been counted again.
   const drawnYear = useDeferredValue(year);
+  const covers = useCoverChoice();
+  const videosOf = useMemo(() => videosByChannel(whole.channels), [whole]);
+  const pictures = useMemo(() => ({ source: art ? ("sample" as const) : covers.shown ? ("youtube" as const) : ("house" as const), art, videosOf }), [art, covers.shown, videosOf]);
 
   return (
-    <ExampleContext.Provider value={isExample}>
-      <div className="tt-report">
-        <div className="tt-bar">
-          <YearPicker years={years} year={year} onPick={setYear} />
-          <Jumps />
+    <ExampleContext.Provider value={art !== undefined}>
+      <PicturesContext.Provider value={pictures}>
+        <div className="tt-report">
+          <div className="tt-bar">
+            <YearPicker years={years} year={year} onPick={setYear} />
+            <Jumps />
+          </div>
+          <div aria-busy={year !== drawnYear}>
+            <Parts all={all} whole={whole} years={years} year={drawnYear} covers={covers} />
+          </div>
         </div>
-        <div aria-busy={year !== drawnYear}>
-          <Parts all={all} years={years} year={drawnYear} />
-        </div>
-      </div>
+      </PicturesContext.Provider>
     </ExampleContext.Provider>
   );
 }

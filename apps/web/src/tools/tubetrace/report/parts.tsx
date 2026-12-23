@@ -1,6 +1,7 @@
 /** The pieces every section of the report is made of. */
 import { createContext, useContext, useState, type PointerEvent, type ReactNode } from "react";
-import { UNKNOWN_CHANNEL, type WatchEntry } from "../history";
+import { UNKNOWN_CHANNEL } from "../history";
+import { Cover, type Video } from "./art/pictures";
 
 /** True while the report draws the invented example, whose links lead nowhere. */
 export const ExampleContext = createContext(false);
@@ -17,7 +18,7 @@ export function Section({ id, title, intro, tone, children }: { id: string; titl
   );
 }
 
-export function VideoTitle({ entry }: { entry: WatchEntry }) {
+export function VideoTitle({ entry }: { entry: Video }) {
   const isExample = useContext(ExampleContext);
   if (!entry.url || isExample) return <span className="tt-title">{entry.title}</span>;
   return (
@@ -28,6 +29,16 @@ export function VideoTitle({ entry }: { entry: WatchEntry }) {
 }
 
 export const channelName = (channel: string) => (channel === UNKNOWN_CHANNEL ? "no channel in the file" : channel);
+
+/** A video as a line of a list: its cover, its title, and its channel or whatever is said instead. Null says nothing. */
+export function VideoLine({ entry, children = channelName(entry.channel) }: { entry: Video; children?: ReactNode }) {
+  return (
+    <span className="tt-video">
+      <Cover video={entry} />
+      <span><VideoTitle entry={entry} />{children && <small>{children}</small>}</span>
+    </span>
+  );
+}
 
 /** The numbers behind a chart, for a screen reader and for anyone who prefers them. */
 export function TableView({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
@@ -40,8 +51,8 @@ export function TableView({ head, rows }: { head: string[]; rows: (string | numb
             <tr>{head.map((label) => <th key={label} scope="col">{label}</th>)}</tr>
           </thead>
           <tbody>
-            {rows.map(([label, ...values]) => (
-              <tr key={label}>
+            {rows.map(([label, ...values], row) => (
+              <tr key={row}>
                 <th scope="row">{label}</th>
                 {values.map((value, i) => <td key={i}>{typeof value === "number" ? value.toLocaleString("en-US") : value}</td>)}
               </tr>

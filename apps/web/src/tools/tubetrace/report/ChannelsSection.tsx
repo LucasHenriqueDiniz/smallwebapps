@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { comebacks, monthIndex, openedOnce, topVideosOf, wentQuiet, type ChannelStats } from "../channels";
 import type { StampedEntry } from "../recap";
 import { count, day, gap, month, number, percent } from "./format";
-import { Section, TipLayer, VideoTitle } from "./parts";
+import { Face } from "./art/pictures";
+import { Section, TipLayer, VideoLine } from "./parts";
 import type { Scope } from "./scope";
 
 const FIRST_PAGE = 8;
@@ -33,17 +34,22 @@ function ChannelCard({ picked: { stats, rank }, total }: { picked: RankedChannel
   const [first, last] = [views[0], views[views.length - 1]];
   return (
     <article className="tt-channel" aria-live="polite">
-      <h4>{channel}</h4>
-      <p>{count(views.length, "video")}, number {number(rank)} of {number(total)}</p>
+      <header>
+        <Face channel={channel} />
+        <div>
+          <h4>{channel}</h4>
+          <p>{count(views.length, "video")}, number {number(rank)} of {number(total)}</p>
+        </div>
+      </header>
       <Months views={views} />
       <dl>
         <dt>The first one, {day(first.local.day)}</dt>
-        <dd><VideoTitle entry={first.entry} /></dd>
+        <dd><VideoLine entry={first.entry}>{null}</VideoLine></dd>
         <dt>The latest, {day(last.local.day)}</dt>
-        <dd><VideoTitle entry={last.entry} /></dd>
+        <dd><VideoLine entry={last.entry}>{null}</VideoLine></dd>
         <dt>Opened the most</dt>
         {topVideosOf(stats, 3).map(({ url, label, count: times }) => (
-          <dd key={url}><VideoTitle entry={{ title: label, url, channel, time: last.entry.time }} /> <small>{number(times)}×</small></dd>
+          <dd key={url}><VideoLine entry={{ title: label, url, channel }}>{count(times, "time")}</VideoLine></dd>
         ))}
       </dl>
     </article>
@@ -68,12 +74,12 @@ function LeftAndBack({ all, channels }: { all: StampedEntry[]; channels: Channel
     <div className="tt-thirds">
       <SideList title="Left and came back" intro="In the whole file: six months or more without one video, then at least five." empty="No channel stopped for six months and returned.">
         {back.map(({ channel, leftOn, backOn, gapDays, after }) => (
-          <li key={channel}><strong>{channel}</strong>Stopped {day(leftOn)}, back {day(backOn)}, {gap(gapDays)} later. {count(after, "video")} since.</li>
+          <li key={channel}><Face channel={channel} /><span><strong>{channel}</strong>Stopped {day(leftOn)}, back {day(backOn)}, {gap(gapDays)} later. {count(after, "video")} since.</span></li>
         ))}
       </SideList>
       <SideList title="Gone quiet" intro="In the whole file: twenty videos or more, and none in its last year." empty="Every channel you opened 20 times is still around.">
         {quiet.map(({ channel, views }) => (
-          <li key={channel}><strong>{channel}</strong>{count(views.length, "video")}, the last on {day(views[views.length - 1].local.day)}.</li>
+          <li key={channel}><Face channel={channel} /><span><strong>{channel}</strong>{count(views.length, "video")}, the last on {day(views[views.length - 1].local.day)}.</span></li>
         ))}
       </SideList>
       <div>
@@ -109,6 +115,7 @@ export function ChannelsSection({ scope, whole }: { scope: Scope; whole: Scope }
               <li key={channel}>
                 <button type="button" aria-pressed={channel === picked.stats.channel} onClick={() => setName(channel)}>
                   <span className="tt-rank">{rank}</span>
+                  <Face channel={channel} />
                   <span className="tt-ranking-name">{channel}</span>
                   <span className="tt-count">{number(views.length)}</span>
                   <i style={{ "--share": views.length / channels[0].views.length } as CSSProperties} aria-hidden="true" />

@@ -1,8 +1,9 @@
-/** The marathons, each drawn as the evening it was: a mark for every video opened. */
+/** The marathons, each drawn as the evening it was: the covers in order, and a mark for every video on the clock. */
 import { useMemo } from "react";
 import { longestChannelRun, marathons, MAX_PAUSE_MINUTES, type Sitting } from "../sittings";
 import { clockTime, count, day, dayWithWeekday, duration, number } from "./format";
-import { channelName, Section, TipLayer, VideoTitle } from "./parts";
+import { Cover } from "./art/pictures";
+import { Section, TipLayer, VideoLine } from "./parts";
 import type { Scope } from "./scope";
 
 const SHOWN = 3;
@@ -18,6 +19,9 @@ function Marathon({ sitting: { views, minutes, topChannel } }: { sitting: Sittin
         <strong>{count(views.length, "video")}</strong> opened in {duration(minutes)}
         {topChannel && topChannel.count > 1 && <>, {topChannel.count === views.length ? "all" : `${number(topChannel.count)} of them`} from {topChannel.label}</>}.
       </p>
+      <ol className="tt-strip" tabIndex={0} aria-label="Covers, in the order they were opened">
+        {views.map(({ entry }, i) => <li key={i} title={entry.title}><Cover video={entry} /></li>)}
+      </ol>
       <TipLayer className="tt-track">
         {views.map(({ entry, local }, i) => (
           <i
@@ -33,7 +37,7 @@ function Marathon({ sitting: { views, minutes, topChannel } }: { sitting: Sittin
         <summary>What was playing</summary>
         <ol className="tt-list">
           {views.map(({ entry, local }, i) => (
-            <li key={i}><time>{clockTime(local)}</time><span><VideoTitle entry={entry} /><small>{channelName(entry.channel)}</small></span></li>
+            <li key={i}><time>{clockTime(local)}</time><VideoLine entry={entry} /></li>
           ))}
         </ol>
       </details>

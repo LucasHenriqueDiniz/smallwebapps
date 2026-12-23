@@ -1,19 +1,16 @@
 ---
-/** One entry of the invented example, as Takeout writes it, and the card its year adds up to. */
+/** One entry of the invented example, as Takeout writes it, and three of the cards its year adds up to. */
 import { ArrowDown } from "lucide-react";
 import { byChannel } from "@/tools/tubetrace/channels";
 import { number } from "@/tools/tubetrace/report/format";
-import { recapForYear, stampEntries } from "@/tools/tubetrace/recap";
+import { stampEntries } from "@/tools/tubetrace/recap";
+import { ExamplePosters } from "@/tools/tubetrace/report/Peek";
 import { SAMPLE_TIME_ZONE, sampleHistory } from "@/tools/tubetrace/sample";
-import { hour } from "@/tools/tubetrace/report/format";
 
 const YEAR = 2024;
-const TOP = 5;
 const stamped = stampEntries(sampleHistory(), SAMPLE_TIME_ZONE).filter(({ local }) => local.year === YEAR);
-const recap = recapForYear(stamped, YEAR);
-if (!recap) throw new Error(`The example history has no ${YEAR}`);
-const top = byChannel(stamped).slice(0, TOP).map(({ channel, views }) => ({ channel, count: views.length }));
-const { entry } = stamped.find((item) => item.entry.channel === top[0].channel) ?? stamped[0];
+const [favourite] = byChannel(stamped);
+const { entry } = favourite.views[0];
 const lines: [string, string][] = [
   ["title", `Watched ${entry.title}`],
   ["titleUrl", "https://www.youtube.com/watch?v=…"],
@@ -27,19 +24,8 @@ const lines: [string, string][] = [
     <p>One line of the file</p>
     <dl>{lines.map(([key, value]) => <div><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
   </div>
-  <p class="times"><ArrowDown size={26} aria-hidden="true" /> and {number(recap.videos - 1)} more from {YEAR}</p>
-  <div class="card">
-    <strong>Your {YEAR} on YouTube</strong>
-    <p class="views">{number(recap.videos)}<span>videos opened</span></p>
-    <ol>
-      {top.map(({ channel, count }) => <li><i style={`width: ${(count / top[0].count) * 100}%`} aria-hidden="true"></i><span>{channel}</span><span>{number(count)}</span></li>)}
-    </ol>
-    <dl>
-      <div><dt>Busiest month</dt><dd>{recap.busiestMonth.label}</dd></div>
-      <div><dt>Busiest weekday</dt><dd>{recap.busiestWeekday.label}</dd></div>
-      <div><dt>Peak hour</dt><dd>{hour(recap.peakHour.hour)}</dd></div>
-    </dl>
-  </div>
+  <p class="times"><ArrowDown size={26} aria-hidden="true" /> and {number(stamped.length - 1)} more from {YEAR}</p>
+  <div class="cards"><ExamplePosters ids={["year", "top", "hour"]} year={YEAR} /></div>
   <figcaption><span class="sticker">Example, invented</span> The channels and the counts come from a made-up history. <a href="/apps/tubetrace/#example">Open the whole example</a>.</figcaption>
 </figure>
 
@@ -51,21 +37,12 @@ const lines: [string, string][] = [
 .entry dt { color: #ffb27a; }
 .entry dd { margin: 0; overflow-wrap: anywhere; }
 .times { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0; font-weight: 600; }
-.card { padding: 32px 34px; border-radius: 26px; background: #c51f3a; color: #fff; }
-.card > strong { font: 700 1.3rem/1.2 var(--font-display); }
-.views { display: flex; align-items: baseline; gap: 14px; margin: 14px 0 18px; font: 800 clamp(3.6rem, 9vw, 5.4rem)/.95 var(--font-display); letter-spacing: -.05em; }
-.views span { font: 600 1.1rem var(--font-body); letter-spacing: 0; }
-ol { list-style: none; margin: 0; padding: 0; }
-li { position: relative; display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; padding: 9px 14px; font-weight: 600; }
-li i { position: absolute; inset: 0 auto 0 0; border-radius: 11px; background: rgba(255,255,255,.17); }
-li span { position: relative; }
-.card dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 0; }
-.card dd { margin: 0; font: 700 1.25rem/1.25 var(--font-display); }
-.card dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-.card dt { font-size: .92rem; color: #ffdce1; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.cards :global(.tt-sheet) { display: block; width: 100%; height: auto; border-radius: 16px; }
 .sticker { font: 700 .95rem/1.5 var(--font-body); padding: 1px 9px; margin-right: 6px; }
 @media (max-width: 640px) {
   .entry { padding: 18px; } .entry dl div { grid-template-columns: 1fr; } .entry dd { margin-bottom: 6px; }
-  .card { padding: 24px 20px; } .card dd { font-size: 1.05rem; }
+  .cards { grid-template-columns: 1fr 1fr; }
+  .cards :global(.tt-sheet:first-child) { grid-column: 1 / -1; }
 }
 </style>

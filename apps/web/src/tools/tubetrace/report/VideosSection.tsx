@@ -3,7 +3,8 @@ import { useMemo } from "react";
 import { MONTH_NAMES, type StampedEntry } from "../recap";
 import { milestones, mostRewatched, onThisDay } from "../videos";
 import { count, day, number, ordinal } from "./format";
-import { channelName, Section, VideoTitle } from "./parts";
+import { Cover } from "./art/pictures";
+import { channelName, Section, VideoLine, VideoTitle } from "./parts";
 import type { Scope } from "./scope";
 
 const SHOWN = 8;
@@ -16,11 +17,9 @@ function Rewatched({ scope }: { scope: Scope }) {
     <ol className="tt-rewatched">
       {videos.map(({ url, title, channel, count: times, first, last }) => (
         <li key={url}>
-          <strong>{number(times)}×</strong>
-          <span>
-            <VideoTitle entry={{ title, url, channel, time: last.entry.time }} />
-            <small>{channelName(channel)}. First on {day(first.local.day)}, last on {day(last.local.day)}.</small>
-          </span>
+          <span className="tt-rewatched-cover"><Cover video={{ title, url, channel }} /><strong>{number(times)}×</strong></span>
+          <VideoTitle entry={{ title, url, channel }} />
+          <small>{channelName(channel)}. First on {day(first.local.day)}, last on {day(last.local.day)}.</small>
         </li>
       ))}
     </ol>
@@ -39,7 +38,7 @@ function ThisDay({ all, today }: { all: StampedEntry[]; today: { month: number; 
           <li key={year}>
             <time>{year}</time>
             <span>
-              {views.slice(0, PER_YEAR).map(({ entry }, i) => <span key={i}><VideoTitle entry={entry} /><small>{channelName(entry.channel)}</small></span>)}
+              {views.slice(0, PER_YEAR).map(({ entry }, i) => <VideoLine key={i} entry={entry} />)}
               {views.length > PER_YEAR && <small>and {count(views.length - PER_YEAR, "more", "more")}</small>}
             </span>
           </li>
@@ -61,7 +60,7 @@ export function VideosSection({ scope, all, today }: { scope: Scope; all: Stampe
             {marks.map(({ number: position, view }) => (
               <li key={position}>
                 <time>{ordinal(position)}</time>
-                <span><VideoTitle entry={view.entry} /><small>{channelName(view.entry.channel)}, {day(view.local.day)}</small></span>
+                <VideoLine entry={view.entry}>{channelName(view.entry.channel)}, {day(view.local.day)}</VideoLine>
               </li>
             ))}
           </ol>

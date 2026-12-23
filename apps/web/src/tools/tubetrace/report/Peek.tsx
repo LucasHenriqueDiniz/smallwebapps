@@ -1,56 +1,49 @@
 /**
- * The look at what comes out of a file. ToolMount renders it at build time and
- * hands it to the tool as HTML, so the browser does not count 5,794 invented
- * videos before the visitor has asked for anything.
+ * The look at what comes out of a file. ToolMount and the home page render it at
+ * build time, so the browser does not count 5,794 invented videos before the
+ * visitor has asked for anything.
  */
 import { ArrowRight } from "lucide-react";
-import { countByDay, historyGrid, shadeOf } from "../calendar";
-import { readPhases } from "../phases";
-import { stampEntries, yearsIn, type StampedEntry } from "../recap";
+import { stampEntries, yearsIn } from "../recap";
+import { rewindOf } from "../rewind";
 import { SAMPLE_TIME_ZONE, sampleHistory } from "../sample";
-import { ClockGrid } from "./ClockSection";
+import { PicturesContext } from "./art/pictures";
+import { sampleArt } from "./art/sample-scenes";
 import { number } from "./format";
+import { ExampleContext } from "./parts";
+import { postersFor } from "./rewind/posters";
 import { scopeOf } from "./scope";
 
-const PEEK_PHASES = 5;
+const PICTURES = { source: "sample" as const, art: sampleArt, videosOf: () => [] };
 
-function MiniCalendar({ all }: { all: StampedEntry[] }) {
-  const grid = historyGrid(countByDay(all), yearsIn(all));
+/** The example's posters named in `ids`, in that order, for its newest year unless another is asked for. */
+export function ExamplePosters({ ids, year }: { ids: string[]; year?: number }) {
+  const all = stampEntries(sampleHistory(), SAMPLE_TIME_ZONE);
+  const years = yearsIn(all);
+  const scope = scopeOf(all, years, year ?? years[0]);
+  const rewind = rewindOf(scope.stamped, scopeOf(all, years, null).channels, scope.year, years[years.length - 1]);
+  const posters = postersFor(rewind);
   return (
-    <div className="tt-mini-calendar">
-      {grid.cells.map((cell) => <i key={cell.from} style={{ gridColumn: cell.column + 1, gridRow: cell.row + 1 }} data-shade={shadeOf(cell.count, grid.steps)} />)}
-    </div>
+    <ExampleContext.Provider value={true}>
+      <PicturesContext.Provider value={PICTURES}>
+        {ids.map((id) => {
+          const Draw = posters.find((poster) => poster.id === id)?.Draw;
+          return Draw && <Draw key={id} rewind={rewind} scope={scope} />;
+        })}
+      </PicturesContext.Provider>
+    </ExampleContext.Provider>
   );
 }
 
-function MiniPhases({ all }: { all: StampedEntry[] }) {
-  const { rows } = readPhases(all, PEEK_PHASES);
-  const max = Math.max(...rows.flatMap(({ months }) => months));
-  return (
-    <div className="tt-mini-phases">
-      {rows.map(({ channel, months }) => (
-        <div key={channel}>
-          <span>{channel}</span>
-          <div className="tt-wave">{months.map((value, i) => <span key={i}><i style={{ height: `${(value / max) * 100}%` }} data-on /></span>)}</div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** Three of the report's own charts, drawn from the example, so the empty page shows what a file turns into. */
 export function Peek() {
-  const example = stampEntries(sampleHistory(), SAMPLE_TIME_ZONE);
-  const whole = scopeOf(example, yearsIn(example), null);
   return (
     <div className="tt-peek">
       <header>
         <h2>What comes out of the file</h2>
-        <p><span className="sticker">Example, invented</span> {number(example.length)} videos nobody watched, run through the same code as yours.</p>
+        <p><span className="sticker">Example, invented</span> A year of {number(sampleHistory().length)} videos nobody watched. Yours gets nine of these cards, to keep or to send.</p>
       </header>
-      <figure><MiniCalendar all={example} /><figcaption>Every week of six years. You can open any of them.</figcaption></figure>
-      <figure className="tt-night"><ClockGrid clock={whole.clock} /><figcaption>The hours you watch, weekday by weekday.</figcaption></figure>
-      <figure><MiniPhases all={example} /><figcaption>The channels you fell for, and when it wore off.</figcaption></figure>
+      <a className="tt-peek-cards" href="#example" aria-label="Open the whole example"><ExamplePosters ids={["year", "channel", "marathon", "hour"]} /></a>
+      <p>Below the cards: every day on a calendar, the hours of each weekday, your phases, every channel by name, the marathons, the videos you kept reopening, and any two years side by side.</p>
       <a className="btn" href="#example">Open the whole example <ArrowRight size={19} aria-hidden="true" /></a>
     </div>
   );

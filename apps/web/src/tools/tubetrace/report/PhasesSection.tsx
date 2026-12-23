@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { readPhases, type PhaseRow, type Phases } from "../phases";
 import type { StampedEntry } from "../recap";
 import { count, month, monthSpan, number, percent } from "./format";
+import { Face } from "./art/pictures";
 import { Section, TableView, TipLayer } from "./parts";
 
 const ROWS = 9;
@@ -30,10 +31,13 @@ export function PhaseChart({ phases }: { phases: Phases }) {
       {rows.map((row) => (
         <div key={row.channel} className="tt-phase">
           <div className="tt-phase-name">
-            <strong>{row.channel}</strong>
-            {row.phases.map(({ from, to, views, outOf }) => (
-              <span key={from}>{monthSpan(from, to)}: {number(views)} videos, {percent(views, outOf)} of your videos</span>
-            ))}
+            <Face channel={row.channel} />
+            <div>
+              <strong>{row.channel}</strong>
+              {row.phases.map(({ from, to, views, outOf }) => (
+                <span key={from}>{monthSpan(from, to)}: {number(views)} videos, {percent(views, outOf)} of your videos</span>
+              ))}
+            </div>
           </div>
           <Wave row={row} firstMonth={firstMonth} max={max} />
         </div>

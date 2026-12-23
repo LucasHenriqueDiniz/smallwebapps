@@ -3,10 +3,10 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Keyboard
 import { busiestDay, countByDay, dateOfDay, historyGrid, longestSilence, longestStreak, shadeOf, yearGrid, type Cell, type Grid } from "../calendar";
 import { MONTH_NAMES, type StampedEntry } from "../recap";
 import { clockTime, count, day, daySpan, dayWithWeekday, number } from "./format";
-import { channelName, Fact, Section, TableView, TipLayer, VideoTitle } from "./parts";
+import { Fact, Section, TableView, TipLayer, VideoLine } from "./parts";
 import type { Scope } from "./scope";
 
-const LIST_START = 8;
+const LIST_START = 6;
 const MOVES: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 const cellName = ({ from, to }: Cell) => (from === to ? dayWithWeekday(from) : daySpan(from, to));
@@ -92,7 +92,7 @@ function OpenedThen({ cell, views }: { cell: Cell; views: StampedEntry[] }) {
         {shown.map(({ entry, local }, i) => (
           <li key={`${entry.time.getTime()}-${i}`}>
             <time>{cell.from === cell.to ? clockTime(local) : day(local.day).replace(/, \d{4}$/, "")}</time>
-            <span><VideoTitle entry={entry} /><small>{channelName(entry.channel)}</small></span>
+            <VideoLine entry={entry} />
           </li>
         ))}
       </ol>
