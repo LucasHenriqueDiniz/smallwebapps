@@ -138,7 +138,7 @@ a.tt-title:hover { text-decoration: underline; text-underline-offset: 3px; }
 .tt-calendar-scroll { overflow-x: auto; margin-inline: -4px; padding: 4px; }
 .tt-calendar { display: grid; grid-template-columns: 38px repeat(var(--columns), minmax(13px, 1fr)); gap: 3px; min-width: max-content; }
 .tt-calendar-month { grid-row: 1; width: 0; font-size: .85rem; line-height: 1.6; color: var(--muted); white-space: nowrap; }
-.tt-calendar-row { grid-column: 1; align-self: center; font-size: .85rem; line-height: 1; color: var(--muted); }
+.tt-calendar-row { position: sticky; left: -4px; z-index: 1; grid-column: 1; align-self: stretch; display: flex; align-items: center; background: var(--card-bg); font-size: .85rem; line-height: 1; color: var(--muted); }
 .tt-cell { min-width: 0; height: auto; aspect-ratio: 1; padding: 0; border: 0; border-radius: 4px; background: var(--shade-0); cursor: pointer; }
 .tt [data-shade="1"] { background: var(--shade-1); }
 .tt [data-shade="2"] { background: var(--shade-2); }
@@ -280,6 +280,10 @@ a.tt-title:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tt-phase-axis { margin-left: 0; }
   .tt-rewatched { columns: 1; }
   .tt-list-wide li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .tt-years { table-layout: fixed; }
+  .tt-years tr > :first-child { width: 40%; }
+  .tt-years tr > :last-child { display: none; }
+  .tt-years :is(th, td) { padding-right: 10px; overflow-wrap: anywhere; }
   .tt-columns { gap: 5px; }
   .tt-columns > div > span { font-size: .8rem; }
   .tt-columns-pair { height: 140px; }

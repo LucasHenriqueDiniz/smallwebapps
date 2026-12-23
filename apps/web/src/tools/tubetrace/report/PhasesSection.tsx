@@ -32,7 +32,7 @@ export function PhaseChart({ phases }: { phases: Phases }) {
           <div className="tt-phase-name">
             <strong>{row.channel}</strong>
             {row.phases.map(({ from, to, views, outOf }) => (
-              <span key={from}>{monthSpan(from, to)}: {number(views)} videos, {percent(views, outOf)} of all you opened</span>
+              <span key={from}>{monthSpan(from, to)}: {number(views)} videos, {percent(views, outOf)} of your videos</span>
             ))}
           </div>
           <Wave row={row} firstMonth={firstMonth} max={max} />

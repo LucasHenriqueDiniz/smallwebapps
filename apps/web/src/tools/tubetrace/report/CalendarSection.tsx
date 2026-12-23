@@ -23,6 +23,12 @@ function monthMarks({ cells }: Grid): { column: number; label: string }[] {
 
 function CalendarGrid({ grid, picked, onPick }: { grid: Grid; picked: Cell; onPick: (cell: Cell) => void }) {
   const box = useRef<HTMLDivElement>(null);
+  // A phone shows half a year at a time, so the grid opens on the day that is picked.
+  useEffect(() => {
+    const scroller = box.current?.closest(".tt-calendar-scroll");
+    const cell = box.current?.querySelector('[aria-pressed="true"]');
+    if (scroller && cell) scroller.scrollLeft += cell.getBoundingClientRect().left - scroller.getBoundingClientRect().left - scroller.clientWidth / 2;
+  }, [grid]);
   function move(event: KeyboardEvent) {
     const step = MOVES[event.key];
     const next = step && grid.cells.find(({ column, row }) => column === picked.column + step[0] && row === picked.row + step[1]);
@@ -110,7 +116,7 @@ export function CalendarSection({ scope, years }: { scope: Scope; years: number[
   const unit = scope.year === null ? "week" : "day";
 
   return (
-    <Section id="calendar" title={scope.year === null ? "Every week in the file" : `Every day of ${scope.year}`} intro={`Darker means more videos. Pick a ${unit} to read what you opened; it starts on your busiest one.`}>
+    <Section id="calendar" title={scope.year === null ? "Every week in the file" : `Every day of ${scope.year}`} intro={`The stronger the red, the more videos. Pick a ${unit} to read what you opened; it starts on your busiest one.`}>
       <CalendarGrid grid={grid} picked={picked} onPick={setChosen} />
       <Legend steps={grid.steps} />
       <div className="tt-split">
