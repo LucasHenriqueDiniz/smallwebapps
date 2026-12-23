@@ -850,7 +850,7 @@ export const apps: AppDefinition[] = [
     faqExpanded: [
       { question: "Can I crop by dragging on the image?", answer: "No. The crop region is set with coordinate input fields and aspect ratio presets rather than mouse dragging." },
       { question: "Will the crop degrade image quality?", answer: "No — cropping just selects a region of the original pixels; it does not re-encode, blur, or resample the image content inside the crop." },
-      { question: "How do aspect ratio presets work?", answer: "Selecting a preset like 1:1 or 16:9 constrains the crop region to that ratio, so you only need to position and size it — useful for profile pictures (1:1) or video thumbnails (16:9)." },
+      { question: "How do aspect ratio presets work?", answer: "Selecting a preset like 1:1 or 16:9 fills in the largest area of that ratio that fits the image. While it is selected, changing the width changes the height with it, and the other way round, so you only need to position and size the area — useful for profile pictures (1:1) or video thumbnails (16:9)." },
       { question: "What coordinates do I enter?", answer: "Enter the X and Y position of the crop's top-left corner, plus a width and height, all in pixels relative to the original image's dimensions." },
       { question: "What output format does the cropped image use?", answer: "The cropped result is downloaded as PNG, which preserves transparency and avoids additional compression artifacts." },
       { question: "Can I crop the same image multiple times?", answer: "Yes. After downloading one crop, you can adjust the coordinates or aspect ratio and crop the same source image again without re-uploading." },
@@ -869,7 +869,7 @@ export const apps: AppDefinition[] = [
       ],
       howToUse: [
         "Upload an image by clicking the upload area or dragging it in.",
-        "Choose an aspect ratio preset (1:1, 16:9, 4:3, 3:2) or select 'Custom' to enter your own dimensions.",
+        "Choose an aspect ratio preset (1:1, 16:9, 4:3, 3:2) or select 'Free' to enter your own dimensions.",
         "Enter the crop region's X, Y position and width/height in pixels.",
         "Check the live preview to confirm the crop area looks correct.",
         "Click Crop, then download the result as a PNG.",

@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import { Upload, Download, Crop } from "lucide-react";
+import { largestCrop } from "./crop-size";
 
 const PRESETS = [
   { label: "Free", ratio: null },
@@ -41,11 +42,21 @@ export default function ImageCropApp() {
   function applyPreset(ratio: number | null) {
     setPreset(ratio);
     if (!original || ratio === null) return;
-    const newW = original.w;
-    const newH = Math.round(newW / ratio);
+    const { width, height } = largestCrop(original.w, original.h, ratio);
     setX("0"); setY("0");
-    setW(String(newW));
-    setH(String(Math.min(newH, original.h)));
+    setW(String(width));
+    setH(String(height));
+  }
+
+  // With a preset on, one side follows the other.
+  function changeWidth(value: string) {
+    setW(value);
+    if (preset !== null) setH(value && String(Math.round(Number(value) / preset)));
+  }
+
+  function changeHeight(value: string) {
+    setH(value);
+    if (preset !== null) setW(value && String(Math.round(Number(value) * preset)));
   }
 
   function crop() {
@@ -110,7 +121,7 @@ export default function ImageCropApp() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 mb-4">
-              {[["X offset", x, setX], ["Y offset", y, setY], ["Width", w, setW], ["Height", h, setH]].map(([label, val, setter]) => (
+              {[["X offset", x, setX], ["Y offset", y, setY], ["Width", w, changeWidth], ["Height", h, changeHeight]].map(([label, val, setter]) => (
                 <div key={label as string} className="flex flex-col gap-1">
                   <label className="text-xs text-slate-500">{label as string} (px)</label>
                   <input
