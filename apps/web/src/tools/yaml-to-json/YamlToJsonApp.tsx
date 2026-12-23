@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { jsonToYaml, yamlToJson } from "./convert";
 
 const DEFAULT_YAML = `name: Small Web Apps
 version: "1.0"
@@ -38,16 +39,8 @@ export default function YamlToJsonApp() {
   async function convert(input: string) {
     if (!input.trim()) { setRight(""); setError(""); return; }
     try {
-      const yaml = await import("js-yaml");
-      if (direction === "yaml2json") {
-        const obj = yaml.load(input);
-        setRight(JSON.stringify(obj, null, 2));
-        setError("");
-      } else {
-        const obj = JSON.parse(input);
-        setRight(yaml.dump(obj));
-        setError("");
-      }
+      setRight(await (direction === "yaml2json" ? yamlToJson(input) : jsonToYaml(input)));
+      setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Parse error");
       setRight("");

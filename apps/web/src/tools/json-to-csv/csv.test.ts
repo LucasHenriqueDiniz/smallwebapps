@@ -31,4 +31,10 @@ describe("jsonToCsv", () => {
     expect(jsonToCsv('[{"a":1},null]', ",", true).error).toBe("Input must be a JSON array of objects. Item 2 is null.");
     expect(jsonToCsv("[1,2]", ",", true).error).toBe("Input must be a JSON array of objects. Item 1 is 1.");
   });
+
+  it("keeps every digit of a long number, also inside a nested value", () => {
+    expect(jsonToCsv('[{"id":12345678901234567890,"ref":{"n":[9007199254740993]}}]', ";", false).csv).toBe(
+      '12345678901234567890;"{""n"":[9007199254740993]}"',
+    );
+  });
 });

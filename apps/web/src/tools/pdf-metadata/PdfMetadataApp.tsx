@@ -1,17 +1,10 @@
 import { useRef, useState } from "react";
 import { openPdf } from "@/lib/open-pdf";
+import { formatPdfDate } from "./pdf-date";
 
 interface MetaRow {
   label: string;
   value: string;
-}
-
-function formatPdfDate(raw: string) {
-  const m = raw.replace("D:", "").match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/);
-  if (!m) return raw;
-  try {
-    return new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`).toLocaleString();
-  } catch { return raw; }
 }
 
 export default function PdfMetadataApp() {
@@ -30,6 +23,7 @@ export default function PdfMetadataApp() {
       const meta = await doc.getMetadata();
       const info = (meta.info ?? {}) as Record<string, unknown>;
       const pageCount = doc.numPages;
+      const showDate = (raw: unknown) => (raw ? formatPdfDate(String(raw)) : "—");
 
       const result: MetaRow[] = [
         { label: "File name", value: file.name },
@@ -41,8 +35,8 @@ export default function PdfMetadataApp() {
         { label: "Creator", value: String(info["Creator"] ?? "—") },
         { label: "Producer", value: String(info["Producer"] ?? "—") },
         { label: "PDF Version", value: String(info["PDFFormatVersion"] ?? "—") },
-        { label: "Creation date", value: info["CreationDate"] ? formatPdfDate(String(info["CreationDate"])) : "—" },
-        { label: "Modification date", value: info["ModDate"] ? formatPdfDate(String(info["ModDate"])) : "—" },
+        { label: "Creation date", value: showDate(info["CreationDate"]) },
+        { label: "Modification date", value: showDate(info["ModDate"]) },
       ];
       setRows(result);
     } catch (err) {

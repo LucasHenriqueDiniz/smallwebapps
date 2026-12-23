@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseExactJson } from "@/lib/exact-json";
 import { jsonToXml } from "./xml";
 
 const DEFAULT_JSON = `{
@@ -21,8 +22,7 @@ export default function JsonToXmlApp() {
   function convert() {
     if (!json.trim()) { setOutput(""); setError(""); return; }
     try {
-      const obj = JSON.parse(json) as unknown;
-      setOutput(jsonToXml(obj, rootName, " ".repeat(indentSize)));
+      setOutput(jsonToXml(parseExactJson(json), rootName, " ".repeat(indentSize)));
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Invalid JSON");

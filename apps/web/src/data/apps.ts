@@ -482,7 +482,7 @@ export const apps: AppDefinition[] = [
     tags: ["PDF", "text extraction", "local", "privacy-first", "developer tools"],
     features: [
       "Extract text from single or multi-page PDFs instantly",
-      "Choose to extract all pages or a specific page range",
+      "Extracts every page of the document in one go",
       "Copy the extracted text with one click",
       "Runs entirely in the browser — your file never leaves your device",
     ],
@@ -495,7 +495,7 @@ export const apps: AppDefinition[] = [
       { question: "Is my file uploaded anywhere?", answer: "No. All processing happens locally using PDF.js in your browser tab. Nothing is sent to any server." },
       { question: "How can I tell if my PDF has selectable text?", answer: "Open the PDF in any viewer and try to select text with your mouse. If a text cursor highlights individual words and letters, the PDF has a text layer and this tool will work. If selecting just draws a box around the whole page, it's an image-based scan." },
       { question: "Does it preserve formatting like tables or columns?", answer: "No. The output is plain text in the order PDF.js reads it from the page, which is usually left-to-right, top-to-bottom. Multi-column layouts and tables may come out with text interleaved or reordered." },
-      { question: "Can I extract text from just a few pages?", answer: "Yes. Enter a page range (e.g. 2-5) instead of extracting the whole document, which is useful for long reports where you only need one section." },
+      { question: "Can I extract text from just a few pages?", answer: "Not directly: the tool always reads the whole document. For one section of a long report, cut those pages out with the PDF Split tool first and extract the text of the result." },
       { question: "Why is some text missing from the output?", answer: "Some PDFs embed text as vector outlines or use custom font encodings without a usable text layer for those specific elements — headers, footers, or stylized text may not extract even if the body text does." },
       { question: "What can I do with the extracted text?", answer: "Copy it into a word processor, search it with Ctrl+F, paste it into a translation tool, or feed it into another Small Web Apps tool like Word Counter or Word Frequency Counter." },
     ],
@@ -512,8 +512,7 @@ export const apps: AppDefinition[] = [
       ],
       howToUse: [
         "Click the upload area and select a PDF file from your device, or drag and drop it in.",
-        "Choose whether to extract text from all pages or specify a custom page range (e.g. 1-5).",
-        "Click Extract — the tool reads the PDF's text layer using PDF.js, entirely in your browser.",
+        "The tool starts right away and reads the PDF's text layer using PDF.js, entirely in your browser.",
         "Review the extracted text in the output panel.",
         "Click Copy to copy the full text to your clipboard for pasting elsewhere.",
       ],
@@ -536,7 +535,7 @@ export const apps: AppDefinition[] = [
     seo: {
       title: "PDF Text Extractor — Copy Text from a PDF, No Upload",
       description:
-        "Pull the selectable text out of a PDF without uploading it: choose all pages or a range, then copy the result. Scanned pages need the OCR tool instead.",
+        "Pull the selectable text out of every page of a PDF without uploading it, then copy the result. Scanned pages need the OCR tool instead.",
     },
   },
   {
@@ -548,13 +547,13 @@ export const apps: AppDefinition[] = [
     layout: "intake",
     implemented: true,
     shortDescription: "Convert PDF pages to PNG images locally in your browser.",
-    longDescription: "PDF to Image renders each page of your PDF as a high-quality PNG image using PDF.js and the canvas API — all inside your browser. Download individual pages or all pages at once as a ZIP.",
+    longDescription: "PDF to Image renders each page of your PDF as a high-quality PNG image using PDF.js and the canvas API — all inside your browser. Download pages one at a time, or all of them with one click.",
     appUrl: "/apps/pdf-to-image/",
     landingUrl: "/apps/pdf-to-image/",
     tags: ["PDF", "image", "PNG", "converter", "local"],
     features: [
       "Render each PDF page as a crisp PNG image",
-      "Choose output resolution (72 to 300 DPI equivalent)",
+      "Choose output resolution (72 to 216 DPI equivalent)",
       "Download individual pages or all at once",
       "Runs entirely in the browser — your file never leaves your device",
     ],
@@ -565,10 +564,10 @@ export const apps: AppDefinition[] = [
     faqExpanded: [
       { question: "What resolution are the output images?", answer: "You can choose a scale factor. Scale 1x produces screen-resolution output; 2x produces sharper images suitable for print or presentation use, and higher scales produce larger, higher-DPI images." },
       { question: "Is there a page limit?", answer: "No hard limit — but very large PDFs may be slow depending on your device. The tool processes pages one at a time to keep memory usage manageable." },
-      { question: "Can I download all pages at once?", answer: "Yes. Use 'Download all' to get every rendered page bundled into a single ZIP file, or download individual pages one at a time." },
+      { question: "Can I download all pages at once?", answer: "Yes. 'Download all' saves every page as its own PNG file, one after the other. Your browser may ask once whether this site can download several files. You can also download pages one at a time." },
       { question: "What image format is produced?", answer: "Pages are rendered as PNG images, which preserve sharp text and lines without the compression artifacts JPG can introduce — ideal for documents and diagrams." },
       { question: "Will the images include annotations or form field values?", answer: "Yes. The canvas rendering includes everything visible on the page, including filled form fields, highlights, and annotations as they appear in the PDF viewer." },
-      { question: "Can I convert just one page instead of the whole PDF?", answer: "Yes. After the PDF loads, you can download an individual page's image without generating images for the entire document." },
+      { question: "Can I convert just one page instead of the whole PDF?", answer: "Yes. The tool draws every page, and each one has its own download button." },
       { question: "Does this work for password-protected PDFs?", answer: "If the PDF requires a password to open, the browser cannot decrypt it without that password, so rendering will fail. Remove the password using a PDF editor first." },
     ],
     content: {
@@ -583,10 +582,10 @@ export const apps: AppDefinition[] = [
         },
       ],
       howToUse: [
+        "Choose a resolution/scale factor — 1x for screen use, 2x or 3x for print or presentations.",
         "Upload your PDF by clicking the upload area or dragging the file in.",
         "Wait for the tool to render a preview of each page using PDF.js and the canvas API.",
-        "Choose a resolution/scale factor — 1x for screen use, 2x or higher for print or presentations.",
-        "Download individual page images, or click 'Download all' to get every page as a ZIP of PNG files.",
+        "Download individual page images, or click 'Download all' to save every page as its own PNG file.",
       ],
       useCases: [
         "Turn a single PDF page into an image to paste into a slide deck or document.",
@@ -608,7 +607,7 @@ export const apps: AppDefinition[] = [
     seo: {
       title: "PDF to PNG Converter — Export PDF Pages as Images",
       description:
-        "Render each page of a PDF as a PNG at your chosen resolution, from 72 to 300 DPI, then save one page or every page as a ZIP. Rendering happens in the tab.",
+        "Render each page of a PDF as a PNG at your chosen resolution, from 72 to 216 DPI, then save one page or all of them. Rendering happens in the tab.",
     },
   },
   {
@@ -635,10 +634,10 @@ export const apps: AppDefinition[] = [
       { question: "Does it preserve fonts, images, and layout?", answer: "Yes. pdf-lib copies the full page content, including embedded fonts and images, into the extracted PDF." },
     ],
     faqExpanded: [
-      { question: "Can I split every page into its own PDF?", answer: "Yes. Choose 'Split all pages' and each page will be extracted as a separate downloadable PDF, bundled into a ZIP for convenience." },
+      { question: "Can I split every page into its own PDF?", answer: "Yes. Choose 'Split all pages' and each page is saved as its own PDF, one after the other. Your browser may ask once whether this site can download several files." },
       { question: "Does it preserve fonts, images, and layout?", answer: "Yes. pdf-lib copies the full page content, including embedded fonts, images, and layout, into the extracted PDF — nothing is re-rendered or flattened." },
       { question: "How do I extract a specific page range?", answer: "Switch to 'Page range' mode and enter a range like 3-7. The tool creates a single new PDF containing only those pages, in order." },
-      { question: "Can I extract non-contiguous pages, like 1, 4, and 9?", answer: "Use the 'Split all pages' option to get every page as its own file, then download only the ones you need. Direct comma-separated range extraction into one file is on the roadmap." },
+      { question: "Can I extract non-contiguous pages, like 1, 4, and 9?", answer: "Use the 'Split all pages' option to get every page as its own file, then keep only the ones you need. Picking separate pages into one file is not supported." },
       { question: "Will the extracted PDF be smaller than the original?", answer: "Usually yes, since it contains only a subset of the original content — though the reduction depends on how much of the file size came from shared resources like fonts and images on the extracted pages." },
       { question: "Does it work on password-protected PDFs?", answer: "No. Encrypted PDFs are refused, including those that open without a password but restrict printing or copying. Remove the protection first." },
       { question: "Is there a page count limit?", answer: "No hard limit is enforced, but very large PDFs (hundreds of pages) take longer to process since pdf-lib loads the entire document into memory first." },
@@ -659,7 +658,7 @@ export const apps: AppDefinition[] = [
         "Choose a mode: 'Split all pages' to extract every page as its own PDF, or 'Page range' to extract a specific set of pages as one PDF.",
         "If using a page range, enter it in the format start-end (e.g. 2-5).",
         "Click Split — pdf-lib processes the file entirely in your browser.",
-        "Download the resulting PDF file (or ZIP, if you split all pages).",
+        "The PDF downloads when it is ready. Splitting all pages downloads one file per page.",
       ],
       useCases: [
         "Pull a single signed page out of a multi-page contract to send separately.",
@@ -669,7 +668,7 @@ export const apps: AppDefinition[] = [
         "Separate a multi-page form into individual page files for archiving.",
       ],
       limitations: [
-        "Comma-separated, non-contiguous page selection (e.g. 1,4,9 in a single output file) is not supported — use 'Split all pages' and pick the files you need instead.",
+        "Comma-separated, non-contiguous page selection (e.g. 1,4,9 in a single output file) is not supported — use 'Split all pages' and keep the files you need instead.",
         "Encrypted or password-protected PDFs must be unlocked before splitting.",
         "Very large PDFs (hundreds of pages) may take longer since the whole file loads into memory first.",
       ],
@@ -983,11 +982,11 @@ export const apps: AppDefinition[] = [
     features: [
       "Pretty-print CSS with consistent indentation and spacing",
       "Minify CSS to a compact single-line output",
-      "Catch basic syntax issues at a glance",
+      "Leaves strings, URLs, and comments as they were typed when formatting",
       "Works entirely in the browser — no server, no account",
     ],
     faq: [
-      { question: "Does it support SCSS or Less?", answer: "No — this tool handles plain CSS only. SCSS/Less support is on the roadmap." },
+      { question: "Does it support SCSS or Less?", answer: "No — this tool handles plain CSS only." },
       { question: "Is it safe to paste sensitive CSS here?", answer: "Yes — all processing is local in your browser. No data is sent anywhere." },
     ],
     faqExpanded: [
@@ -996,14 +995,14 @@ export const apps: AppDefinition[] = [
       { question: "What's the difference between formatting and minifying?", answer: "Formatting (pretty-print) adds consistent indentation and line breaks for readability. Minifying removes comments, line breaks, and the whitespace CSS doesn't need, which makes the file smaller." },
       { question: "Will minifying break my CSS?", answer: "No — minification only removes comments and whitespace. Quoted strings, url() values, and the spaces that calc() and descendant selectors depend on stay as they are." },
       { question: "Can I format a single CSS rule or a whole stylesheet?", answer: "Both work — paste anything from a single rule to a full stylesheet with multiple rules, media queries, and nested at-rules." },
-      { question: "Does it catch syntax errors?", answer: "Basic structural issues like mismatched braces are flagged. It is not a full CSS validator and won't catch invalid property names or values." },
+      { question: "Does it catch syntax errors?", answer: "No. It lays out what you paste and reports nothing, so a missing brace shows up only as odd indentation. Use a CSS validator to find mistakes." },
       { question: "Why would I minify CSS before deploying?", answer: "Minified CSS is smaller, which reduces page load time. Most build tools do this automatically, but this tool is useful for quick one-off snippets or manual workflows." },
     ],
     content: {
       howToUse: [
         "Paste your CSS code into the input box.",
         "Click 'Format' to pretty-print with consistent indentation, or 'Minify' to compress to one line.",
-        "Review the output for basic structural issues.",
+        "Review the output. Nothing is checked, so a missing brace is yours to spot.",
         "Copy the formatted or minified CSS for use in your project.",
       ],
       useCases: [
@@ -3662,6 +3661,7 @@ export const apps: AppDefinition[] = [
       { question: "What's the difference between 'Creator' and 'Producer'?", answer: "Creator is typically the application that originally created the document (e.g. a word processor), while Producer is the tool that generated the PDF file itself (e.g. a PDF library or printer driver)." },
       { question: "Can this tool edit or remove metadata?", answer: "No, this tool is read-only. To edit metadata such as title or author, use a PDF editing tool that supports modifying the document information dictionary." },
       { question: "Why would I check a PDF's metadata?", answer: "To verify authorship and creation tools, check when a document was last modified, confirm the page count before printing, or investigate the origin of an unfamiliar PDF." },
+      { question: "Which time zone are the dates in?", answer: "Yours. When the file records a time zone, the date is converted to the one your device uses and shown with its name. When the file records none, the time is shown exactly as written, with a note, because nothing says which zone it was." },
       { question: "Does it show metadata for scanned PDFs?", answer: "Yes — scanned PDFs still have a document information dictionary (often filled in by scanning software), which this tool reads the same way as any other PDF." },
     ],
     content: {
@@ -3810,7 +3810,7 @@ export const apps: AppDefinition[] = [
     ],
     content: {
       howToUse: [
-        "Paste your JSON array of objects into the input box, or upload a .json file.",
+        "Paste your JSON array of objects into the input box.",
         "Choose a delimiter: comma, semicolon, or tab.",
         "Toggle whether to include a header row.",
         "Review the generated CSV in the output preview.",
@@ -4952,11 +4952,11 @@ export const apps: AppDefinition[] = [
     mode: "embedded",
     layout: "stack",
     implemented: true,
-    shortDescription: "Generate SEO title, description, canonical, and social meta tags.",
-    longDescription: "Meta Tag Generator creates copyable HTML tags for search snippets, canonical URLs, Open Graph, and Twitter cards. It is useful when preparing pages for indexing and sharing.",
+    shortDescription: "Generate title, description, keywords, author, robots, and canonical tags.",
+    longDescription: "Meta Tag Generator creates copyable HTML tags for search snippets, robots directives, and canonical URLs. It is useful when preparing pages for indexing. For link previews on social sites, use the Open Graph Tag Generator.",
     appUrl: "/apps/meta-tag-generator/",
     landingUrl: "/apps/meta-tag-generator/",
-    tags: ["meta tags","seo","open graph","twitter cards","html"],
+    tags: ["meta tags","seo","canonical","robots","html"],
     features: [
       "Runs entirely in your browser without uploading your data",
       "Produces copyable output for real work and documentation",
@@ -4966,43 +4966,42 @@ export const apps: AppDefinition[] = [
     faq: [
       { question: "Is Meta Tag Generator free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
       { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your input is not sent to a server." },
-      { question: "What is this tool best for?", answer: "It is best for generating a complete set of SEO and social meta tags to paste into your page's <head>." },
+      { question: "What is this tool best for?", answer: "It is best for generating the basic SEO tags to paste into your page's <head>." },
     ],
     faqExpanded: [
       { question: "Is Meta Tag Generator free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
       { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your input is not sent to a server." },
-      { question: "What is this tool best for?", answer: "Generating a complete set of SEO and social meta tags — title, description, canonical, Open Graph, and Twitter Card — to paste into your page's <head>." },
+      { question: "What is this tool best for?", answer: "Generating the basic SEO tags — title, description, keywords, author, robots, and canonical — to paste into your page's <head>." },
       { question: "What's an ideal length for the title and description?", answer: "Title tags are typically truncated around 50-60 characters in search results, and meta descriptions around 150-160 characters. The tool helps you draft tags within these practical limits." },
-      { question: "What's the difference between Open Graph and Twitter Card tags?", answer: "Open Graph tags (og:title, og:image, etc.) control how links appear when shared on Facebook, LinkedIn, and most platforms. Twitter Card tags are a separate set Twitter/X reads, sometimes falling back to Open Graph if Twitter tags are missing." },
+      { question: "Does it create Open Graph or Twitter Card tags?", answer: "No. Those control how a link looks when it is shared, and the Open Graph Tag Generator on this site writes both sets. This tool covers the tags search engines read." },
       { question: "Do I need a canonical URL tag?", answer: "Yes, if your page is accessible via multiple URLs (with/without trailing slash, query parameters, etc.), a canonical tag tells search engines which URL is the preferred version to index." },
-      { question: "Can I preview how the tags will look?", answer: "The tool generates the tag markup for you to copy. To see a rendered preview of social cards, paste your URL into a platform-specific debugger after publishing (e.g. Facebook Sharing Debugger)." },
-      { question: "Will this guarantee better search rankings?", answer: "No tool can guarantee rankings. Well-formed meta tags help search engines and social platforms understand and display your page correctly, which supports — but doesn't replace — good content and site structure." },
+      { question: "Can I preview how the tags will look?", answer: "Roughly. The Google Preview panel shows the URL, title, and description the way a search result lays them out. Google may cut them elsewhere or show other text from your page." },
+      { question: "Will this guarantee better search rankings?", answer: "No tool can guarantee rankings. Well-formed meta tags help search engines understand and display your page correctly, which supports — but doesn't replace — good content and site structure." },
     ],
     content: {
       howToUse: [
         "Enter your page title, description, and canonical URL.",
-        "Fill in Open Graph fields (og:title, og:description, og:image, og:url).",
-        "Fill in Twitter Card fields, or reuse the Open Graph values.",
+        "Add keywords and an author if you use them, and choose the robots directive.",
         "Copy the generated tags, already escaped for HTML, and paste them into your page's <head>.",
       ],
       useCases: [
         "Prepare a complete meta tag set for a new landing page.",
-        "Standardize Open Graph tags across a set of blog posts.",
+        "Standardize the title, author, and robots tags across a set of blog posts.",
         "Quickly draft title/description pairs within search-result length limits.",
-        "Generate Twitter Card markup for a page that only has Open Graph tags.",
-        "Audit and rebuild meta tags for a page that's missing social previews.",
+        "Write a noindex tag for a page that should stay out of search results.",
+        "Rebuild the canonical tag of a page that is reachable under several URLs.",
       ],
       limitations: [
         "Doesn't crawl or validate your live page — tags must be added manually.",
-        "Doesn't preview how cards render on each social platform.",
+        "Doesn't create Open Graph or Twitter Card tags.",
         "Character-length guidance is approximate; platforms truncate differently.",
       ],
       privacy:
         "All input stays in your browser. Nothing is sent to a server or stored.",
     },
     seo: {
-      title: "Meta Tag Generator — SEO & Open Graph Tags, Free Online",
-      description: "Generate SEO title, description, canonical, Open Graph, and Twitter Card meta tags. Free, runs in your browser, no account required.",
+      title: "Meta Tag Generator — Title, Description & Canonical Tags",
+      description: "Generate title, description, keywords, author, robots, and canonical tags for a page. Free, runs in your browser, no account required.",
     },
   },
   {
@@ -5167,7 +5166,7 @@ export const apps: AppDefinition[] = [
       howToUse: [
         "Enter the page title, description, and image URL.",
         "Set the canonical og:url and choose an og:type (e.g. website, article).",
-        "Add the site name if you want it shown in previews.",
+        "Choose the Twitter card type and add your site's handle if it has one.",
         "Copy the generated <meta property=\"og:...\"> tags, already escaped for HTML, into your page's <head>.",
       ],
       useCases: [
