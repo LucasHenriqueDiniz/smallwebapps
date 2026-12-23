@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { flatten } from "./flatten";
 
 const SAMPLE_NESTED = `{
   "user": {
@@ -24,23 +25,6 @@ const SAMPLE_FLAT = `{
   "meta.version": 2,
   "meta.active": true
 }`;
-
-function flatten(obj: unknown, prefix = "", sep = "."): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-  function recurse(val: unknown, key: string) {
-    if (val !== null && typeof val === "object" && !Array.isArray(val)) {
-      for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
-        recurse(v, key ? `${key}${sep}${k}` : k);
-      }
-    } else if (Array.isArray(val)) {
-      val.forEach((item, i) => recurse(item, key ? `${key}${sep}${i}` : String(i)));
-    } else {
-      result[key] = val;
-    }
-  }
-  recurse(obj, prefix);
-  return result;
-}
 
 function unflatten(obj: Record<string, unknown>, sep = "."): unknown {
   const result: Record<string, unknown> = {};
@@ -71,7 +55,7 @@ export default function JsonFlattenApp() {
       const obj = JSON.parse(input) as unknown;
       let result: unknown;
       if (mode === "flatten") {
-        result = flatten(obj, "", sep);
+        result = flatten(obj, sep);
       } else {
         result = unflatten(obj as Record<string, unknown>, sep);
       }

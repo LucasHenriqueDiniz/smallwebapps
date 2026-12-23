@@ -4792,7 +4792,7 @@ export const apps: AppDefinition[] = [
       { question: "Can I change the separator between key segments?", answer: "Yes — the default separator is a dot (.), but you can set it to any short string (e.g. an underscore or a colon) using the Separator field." },
       { question: "Can I reverse the process and rebuild the nested JSON?", answer: "Yes — switch to Unflatten mode and paste dot-notation flat JSON to reconstruct the original nested object structure." },
       { question: "Why would I flatten JSON before exporting to a spreadsheet?", answer: "Spreadsheets work best with flat columns. Flattening nested JSON into dot-path keys turns each unique path into a column header, making the data easy to import into a CSV or spreadsheet tool." },
-      { question: "What happens to null or boolean values when flattening?", answer: "They're preserved as-is at their flattened key — flattening only restructures the key paths, it doesn't change the underlying values' types." },
+      { question: "What happens to null, boolean, or empty values when flattening?", answer: "They're preserved as-is at their flattened key, and so are empty arrays and objects ([] and {}) — flattening only restructures the key paths, it doesn't change the underlying values' types." },
       { question: "Is there a limit to how deeply nested JSON I can flatten?", answer: "There's no hard-coded depth limit, but extremely deep or large JSON documents may take longer to process depending on your browser and device." },
     ],
     content: {
