@@ -1,236 +1,86 @@
 ---
-import MainLayout from "@/components/layout/MainLayout.astro";
+import ReadingPage from "@/components/layout/ReadingPage.astro";
+import { FileObject } from "@/components/site/FileObject";
 import { listedApps } from "@/data/listed";
 
 const toolCount = listedApps.length;
-const lastUpdated = "December 2026";
 ---
 
-<MainLayout
+<ReadingPage
   title="About Small Web Apps"
   description="Small Web Apps is a collection of free browser-based utilities built for privacy and simplicity, and this is the person who builds and maintains it."
   canonicalPath="/about"
+  heading="About Small Web Apps"
+  lead={`${toolCount} small tools for files you already have. Each does one job, in your browser, for free.`}
 >
-  <div class="about-page">
-    <div class="about-container">
-      <h1>About Small Web Apps</h1>
-
-      <section class="about-section">
-        <h2>Our Mission</h2>
-        <p>
-          Small Web Apps is a collection of {toolCount} free, browser-based utilities designed to solve everyday tasks
-          with simplicity, speed, and privacy in mind. Every tool runs entirely in your browser — no uploads,
-          no accounts, no servers required.
-        </p>
-      </section>
-
-      <section class="about-section">
-        <h2>Why We Built This</h2>
-        <p>
-          The web needed a better toolbox. Too many utility sites force you to create accounts, upload files to unknown servers,
-          or wait for slow cloud processing. Small Web Apps flips the script: fast, local, and transparent.
-          Whether you're reading the text in a scanned PDF, checking what a photo reveals about where it was taken, or analyzing your YouTube history, your data never leaves your device.
-        </p>
-      </section>
-
-      <section class="about-section">
-        <h2>What Makes Us Different</h2>
-        <ul class="about-list">
-          <li><strong>100% Browser-Based:</strong> All processing happens locally in your browser using JavaScript and Web APIs. No server uploads, period.</li>
-          <li><strong>Privacy First:</strong> We don't collect, log, or store your files. Refreshing the page clears everything from memory.</li>
-          <li><strong>No Accounts or Paywalls:</strong> Sign up, login walls, and premium tiers don't exist here. Use any tool, anytime, free.</li>
-          <li><strong>Nothing to Install:</strong> Tools run in a modern browser tab. The OCR tools download their recognition engine and language data on first use and reuse the cached copy after that.</li>
-          <li><strong>Open Source:</strong> Source code is publicly available on GitHub, so you can verify security, fork, or contribute improvements.</li>
-        </ul>
-      </section>
-
-      <section class="about-section">
-        <h2>How We Maintain Quality</h2>
-        <p>
-          Each page says how its tool works and where it stops: if a tool can't handle very large files or has narrow use cases,
-          its page says so. Bugs are tracked as public issues on
-          <a href="https://github.com/LucasHenriqueDiniz/smallwebapps/issues" target="_blank" rel="noopener noreferrer">GitHub</a>,
-          except security problems, which go to the <a href="/contact/">contact page</a>.
-        </p>
-      </section>
-
-      <section class="about-section">
-        <h2>How This Site Is Funded</h2>
-        <p>
-          Small Web Apps is free and has no paid tier. Hosting and development are funded by advertising served
-          through Google AdSense. Ads are placed around content — never inside a tool's working area, never
-          styled to look like tool controls or download buttons, and never in place of navigation.
-        </p>
-        <p>
-          Advertising does not change how the tools work: no tool sends your files anywhere, with or without ads.
-          The <a href="/privacy/">Privacy Policy</a> explains exactly what advertising cookies do and how to decline them.
-        </p>
-      </section>
-
-      <section class="about-section">
-        <h2>Built and Maintained By</h2>
-        <p>
-          Small Web Apps is built and maintained by <strong>Lucas Diniz</strong>, a developer passionate about creating simple, useful tools
-          that respect user privacy. The project is a labor of love and a commitment to keeping the web free from unnecessary friction.
-          Work happens in the open — you can read every line of the site's source, file an issue, or send a patch on
-          <a href="https://github.com/LucasHenriqueDiniz/smallwebapps" target="_blank" rel="noopener noreferrer">GitHub</a>.
-          More projects by Lucas, and ways to get in touch, are on the portfolio at
-          <a href="https://lucashdo.com/" target="_blank" rel="noopener noreferrer">lucashdo.com</a>.
-        </p>
-      </section>
-
-      <section class="about-section">
-        <h2>Technical Philosophy</h2>
-        <p>
-          We use modern web standards (HTML5, CSS3, JavaScript ES2020+) and frameworks like React and Astro to build tools that:
-        </p>
-        <ul class="about-list">
-          <li>Run in any modern browser without external file uploads</li>
-          <li>Leverage native browser APIs for speed and security</li>
-          <li>Gracefully degrade if JavaScript is disabled (where applicable)</li>
-          <li>Load only the dependencies necessary for each tool</li>
-          <li>Prioritize accessibility and mobile-friendly design</li>
-        </ul>
-      </section>
-
-      <section class="about-section">
-        <h2>Contact &amp; Feedback</h2>
-        <p>
-          Found a bug? Have a feature request? Want to discuss something about the tools or privacy approach?
-          Head over to the <a href="/contact/">Contact page</a> to get in touch.
-        </p>
-      </section>
-
-      <section class="about-section about-footer-section">
-        <p>
-          <em>Last updated: {lastUpdated}</em>
-        </p>
-        <div class="about-links">
-          <a href="/privacy/">Privacy Policy</a> •
-          <a href="/terms/">Terms of Service</a> •
-          <a href="https://github.com/LucasHenriqueDiniz/smallwebapps" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-        </div>
-      </section>
-    </div>
+  <div slot="art" class="desk" aria-hidden="true">
+    <FileObject kind="scan" /><FileObject kind="takeout" /><FileObject kind="photo" />
   </div>
-</MainLayout>
+
+  <h2>What it is for</h2>
+  <p>
+    Reading the text in a scanned PDF or a photo. Making a scan searchable. Seeing what a photo says
+    about where and when it was taken. Turning your YouTube history into a rewind of the year. Those are
+    the {toolCount} tools today, and the list grows one tool at a time.
+  </p>
+
+  <h2>Your file stays with you</h2>
+  <p>
+    Many sites that do these jobs ask you to upload the file, and some want an account first. Here the page
+    loads and your own browser does the work. The site has no address to upload a file to, so there is no
+    copy to keep, to leak or to delete.
+  </p>
+  <p>
+    Some tools do fetch things. The three that read text in pictures download their recognition engine and
+    language data the first time, and reuse them after that. The YouTube tool fetches video covers from
+    YouTube if you ask for them. Neither sends your file. The <a href="/#check">home page</a> shows how to
+    check that yourself.
+  </p>
+
+  <h2>Where a tool stops</h2>
+  <p>
+    Every tool page says what the tool cannot do: the size it refuses, the formats it does not open, the
+    cases where the answer may be wrong. When you find one that is missing,
+    <a href="/contact/">tell me</a>. Bugs are public issues on
+    <a href="https://github.com/LucasHenriqueDiniz/smallwebapps/issues" target="_blank" rel="noopener noreferrer">GitHub</a>,
+    except security problems, which go by email.
+  </p>
+
+  <h2>Who makes it</h2>
+  <p>
+    <strong>Lucas Diniz</strong> builds and maintains the site, in the open: you can read every line of the
+    source, file an issue or send a patch on
+    <a href="https://github.com/LucasHenriqueDiniz/smallwebapps" target="_blank" rel="noopener noreferrer">GitHub</a>.
+    There are more projects at <a href="https://lucashdo.com/" target="_blank" rel="noopener noreferrer">lucashdo.com</a>.
+  </p>
+
+  <h2>Who pays for it</h2>
+  <p>
+    You do not: there is no paid tier. The site is funded by ads served through Google AdSense, and it asks
+    for none until you accept them in the cookie banner. Ads go around the text, never inside a tool's
+    working area, and never look like one of its buttons. The <a href="/privacy/">Privacy Policy</a> says
+    which cookies come with them and how to say no.
+  </p>
+
+  <h2>How it is built</h2>
+  <p>
+    The pages are written with Astro and the tools with React. A tool loads its heavy parts, such as the PDF
+    reader, when you open a file and not before. With JavaScript off you can still read every page, but the
+    tools need it.
+  </p>
+
+  <h2>Get in touch</h2>
+  <p>
+    Something broke, or the tool you need is not here? The <a href="/contact/">contact page</a> has the
+    email and what to put in it. The rules of the site are in the <a href="/terms/">Terms of Service</a>.
+  </p>
+</ReadingPage>
 
 <style>
-.about-page {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.about-container {
-  max-width: 800px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 48px 24px 64px;
-}
-
-h1 {
-  margin: 0 0 32px 0;
-  font-size: clamp(2rem, 4vw, 2.8rem);
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--text);
-}
-
-.about-section {
-  margin-bottom: 40px;
-}
-
-.about-section h2 {
-  margin: 0 0 16px 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.3;
-}
-
-.about-section p {
-  margin: 0 0 16px 0;
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--text);
-}
-
-.about-section p:last-child {
-  margin-bottom: 0;
-}
-
-.about-list {
-  margin: 16px 0 0 0;
-  padding-left: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.about-list li {
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--text);
-}
-
-.about-section a {
-  color: var(--blue);
-  text-decoration: none;
-  font-weight: 600;
-  transition: opacity 0.15s;
-}
-
-.about-section a:hover {
-  opacity: 0.75;
-}
-
-.about-footer-section {
-  margin-top: 48px;
-  padding-top: 32px;
-  border-top: 1px solid var(--border);
-}
-
-.about-footer-section p {
-  font-size: 0.9rem;
-  color: var(--muted);
-  margin-bottom: 16px;
-}
-
-.about-links {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  font-size: 0.95rem;
-}
-
-.about-links a {
-  color: var(--blue);
-  text-decoration: none;
-  font-weight: 600;
-  transition: opacity 0.15s;
-}
-
-.about-links a:hover {
-  opacity: 0.75;
-}
-
-@media (max-width: 640px) {
-  .about-container {
-    padding: 32px 16px 48px;
-  }
-
-  h1 {
-    font-size: 1.8rem;
-    margin-bottom: 24px;
-  }
-
-  .about-section h2 {
-    font-size: 1.2rem;
-  }
-
-  .about-section {
-    margin-bottom: 32px;
-  }
-}
+.desk { position: relative; flex: none; width: 330px; height: 190px; }
+.desk :global(.file-object) { position: absolute; filter: drop-shadow(0 12px 12px rgba(16,31,69,.22)); }
+.desk :global(.file-object:nth-child(1)) { width: 124px; left: 6px; top: 4px; transform: rotate(-7deg); }
+.desk :global(.file-object:nth-child(2)) { width: 128px; right: 0; top: 0; transform: rotate(7deg); }
+.desk :global(.file-object:nth-child(3)) { width: 170px; left: 86px; top: 50px; transform: rotate(-2deg); }
+@media (max-width: 860px) { .desk { display: none; } }
 </style>

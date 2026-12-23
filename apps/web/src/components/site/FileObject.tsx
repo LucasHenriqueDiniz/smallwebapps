@@ -1,9 +1,9 @@
 /**
- * The three files the site is about, drawn as things lying on a desk: a scanned
- * page, a printed photo and a Takeout archive. Decorative, so hidden from
+ * The files the site is about, drawn as things lying on a desk: a scanned page,
+ * a printed photo, a photo with words in it and a Takeout archive. Decorative, so hidden from
  * assistive technology; whatever holds one carries the words.
  */
-export type FileObjectKind = "scan" | "photo" | "takeout";
+export type FileObjectKind = "scan" | "photo" | "sign" | "takeout";
 
 const TEXT_LINES = [118, 132, 96, 126, 110, 134, 70];
 const TAKEOUT_BARS = [14, 24, 18, 34, 28];
@@ -38,6 +38,22 @@ const Photo = () => (
   </svg>
 );
 
+const Sign = () => (
+  <svg className="file-object" viewBox="0 0 210 170" aria-hidden="true">
+    <rect width="210" height="170" rx="4" fill="#fff" />
+    <rect x="10" y="10" width="190" height="136" fill="#a9d2ff" />
+    <path d="M10 92l44-40 34 30 40-46 72 62v48H10z" fill="#5f83bd" />
+    <path d="M10 118c50-22 130-20 190-2v30H10z" fill="#2f7a4c" />
+    <path d="M62 60v86M148 60v86" stroke="#5b3016" strokeWidth="9" />
+    <path d="M36 30h132l14 17-14 17H36z" fill="#8a4b22" /><rect x="40" y="72" width="130" height="42" rx="4" fill="#8a4b22" />
+    <g fill="#fff4dc" fontFamily="'Bricolage Grotesque', sans-serif" fontWeight="800">
+      <text x="46" y="55" fontSize="22">LAKE TRAIL</text>
+      <text x="50" y="91" fontSize="15">2.4 km</text>
+      <text x="50" y="108" fontSize="15">No camping</text>
+    </g>
+  </svg>
+);
+
 const Takeout = () => (
   <svg className="file-object" viewBox="0 0 190 176" aria-hidden="true">
     <path d="M4 24a8 8 0 0 1 8-8h52l16 16h98a8 8 0 0 1 8 8v124a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8z" fill="#a01630" />
@@ -54,7 +70,7 @@ const Takeout = () => (
   </svg>
 );
 
-const drawings = { scan: Scan, photo: Photo, takeout: Takeout };
+const drawings = { scan: Scan, photo: Photo, sign: Sign, takeout: Takeout };
 
 export function FileObject({ kind }: { kind: FileObjectKind }) {
   const Drawing = drawings[kind];

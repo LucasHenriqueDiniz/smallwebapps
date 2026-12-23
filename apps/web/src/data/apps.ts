@@ -11,23 +11,23 @@ export const apps: AppDefinition[] = [
     implemented: true,
     shortDescription: "Analyze your YouTube watch history from a Google Takeout export.",
     longDescription:
-      "Google keeps a list of every video you opened on YouTube, with the date and the time, and Takeout gives you that list as a file nobody would read for fun. This tool reads it in your browser tab and draws it: the hours you watch, the channels you had a phase with, the ones you dropped and came back to, your longest sittings, and a recap for every year in the file.",
+      "Google keeps a list of every video you opened on YouTube, and Takeout sends it to you as a file. Drop that file here and your year comes back as nine cards: your channel of the year, the video you kept reopening, your longest sitting, your hour, and five more. Each one saves as an image. Every other year in the file has its own nine.",
     appUrl: "/apps/tubetrace/",
     landingUrl: "/apps/tubetrace/",
     tags: ["YouTube", "Google Takeout", "Watch History", "Privacy-First", "Local Analysis"],
     features: [
+      "Nine cards for any year in the file, or for all of them together, each one an image to save or send",
+      "The real video covers, from YouTube, if you turn them on. Our own drawings if you do not",
       "A square for every week and every day, with the videos you opened in it",
-      "The hours you watch, weekday by weekday",
-      "Phases: the months when one channel was the one you opened most",
+      "The hours you watch, weekday by weekday, and your phases: the months when one channel was the one you opened most",
       "The first video you opened from each channel, and the channels you left for six months and came back to",
       "Your longest sittings, the videos you opened again and again, and any two years next to each other",
-      "A recap for any year in the file: top channels, most rewatched videos, busiest month, weekday and hour",
     ],
     faq: [
       {
         question: "Does this tool upload my watch history file?",
         answer:
-          "No. Your browser opens the file and the code on this page counts it there. Load the page, switch off your internet and drop the file: it still works.",
+          "No. Your browser opens the file and the code on this page counts it there. You can check: load the page, switch off your internet and drop the file. It still works. The page asks the internet for one thing, and only if you press “Show video covers”: the pictures. They come from YouTube, which then sees which videos they are for.",
       },
       {
         question: "Is this a full YouTube analytics replacement?",
@@ -42,14 +42,14 @@ export const apps: AppDefinition[] = [
       {
         question: "Can I see a YouTube recap for 2024 or an earlier year?",
         answer:
-          "Yes, for any year your file covers. Pick the year at the top and you get its number of videos, its channels, the top five, the most rewatched videos, the busiest month, weekday and hour, and the first video of that year. There are no hours watched in it, because the export records when each video was opened and not how long it played.",
+          "Yes, for any year your file covers. Pick the year at the top and its nine cards change with it: the number of videos, the channel of the year, the top five, the first video, the one you kept reopening, your hour, your longest sitting, the channels you opened for the first time, and every day of the year. There are no hours watched in it, because the export records when each video was opened and not how long it played.",
       },
     ],
     faqExpanded: [
       {
         question: "Does this tool upload my watch history file?",
         answer:
-          "No. Your browser opens the file and the code on this page counts it there. You can check: load the page, switch off your internet and drop the file. It still works.",
+          "No. Your browser opens the file and the code on this page counts it there. You can check: load the page, switch off your internet and drop the file. It still works. The page asks the internet for one thing, and only if you press “Show video covers”: the pictures. They come from YouTube, which then sees which videos they are for.",
       },
       {
         question: "Is this a full YouTube analytics replacement?",
@@ -64,7 +64,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Can I see a YouTube recap for 2024 or an earlier year?",
         answer:
-          "Yes, for any year your file covers. Pick the year at the top and you get its number of videos, its channels, the top five, the most rewatched videos, the busiest month, weekday and hour, and the first video of that year. There are no hours watched in it, because the export records when each video was opened and not how long it played.",
+          "Yes, for any year your file covers. Pick the year at the top and its nine cards change with it: the number of videos, the channel of the year, the top five, the first video, the one you kept reopening, your hour, your longest sitting, the channels you opened for the first time, and every day of the year. There are no hours watched in it, because the export records when each video was opened and not how long it played.",
       },
       {
         question: "Why does Takeout offer both JSON and HTML formats?",
@@ -142,7 +142,8 @@ export const apps: AppDefinition[] = [
         "Create the export. Google prepares a .zip and emails you a download link. It says most people get it the same day.",
         "Leave the .zip as it is. If you did unzip it, the history is in the “YouTube and YouTube Music/history/” folder, under a name in your account's language: an account set to Portuguese gets “YouTube e YouTube Music/histórico/histórico-de-visualização.html”. Inside the .zip, the analyzer finds the file by what is in it, whatever it is called.",
         "Drop the .zip, or the history file, on this page. You can also click to browse for it.",
-        "Look at the whole history first, then pick a year at the top to see that year alone.",
+        "Look through the cards of your latest year, or play them one by one. Press “Show video covers” if you want the real pictures from YouTube.",
+        "Save or share the cards you like. Pick another year at the top, or “Every year”, and scroll down for the calendar, the hours, the channels and the rest.",
       ],
       useCases: [
         "Find a video you watched years ago and lost: open the day or the channel, and the links are there.",
@@ -156,9 +157,10 @@ export const apps: AppDefinition[] = [
         "Videos you opened while signed out, or with your history paused, are not in the file, because Google did not record them.",
         "A removed video still counts as a view, but its title and its channel are gone from the file.",
         "There are no hours watched. The file does not have them.",
+        "Takeout has no pictures of channels. With covers on, a channel wears the cover of the video you opened most from it. A deleted video has no cover, and keeps our drawing.",
       ],
       privacy:
-        "The file is opened and counted by code running in your tab. It is never uploaded, there is no copy of it on our servers, and closing the tab clears it. The recap image is made in the tab too, with channel names and counts and no video titles.",
+        "The file is opened and counted by code running in your tab. It is never uploaded, there is no copy of it on our servers, and closing the tab clears it. The cards are made in the tab too. Some of them show videos you watched, so look at a card before you send it. Video covers are off until you turn them on: they come from YouTube, which then sees your IP address and which videos they are for, and nothing else of your file. The choice is kept in your browser, and “Hide video covers” takes it back.",
     },
     seo: {
       title: "YouTube Watch History Analyzer — Read Your Takeout",

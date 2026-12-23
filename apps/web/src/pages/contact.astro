@@ -1,162 +1,93 @@
 ---
-import MainLayout from "@/components/layout/MainLayout.astro";
+import { Github, Mail } from "lucide-react";
+import ReadingPage from "@/components/layout/ReadingPage.astro";
 ---
 
-<MainLayout
+<ReadingPage
   title="Contact"
   description="Contact Small Web Apps about bug reports, tool requests, privacy questions or security disclosures. Email and GitHub Issues, answered by the maintainer."
   canonicalPath="/contact"
+  heading="Get in touch"
+  lead="Your message goes straight to Lucas Diniz, the person who writes the tools. The answer usually comes within 7 days, in the evenings and on weekends."
 >
-  <section class="static-page">
-    <div class="static-inner">
-      <span class="static-eyebrow">Contact</span>
-      <h1>Get in touch</h1>
-      <p class="static-meta">Bug reports, tool requests, privacy questions, and everything else</p>
-
-      <div class="static-card">
-        <p>
-          Small Web Apps is built and maintained by <strong>Lucas Diniz</strong>. Messages are read and
-          answered by the same person who writes the tools — there is no support queue and no ticket
-          system in between.
-        </p>
-
-        <h2>How to reach me</h2>
-        <ul class="static-list">
-          <li>
-            <strong>Email:</strong>
-            <!--email_off-->
-            <a class="prose-link" href="mailto:lucas.hdo@hotmail.com">lucas.hdo@hotmail.com</a>
-            <!--/email_off-->
-            — best for privacy questions, security reports, and anything you would rather not post publicly.
-          </li>
-          <li>
-            <strong>GitHub Issues:</strong>
-            <a class="prose-link" href="https://github.com/LucasHenriqueDiniz/smallwebapps/issues" target="_blank" rel="noopener noreferrer">github.com/LucasHenriqueDiniz/smallwebapps/issues</a>
-            — best for bugs and feature requests, because the discussion stays attached to the code.
-          </li>
-          <li>
-            <strong>Response time:</strong> usually within 7 days. This is a side project, so replies come
-            in evenings and weekends rather than business hours.
-          </li>
-        </ul>
-
-        <h2>Reporting a bug</h2>
-        <p>
-          Tools run entirely in your browser, which means a bug often depends on your specific browser,
-          file, or input. The more of the following you can include, the faster it gets fixed:
-        </p>
-        <ul class="static-list">
-          <li>which tool it was, and the page URL;</li>
-          <li>what you expected to happen, and what happened instead;</li>
-          <li>your browser and version, and whether you are on desktop or mobile;</li>
-          <li>the input that triggered it — a small sample is far more useful than a description;</li>
-          <li>anything shown in the browser console, if you are comfortable opening it.</li>
-        </ul>
-        <p>
-          Please do not send confidential files. If a bug only reproduces with sensitive data, describe the
-          shape of the data instead — number of columns, encoding, file size, unusual characters — and a
-          synthetic sample is usually enough to reproduce it.
-        </p>
-
-        <h2>Requesting a tool or a feature</h2>
-        <p>
-          Requests are welcome. What helps most
-          is the workflow behind the request rather than the feature itself: what you are trying to get
-          done, what you use today, and where that breaks down. That usually leads to a better tool than a
-          feature description would.
-        </p>
-        <p>
-          Not every request gets built. Anything that would require uploading your files to a server is
-          declined by default — that constraint is the point of the site, not a limitation to work around.
-        </p>
-
-        <h2>Suggesting a guide</h2>
-        <p>
-          The <a class="prose-link" href="/guides/">guides section</a> covers the workflows behind the tools —
-          exporting data, cleaning it, and processing it without handing it to a third party. If there is a
-          workflow you keep having to explain to other people, that is usually a good guide topic.
-        </p>
-
-        <h2>Privacy and data requests</h2>
-        <p>
-          For questions about what this site collects, or to exercise a data right under the GDPR, UK GDPR,
-          or a US state privacy law, email the address above with "Privacy" in the subject line. The
-          <a class="prose-link" href="/privacy/">Privacy Policy</a> explains what is collected, which is very
-          little — the site holds no accounts and no user database.
-        </p>
-
-        <h2>Security disclosure</h2>
-        <p>
-          If you find a security issue — a cross-site scripting vector in a tool, a dependency with a known
-          vulnerability, a misconfigured header — please report it by email rather than opening a public
-          issue, and allow a reasonable window to fix it before disclosing. Reports are welcome and will be
-          credited if you want them to be.
-        </p>
-
-        <h2>Advertising and partnerships</h2>
-        <p>
-          The site is funded by Google AdSense. Enquiries about direct advertising, sponsorship, or
-          partnerships can be sent to the email above, but note that sponsored placements are not accepted
-          if they would be hard to distinguish from tools or editorial content.
-        </p>
-
-        <div class="static-highlight">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H5.17L4 17.17V4z"/></svg>
-          <p>
-            No contact form on purpose — a form would need a server to receive it, and the rest of this site
-            deliberately has none. Email and GitHub both reach me directly.
-          </p>
-        </div>
-      </div>
+  <h2>Two ways to write</h2>
+  <div class="ways">
+    <div>
+      <Mail size={28} aria-hidden="true" />
+      <h3>Email</h3>
+      <p>
+        <!--email_off-->
+        <a href="mailto:lucas.hdo@hotmail.com">lucas.hdo@hotmail.com</a>
+        <!--/email_off-->
+      </p>
+      <p>For privacy, security, and anything you would not post in public.</p>
     </div>
-  </section>
-</MainLayout>
+    <div>
+      <Github size={28} aria-hidden="true" />
+      <h3>GitHub Issues</h3>
+      <p><a href="https://github.com/LucasHenriqueDiniz/smallwebapps/issues" target="_blank" rel="noopener noreferrer">LucasHenriqueDiniz/smallwebapps</a></p>
+      <p>For bugs and tool requests. The conversation stays next to the code.</p>
+    </div>
+  </div>
+  <p>There is no contact form, because a form needs a server to receive it and this site has none.</p>
+
+  <h2>Asking for a tool</h2>
+  <p>
+    Say which file you have, what you need out of it, what you use today and where that goes wrong. That
+    helps more than a description of the button you would like.
+  </p>
+  <p>
+    Not every request gets built. A tool that would have to upload your file to a server is turned down:
+    keeping files on your device is the point of the site.
+  </p>
+
+  <h2>Reporting a bug</h2>
+  <p>The tools run in your browser, so a bug often depends on that browser and that file. What helps:</p>
+  <ul>
+    <li>The page, and what you expected to happen.</li>
+    <li>What happened instead, with the error message if there was one.</li>
+    <li>Your browser and its version, and whether you were on a computer or a phone.</li>
+    <li>A small sample file that shows the problem. It is worth more than any description.</li>
+  </ul>
+  <p>
+    Please do not send confidential files. If only a private file breaks the tool, describe it instead: its
+    size, how many pages or columns it has, any unusual characters. A made-up file with the same shape is
+    usually enough.
+  </p>
+
+  <h2>Suggesting a guide</h2>
+  <p>
+    The <a href="/guides/">guides</a> explain what goes on around the tools, such as how to get the file in
+    the first place. If you keep explaining the same thing to other people, it probably deserves one.
+  </p>
+
+  <h2>Privacy and data requests</h2>
+  <p>
+    To ask what this site collects, or to use a right you have under the GDPR, the UK GDPR or a US state
+    privacy law, send an email with “Privacy” in the subject. The <a href="/privacy/">Privacy Policy</a> has
+    the whole list. It is short, because the site has no accounts and no user database.
+  </p>
+
+  <h2>Security</h2>
+  <p>
+    Found a hole, such as a way to run a script through a tool or a dependency with a known flaw? Please
+    send it by email, not as a public issue, and leave time to fix it before you publish. You will be
+    credited if you want to be.
+  </p>
+
+  <h2>Advertising and partnerships</h2>
+  <p>
+    The site is funded by Google AdSense. You can write to the same email about direct ads or sponsorship.
+    A placement that people could take for a tool or for an article is not accepted.
+  </p>
+</ReadingPage>
 
 <style>
-.static-page {
-  max-width: 760px; margin: 0 auto; padding: 64px 24px 80px;
-  font-family: 'Inter', sans-serif;
-}
-.static-inner { display: flex; flex-direction: column; gap: 20px; }
-.static-eyebrow {
-  display: inline-flex; align-items: center;
-  background: rgba(26,115,232,.1); color: var(--blue);
-  padding: 4px 14px; border-radius: 20px;
-  font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
-  width: fit-content;
-}
-h1 {
-  font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 900;
-  color: var(--text); letter-spacing: -.5px; line-height: 1.15; margin: 0;
-}
-.static-meta {
-  margin: -8px 0 0; font-size: .82rem; color: var(--muted); font-weight: 500;
-}
-.static-card {
-  background: var(--surface-strong); border: 1px solid var(--border);
-  border-radius: 20px; padding: 32px;
-  display: flex; flex-direction: column; gap: 14px;
-  box-shadow: var(--shadow);
-}
-.static-card p {
-  font-size: .95rem; line-height: 1.8; color: var(--muted); margin: 0;
-}
-.static-card h2 {
-  font-size: 1.05rem; font-weight: 700; color: var(--text);
-  margin: 18px 0 0; letter-spacing: -.2px;
-}
-.static-card h2:first-of-type { margin-top: 8px; }
-.static-list {
-  margin: 0; padding-left: 20px;
-  font-size: .95rem; line-height: 1.8; color: var(--muted);
-}
-.static-list li { margin: 6px 0; }
-.static-highlight {
-  display: flex; align-items: flex-start; gap: 12px;
-  background: rgba(26,115,232,.07); border: 1px solid rgba(26,115,232,.15);
-  border-radius: 12px; padding: 16px 18px; margin-top: 12px;
-  color: var(--blue);
-}
-.static-highlight svg { flex-shrink: 0; margin-top: 2px; }
-.static-highlight p  { color: var(--blue) !important; font-weight: 500; font-size: .88rem !important; line-height: 1.6 !important; }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 26px; }
+.ways > div { padding: 28px; border-radius: 24px; background: var(--card-bg); }
+.ways :global(svg) { color: var(--link); }
+.ways h3 { margin: 12px 0 4px; font: 700 1.3rem/1.2 var(--font-display); letter-spacing: -.02em; }
+.ways p { margin: 0 0 8px; line-height: 1.5; overflow-wrap: anywhere; }
+.ways p:last-child { margin: 0; color: var(--muted); }
+@media (max-width: 640px) { .ways { grid-template-columns: minmax(0, 1fr); } }
 </style>

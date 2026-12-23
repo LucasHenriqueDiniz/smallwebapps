@@ -1,5 +1,12 @@
 ---
-import { listedApps, navGuides } from "@/data/listed";
+import { appMap } from "@/data/apps";
+import { TOOL_NAV_ORDER, navGuides } from "@/data/listed";
+
+const tools = TOOL_NAV_ORDER.map((slug) => appMap[slug]);
+// Every page links every guide (see GUIDE_NAV). Folded, the YouTube ones do not make the site look like it is about YouTube.
+const isYouTube = (slug: string) => slug.includes("youtube");
+const youtubeGuides = navGuides.filter(({ slug }) => isYouTube(slug));
+const otherGuides = navGuides.filter(({ slug }) => !isYouTube(slug));
 ---
 
 <footer class="footer">
@@ -9,15 +16,19 @@ import { listedApps, navGuides } from "@/data/listed";
         <img src="/favicon-96x96.png" alt="" width="40" height="40" loading="lazy" />
         <span>Small Web Apps</span>
       </a>
-      <p>{listedApps.length} free browser-based tools for PDFs, images and YouTube watch history. No uploads, no accounts.</p>
+      <p>{tools.length} free browser-based tools for PDFs, images and YouTube watch history. No uploads, no accounts.</p>
     </div>
     <nav class="footer-col" aria-label="Tools">
       <p><a href="/apps/">All tools</a></p>
-      {listedApps.map((app) => <a href={app.appUrl}>{app.name}</a>)}
+      {tools.map((app) => <a href={app.appUrl}>{app.name}</a>)}
     </nav>
     <nav class="footer-col" aria-label="Guides">
       <p><a href="/guides/">Guides</a></p>
-      {navGuides.map((guide) => <a href={`/guides/${guide.slug}/`}>{guide.navLabel}</a>)}
+      {otherGuides.map((guide) => <a href={`/guides/${guide.slug}/`}>{guide.navLabel}</a>)}
+      <details>
+        <summary>YouTube history <span>{youtubeGuides.length}</span></summary>
+        {youtubeGuides.map((guide) => <a href={`/guides/${guide.slug}/`}>{guide.navLabel}</a>)}
+      </details>
     </nav>
     <nav class="footer-col" aria-label="Site">
       <p>Site</p>
@@ -43,9 +54,11 @@ import { listedApps, navGuides } from "@/data/listed";
 .footer-brand p { margin: 18px 0 0; max-width: 30ch; }
 .footer-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .footer-col p { margin: 0 0 6px; font: 700 1rem/1.4 var(--font-display); color: #fff; }
-.footer-col a, .footer-col button { padding: 6px 0; border: 0; background: none; color: inherit; font: 500 .95rem/1.35 var(--font-body); text-align: left; text-decoration: none; cursor: pointer; }
+.footer-col a, .footer-col button, .footer-col summary { padding: 6px 0; border: 0; background: none; color: inherit; font: 500 .95rem/1.35 var(--font-body); text-align: left; text-decoration: none; cursor: pointer; }
 .footer-col p a { padding: 0; font: inherit; }
-.footer-col a:hover, .footer-col button:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.footer-col details a { display: block; padding-left: 14px; border-left: 1px solid rgba(180,196,230,.3); }
+.footer-col summary span { margin-left: 4px; opacity: .8; }
+.footer-col a:hover, .footer-col button:hover, .footer-col summary:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 20px 28px; border-top: 1px solid rgba(180,196,230,.2); font-size: .9rem; }
 .footer :focus-visible { outline-color: #8db8ff; }
 @media (max-width: 960px) { .footer-top { grid-template-columns: 1fr 1fr; } }
@@ -53,6 +66,8 @@ import { listedApps, navGuides } from "@/data/listed";
   .footer { margin-top: 64px; }
   .footer-top { grid-template-columns: 1fr; gap: 30px; padding-block: 44px 32px; }
   .footer-col a, .footer-col button { display: flex; align-items: center; min-height: 44px; padding: 0; }
+  .footer-col summary { padding: 11px 0; }
+  .footer-col details a { display: flex; }
   .footer-col p a { display: inline; min-height: 0; }
   .footer-logo { min-height: 44px; }
 }

@@ -24,14 +24,23 @@ of things worth looking at. Two directions were drawn; he asked for a mix of bot
   A URL cannot carry it, and a server would break the promise in the title.
 - Each file type has a colour (`data/tool-looks.ts`): red for YouTube, orange for pictures, purple for
   PDF. The orange sticker marks the promise in the home title and anything invented.
-- TubeTrace draws one file nine ways. Every number has a rule the page states, and none needs data
-  Takeout does not have, so there are still no hours watched.
+- No tool is the favourite. The first draft put YouTube right under the top of the home page, and the
+  owner turned that down: it is one tool of a box that will grow. Every tool gets a tile of the same size in the home page and in `/apps/`
+  (`ToolTile`, `ToolArt`), in the order of `TOOL_NAV_ORDER`, where kinds of file alternate. The
+  YouTube guides stay one click from every page, folded in the footer, because the decision of
+  2026-11-15 on Search work stands: what changed is what a visitor sees first, not what is indexed.
+- TubeTrace opens on a rewind of the year: nine SVG posters of 1080 by 1350, the same drawing on the
+  page and in the saved file. The detailed report comes under it. Every number has a rule the page
+  states, and none needs data Takeout does not have, so there are still no hours watched.
+- Video covers come from `i.ytimg.com`, with no key, only after the visitor asks (`tubetrace/covers.ts`).
+  A channel wears the cover of its most opened video. The real picture of a channel takes a Google key
+  or a server of ours, which would see who the visitor watches. That was refused.
 - The example is an invented history from a fixed seed (`tubetrace/sample.ts`), run through the same
   code as a real file and labelled on every screen. A real person's history was not an option.
 - Guide text moved to `data/guide-content/`, one file per guide, away from the template that draws it.
 
 **What this rules out.** Tool windows drawn as desktop windows, category menus in the header, and a
-second search box in the home page.
+second search box in the home page. Also a request to YouTube before the visitor presses the button.
 
 ### 2026-11-15 — Search work goes to the YouTube Takeout cluster, and the index narrows to it (proposed)
 

@@ -51,7 +51,10 @@ Open work: `docs/plans/`.
   line with the slash and one without.
 - TubeTrace is a tool like any other, in `apps/web/src/tools/tubetrace/`. What the site serves is
   `YouTubeWatchHistoryAnalyzerApp.tsx` with the readers and counters beside it and the screens in
-  `report/`. `sample.ts` is the invented example, stamped in UTC so server and browser agree. Nothing
+  `report/`. `sample.ts` is the invented example, stamped in UTC so server and browser agree. The
+  rewind posters in `report/rewind/` are SVG, the same drawing on the page and in the saved PNG, so
+  text in them is fitted by `svg-text.ts` and nothing in them may load from outside. `covers.ts` is the
+  only place that asks YouTube for a picture, and only after the visitor's button. Nothing
   reaches the files under `tubetrace/native/`; whether they get deleted or finished is an open owner
   question, so do not treat `native/` as the tool.
 - The home page hands a dropped file to a tool through `lib/handoff.ts`; a tool that takes files reads
@@ -81,6 +84,8 @@ Do not ship thin pages containing only a widget.
    `ALL_SLUGS`. A slug missing from `ALL_SLUGS` renders "Tool coming soon" under the tool.
 4. Decide its indexing. A new slug is indexable by default: either add it to `COMMODITY` in
    `indexing.ts`, or place it in `TOOL_NAV_ORDER` in `listed.ts` and update `listed.test.ts`.
+5. A listed tool gets a drawing of what it hands back, a branch in `components/apps/ToolArt.astro`. Its
+   tile is the size of every other one: no tool is featured on the home page.
 
 Do not add size or format variants of an existing tool as separate pages. The 12 that existed were
 doorway pages and were retired behind 301s.

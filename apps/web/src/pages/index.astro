@@ -1,35 +1,26 @@
 ---
-import { ArrowRight, Github, Undo2, Upload } from "lucide-react";
+import { ArrowRight, Github, MessageSquarePlus, Undo2, Upload } from "lucide-react";
+import ToolTile from "@/components/apps/ToolTile.astro";
 import MainLayout from "@/components/layout/MainLayout.astro";
-import GuideCover from "@/components/guides/GuideCover.astro";
 import AdSlot from "@/components/site/AdSlot.astro";
 import { FileObject } from "@/components/site/FileObject";
 import { appMap } from "@/data/apps";
-import { heroGuideSlug } from "@/data/home";
+import { homeGuideSlugs } from "@/data/home";
 import { TOOL_NAV_ORDER, navGuides } from "@/data/listed";
 import { toolLook } from "@/data/tool-looks";
 import { siteConfig } from "@/lib/site";
-import { readPhases } from "@/tools/tubetrace/phases";
-import { stampEntries } from "@/tools/tubetrace/recap";
-import { PhaseChart } from "@/tools/tubetrace/report/PhasesSection";
-import { SAMPLE_TIME_ZONE, sampleHistory } from "@/tools/tubetrace/sample";
-import "@/tools/tubetrace/tubetrace.css";
 
 /** What a tool hands back, said to someone holding the file. */
 const outcome: Record<string, string> = {
-  tubetrace: "See every year, phase, channel and marathon in it",
+  tubetrace: "Turn it into a rewind of your year, card by card",
   "image-to-text": "Copy the words out of the picture",
   "exif-viewer": "See the camera, the date and the place inside it",
   "pdf-ocr": "Get the text of a scanned PDF",
   "searchable-pdf": "Get the same PDF back, with text you can search",
 };
 
-const SAMPLE_CHANNELS = 6;
 const tools = TOOL_NAV_ORDER.map((slug) => ({ ...appMap[slug], look: toolLook(appMap[slug]) }));
-const tubetrace = appMap.tubetrace;
-const phases = readPhases(stampEntries(sampleHistory(), SAMPLE_TIME_ZONE), SAMPLE_CHANNELS);
-const mainGuide = navGuides.find((guide) => guide.slug === heroGuideSlug) ?? navGuides[0];
-const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
+const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => guide.slug === slug) ?? []);
 ---
 
 <MainLayout title={siteConfig.title} description={siteConfig.description} canonicalPath="/" headerTone="sky">
@@ -65,8 +56,8 @@ const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
 
       <div class="table" data-empty>
         <button type="button" class="paper paper-takeout" data-sample="takeout"><FileObject kind="takeout" /><span>takeout.zip</span></button>
-        <button type="button" class="paper paper-scan" data-sample="scan"><FileObject kind="scan" /><span>scan.pdf</span></button>
         <button type="button" class="paper paper-photo" data-sample="photo"><FileObject kind="photo" /><span>photo.jpg</span></button>
+        <button type="button" class="paper paper-scan" data-sample="scan"><FileObject kind="scan" /><span>scan.pdf</span></button>
         <p>No file at hand? Pick up one of these.</p>
       </div>
 
@@ -90,61 +81,24 @@ const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
     </nav>
   </section>
 
-  <section class="wrap history">
-    <div class="history-copy">
-      <h2 class="block-title">Google kept a list of every video you opened. Read it.</h2>
-      <p>{tubetrace.shortDescription} It shows the months each channel took over, the nights that got away from you, the first video you ever opened from a channel, and any year next to any other.</p>
-      <div class="actions">
-        <a class="btn" href={tubetrace.appUrl}>Open the analyzer</a>
-        <a class="btn btn-quiet" href={`${tubetrace.appUrl}#example`}>See an example</a>
-      </div>
-    </div>
-    <div class="history-chart tt">
-      <p><span class="sticker">Example, invented</span> Videos per month, by channel. Red is when it led.</p>
-      <PhaseChart phases={phases} />
-    </div>
-  </section>
-
-  <section class="wrap others" aria-labelledby="others-title">
-    <h2 class="block-title" id="others-title">For scans and photos</h2>
-    <a href="/apps/image-to-text/" class="other tone-image">
-      <div class="other-art art-ocr" aria-hidden="true"><FileObject kind="photo" /><p>LAKE TRAIL<br />2.4 km<br />No camping</p></div>
-      <h3>{appMap["image-to-text"].name}</h3>
-      <p>{appMap["image-to-text"].shortDescription}</p>
-    </a>
-    <a href="/apps/exif-viewer/" class="other tone-image">
-      <div class="other-art art-exif" aria-hidden="true"><FileObject kind="photo" /><dl><dt>Taken</dt><dd>14 Aug, 18:42</dd><dt>Lens</dt><dd>f/2.8, 1/250 s</dd><dt>Place</dt><dd>46.02° N, 7.75° E</dd></dl></div>
-      <h3>{appMap["exif-viewer"].name}</h3>
-      <p>{appMap["exif-viewer"].shortDescription}</p>
-    </a>
-    <a href="/apps/pdf-ocr/" class="other tone-pdf">
-      <div class="other-art art-pdf" aria-hidden="true"><FileObject kind="scan" /><ArrowRight size={26} /><p>Dear tenant,<br />the water will be<br />off on Tuesday…</p></div>
-      <h3>{appMap["pdf-ocr"].name}</h3>
-      <p>{appMap["pdf-ocr"].shortDescription}</p>
-    </a>
-    <a href="/apps/searchable-pdf/" class="other tone-pdf">
-      <div class="other-art art-search" aria-hidden="true"><FileObject kind="scan" /><p>tuesday<span>2 of 3</span></p></div>
-      <h3>{appMap["searchable-pdf"].name}</h3>
-      <p>{appMap["searchable-pdf"].shortDescription}</p>
-    </a>
+  <section class="wrap tools" aria-labelledby="tools-title">
+    <h2 class="block-title" id="tools-title">What each one gives you back</h2>
+    <ul>
+      {tools.map((tool) => <li><ToolTile tool={tool} /></li>)}
+      <li>
+        <a href="/contact/#asking-for-a-tool" class="ask">
+          <span aria-hidden="true"><MessageSquarePlus size={54} /></span>
+          <h3>Something missing?</h3>
+          <p>Say which file you have and what you need out of it. That is how the next tool gets picked.</p>
+        </a>
+      </li>
+    </ul>
   </section>
 
   <!-- Between two reading sections, away from every control. -->
   <AdSlot placement="listing" />
 
-  <section class="wrap guides" aria-labelledby="guides-title">
-    <h2 class="block-title" id="guides-title">Guides</h2>
-    <a class="main-guide" href={`/guides/${mainGuide.slug}/`}>
-      <div class="main-guide-art"><GuideCover slug={mainGuide.slug} /></div>
-      <h3>{mainGuide.title}</h3>
-      <p>{mainGuide.description}</p>
-    </a>
-    <ul>
-      {otherGuides.map((guide) => <li><a href={`/guides/${guide.slug}/`}>{guide.title}<ArrowRight size={19} aria-hidden="true" /></a></li>)}
-    </ul>
-  </section>
-
-  <section class="wrap check">
+  <section class="wrap check" id="check">
     <div>
       <h2 class="block-title">Your files never leave your device. Check it.</h2>
       <p>Every tool runs entirely in your browser. No server receives your data, no account is required, and every tool is free.</p>
@@ -157,11 +111,17 @@ const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
       <li>Then switch off the Wi-Fi and try again. The YouTube and EXIF tools keep working.</li>
     </ol>
   </section>
+
+  <section class="wrap guides" aria-labelledby="guides-title">
+    <h2 id="guides-title">From the guides</h2>
+    <ul>{homeGuides.map((guide) => <li><a href={`/guides/${guide.slug}/`}>{guide.navLabel}</a></li>)}</ul>
+    <a class="all" href="/guides/">All {navGuides.length} guides <ArrowRight size={18} aria-hidden="true" /></a>
+  </section>
 </MainLayout>
 
 <script>
   import { kindOf, readableSize, toolsForKind, type FileKind } from "@/lib/file-kind";
-  import { HANDOFF_HASH, leaveFile } from "@/lib/handoff";
+  import { dropForgotten, HANDOFF_HASH, leaveFile } from "@/lib/handoff";
 
   type Held = { file: File; kind: FileKind | null; example: boolean };
 
@@ -251,6 +211,8 @@ const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
     }),
   );
 
+  void dropForgotten();
+
   // The whole page takes a drop, so a near miss does not make the browser open the file.
   const carriesFile = (event: DragEvent) => event.dataTransfer?.types.includes("Files") ?? false;
   document.addEventListener("dragover", (event) => {
@@ -287,13 +249,13 @@ const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
 .paper { position: absolute; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; transition: transform .3s cubic-bezier(.2,1.4,.4,1); animation: land .6s cubic-bezier(.2,1.2,.4,1) backwards; }
 .paper :global(.file-object), .landed :global(.file-object) { filter: drop-shadow(0 1px 1px rgba(16,31,69,.18)) drop-shadow(0 16px 16px rgba(16,31,69,.24)); }
 .paper span { position: absolute; left: 50%; bottom: -13px; transform: translateX(-50%); padding: 5px 13px; border-radius: 10px; background: var(--ink); color: #fff; font: 600 .95rem/1.3 var(--font-body); white-space: nowrap; }
-.paper-scan { width: 212px; left: 7%; top: 14px; transform: rotate(-7deg); }
-.paper-photo { width: 268px; right: 0; top: 0; transform: rotate(6deg); animation-delay: .08s; }
-.paper-takeout { width: 230px; right: 13%; bottom: 34px; transform: rotate(-2.5deg); z-index: 1; animation-delay: .16s; }
+.paper-scan { width: 214px; left: 3%; top: 8px; transform: rotate(-7deg); animation-delay: .16s; }
+.paper-photo { width: 286px; left: 27%; bottom: 34px; transform: rotate(-2deg); z-index: 1; animation-delay: .08s; }
+.paper-takeout { width: 204px; right: 0; top: 6px; transform: rotate(7deg); }
 .paper:hover, .paper:focus-visible { z-index: 2; }
 .paper-scan:hover { transform: rotate(-3deg) translateY(-14px); }
-.paper-photo:hover { transform: rotate(3deg) translateY(-14px); }
-.paper-takeout:hover { transform: rotate(0) translateY(-14px); }
+.paper-photo:hover { transform: rotate(1deg) translateY(-14px); }
+.paper-takeout:hover { transform: rotate(3deg) translateY(-14px); }
 @keyframes land { from { opacity: 0; transform: translateY(-46px) rotate(9deg) scale(1.08); } }
 
 /* ── A file in hand ── */
@@ -331,67 +293,34 @@ const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
 .dock .fits .dock-icon { animation: pop .45s cubic-bezier(.2,1.6,.4,1) .12s backwards; }
 @keyframes pop { from { transform: scale(.7); } 60% { transform: scale(1.12); } }
 
-/* ── Watch history ── */
-.history { display: grid; grid-template-columns: 1fr 1.35fr; gap: 56px; align-items: center; margin-top: 150px; }
-.history-copy .block-title { font-size: clamp(1.9rem, 3.3vw, 2.7rem); }
-.history-copy > p { margin: 18px 0 0; font-size: 1.1rem; color: var(--muted); }
-.history-chart { padding: 30px 32px 22px; border-radius: 28px; background: var(--card-bg); }
-.history-chart > p { margin-bottom: 8px; color: var(--muted); }
-.history-chart :global(.tt-phase) { grid-template-columns: 190px 1fr; gap: 18px; }
-.history-chart :global(.tt-phase-name span) { display: none; }
-.history-chart :global(.tt-phase .tt-wave) { height: 46px; }
-.history-chart :global(.tt-phase-axis) { margin-left: 208px; }
-
-/* ── Scans and photos ── */
-.others { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 24px; margin-top: 104px; }
-.others .block-title { grid-column: 1 / -1; }
-.other { display: block; text-decoration: none; }
-.other h3 { margin: 18px 0 4px; font: 700 1.2rem/1.25 var(--font-display); letter-spacing: -.02em; }
-.other > p { margin: 0; color: var(--muted); }
-.other:hover h3 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
-.other-art { position: relative; height: 208px; border-radius: 24px; background: var(--tone-soft); overflow: hidden; font-weight: 600; line-height: 1.35; }
-.other-art :global(.file-object) { position: absolute; transition: transform .35s cubic-bezier(.2,1.3,.4,1); filter: drop-shadow(0 10px 10px rgba(16,31,69,.2)); }
-.other:hover .other-art :global(.file-object) { transform: rotate(-1deg) translateY(-6px); }
-.other-art p, .other-art dl { position: absolute; margin: 0; padding: 12px 15px; border-radius: 13px; background: var(--ink); color: #fff; font-size: .92rem; }
-.art-ocr :global(.file-object) { width: 172px; left: 16px; top: 18px; transform: rotate(-4deg); }
-.art-ocr p { right: 14px; bottom: 16px; }
-.art-exif :global(.file-object) { width: 164px; right: 14px; top: 16px; transform: rotate(4deg); }
-.art-exif dl { left: 14px; bottom: 14px; display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; }
-.art-exif dt { color: var(--on-ink-muted); font-weight: 500; }
-.art-exif dd { margin: 0; }
-.art-pdf :global(.file-object) { width: 124px; left: 20px; top: 26px; transform: rotate(-3deg); }
-.art-pdf > :global(svg.lucide) { display: none; }
-.art-pdf p { right: 14px; bottom: 18px; background: #fff; color: #101a33; }
-.art-search :global(.file-object) { width: 150px; left: 50%; margin-left: -75px; top: 40px; transform: rotate(2deg); }
-.art-search p { left: 50%; top: 16px; display: flex; gap: 26px; transform: translateX(-50%); white-space: nowrap; }
-.art-search span { color: var(--on-ink-muted); font-weight: 500; }
-
-/* ── Guides ── */
-.guides { display: grid; grid-template-columns: 1fr 1.35fr; gap: 28px 56px; margin-top: 104px; }
-.guides .block-title { grid-column: 1 / -1; }
-.main-guide { text-decoration: none; }
-.main-guide-art { border-radius: 28px; background: var(--sky); }
-.main-guide h3 { margin: 22px 0 0; font: 800 clamp(1.7rem, 2.7vw, 2.3rem)/1.05 var(--font-display); letter-spacing: -.03em; }
-.main-guide p { margin: 10px 0 0; color: var(--muted); }
-.main-guide:hover h3 { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 3px; }
-.guides ul { list-style: none; margin: 0; padding: 0; align-self: center; }
-.guides li { border-bottom: 1px solid var(--border); }
-.guides li:last-child { border: 0; }
-.guides li a { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 56px; padding: 8px 0; font-weight: 600; font-size: 1.08rem; line-height: 1.35; text-decoration: none; }
-.guides li :global(svg) { flex: none; color: var(--link); transition: transform .15s; }
-.guides li a:hover :global(svg) { transform: translateX(5px); }
+/* ── The tools, all the same size, for five of them or fifteen ── */
+.tools { margin-top: 138px; }
+.tools ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 28px; margin: 28px 0 0; padding: 0; list-style: none; }
+.ask { display: block; text-decoration: none; }
+.ask > span { display: grid; place-items: center; height: 236px; border: 2px dashed var(--input-border); border-radius: 24px; color: var(--link); }
+.ask h3 { margin: 18px 0 4px; font: 700 1.32rem/1.2 var(--font-display); letter-spacing: -.02em; }
+.ask p { margin: 0; max-width: 44ch; color: var(--muted); }
+.ask:hover > span { background: var(--sky); border-color: transparent; }
+.ask:hover h3 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 
 /* ── Check it ── */
-.check { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px 72px; margin-top: 104px; padding: 56px; border-radius: 32px; background: var(--sky); }
+.check { scroll-margin-top: 90px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px 72px; margin-top: 104px; padding: 56px; border-radius: 32px; background: var(--sky); }
 .check p { margin: 16px 0 26px; }
 .check ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
 .check li { position: relative; padding: 0 0 22px 56px; counter-increment: step; }
 .check li:last-child { padding-bottom: 0; }
 .check li::before { content: counter(step); position: absolute; left: 0; top: -7px; font: 800 2.3rem/1 var(--font-display); letter-spacing: -.04em; color: var(--link); }
 
-@media (max-width: 1080px) {
-  .history { grid-template-columns: 1fr; gap: 32px; }
-  .others { grid-template-columns: 1fr 1fr; }
+/* ── Guides ── */
+.guides { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 30px; margin-top: 64px; }
+.guides h2 { margin: 0; font: 700 1.15rem/1.3 var(--font-display); letter-spacing: -.02em; }
+.guides ul { display: contents; list-style: none; }
+.guides a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-weight: 500; color: var(--link); text-decoration: none; }
+.guides a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.guides .all { margin-left: auto; font-weight: 600; }
+
+@media (max-width: 1000px) {
+  .tools ul { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 860px) {
   .desk { padding-top: 14px; }
@@ -402,7 +331,9 @@ const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
   .pick { width: 100%; }
   .or { display: none; }
   .table { height: auto; }
-  .table[data-empty] { display: grid; grid-template-columns: 1.05fr .95fr 1.25fr; gap: 14px; align-items: end; }
+  .table[data-empty] { display: grid; grid-template-columns: .95fr 1.3fr 1fr; gap: 14px; align-items: end; }
+  .paper-photo { order: 1; }
+  .paper-takeout { order: 2; }
   .table > p { position: static; order: -1; grid-column: 1 / -1; }
   .paper { position: relative; inset: auto; width: auto; }
   .paper span { font-size: .84rem; padding: 4px 9px; }
@@ -411,16 +342,13 @@ const otherGuides = navGuides.filter((guide) => guide !== mainGuide);
   .dock { width: calc(100% - 20px); margin-top: 34px; padding: 6px; gap: 0; border-radius: 24px; }
   .dock a { padding: 9px 2px 8px; font-size: .84rem; }
   .dock-icon { width: 48px; height: 48px; border-radius: 15px; }
-  .history { margin-top: 110px; }
-  .history-chart { margin-inline: -8px; padding: 24px 18px 16px; }
-  .history-chart :global(.tt-phase) { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 8px; }
-  .history-chart :global(.tt-phase-name) { padding-bottom: 0; }
-  .history-chart :global(.tt-phase-axis) { margin-left: 0; }
-  .others, .guides, .check { margin-top: 72px; }
-  .guides { grid-template-columns: minmax(0, 1fr); }
+  .tools { margin-top: 104px; }
+  .check { margin-top: 72px; }
+  .guides { flex-direction: column; align-items: flex-start; gap: 0; margin-top: 48px; }
+  .guides .all { margin-left: 0; }
   .check { grid-template-columns: minmax(0, 1fr); padding: 34px 24px; margin-inline: auto; }
 }
-@media (max-width: 560px) {
-  .others { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 620px) {
+  .tools ul { grid-template-columns: minmax(0, 1fr); gap: 34px; }
 }
 </style>

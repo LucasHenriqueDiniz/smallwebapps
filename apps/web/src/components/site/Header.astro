@@ -10,8 +10,6 @@ const tools = [...listedApps]
   .sort((a, b) => rank(a.slug) - rank(b.slug))
   .map((app) => ({ ...app, look: toolLook(app) }));
 
-const MENU_GUIDES = 4;
-
 const searchApps = tools.map(({ name, shortDescription, category, tags, appUrl, look }) => ({
   name,
   shortDescription,
@@ -63,8 +61,9 @@ const searchDataJson = JSON.stringify([...searchApps, ...searchGuides]).replace(
             {listedCategories.map((category) => (
               <a href={categoryPath(category)}>{categoryNames[category] ?? category} <span>{listedInCategory(category).length}</span></a>
             ))}
-            <p>Guides</p>
-            {navGuides.slice(0, MENU_GUIDES).map((guide) => <a href={`/guides/${guide.slug}/`}>{guide.navLabel}</a>)}
+            <p>More</p>
+            <a href="/guides/privacy-first-file-tools-local-processing/">How local processing works</a>
+            <a href="/contact/">Suggest a tool</a>
           </div>
         </div>
       </div>

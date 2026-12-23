@@ -1,34 +1,17 @@
 ---
 import MainLayout from "@/components/layout/MainLayout.astro";
+import ToolTile from "@/components/apps/ToolTile.astro";
 import AdSlot from "@/components/site/AdSlot.astro";
-import { listedApps, listedCategories } from "@/data/listed";
+import { Search } from "lucide-react";
+import { appMap } from "@/data/apps";
+import { TOOL_NAV_ORDER, listedApps, listedCategories, listedInCategory } from "@/data/listed";
+import { categoryNames } from "@/data/tool-looks";
 import { siteConfig } from "@/lib/site";
-import { canonicalUrl, categoryPath } from "@/lib/urls";
+import { canonicalUrl } from "@/lib/urls";
 
 // The index lists only listed tools; see data/listed.ts.
-const categoryOrder = listedCategories;
-
-const palette: Record<string, { bg: string; color: string; tint: string; icon: string }> = {
-  "YouTube / Data": { bg: "#fee2e2", color: "#dc2626", tint: "rgba(220,38,38,.08)", icon: "M23 7l-7 5 7 5V7z M1 5h15a2 2 0 012 2v10a2 2 0 01-2 2H1V5z" },
-  "Developer Tools": { bg: "#dbeafe", color: "#2563eb", tint: "rgba(37,99,235,.08)", icon: "M16 18l6-6-6-6M8 6l-6 6 6 6" },
-  "Image / Inspection": { bg: "#ede9fe", color: "#7c3aed", tint: "rgba(124,58,237,.08)", icon: "M4 16l4-4 4 4 4-5 4 5M4 4h16v16H4z" },
-  "Data Tools": { bg: "#d1fae5", color: "#059669", tint: "rgba(5,150,105,.08)", icon: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" },
-  "PDF Tools": { bg: "#ede9fe", color: "#7c3aed", tint: "rgba(124,58,237,.08)", icon: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6" },
-};
-
-const byCategory = categoryOrder
-  .map((category) => ({
-    category,
-    apps: listedApps
-      .filter((app) => app.category === category)
-      .sort((a, b) => a.name.localeCompare(b.name)),
-  }))
-  .filter((group) => group.apps.length > 0);
-
-const liveApps = listedApps.filter((app) => app.status === "live");
-const categoryDisplay: Record<string, string> = {
-  "YouTube / Data": "YouTube Analysis",
-};
+const tools = TOOL_NAV_ORDER.map((slug) => appMap[slug]);
+const searchText = (tool: (typeof tools)[number]) => [tool.name, tool.shortDescription, ...tool.tags, tool.category].join(" ").toLowerCase();
 const appsUrl = new URL("/apps/", siteConfig.siteUrl).toString();
 const collectionSchema = {
   "@context": "https://schema.org",
@@ -55,494 +38,100 @@ const collectionSchema = {
   canonicalPath="/apps"
   structuredData={collectionSchema}
 >
-  <!-- A div, not a second <main>: MainLayout already wraps the page in one. -->
-  <div class="directory">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow-line">{listedApps.length} local browser tools</p>
-        <h1>Useful tools, organized for fast work.</h1>
-        <p>Search across every utility, filter by category, and open the exact tool you need. Files and pasted data stay in your browser.</p>
-      </div>
-      <div class="hero-panel" aria-label="Tool counts">
-        <div><strong>{liveApps.length}</strong><span>Live</span></div>
-        <div><strong>{byCategory.length}</strong><span>Categories</span></div>
-      </div>
-    </section>
-
-    <section class="control-bar" aria-label="Search tools">
-      <div class="search-box">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
-        <input id="q" type="search" aria-label="Search tools" placeholder="Search by name, task, format, or keyword..." autocomplete="off" spellcheck="false" />
-        <kbd>/</kbd>
-      </div>
-    </section>
-
-    <div class="body">
-      <aside class="sidebar" aria-label="Categories">
-        <button class="cat-btn active" data-cat="all">
-          <span>All tools</span>
-          <strong>{listedApps.length}</strong>
-        </button>
-        {byCategory.map(({ category, apps: groupApps }) => {
-          const p = palette[category];
-          return (
-            <button class="cat-btn" data-cat={category}>
-              <span>
-                <i style={`background:${p.bg};color:${p.color}`}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={p.icon} /></svg>
-                </i>
-                {categoryDisplay[category] ?? category}
-              </span>
-              <strong>{groupApps.length}</strong>
-            </button>
-          );
-        })}
-      </aside>
-
-      <div class="sections" id="sections">
-        {byCategory.map(({ category, apps: groupApps }) => {
-          const p = palette[category];
-          return (
-            <section class="category-section" data-section={category}>
-              <div class="section-head">
-                <div>
-                  <p class="section-kicker" style={`color:${p.color}`}>{groupApps.length} {groupApps.length === 1 ? 'tool' : 'tools'}</p>
-                  <h2>{categoryDisplay[category] ?? category}</h2>
-                </div>
-                <a href={categoryPath(category)} style={`color:${p.color}`}>Filter category</a>
-              </div>
-              <div class="tool-grid">
-                {groupApps.map((app) => (
-                  <a
-                    href={app.appUrl}
-                    class="tool-card"
-                    data-card
-                    data-cat={app.category}
-                    data-name={app.name.toLowerCase()}
-                    data-search={`${app.name} ${app.shortDescription} ${app.tags.join(" ")} ${app.category}`.toLowerCase()}
-                    style={`--cat-color:${p.color};--cat-bg:${p.bg};--cat-tint:${p.tint}`}
-                  >
-                    <span class="tool-icon">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={p.icon} /></svg>
-                    </span>
-                    <h3>{app.name}</h3>
-                    <span class="row-sep" aria-hidden="true">·</span>
-                    <p>{app.shortDescription}</p>
-                  </a>
-                ))}
-              </div>
-            </section>
-          );
-        })}
-
-        <div class="nores" id="nores">
-          <strong>No matching tools</strong>
-          <p>Try a shorter search or reset the filters.</p>
-          <button type="button" id="clear-btn">Clear filters</button>
+  <header class="head">
+    <div class="wrap">
+      <h1 class="page-title">All tools</h1>
+      <p class="lead">Each one takes a file you have and hands something back. The work happens in your browser, so the file stays on your device.</p>
+      <div class="controls" role="search">
+        <label class="find">
+          <Search size={20} aria-hidden="true" />
+          <input id="q" type="search" aria-label="Search tools" placeholder="A file, a format or a task" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="kinds" role="group" aria-label="Kind of file">
+          <button type="button" data-cat="all" aria-pressed="true">All <span>{tools.length}</span></button>
+          {listedCategories.map((category) => (
+            <button type="button" data-cat={category} aria-pressed="false">{categoryNames[category] ?? category} <span>{listedInCategory(category).length}</span></button>
+          ))}
         </div>
       </div>
+    </div>
+  </header>
 
-      <!--
-        Third column, and only past 1440px where the container has room for it.
-        Below that the grid collapses and source order drops this under the last
-        category — one unit, two positions, the same arrangement the tool pages
-        use. It is never between the search box and the results.
-      -->
-      <aside class="ad-rail"><AdSlot placement="listing" /></aside>
+  <div class="wrap">
+    <ul class="tools">
+      {tools.map((tool) => <li data-card data-cat={tool.category} data-search={searchText(tool)}><ToolTile tool={tool} heading="h2" /></li>)}
+    </ul>
+    <div class="nothing" id="nores" role="status" hidden>
+      <p>No tool here does that yet. <a class="prose-link" href="/contact/#asking-for-a-tool">Ask for it</a>, or go back to the whole list.</p>
+      <button type="button" class="btn btn-quiet" id="clear-btn">Show all tools</button>
     </div>
   </div>
+
+  <!-- After the last tool, away from the search and from every tile. -->
+  <div class="ad"><AdSlot placement="listing" /></div>
 </MainLayout>
 
 <script>
-  const q = document.getElementById("q") as HTMLInputElement;
-  const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-card]"));
-  const sections = Array.from(document.querySelectorAll<HTMLElement>(".category-section"));
-  const catBtns = Array.from(document.querySelectorAll<HTMLElement>(".cat-btn"));
-  const nores = document.getElementById("nores")!;
-  const clearBtn = document.getElementById("clear-btn")!;
-  let activeCat = "all";
+  const input = document.getElementById("q") as HTMLInputElement;
+  const cards = [...document.querySelectorAll<HTMLElement>("[data-card]")];
+  const kinds = [...document.querySelectorAll<HTMLButtonElement>(".kinds button")];
+  const nothing = document.getElementById("nores")!;
+  let kind = "all";
 
-  function setCat(cat: string, clearSearch = true) {
-    activeCat = cat;
-    if (clearSearch) q.value = "";
-    catBtns.forEach((button) => button.classList.toggle("active", button.dataset.cat === cat));
-    run();
+  function show() {
+    const words = input.value.trim().toLowerCase();
+    for (const card of cards) {
+      card.hidden = !((kind === "all" || card.dataset.cat === kind) && (card.dataset.search ?? "").includes(words));
+    }
+    nothing.hidden = cards.some((card) => !card.hidden);
   }
 
-  function run() {
-    const text = q.value.trim().toLowerCase();
-    let visible = 0;
-    cards.forEach((card) => {
-      const matchesCat = activeCat === "all" || card.dataset.cat === activeCat;
-      const matchesText = !text || card.dataset.search?.includes(text) || false;
-      const show = matchesCat && matchesText;
-      card.hidden = !show;
-      if (show) visible++;
-    });
-    sections.forEach((section) => {
-      const hasVisibleCards = Boolean(section.querySelector("[data-card]:not([hidden])"));
-      section.hidden = !hasVisibleCards;
-    });
-    nores.hidden = visible > 0;
+  function pickKind(next: string) {
+    kind = kinds.some((button) => button.dataset.cat === next) ? next : "all";
+    kinds.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.cat === kind)));
+    show();
   }
 
-  catBtns.forEach((button) => button.addEventListener("click", () => setCat(button.dataset.cat ?? "all")));
-  q.addEventListener("input", run);
-  q.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      q.value = "";
-      run();
-    }
-  });
-  clearBtn.addEventListener("click", () => {
-    q.value = "";
-    setCat("all");
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "/" && document.activeElement?.tagName !== "INPUT" && document.activeElement?.tagName !== "TEXTAREA") {
-      event.preventDefault();
-      q.focus();
-    }
+  kinds.forEach((button) => button.addEventListener("click", () => {
+    input.value = "";
+    pickKind(button.dataset.cat ?? "all");
+  }));
+  input.addEventListener("input", show);
+  document.getElementById("clear-btn")?.addEventListener("click", () => {
+    input.value = "";
+    pickKind("all");
+    input.focus();
   });
 
+  // The breadcrumbs link ?cat=, and the site's structured data promises ?q=.
   const params = new URLSearchParams(location.search);
-  const urlCat = params.get("cat");
-  const urlQ = params.get("q");
-  if (urlCat) setCat(urlCat, false);
-  if (urlQ) {
-    q.value = urlQ;
-    run();
-  }
-  run();
+  input.value = params.get("q") ?? "";
+  pickKind(params.get("cat") ?? "all");
 </script>
 
 <style>
-.directory {
-  background: var(--page-bg);
-  color: var(--text);
-  font-family: 'Inter', sans-serif;
-  min-height: 100vh;
-}
-.hero {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 44px 24px 28px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 36px;
-  align-items: end;
-}
-.eyebrow-line {
-  color: var(--blue);
-  font-size: .72rem;
-  font-weight: 800;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  margin: 0 0 12px;
-}
-.hero h1 {
-  font-size: clamp(2.1rem, 4vw, 4rem);
-  line-height: 1;
-  letter-spacing: -1.4px;
-  margin: 0 0 14px;
-  max-width: 760px;
-}
-.hero-copy > p:last-child {
-  color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.65;
-  max-width: 680px;
-  margin: 0;
-}
-.hero-panel {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--border);
-}
-.hero-panel div {
-  background: var(--card-bg);
-  padding: 18px 16px;
-}
-.hero-panel strong {
-  display: block;
-  font-size: 1.55rem;
-  letter-spacing: -.4px;
-}
-.hero-panel span {
-  display: block;
-  color: var(--muted);
-  font-size: .76rem;
-  margin-top: 3px;
-}
-.control-bar {
-  position: sticky;
-  top: 62px;
-  z-index: 40;
-  background: color-mix(in srgb, var(--nav-bg) 92%, transparent);
-  backdrop-filter: blur(14px);
-  border-block: 1px solid var(--border);
-  padding: 12px 24px;
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-}
-.search-box {
-  width: min(760px, 100%);
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  background: var(--card-bg);
-  border: 1px solid var(--input-border);
-  border-radius: 8px;
-  padding: 11px 13px;
-}
-.search-box:focus-within {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 4px rgba(26,115,232,.08);
-}
-.search-box input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: .92rem;
-}
-.search-box kbd {
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 1px 6px;
-  color: var(--muted);
-  font-size: .68rem;
-  background: var(--input-bg);
-}
-.body {
-  --rail-w: 300px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 28px 24px 76px;
-  display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
-  gap: 30px;
-  align-items: start;
-}
-/* The ad column is additive, and 1610px is where that is actually true:
-   1610 - 48 padding - 248 sidebar - 300 rail - 60 gaps leaves 954px, exactly
-   the main column's width today. Turning the rail on at 1440 instead would
-   squeeze the tool list to 844px to make room for it, which is the trade this
-   breakpoint exists to avoid. */
-@media (min-width: 1610px) {
-  .body {
-    max-width: 1610px;
-    grid-template-columns: 248px minmax(0, 1fr) var(--rail-w);
-  }
-  .ad-rail { position: sticky; top: 142px; }
-  .ad-rail :global(.ad-slot) {
-    max-width: var(--rail-w);
-    margin: 0;
-    padding: 0;
-    min-height: 600px;
-  }
-  .ad-rail :global(.ad-slot .adsbygoogle) { min-height: 600px; }
-}
-.sidebar {
-  position: sticky;
-  top: 142px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.cat-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  border-radius: 8px;
-  padding: 9px 10px;
-  text-align: left;
-  font: inherit;
-  font-size: .84rem;
-  cursor: pointer;
-}
-.cat-btn:hover,
-.cat-btn.active {
-  background: var(--card-bg);
-  border-color: var(--border);
-  color: var(--text);
-}
-.cat-btn span {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.cat-btn i {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.cat-btn strong {
-  color: inherit;
-  font-size: .75rem;
-  background: var(--input-bg);
-  border-radius: 999px;
-  padding: 2px 7px;
-}
-.sections {
-  display: flex;
-  flex-direction: column;
-  gap: 34px;
-}
-.category-section[hidden],
-.tool-card[hidden],
-.nores[hidden] { display: none; }
-.section-head {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 13px;
-}
-.section-kicker {
-  font-size: .68rem;
-  font-weight: 900;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  margin: 0 0 4px;
-}
-.section-head h2 {
-  margin: 0;
-  font-size: 1.35rem;
-  letter-spacing: -.5px;
-}
-.section-head a {
-  font-size: .8rem;
-  font-weight: 800;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.tool-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 22px;
-}
-/* A row, not a card. The card was 180px tall and carried an icon, a name, a
-   two-line description, a Live pill and three keyword chips — catalogue
-   density on an index, which put the page at 12,817px. The chips are gone from
-   the render and stay in data-search, which is the job they were added for;
-   the Live pill is gone because AppStatus has one value and all 142 said the
-   same thing. */
-.tool-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  text-decoration: none;
-  padding: 8px 10px;
-  transition: background .15s, border-color .15s;
-}
-.tool-card:hover {
-  background: var(--card-bg);
-  border-color: var(--border);
-}
-.tool-card:hover h3 { color: var(--cat-color); }
-.tool-icon {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--cat-color);
-  background: var(--cat-bg);
-}
-[data-theme="dark"] .tool-icon { background: var(--cat-tint); }
-.tool-card h3 {
-  margin: 0;
-  flex-shrink: 0;
-  color: var(--text);
-  font-size: .85rem;
-  font-weight: 600;
-  letter-spacing: -.2px;
-  white-space: nowrap;
-}
-.row-sep { color: var(--muted); opacity: .4; flex-shrink: 0; }
-.tool-card p {
-  margin: 0;
-  min-width: 0;
-  color: var(--muted);
-  font-size: .79rem;
-  line-height: 1.5;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.nores {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card-bg);
-  padding: 44px 24px;
-  text-align: center;
-}
-.nores strong {
-  display: block;
-  font-size: 1.1rem;
-  margin-bottom: 7px;
-}
-.nores p {
-  margin: 0 0 16px;
-  color: var(--muted);
-}
-.nores button {
-  border: none;
-  background: var(--blue);
-  color: white;
-  border-radius: 8px;
-  padding: 9px 15px;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-@media (max-width: 1100px) {
-  .hero { grid-template-columns: 1fr; }
-  .hero-panel { max-width: 520px; }
-  .body { grid-template-columns: 1fr; }
-  .sidebar {
-    position: static;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 720px) {
-  .hero { padding: 32px 16px 22px; }
-  .control-bar {
-    top: 62px;
-    padding: 10px 16px;
-  }
-  .body { padding: 20px 16px 56px; }
-  /* 42px is under the 44px touch-target floor; the row grows on touch widths. */
-  .tool-card { padding: 12px 10px; }
-  .sidebar { grid-template-columns: 1fr; }
-  .tool-grid { grid-template-columns: 1fr; }
-  .section-head { align-items: start; flex-direction: column; }
-  .hero-panel { grid-template-columns: 1fr; }
+.head { background: var(--sky); padding: 34px 0 40px; }
+.lead { margin-top: 16px; max-width: 62ch; color: var(--nav-text); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 30px; }
+.find { flex: 1 1 300px; max-width: 470px; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 18px; border-radius: 17px; background: var(--card-bg); color: var(--link); }
+.find:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.find input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent !important; color: var(--text); font: 500 1.08rem var(--font-body); }
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.kinds button { min-height: 56px; padding: 0 20px; border: 0; border-radius: 17px; background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 26%, transparent); color: var(--text); font: 600 1.05rem var(--font-body); cursor: pointer; }
+.kinds button:hover { background: var(--sky-deep); }
+.kinds button[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+.kinds span { margin-left: 5px; font-weight: 500; opacity: .75; }
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 28px; margin: 48px 0 0; padding: 0; list-style: none; }
+.nothing { padding: 20px 0 60px; font-size: 1.15rem; }
+.ad { margin-top: 150px; }
+.ad:not(:has(.ad-slot)) { display: none; }
+@media (max-width: 1000px) { .tools { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) {
+  .head { padding: 14px 0 26px; }
+  .controls { margin-top: 20px; }
+  .kinds { display: grid; grid-template-columns: repeat(4, auto); width: 100%; }
+  .kinds button { min-height: 48px; padding: 0 8px; border-radius: 14px; font-size: 1rem; }
+  .find { max-width: none; }
+  .tools { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 30px; }
 }
 </style>

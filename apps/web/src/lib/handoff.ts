@@ -3,8 +3,9 @@
  *
  * A page change drops the File the visitor picked, and there is no server to
  * hold it, so it waits in this site's IndexedDB for the seconds between the two
- * pages. `takeFile` deletes it as it reads it, and a file nobody collected is
- * thrown away on the next visit instead of being opened by surprise.
+ * pages. `takeFile` deletes it as it reads it. A file nobody collected is never
+ * opened by surprise: the next page that knows about the handoff, the home page
+ * or a tool that takes files, throws it away. The privacy policy says so.
  */
 const DATABASE = "swa-handoff";
 const STORE = "file";
@@ -57,6 +58,16 @@ export async function takeFile(): Promise<File | null> {
     return waiting && isFresh(waiting.since, Date.now()) ? waiting.file : null;
   } catch {
     return null;
+  }
+}
+
+/** Deletes a file that waited too long. One that is on its way, from another tab perhaps, stays. */
+export async function dropForgotten(): Promise<void> {
+  try {
+    const waiting = await withStore<Waiting | undefined>((store) => store.get(KEY));
+    if (waiting && !isFresh(waiting.since, Date.now())) await withStore((store) => store.delete(KEY));
+  } catch {
+    // No storage, so nothing was left in it.
   }
 }
 
