@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { flip, rotate, UPRIGHT, type Orientation } from "./orientation";
 
 export default function ImageFlipRotateApp() {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
@@ -6,16 +7,14 @@ export default function ImageFlipRotateApp() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   // Track cumulative transforms
-  const [rotation, setRotation] = useState(0);
-  const [flipH, setFlipH] = useState(false);
-  const [flipV, setFlipV] = useState(false);
+  const [orientation, setOrientation] = useState(UPRIGHT);
   const [previewSrc, setPreviewSrc] = useState<string | null>(null);
 
-  function renderCanvas(src: string, rot: number, fh: boolean, fv: boolean) {
+  function renderCanvas(src: string, { rotation, flipH, flipV }: Orientation) {
     const img = new Image();
     img.onload = () => {
       const canvas = canvasRef.current!;
-      const absRot = ((rot % 360) + 360) % 360;
+      const absRot = ((rotation % 360) + 360) % 360;
       const swapped = absRot === 90 || absRot === 270;
       canvas.width = swapped ? img.naturalHeight : img.naturalWidth;
       canvas.height = swapped ? img.naturalWidth : img.naturalHeight;
@@ -24,7 +23,7 @@ export default function ImageFlipRotateApp() {
       ctx.save();
       ctx.translate(canvas.width / 2, canvas.height / 2);
       ctx.rotate((absRot * Math.PI) / 180);
-      ctx.scale(fh ? -1 : 1, fv ? -1 : 1);
+      ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
       ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
       ctx.restore();
       setPreviewSrc(canvas.toDataURL("image/png"));
@@ -38,26 +37,13 @@ export default function ImageFlipRotateApp() {
     setOriginalName(file.name.replace(/\.[^.]+$/, ""));
     const url = URL.createObjectURL(file);
     setImageSrc(url);
-    setRotation(0); setFlipH(false); setFlipV(false);
-    renderCanvas(url, 0, false, false);
+    setOrientation(UPRIGHT);
+    renderCanvas(url, UPRIGHT);
   }
 
-  function applyFlipH() {
-    const newFH = !flipH;
-    setFlipH(newFH);
-    if (imageSrc) renderCanvas(imageSrc, rotation, newFH, flipV);
-  }
-
-  function applyFlipV() {
-    const newFV = !flipV;
-    setFlipV(newFV);
-    if (imageSrc) renderCanvas(imageSrc, rotation, flipH, newFV);
-  }
-
-  function applyRotate(delta: number) {
-    const newRot = rotation + delta;
-    setRotation(newRot);
-    if (imageSrc) renderCanvas(imageSrc, newRot, flipH, flipV);
+  function apply(next: Orientation) {
+    setOrientation(next);
+    if (imageSrc) renderCanvas(imageSrc, next);
   }
 
   function handleDownload() {
@@ -82,11 +68,11 @@ export default function ImageFlipRotateApp() {
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="mb-4 flex flex-wrap gap-2">
             {[
-              { label: "Flip Horizontal", fn: applyFlipH },
-              { label: "Flip Vertical", fn: applyFlipV },
-              { label: "Rotate 90° CW", fn: () => applyRotate(90) },
-              { label: "Rotate 90° CCW", fn: () => applyRotate(-90) },
-              { label: "Rotate 180°", fn: () => applyRotate(180) },
+              { label: "Flip Horizontal", fn: () => apply(flip(orientation, "horizontal")) },
+              { label: "Flip Vertical", fn: () => apply(flip(orientation, "vertical")) },
+              { label: "Rotate 90° CW", fn: () => apply(rotate(orientation, 90)) },
+              { label: "Rotate 90° CCW", fn: () => apply(rotate(orientation, -90)) },
+              { label: "Rotate 180°", fn: () => apply(rotate(orientation, 180)) },
             ].map(({ label, fn }) => (
               <button key={label} onClick={fn} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
                 {label}
