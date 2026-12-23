@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FilePicker } from "@/components/tools/DropZone";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { readHistory } from "./read-file";
@@ -16,12 +16,11 @@ type Open = { name: string; all: StampedEntry[]; note: string | null; isExample:
 /** Lets the browser paint "Reading your file" before the parser takes the thread. */
 const nextPaint = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
 
-export default function YouTubeWatchHistoryAnalyzerApp() {
+export default function YouTubeWatchHistoryAnalyzerApp({ peek }: { peek?: ReactNode }) {
   const [open, setOpen] = useState<Open | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const top = useRef<HTMLDivElement>(null);
-  const example = useMemo(() => stampEntries(sampleHistory(), SAMPLE_TIME_ZONE), []);
 
   function show(next: Open | null) {
     setOpen(next);
@@ -45,11 +44,16 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
     }
   }
 
-  const openExample = () => show({ name: "Example history", all: example, note: null, isExample: true });
+  function openExample() {
+    show({ name: "Example history", all: stampEntries(sampleHistory(), SAMPLE_TIME_ZONE), note: null, isExample: true });
+  }
 
   useHandedFile(openFile);
   useEffect(() => {
-    if (window.location.hash === EXAMPLE_HASH) openExample();
+    const followHash = () => { if (window.location.hash === EXAMPLE_HASH) openExample(); };
+    followHash();
+    window.addEventListener("hashchange", followHash);
+    return () => window.removeEventListener("hashchange", followHash);
   }, []);
 
   return (
@@ -66,7 +70,7 @@ export default function YouTubeWatchHistoryAnalyzerApp() {
           <Report key={open.name} all={open.all} isExample={open.isExample} />
         </>
       ) : (
-        <Intake busy={busy} error={error} example={example} onFile={openFile} onExample={openExample} />
+        <Intake busy={busy} error={error} peek={peek} onFile={openFile} onExample={openExample} />
       )}
     </div>
   );
