@@ -512,7 +512,7 @@ export const apps: AppDefinition[] = [
       ],
       howToUse: [
         "Click the upload area and select a PDF file from your device, or drag and drop it in.",
-        "Click Extract — the tool reads the PDF's text layer using PDF.js, entirely in your browser.",
+        "The tool starts right away and reads the PDF's text layer using PDF.js, entirely in your browser.",
         "Review the extracted text in the output panel.",
         "Click Copy to copy the full text to your clipboard for pasting elsewhere.",
       ],
@@ -553,7 +553,7 @@ export const apps: AppDefinition[] = [
     tags: ["PDF", "image", "PNG", "converter", "local"],
     features: [
       "Render each PDF page as a crisp PNG image",
-      "Choose output resolution (72 to 300 DPI equivalent)",
+      "Choose output resolution (72 to 216 DPI equivalent)",
       "Download individual pages or all at once",
       "Runs entirely in the browser — your file never leaves your device",
     ],
@@ -567,7 +567,7 @@ export const apps: AppDefinition[] = [
       { question: "Can I download all pages at once?", answer: "Yes. 'Download all' saves every page as its own PNG file, one after the other. Your browser may ask once whether this site can download several files. You can also download pages one at a time." },
       { question: "What image format is produced?", answer: "Pages are rendered as PNG images, which preserve sharp text and lines without the compression artifacts JPG can introduce — ideal for documents and diagrams." },
       { question: "Will the images include annotations or form field values?", answer: "Yes. The canvas rendering includes everything visible on the page, including filled form fields, highlights, and annotations as they appear in the PDF viewer." },
-      { question: "Can I convert just one page instead of the whole PDF?", answer: "Yes. After the PDF loads, you can download an individual page's image without generating images for the entire document." },
+      { question: "Can I convert just one page instead of the whole PDF?", answer: "Yes. The tool draws every page, and each one has its own download button." },
       { question: "Does this work for password-protected PDFs?", answer: "If the PDF requires a password to open, the browser cannot decrypt it without that password, so rendering will fail. Remove the password using a PDF editor first." },
     ],
     content: {
@@ -582,9 +582,9 @@ export const apps: AppDefinition[] = [
         },
       ],
       howToUse: [
+        "Choose a resolution/scale factor — 1x for screen use, 2x or 3x for print or presentations.",
         "Upload your PDF by clicking the upload area or dragging the file in.",
         "Wait for the tool to render a preview of each page using PDF.js and the canvas API.",
-        "Choose a resolution/scale factor — 1x for screen use, 2x or higher for print or presentations.",
         "Download individual page images, or click 'Download all' to save every page as its own PNG file.",
       ],
       useCases: [
@@ -607,7 +607,7 @@ export const apps: AppDefinition[] = [
     seo: {
       title: "PDF to PNG Converter — Export PDF Pages as Images",
       description:
-        "Render each page of a PDF as a PNG at your chosen resolution, from 72 to 300 DPI, then save one page or all of them. Rendering happens in the tab.",
+        "Render each page of a PDF as a PNG at your chosen resolution, from 72 to 216 DPI, then save one page or all of them. Rendering happens in the tab.",
     },
   },
   {
@@ -982,11 +982,11 @@ export const apps: AppDefinition[] = [
     features: [
       "Pretty-print CSS with consistent indentation and spacing",
       "Minify CSS to a compact single-line output",
-      "Catch basic syntax issues at a glance",
+      "Leaves strings, URLs, and comments as they were typed when formatting",
       "Works entirely in the browser — no server, no account",
     ],
     faq: [
-      { question: "Does it support SCSS or Less?", answer: "No — this tool handles plain CSS only. SCSS/Less support is on the roadmap." },
+      { question: "Does it support SCSS or Less?", answer: "No — this tool handles plain CSS only." },
       { question: "Is it safe to paste sensitive CSS here?", answer: "Yes — all processing is local in your browser. No data is sent anywhere." },
     ],
     faqExpanded: [
@@ -1002,7 +1002,7 @@ export const apps: AppDefinition[] = [
       howToUse: [
         "Paste your CSS code into the input box.",
         "Click 'Format' to pretty-print with consistent indentation, or 'Minify' to compress to one line.",
-        "Review the output for basic structural issues.",
+        "Review the output. Nothing is checked, so a missing brace is yours to spot.",
         "Copy the formatted or minified CSS for use in your project.",
       ],
       useCases: [
@@ -4975,7 +4975,7 @@ export const apps: AppDefinition[] = [
       { question: "What's an ideal length for the title and description?", answer: "Title tags are typically truncated around 50-60 characters in search results, and meta descriptions around 150-160 characters. The tool helps you draft tags within these practical limits." },
       { question: "Does it create Open Graph or Twitter Card tags?", answer: "No. Those control how a link looks when it is shared, and the Open Graph Tag Generator on this site writes both sets. This tool covers the tags search engines read." },
       { question: "Do I need a canonical URL tag?", answer: "Yes, if your page is accessible via multiple URLs (with/without trailing slash, query parameters, etc.), a canonical tag tells search engines which URL is the preferred version to index." },
-      { question: "Can I preview how the tags will look?", answer: "The tool shows the tag markup for you to copy, not a mock search result. After publishing, the URL inspection in Google Search Console shows how Google reads the page." },
+      { question: "Can I preview how the tags will look?", answer: "Roughly. The Google Preview panel shows the URL, title, and description the way a search result lays them out. Google may cut them elsewhere or show other text from your page." },
       { question: "Will this guarantee better search rankings?", answer: "No tool can guarantee rankings. Well-formed meta tags help search engines understand and display your page correctly, which supports — but doesn't replace — good content and site structure." },
     ],
     content: {
