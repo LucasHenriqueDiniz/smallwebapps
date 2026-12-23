@@ -1,33 +1,15 @@
 import { useMemo, useState } from "react";
 import { Copy, Check } from "lucide-react";
-
-function formatCss(css: string): string {
-  // Remove existing formatting
-  let s = css.replace(/\s*\{\s*/g, " {\n  ").replace(/\s*;\s*/g, ";\n  ")
-    .replace(/\s*\}\s*/g, "\n}\n").replace(/\n  \n/g, "\n")
-    .replace(/  \n\}/g, "\n}").replace(/\n{3,}/g, "\n\n").trim();
-  // Fix selector spacing
-  s = s.replace(/([^\n{};])\n  (?=[^{])/g, "$1\n");
-  return s;
-}
-
-function minifyCss(css: string): string {
-  return css
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/\s*([{}:;,>+~])\s*/g, "$1")
-    .replace(/\s+/g, " ")
-    .replace(/;\}/g, "}")
-    .trim();
-}
+import { convertCss, type CssMode } from "./css";
 
 export default function CssFormatterApp() {
   const [input, setInput] = useState(`body {\n  margin: 0;\n  padding: 0;\n  font-family: sans-serif;\n}\n\n.container {\n  max-width: 1200px;\n  margin: 0 auto;\n}`);
-  const [mode, setMode] = useState<"format" | "minify">("format");
+  const [mode, setMode] = useState<CssMode>("format");
   const [copied, setCopied] = useState(false);
 
   const output = useMemo(() => {
     if (!input.trim()) return "";
-    return mode === "format" ? formatCss(input) : minifyCss(input);
+    return convertCss(input, mode);
   }, [input, mode]);
 
   function copy() {

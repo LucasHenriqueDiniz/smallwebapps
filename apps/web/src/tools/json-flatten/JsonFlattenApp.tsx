@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { flatten, unflatten } from "./flatten";
 
 const SAMPLE_NESTED = `{
   "user": {
@@ -25,38 +26,6 @@ const SAMPLE_FLAT = `{
   "meta.active": true
 }`;
 
-function flatten(obj: unknown, prefix = "", sep = "."): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-  function recurse(val: unknown, key: string) {
-    if (val !== null && typeof val === "object" && !Array.isArray(val)) {
-      for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
-        recurse(v, key ? `${key}${sep}${k}` : k);
-      }
-    } else if (Array.isArray(val)) {
-      val.forEach((item, i) => recurse(item, key ? `${key}${sep}${i}` : String(i)));
-    } else {
-      result[key] = val;
-    }
-  }
-  recurse(obj, prefix);
-  return result;
-}
-
-function unflatten(obj: Record<string, unknown>, sep = "."): unknown {
-  const result: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(obj)) {
-    const parts = key.split(sep);
-    let current = result;
-    for (let i = 0; i < parts.length - 1; i++) {
-      const part = parts[i];
-      if (!(part in current)) current[part] = {};
-      current = current[part] as Record<string, unknown>;
-    }
-    current[parts[parts.length - 1]] = value;
-  }
-  return result;
-}
-
 export default function JsonFlattenApp() {
   const [mode, setMode] = useState<"flatten" | "unflatten">("flatten");
   const [input, setInput] = useState(SAMPLE_NESTED);
@@ -71,7 +40,7 @@ export default function JsonFlattenApp() {
       const obj = JSON.parse(input) as unknown;
       let result: unknown;
       if (mode === "flatten") {
-        result = flatten(obj, "", sep);
+        result = flatten(obj, sep);
       } else {
         result = unflatten(obj as Record<string, unknown>, sep);
       }

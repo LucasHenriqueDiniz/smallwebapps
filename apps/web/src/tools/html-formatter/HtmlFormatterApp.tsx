@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { convertHtml, type HtmlMode } from "./html";
 
 const DEFAULT_HTML = `<!DOCTYPE html><html><head><title>My Page</title></head><body><h1>Hello World</h1><p>This is a paragraph with <strong>bold</strong> and <em>italic</em> text.</p><ul><li>Item 1</li><li>Item 2</li><li>Item 3</li></ul></body></html>`;
 
@@ -11,20 +12,10 @@ export default function HtmlFormatterApp() {
   const [copied, setCopied] = useState(false);
   const [stats, setStats] = useState<{ inLines: number; outLines: number } | null>(null);
 
-  async function handle(mode: "format" | "minify") {
+  async function handle(mode: HtmlMode) {
     if (!input.trim()) return;
     try {
-      const { html_beautify } = await import("js-beautify");
-      let result: string;
-      if (mode === "format") {
-        result = html_beautify(input, {
-          indent_size: indent,
-          wrap_line_length: wrapLen === 0 ? 0 : wrapLen,
-          preserve_newlines: false,
-        });
-      } else {
-        result = input.replace(/\s+/g, " ").replace(/>\s+</g, "><").trim();
-      }
+      const result = await convertHtml(input, mode, indent, wrapLen);
       setOutput(result);
       setStats({
         inLines: input.split("\n").length,

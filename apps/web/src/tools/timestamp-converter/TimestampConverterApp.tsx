@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { nowInputValue } from "@/lib/calendar";
+import { timestampToDate } from "./timestamp";
 
 function formatDate(d: Date) {
   return d.toUTCString();
@@ -23,9 +24,7 @@ export default function TimestampConverterApp() {
     if (!raw) return null;
     const n = Number(raw);
     if (isNaN(n)) return { error: "Invalid timestamp" };
-    // Auto-detect ms vs seconds
-    const ms = raw.length >= 13 ? n : n * 1000;
-    const d = new Date(ms);
+    const d = timestampToDate(n);
     if (isNaN(d.getTime())) return { error: "Out of range" };
     return { utc: formatDate(d), local: toLocal(d), iso: toISO(d), error: "" };
   })();

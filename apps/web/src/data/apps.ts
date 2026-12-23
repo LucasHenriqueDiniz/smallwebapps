@@ -207,7 +207,7 @@ export const apps: AppDefinition[] = [
       {
         question: "What's the difference between formatting and minifying?",
         answer:
-          "Formatting (pretty-printing) adds line breaks and indentation so JSON is easy to read. Minifying removes all unnecessary whitespace to produce the smallest possible payload — useful before sending data over a network.",
+          "Formatting (pretty-printing) adds line breaks and indentation so JSON is easy to read. Minifying removes all unnecessary whitespace to produce the smallest possible payload — useful before sending data over a network. Either way only the whitespace changes: numbers keep every digit and keys keep their order.",
       },
       {
         question: "Does this tool support JSON5, JSONC, or trailing commas?",
@@ -993,8 +993,8 @@ export const apps: AppDefinition[] = [
     faqExpanded: [
       { question: "Does it support SCSS or Less?", answer: "No — this tool handles plain CSS only. SCSS and Less use preprocessor syntax (variables, nesting, mixins) that plain CSS parsers don't understand." },
       { question: "Is it safe to paste sensitive CSS here?", answer: "Yes — all formatting and minification happens locally in your browser. Your CSS is never sent to a server." },
-      { question: "What's the difference between formatting and minifying?", answer: "Formatting (pretty-print) adds consistent indentation and line breaks for readability. Minifying removes all unnecessary whitespace, comments, and line breaks to produce the smallest possible file size." },
-      { question: "Will minifying break my CSS?", answer: "No — minification only removes whitespace, comments, and redundant characters. The actual selectors, properties, and values remain functionally identical." },
+      { question: "What's the difference between formatting and minifying?", answer: "Formatting (pretty-print) adds consistent indentation and line breaks for readability. Minifying removes comments, line breaks, and the whitespace CSS doesn't need, which makes the file smaller." },
+      { question: "Will minifying break my CSS?", answer: "No — minification only removes comments and whitespace. Quoted strings, url() values, and the spaces that calc() and descendant selectors depend on stay as they are." },
       { question: "Can I format a single CSS rule or a whole stylesheet?", answer: "Both work — paste anything from a single rule to a full stylesheet with multiple rules, media queries, and nested at-rules." },
       { question: "Does it catch syntax errors?", answer: "Basic structural issues like mismatched braces are flagged. It is not a full CSS validator and won't catch invalid property names or values." },
       { question: "Why would I minify CSS before deploying?", answer: "Minified CSS is smaller, which reduces page load time. Most build tools do this automatically, but this tool is useful for quick one-off snippets or manual workflows." },
@@ -1826,11 +1826,11 @@ export const apps: AppDefinition[] = [
       "'Now' button fills current time instantly",
     ],
     faq: [
-      { question: "How does auto-detection of seconds vs milliseconds work?", answer: "If the timestamp has 13 or more digits it is treated as milliseconds; otherwise as seconds. This correctly handles all timestamps from 1970 through the year 2286." },
+      { question: "How does auto-detection of seconds vs milliseconds work?", answer: "If the timestamp has 13 or more digits before the decimal point it is treated as milliseconds; otherwise as seconds, and a fraction such as 1717200000.123 is kept to the millisecond. Millisecond timestamps from before September 2001 have fewer digits, so they are read as seconds." },
       { question: "What timezone is used for local time display?", answer: "The local timezone display uses your browser's system timezone, so it reflects the timezone configured on your device." },
     ],
     faqExpanded: [
-      { question: "How does auto-detection of seconds vs milliseconds work?", answer: "If the timestamp has 13 or more digits it is treated as milliseconds; otherwise as seconds. This correctly handles all timestamps from 1970 through the year 2286." },
+      { question: "How does auto-detection of seconds vs milliseconds work?", answer: "If the timestamp has 13 or more digits before the decimal point it is treated as milliseconds; otherwise as seconds, and a fraction such as 1717200000.123 is kept to the millisecond. Millisecond timestamps from before September 2001 have fewer digits, so they are read as seconds." },
       { question: "What timezone is used for local time display?", answer: "The local timezone display uses your browser's system timezone, reflecting whatever timezone is configured on your device." },
       { question: "What is a Unix timestamp?", answer: "A Unix timestamp (or epoch time) is the number of seconds (or milliseconds) that have elapsed since January 1, 1970, 00:00:00 UTC. It's used widely in databases, APIs, and log files." },
       { question: "Why do some APIs return 10-digit and others 13-digit timestamps?", answer: "10-digit timestamps are seconds-based (the original Unix standard), while 13-digit timestamps are milliseconds-based, common in JavaScript (Date.now()) and many web APIs. Both are common — the tool auto-detects which one you've pasted." },
@@ -4672,7 +4672,7 @@ export const apps: AppDefinition[] = [
       { question: "Will it preserve inline scripts and styles?", answer: "Yes, <script> and <style> blocks are preserved within the formatted output, though their internal contents are not separately re-formatted." },
       { question: "Can I use this for JSX or template syntax?", answer: "Plain HTML formats reliably. JSX, Vue templates, or Handlebars syntax may format inconsistently since the tool expects standard HTML tags and attributes." },
       { question: "How does indentation work?", answer: "Nested elements are indented based on their depth in the DOM tree, using consistent 2-space indentation for readability." },
-      { question: "Can I minify HTML with this tool?", answer: "No, this tool formats and indents HTML for readability. For minification (removing whitespace to reduce file size), use a dedicated HTML minifier." },
+      { question: "Can I minify HTML with this tool?", answer: "Yes. The Minify button strips comments, removes the whitespace between two tags when either one is a block tag such as <div> or <p>, and reduces every other run of whitespace to one space. The contents of <pre>, <textarea>, <script>, and <style>, attribute values, and conditional comments are left as they are." },
     ],
     content: {
       howToUse: [
@@ -4691,7 +4691,7 @@ export const apps: AppDefinition[] = [
       limitations: [
         "Doesn't validate HTML syntax or fix unclosed/mismatched tags.",
         "JSX, Vue, and other template syntaxes may not format reliably.",
-        "Doesn't minify — use a separate minifier to reduce file size.",
+        "Minifying collapses the extra spacing of elements that only your CSS makes whitespace-sensitive, such as a <code> block set to white-space: pre.",
       ],
       privacy:
         "Your HTML is processed entirely in your browser and never uploaded.",
@@ -4790,9 +4790,9 @@ export const apps: AppDefinition[] = [
       { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your JSON is never sent to a server." },
       { question: "How are nested arrays flattened?", answer: "Array items become keys with their numeric index appended, e.g. user.tags.0 and user.tags.1 for the first and second items in a tags array." },
       { question: "Can I change the separator between key segments?", answer: "Yes — the default separator is a dot (.), but you can set it to any short string (e.g. an underscore or a colon) using the Separator field." },
-      { question: "Can I reverse the process and rebuild the nested JSON?", answer: "Yes — switch to Unflatten mode and paste dot-notation flat JSON to reconstruct the original nested object structure." },
+      { question: "Can I reverse the process and rebuild the nested JSON?", answer: "Yes — switch to Unflatten mode and paste dot-notation flat JSON to reconstruct the original structure. A group of keys numbered 0, 1, 2 and so on becomes an array again, so an object that had exactly those keys comes back as an array too." },
       { question: "Why would I flatten JSON before exporting to a spreadsheet?", answer: "Spreadsheets work best with flat columns. Flattening nested JSON into dot-path keys turns each unique path into a column header, making the data easy to import into a CSV or spreadsheet tool." },
-      { question: "What happens to null or boolean values when flattening?", answer: "They're preserved as-is at their flattened key — flattening only restructures the key paths, it doesn't change the underlying values' types." },
+      { question: "What happens to null, boolean, or empty values when flattening?", answer: "They're preserved as-is at their flattened key, and so are empty arrays and objects ([] and {}) — flattening only restructures the key paths, it doesn't change the underlying values' types." },
       { question: "Is there a limit to how deeply nested JSON I can flatten?", answer: "There's no hard-coded depth limit, but extremely deep or large JSON documents may take longer to process depending on your browser and device." },
     ],
     content: {
@@ -4850,9 +4850,9 @@ export const apps: AppDefinition[] = [
     faqExpanded: [
       { question: "Is JSON to XML Converter free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
       { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your JSON is not sent to a server." },
-      { question: "How are JSON arrays represented in XML?", answer: "Array items are typically converted into repeated sibling XML elements with the same tag name, since XML doesn't have a native array concept." },
-      { question: "What happens to JSON keys that aren't valid XML tag names?", answer: "Keys with characters that aren't valid in XML element names (like spaces or special characters) may be sanitized or wrapped to produce valid XML." },
-      { question: "How are null and boolean values handled?", answer: "null, true, and false values are converted to their string representations as text content within their XML elements, since XML has no native types beyond text." },
+      { question: "How are JSON arrays represented in XML?", answer: "Each item becomes an element named after the array's key, so an array turns into repeated sibling elements. An array with no key of its own — the whole document, or one inside another array — gets <item> elements. An empty array produces no element." },
+      { question: "What happens to JSON keys that aren't valid XML tag names?", answer: "Each character that isn't allowed becomes an underscore, and a name that would start with a digit, a hyphen, or a dot gets an underscore in front: 'first name' becomes first_name, '1st' becomes _1st, and an empty key becomes _. If the same object already has that name, a number is added, as in first_name_2. Colons are replaced too, because the output declares no namespaces." },
+      { question: "How are null and boolean values handled?", answer: "true and false are written as text, since XML has no native types beyond text. null becomes an empty element." },
       { question: "Can I convert deeply nested JSON?", answer: "Yes — nested objects become nested XML elements, preserving the structure of the original JSON." },
       { question: "Why would I need XML instead of JSON?", answer: "Some legacy systems, SOAP APIs, configuration formats, and enterprise integrations still require XML, even when your application logic works natively with JSON." },
     ],
@@ -4871,8 +4871,9 @@ export const apps: AppDefinition[] = [
         "Quickly check what an XML representation of your JSON data would look like.",
       ],
       limitations: [
-        "JSON keys that aren't valid XML element names may need manual adjustment.",
+        "Keys that aren't valid XML element names are renamed, so converting the XML back to JSON doesn't restore them.",
         "XML attributes vs elements is a design choice — this tool produces a straightforward element-based mapping.",
+        "Control characters that XML 1.0 can't hold, such as \\u0000, are replaced with the � character.",
         "Very large JSON documents may take longer to convert and render.",
       ],
       privacy:
@@ -4982,7 +4983,7 @@ export const apps: AppDefinition[] = [
         "Enter your page title, description, and canonical URL.",
         "Fill in Open Graph fields (og:title, og:description, og:image, og:url).",
         "Fill in Twitter Card fields, or reuse the Open Graph values.",
-        "Copy the generated <meta> tags and paste them into your page's <head>.",
+        "Copy the generated tags, already escaped for HTML, and paste them into your page's <head>.",
       ],
       useCases: [
         "Prepare a complete meta tag set for a new landing page.",
@@ -5167,7 +5168,7 @@ export const apps: AppDefinition[] = [
         "Enter the page title, description, and image URL.",
         "Set the canonical og:url and choose an og:type (e.g. website, article).",
         "Add the site name if you want it shown in previews.",
-        "Copy the generated <meta property=\"og:...\"> tags into your page's <head>.",
+        "Copy the generated <meta property=\"og:...\"> tags, already escaped for HTML, into your page's <head>.",
       ],
       useCases: [
         "Make sure a blog post shows a custom image and summary when shared on Slack.",
@@ -5877,7 +5878,8 @@ export const apps: AppDefinition[] = [
       { question: "How are XML attributes represented in the JSON output?", answer: "Attributes are typically converted into JSON properties (often prefixed, e.g. with '@' or '_') so they're distinguishable from element text content and child elements." },
       { question: "How are repeated XML elements handled?", answer: "Sibling elements with the same tag name are converted into a JSON array, since JSON has a native array type that XML lacks." },
       { question: "What happens to XML text content mixed with child elements?", answer: "Mixed content (text alongside child elements) is represented using a dedicated text property alongside the nested element properties." },
-      { question: "Will it tell me if my XML is invalid?", answer: "Yes — if the XML can't be parsed due to syntax errors, the tool reports the issue instead of producing incorrect JSON." },
+      { question: "Will it tell me if my XML is invalid?", answer: "Yes — if the XML is malformed, for example with a tag closed in the wrong order, the tool shows the line and the problem instead of producing incorrect JSON. It doesn't check the document against a DTD or schema, and it lets an unescaped & inside an attribute through as it is." },
+      { question: "Are numbers converted?", answer: "Not by default: every value stays a string, digit for digit. Turn on Parse numbers to convert plain decimals such as 44.95, along with true and false. Trailing zeros go, so 1.10 becomes 1.1. These stay strings: leading zeros (01310), a plus sign, exponents, and more digits than a JavaScript number can hold." },
       { question: "Can I convert XML namespaces?", answer: "Namespace prefixes are preserved as part of element and attribute names in the resulting JSON structure." },
     ],
     content: {
@@ -7045,7 +7047,7 @@ export const apps: AppDefinition[] = [
       { question: "Is CSS Minifier free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
       { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your input is not sent to a server." },
       { question: "What is this tool best for?", answer: "Shrinking a small CSS snippet for a code embed, style prototype, or quick inline <style> block before shipping it." },
-      { question: "What exactly does it remove?", answer: "It strips /* comments */, collapses all whitespace and line breaks into single spaces, removes the space around { } ; , and > characters, and removes the space after a colon. Quoted strings are left alone." },
+      { question: "What exactly does it remove?", answer: "It strips /* comments */, collapses all whitespace and line breaks into single spaces, removes the space around { } ; , and > characters, and removes the space after a colon. Quoted strings and url() values are left alone." },
       { question: "Does it rename or shorten CSS variable names, hex colors, or class selectors?", answer: "No. This is a whitespace-and-comment minifier only — it doesn't shorten hex colors (like #ffffff to #fff), merge duplicate rules, or rename custom properties the way a build-tool minifier like cssnano would." },
       { question: "Is it safe for production stylesheets?", answer: "It's designed for small snippets, embeds, and prototypes. For a full production build, a build-time minifier integrated into your bundler will catch more optimizations and is easier to keep in a repeatable pipeline." },
       { question: "Will it break CSS that relies on specific whitespace, like content properties?", answer: "Whitespace inside string values (e.g. content: \" \";) is preserved since the minifier only touches whitespace between selectors and declarations, not inside quoted strings." },
@@ -7106,8 +7108,8 @@ export const apps: AppDefinition[] = [
       { question: "Is HTML Minifier free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
       { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your input is not sent to a server." },
       { question: "What is this tool best for?", answer: "Compacting a small HTML snippet — an email template, a widget embed, or a static page fragment — before pasting it somewhere space-constrained." },
-      { question: "What exactly does it remove?", answer: "It strips <!-- HTML comments -->, removes the whitespace between two tags when either one is a block tag such as <div>, <p>, or <li>, and reduces every other run of whitespace to one space." },
-      { question: "Will it break whitespace-sensitive elements like <pre> or inline scripts?", answer: "The contents of <pre>, <textarea>, <script>, and <style> are left exactly as they are. Any other element that your CSS sets to white-space: pre, such as a formatted <code> block, does lose its extra spacing — review those sections after minifying." },
+      { question: "What exactly does it remove?", answer: "It strips <!-- HTML comments --> except the conditional ones that Outlook and old Internet Explorer read, removes the whitespace between two tags when either one is a block tag such as <div>, <p>, or <li>, and reduces every other run of whitespace to one space." },
+      { question: "Will it break whitespace-sensitive elements like <pre> or inline scripts?", answer: "The contents of <pre>, <textarea>, <script>, and <style>, and all attribute values, are left exactly as they are. Any other element that your CSS sets to white-space: pre, such as a formatted <code> block, does lose its extra spacing — review those sections after minifying." },
       { question: "Does it minify inline CSS and JavaScript inside <style> and <script> tags?", answer: "No. It only processes HTML markup and whitespace — CSS inside <style> tags and JS inside <script> tags pass through unchanged." },
       { question: "Does it remove optional closing tags or attributes to shrink further?", answer: "No — this minifier only removes comments and collapses whitespace. It doesn't rewrite markup structure, drop optional tags, or shorten attribute syntax the way a build-tool HTML minifier does." },
       { question: "Is this safe for a full production page?", answer: "It's best suited to small snippets and embeds where you can visually verify the result. For a full page or build pipeline, a dedicated build-time HTML minifier gives more control and avoids surprises in whitespace-sensitive sections." },

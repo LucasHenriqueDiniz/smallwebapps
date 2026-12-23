@@ -1,34 +1,5 @@
 import { useMemo, useState } from "react";
-
-type Delimiter = "," | ";" | "\t";
-
-function jsonToCsv(input: string, delimiter: Delimiter, includeHeaders: boolean): { csv: string; error: string; rows: number } {
-  try {
-    const data = JSON.parse(input);
-    if (!Array.isArray(data)) return { csv: "", error: "Input must be a JSON array of objects.", rows: 0 };
-    if (data.length === 0) return { csv: "", error: "Array is empty.", rows: 0 };
-
-    const keys = Array.from(new Set(data.flatMap((row: unknown) => (row && typeof row === "object" ? Object.keys(row as object) : []))));
-    const lines: string[] = [];
-    if (includeHeaders) {
-      lines.push(keys.map((k) => escapeCell(k, delimiter)).join(delimiter));
-    }
-    for (const row of data) {
-      const r = row as Record<string, unknown>;
-      lines.push(keys.map((k) => escapeCell(String(r[k] ?? ""), delimiter)).join(delimiter));
-    }
-    return { csv: lines.join("\n"), error: "", rows: data.length };
-  } catch (e) {
-    return { csv: "", error: e instanceof Error ? e.message : "Invalid JSON", rows: 0 };
-  }
-}
-
-function escapeCell(val: string, delimiter: Delimiter): string {
-  if (val.includes(delimiter) || val.includes('"') || val.includes("\n")) {
-    return '"' + val.replace(/"/g, '""') + '"';
-  }
-  return val;
-}
+import { jsonToCsv, type Delimiter } from "./csv";
 
 export default function JsonToCsvApp() {
   const [input, setInput] = useState('[{"name":"Alice","age":30,"city":"London"},{"name":"Bob","age":25,"city":"Paris"}]');

@@ -45,6 +45,33 @@ describe("minifyCss", () => {
 
   it("leaves quoted strings alone", () => {
     expect(minifyCss('.a::after { content: "x  /* no */ ; y" ; }')).toBe('.a::after{content:"x  /* no */ ; y";}');
+    expect(minifyCss(`.a::after { content: '{ ; }  "' ; }`)).toBe(`.a::after{content:'{ ; }  "';}`);
+  });
+
+  it("leaves an unquoted url() alone, comment marks and all", () => {
+    const url = "url(https://example.com/a/*/b.png?x=1;y=2)";
+    expect(minifyCss(`.a { background: ${url} ; }\n.b { background: ${url} }`)).toBe(
+      `.a{background:${url};}.b{background:${url}}`,
+    );
+    const data = "url( data:image/png;base64,iVBORw0KGgo= )";
+    expect(minifyCss(`.a { background: ${data} , red }`)).toBe(`.a{background:${data},red}`);
+  });
+
+  it("does not take an escaped quote in a class name for the start of a string", () => {
+    expect(minifyCss(`.content-\\[\\'\\'\\]:before { content: 'a  b' }`)).toBe(
+      `.content-\\[\\'\\'\\]:before{content:'a  b'}`,
+    );
+  });
+
+  it("keeps two values apart where only a comment separated them", () => {
+    expect(minifyCss(".a { margin: 0/* x */auto/* y */; }")).toBe(".a{margin:0/**/auto;}");
+    expect(minifyCss(".a /* x */ .b { top: 0 }")).toBe(".a .b{top:0}");
+  });
+
+  it("keeps the spaces of a media query's conditions", () => {
+    expect(minifyCss("@media screen and (min-width: 600px) , print {\n  .a > .b { top: 0 }\n}")).toBe(
+      "@media screen and (min-width:600px),print{.a>.b{top:0}}",
+    );
   });
 });
 
@@ -63,6 +90,44 @@ describe("minifyHtml", () => {
     const kept = "<pre>a    b\n  c</pre>";
     expect(minifyHtml(`<div>\n${kept}\n</div>`)).toContain(kept);
     expect(minifyHtml("<script>\n// note\nrun();\n</script>")).toBe("<script>\n// note\nrun();\n</script>");
+    expect(minifyHtml("<textarea>\n a\n\n b</textarea>")).toBe("<textarea>\n a\n\n b</textarea>");
+  });
+
+  it("ends a script where the browser does, at the first closing tag", () => {
+    const escaped = '<script>\nvar s = "<\\/script>  <!-- x -->"; // note\nrun();\n</script>';
+    expect(minifyHtml(escaped)).toBe(escaped);
+    expect(minifyHtml('<script>var s = "</script>  <p>  b  </p>')).toBe('<script>var s = "</script><p> b </p>');
+  });
+
+  it("does not take a custom element for a pre", () => {
+    expect(minifyHtml("<pre-view>\n  <p>a</p>\n  <!-- x -->\n</pre-view> <pre>b\nc</pre>")).toBe(
+      "<pre-view><p>a</p></pre-view><pre>b\nc</pre>",
+    );
+  });
+
+  it("keeps conditional comments whole, for Outlook and old Internet Explorer", () => {
+    const outlook = "<!--[if mso]>\n<table><tr><td>\n<![endif]-->";
+    const others = "<!--[if !mso]><!--><p>a</p><!--<![endif]-->";
+    expect(minifyHtml(`<div>${outlook}<!-- drop me -->${others}</div>`)).toBe(`<div>${outlook}${others}</div>`);
+  });
+
+  it("changes nothing inside an attribute value", () => {
+    const input = `<input\n  value="a  b"\n  title='x >  <div> y'>`;
+    expect(minifyHtml(input)).toBe(`<input value="a  b" title='x >  <div> y'>`);
+    expect(minifyHtml('<button onclick="a() // note\nb()">x</button>')).toBe('<button onclick="a() // note\nb()">x</button>');
+  });
+
+  it("keeps the space between two words when the tag between them takes no room", () => {
+    expect(minifyHtml('<b>10</b>\n<meta itemprop="currency" content="USD">\n<b>USD</b>')).toBe(
+      '<b>10</b> <meta itemprop="currency" content="USD"> <b>USD</b>',
+    );
+    expect(minifyHtml("<head>\n<meta charset=utf-8>\n<script>a</script>\n<title>x</title>\n</head>")).toBe(
+      "<head><meta charset=utf-8><script>a</script><title>x</title></head>",
+    );
+  });
+
+  it("does not turn a no-break space into one that can break or collapse", () => {
+    expect(minifyHtml("<p>10\u00a0 km\u00a0</p>")).toBe("<p>10\u00a0 km\u00a0</p>");
   });
 });
 

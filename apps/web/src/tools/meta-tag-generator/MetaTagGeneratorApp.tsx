@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { buildMetaTags } from "./tags";
 
 export default function MetaTagGeneratorApp() {
   const [title, setTitle] = useState("My Awesome Page");
@@ -9,16 +10,10 @@ export default function MetaTagGeneratorApp() {
   const [robots, setRobots] = useState("index, follow");
   const [copied, setCopied] = useState(false);
 
-  const tags = useMemo(() => {
-    const lines: string[] = [];
-    if (title) lines.push(`<title>${title}</title>`);
-    if (description) lines.push(`<meta name="description" content="${description}">`);
-    if (keywords) lines.push(`<meta name="keywords" content="${keywords}">`);
-    if (author) lines.push(`<meta name="author" content="${author}">`);
-    if (robots) lines.push(`<meta name="robots" content="${robots}">`);
-    if (canonical) lines.push(`<link rel="canonical" href="${canonical}">`);
-    return lines.join("\n");
-  }, [title, description, keywords, author, canonical, robots]);
+  const tags = useMemo(
+    () => buildMetaTags({ title, description, keywords, author, robots, canonical }),
+    [title, description, keywords, author, canonical, robots],
+  );
 
   function copy() {
     navigator.clipboard.writeText(tags).then(() => {
