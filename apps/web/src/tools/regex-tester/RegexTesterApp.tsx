@@ -46,17 +46,19 @@ export default function RegexTesterApp() {
     <>
     <section className="rounded-2xl border border-slate-200 bg-white p-5">
       <h3 className="mb-4 text-base font-semibold text-slate-950">Pattern</h3>
-      <div className="flex items-center gap-2">
-        <span className="text-slate-400 font-mono">/</span>
-        <input
-          type="text"
-          value={pattern}
-          onChange={(e) => setPattern(e.target.value)}
-          className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200"
-          placeholder="Regular expression…"
-          spellCheck={false}
-        />
-        <span className="text-slate-400 font-mono">/</span>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
+        <div className="flex min-w-0 grow basis-64 items-center gap-2">
+          <span className="text-slate-400 font-mono">/</span>
+          <input
+            type="text"
+            value={pattern}
+            onChange={(e) => setPattern(e.target.value)}
+            className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-mono text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200"
+            placeholder="Regular expression…"
+            spellCheck={false}
+          />
+          <span className="text-slate-400 font-mono">/</span>
+        </div>
         <div className="flex gap-3">
           {(["g", "i", "m", "s"] as const).map((f) => (
             <label key={f} className="flex cursor-pointer items-center gap-1 text-sm text-slate-700 font-mono">
