@@ -850,7 +850,7 @@ export const apps: AppDefinition[] = [
     faqExpanded: [
       { question: "Can I crop by dragging on the image?", answer: "No. The crop region is set with coordinate input fields and aspect ratio presets rather than mouse dragging." },
       { question: "Will the crop degrade image quality?", answer: "No — cropping just selects a region of the original pixels; it does not re-encode, blur, or resample the image content inside the crop." },
-      { question: "How do aspect ratio presets work?", answer: "Selecting a preset like 1:1 or 16:9 constrains the crop region to that ratio, so you only need to position and size it — useful for profile pictures (1:1) or video thumbnails (16:9)." },
+      { question: "How do aspect ratio presets work?", answer: "Selecting a preset like 1:1 or 16:9 fills in the largest area of that ratio that fits the image. While it is selected, changing the width changes the height with it, and the other way round, so you only need to position and size the area — useful for profile pictures (1:1) or video thumbnails (16:9)." },
       { question: "What coordinates do I enter?", answer: "Enter the X and Y position of the crop's top-left corner, plus a width and height, all in pixels relative to the original image's dimensions." },
       { question: "What output format does the cropped image use?", answer: "The cropped result is downloaded as PNG, which preserves transparency and avoids additional compression artifacts." },
       { question: "Can I crop the same image multiple times?", answer: "Yes. After downloading one crop, you can adjust the coordinates or aspect ratio and crop the same source image again without re-uploading." },
@@ -869,10 +869,10 @@ export const apps: AppDefinition[] = [
       ],
       howToUse: [
         "Upload an image by clicking the upload area or dragging it in.",
-        "Choose an aspect ratio preset (1:1, 16:9, 4:3, 3:2) or select 'Custom' to enter your own dimensions.",
+        "Choose an aspect ratio preset (1:1, 16:9, 4:3, 3:2) or select 'Free' to enter your own dimensions.",
         "Enter the crop region's X, Y position and width/height in pixels.",
-        "Check the live preview to confirm the crop area looks correct.",
-        "Click Crop, then download the result as a PNG.",
+        "Click Crop image and check the result that appears below the button.",
+        "Download the result as a PNG, or change the area and crop again.",
       ],
       useCases: [
         "Crop a wide photo down to a square for a profile picture or avatar.",
@@ -5097,7 +5097,7 @@ export const apps: AppDefinition[] = [
       { question: "What's the difference between the three styles?", answer: "Decimal formats a plain number with locale-appropriate separators. Currency adds a currency symbol and follows that currency's typical decimal convention. Percent multiplies the value by 100 and appends a % sign." },
       { question: "Why does 1234567.89 look different in en-US vs de-DE?", answer: "en-US uses a comma for thousands and a period for decimals (1,234,567.89), while de-DE swaps them (1.234.567,89) — the tool applies each locale's actual formatting convention." },
       { question: "What are scientific and engineering notation used for?", answer: "Scientific notation (e.g. 1.235e+6) is compact for very large or small numbers in technical contexts. Engineering notation restricts the exponent to multiples of 3 (e.g. 1.235 × 10^6), aligning with SI unit prefixes like kilo, mega, and giga." },
-      { question: "Can I control the number of decimal places shown?", answer: "Yes — set the minimum and maximum decimal digits independently (0-20), which controls both padding with trailing zeros and rounding of longer decimals." },
+      { question: "Can I control the number of decimal places shown?", answer: "Yes — set the minimum and maximum decimal digits (0-20), which control padding with trailing zeros and rounding of longer decimals. The minimum can't be above the maximum, so moving one past the other moves both." },
       { question: "Which currencies are available?", answer: "USD, EUR, GBP, BRL, JPY, CNY, INR, CHF, CAD, and AUD — selectable when Currency style is chosen." },
     ],
     content: {
@@ -7291,7 +7291,7 @@ export const apps: AppDefinition[] = [
       { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your input is not sent to a server." },
       { question: "What is this tool best for?", answer: "Generating sortable, time-ordered identifiers for test data, event logs, or database seed records without adding a ULID library to your project." },
       { question: "What is a ULID and how is it different from a UUID?", answer: "A ULID is a 26-character identifier that encodes a timestamp in its first 10 characters, so ULIDs generated later sort lexicographically after earlier ones — unlike random UUIDv4s, which sort in no meaningful order." },
-      { question: "How many ULIDs can I generate at once?", answer: "Type a number into the Input box (defaults to 5) to generate that many ULIDs in one batch, each on its own line in the output." },
+      { question: "How many ULIDs can I generate at once?", answer: "Up to 1,000. Type a number into the Input box (defaults to 5) to generate that many ULIDs in one batch, each on its own line in the output." },
       { question: "How is the randomness generated?", answer: "The random portion of each ULID uses the browser's crypto.getRandomValues() API, which is cryptographically strong — not Math.random()." },
       { question: "Are ULIDs generated in the same millisecond guaranteed to sort correctly?", answer: "Their timestamp portion will be identical, so ordering between them falls entirely on the random suffix, which is not monotonic here — for guaranteed intra-millisecond ordering you'd need a monotonic ULID implementation, which this tool does not provide." },
       { question: "Can I use these ULIDs as primary keys in a production database?", answer: "The format matches the ULID spec and is safe to use, but since generation happens per browser session, you're responsible for ensuring uniqueness the same way you would with any client-generated identifier — check your database's insert path for collision handling." },

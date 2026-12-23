@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import { Upload, Download, Crop } from "lucide-react";
+import { heightFor, largestCrop, widthFor } from "./crop-size";
 
 const PRESETS = [
   { label: "Free", ratio: null },
@@ -32,27 +33,54 @@ export default function ImageCropApp() {
       setH(String(img.naturalHeight));
       setPreset(null);
       setResult(null);
+      setError("");
     };
     img.src = url;
   }, []);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: { "image/*": [] }, multiple: false });
 
+  // The crop on screen belongs to the area it was made from.
+  function forgetCrop() {
+    setResult(null);
+    setError("");
+  }
+
   function applyPreset(ratio: number | null) {
+    forgetCrop();
     setPreset(ratio);
     if (!original || ratio === null) return;
-    const newW = original.w;
-    const newH = Math.round(newW / ratio);
+    const { width, height } = largestCrop(original.w, original.h, ratio);
     setX("0"); setY("0");
-    setW(String(newW));
-    setH(String(Math.min(newH, original.h)));
+    setW(String(width));
+    setH(String(height));
+  }
+
+  function changeOffset(set: (value: string) => void) {
+    return (value: string) => {
+      forgetCrop();
+      set(value);
+    };
+  }
+
+  // With a preset on, one side follows the other.
+  function changeWidth(value: string) {
+    forgetCrop();
+    setW(value);
+    if (preset !== null) setH(value && String(heightFor(Number(value), preset)));
+  }
+
+  function changeHeight(value: string) {
+    forgetCrop();
+    setH(value);
+    if (preset !== null) setW(value && String(widthFor(Number(value), preset)));
   }
 
   function crop() {
     if (!original) return;
     const cx = parseInt(x), cy = parseInt(y), cw = parseInt(w), ch = parseInt(h);
-    if ([cx, cy, cw, ch].some(isNaN) || cw <= 0 || ch <= 0) {
-      setError("Enter valid positive numbers for all fields."); return;
+    if ([cx, cy, cw, ch].some(isNaN) || cx < 0 || cy < 0 || cw <= 0 || ch <= 0) {
+      setError("Offsets start at 0, and width and height at 1."); return;
     }
     if (cx + cw > original.w || cy + ch > original.h) {
       setError("Crop area exceeds image bounds."); return;
@@ -110,7 +138,7 @@ export default function ImageCropApp() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 mb-4">
-              {[["X offset", x, setX], ["Y offset", y, setY], ["Width", w, setW], ["Height", h, setH]].map(([label, val, setter]) => (
+              {[["X offset", x, changeOffset(setX)], ["Y offset", y, changeOffset(setY)], ["Width", w, changeWidth], ["Height", h, changeHeight]].map(([label, val, setter]) => (
                 <div key={label as string} className="flex flex-col gap-1">
                   <label className="text-xs text-slate-500">{label as string} (px)</label>
                   <input

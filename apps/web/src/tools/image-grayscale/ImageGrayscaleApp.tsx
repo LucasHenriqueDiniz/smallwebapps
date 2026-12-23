@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-
-type Filter = "none" | "grayscale" | "sepia" | "invert" | "contrast";
+import { applyFilter, type Filter } from "./filters";
 
 const FILTERS: { key: Filter; label: string; css: string }[] = [
   { key: "none", label: "Original", css: "none" },
@@ -27,15 +26,16 @@ export default function ImageGrayscaleApp() {
 
   function handleDownload() {
     if (!imageSrc || !canvasRef.current) return;
-    const filter = FILTERS.find((f) => f.key === activeFilter)!;
     const img = new Image();
     img.onload = () => {
       const canvas = canvasRef.current!;
       canvas.width = img.naturalWidth;
       canvas.height = img.naturalHeight;
       const ctx = canvas.getContext("2d")!;
-      ctx.filter = filter.css;
       ctx.drawImage(img, 0, 0);
+      const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      applyFilter(image.data, activeFilter);
+      ctx.putImageData(image, 0, 0);
       const a = document.createElement("a");
       a.href = canvas.toDataURL("image/png");
       a.download = `${originalName}-${activeFilter}.png`;

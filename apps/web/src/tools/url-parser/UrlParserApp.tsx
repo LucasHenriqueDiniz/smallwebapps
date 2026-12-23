@@ -4,7 +4,6 @@ const DEFAULT_URL = "https://example.com:8080/path/to/page?name=Alice&role=admin
 
 export default function UrlParserApp() {
   const [input, setInput] = useState(DEFAULT_URL);
-  const [editParts, setEditParts] = useState<Record<string, string> | null>(null);
   const [copied, setCopied] = useState(false);
 
   const parsed = useMemo(() => {
@@ -22,32 +21,8 @@ export default function UrlParserApp() {
     return entries;
   }, [parsed]);
 
-  const reconstructed = useMemo(() => {
-    if (!editParts) return input;
-    try {
-      const url = new URL(editParts.origin + editParts.pathname + editParts.search + editParts.hash);
-      return url.toString();
-    } catch {
-      return input;
-    }
-  }, [editParts, input]);
-
-  function startEdit() {
-    if (!parsed) return;
-    setEditParts({
-      protocol: parsed.protocol,
-      hostname: parsed.hostname,
-      port: parsed.port,
-      pathname: parsed.pathname,
-      search: parsed.search,
-      hash: parsed.hash,
-      origin: parsed.origin,
-    });
-  }
-
   function copyUrl() {
-    const url = editParts ? reconstructed : input;
-    navigator.clipboard.writeText(url).then(() => {
+    navigator.clipboard.writeText(input).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     });
@@ -78,7 +53,7 @@ export default function UrlParserApp() {
       <input
         type="text"
         value={input}
-        onChange={(e) => { setInput(e.target.value); setEditParts(null); }}
+        onChange={(e) => setInput(e.target.value)}
         className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-sm text-slate-800 outline-none ring-2 ring-transparent transition focus:ring-blue-200"
         placeholder="Paste a URL here…"
         spellCheck={false}
@@ -115,8 +90,8 @@ export default function UrlParserApp() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {searchParams.map(({ key, value }) => (
-                  <tr key={key}>
+                {searchParams.map(({ key, value }, index) => (
+                  <tr key={index}>
                     <td className="py-2 pr-4 font-mono text-slate-700">{key}</td>
                     <td className="py-2 font-mono text-slate-800 break-all">{value}</td>
                   </tr>
@@ -124,9 +99,6 @@ export default function UrlParserApp() {
               </tbody>
             </table>
           )}
-          <button onClick={startEdit} className="mt-4 text-xs text-blue-600 hover:underline">
-            Edit parts
-          </button>
         </section>
       </div>
     )}
