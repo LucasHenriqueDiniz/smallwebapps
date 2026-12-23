@@ -36,11 +36,13 @@ export function ExamplePosters({ ids, year }: { ids: string[]; year?: number }) 
 }
 
 export function Peek() {
+  const all = sampleHistory();
+  const years = yearsIn(stampEntries(all, SAMPLE_TIME_ZONE));
   return (
     <div className="tt-peek">
       <header>
         <h2>What comes out of the file</h2>
-        <p><span className="sticker">Example, invented</span> A year of {number(sampleHistory().length)} videos nobody watched. Yours gets nine of these cards, to keep or to send.</p>
+        <p><span className="sticker">Example, invented</span> {number(all.length)} videos nobody watched, from {years[years.length - 1]} to {years[0]}. Your file gets nine of these cards for each year, to keep or to send.</p>
       </header>
       <a className="tt-peek-cards" href="#example" aria-label="Open the whole example"><ExamplePosters ids={["year", "channel", "marathon", "hour"]} /></a>
       <p>Below the cards: every day on a calendar, the hours of each weekday, your phases, every channel by name, the marathons, the videos you kept reopening, and any two years side by side.</p>
