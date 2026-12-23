@@ -1,36 +1,12 @@
 import { useMemo, useState } from "react";
-
-function summarizeJson(value: unknown): string[] {
-  if (Array.isArray(value)) {
-    return [`Top-level type: Array`, `Length: ${value.length} items`];
-  }
-  if (value && typeof value === "object") {
-    const keys = Object.keys(value as Record<string, unknown>);
-    return [
-      `Top-level type: Object`,
-      `Keys (${keys.length}): ${keys.slice(0, 6).join(", ")}${keys.length > 6 ? "…" : ""}`,
-    ];
-  }
-  return [`Top-level type: ${typeof value}`, `Value: ${String(value)}`];
-}
+import { readJson } from "./json";
 
 export default function JsonFormatterApp() {
   const [input, setInput]   = useState('{"tool":"Small Web Apps","status":"ready"}');
   const [indent, setIndent] = useState(2);
   const [copied, setCopied] = useState(false);
 
-  const parseResult = useMemo(() => {
-    try {
-      return { parsed: JSON.parse(input) as unknown, error: "" };
-    } catch (err) {
-      return { parsed: null, error: err instanceof Error ? err.message : "Invalid JSON" };
-    }
-  }, [input]);
-
-  const output = useMemo(() => {
-    if (!parseResult.parsed) return "";
-    return JSON.stringify(parseResult.parsed, null, indent);
-  }, [parseResult.parsed, indent]);
+  const { error, output, summary } = useMemo(() => readJson(input, indent), [input, indent]);
 
   function copyOutput() {
     if (!output) return;
@@ -75,9 +51,9 @@ export default function JsonFormatterApp() {
         {/* Validation */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <h3 className="text-base font-semibold text-slate-950">Validation</h3>
-          <p className={`mt-2 text-sm font-medium ${parseResult.error ? "text-red-600" : "text-emerald-600"}`}>
-            {parseResult.error
-              ? `✗ ${parseResult.error}`
+          <p className={`mt-2 text-sm font-medium ${error ? "text-red-600" : "text-emerald-600"}`}>
+            {error
+              ? `✗ ${error}`
               : "✓ Valid JSON"}
           </p>
         </div>
@@ -86,10 +62,7 @@ export default function JsonFormatterApp() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <h3 className="text-base font-semibold text-slate-950">Quick inspection</h3>
           <ul className="mt-2 space-y-1.5 text-sm text-slate-600">
-            {(parseResult.parsed
-              ? summarizeJson(parseResult.parsed)
-              : ["Waiting for valid JSON input"]
-            ).map((item) => (
+            {(error ? ["Waiting for valid JSON input"] : summary).map((item) => (
               <li key={item} className="flex items-start gap-1.5">
                 <span className="mt-0.5 text-slate-300">›</span>
                 {item}

@@ -207,7 +207,7 @@ export const apps: AppDefinition[] = [
       {
         question: "What's the difference between formatting and minifying?",
         answer:
-          "Formatting (pretty-printing) adds line breaks and indentation so JSON is easy to read. Minifying removes all unnecessary whitespace to produce the smallest possible payload — useful before sending data over a network.",
+          "Formatting (pretty-printing) adds line breaks and indentation so JSON is easy to read. Minifying removes all unnecessary whitespace to produce the smallest possible payload — useful before sending data over a network. Either way only the whitespace changes: numbers keep every digit and keys keep their order.",
       },
       {
         question: "Does this tool support JSON5, JSONC, or trailing commas?",
