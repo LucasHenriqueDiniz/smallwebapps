@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
-import { degrees, PDFDocument, rgb } from "pdf-lib";
+import { degrees, PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { pdfErrorMessage } from "@/lib/pdf-error";
+import { placeWatermark } from "./placement";
 
 function hexToRgbLib(hex: string): ReturnType<typeof rgb> {
   const r = parseInt(hex.slice(1, 3), 16) / 255;
@@ -17,7 +18,6 @@ export default function PdfWatermarkApp() {
   const [opacity, setOpacity] = useState(30);
   const [rotation, setRotation] = useState(45);
   const [color, setColor] = useState("#000000");
-  const [position, setPosition] = useState<"center" | "diagonal">("diagonal");
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -36,22 +36,25 @@ export default function PdfWatermarkApp() {
     setError("");
     try {
       const doc = await PDFDocument.load(pdfData);
-      const pages = doc.getPages();
+      const font = await doc.embedFont(StandardFonts.Helvetica);
       const colorVal = hexToRgbLib(color);
       // Text copied from a Mac file name writes "ã" as "a" plus a loose tilde, which the font lacks.
       const text = watermarkText.normalize("NFC");
 
-      for (const page of pages) {
-        const { width, height } = page.getSize();
-        const x = position === "center" ? width / 2 : width / 2;
-        const y = position === "center" ? height / 2 : height / 2;
+      const textSize = {
+        width: font.widthOfTextAtSize(text, fontSize),
+        height: font.heightAtSize(fontSize, { descender: false }),
+      };
 
+      for (const page of doc.getPages()) {
+        const place = placeWatermark(page.getCropBox(), page.getRotation().angle, textSize, rotation);
         page.drawText(text, {
-          x: x - (text.length * fontSize * 0.3),
-          y,
+          x: place.x,
+          y: place.y,
+          font,
           size: fontSize,
           opacity: opacity / 100,
-          rotate: degrees(rotation),
+          rotate: degrees(place.rotation),
           color: colorVal,
         });
       }
