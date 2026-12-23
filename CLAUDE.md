@@ -51,7 +51,9 @@ Open work: `docs/plans/`.
   line with the slash and one without.
 - TubeTrace is a tool like any other, in `apps/web/src/tools/tubetrace/`. What the site serves is
   `YouTubeWatchHistoryAnalyzerApp.tsx` with the readers and counters beside it and the screens in
-  `report/`. `sample.ts` is the invented example, stamped in UTC so server and browser agree. The
+  `report/`. `sample.ts` is the example, a made-up viewer of real videos, stamped in UTC so server and
+  browser agree. The videos are in `sample-videos.ts`; `pnpm --dir apps/web run check:example` asks
+  YouTube whether each still exists under that title and channel. The
   rewind posters in `report/rewind/` are SVG, the same drawing on the page and in the saved PNG, so
   text in them is fitted by `svg-text.ts` and nothing in them may load from outside. `covers.ts` is the
   only place that asks YouTube for a picture, and only after the visitor's button. Nothing

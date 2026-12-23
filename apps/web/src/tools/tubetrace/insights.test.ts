@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { busiestDay, countByDay, dayOf, historyGrid, longestSilence, longestStreak, shadeOf, shadeSteps, yearGrid } from "@/tools/tubetrace/calendar";
 import { byChannel, comebacks, openedOnce, topVideosOf, wentQuiet } from "@/tools/tubetrace/channels";
 import { readClock } from "@/tools/tubetrace/clock";
+import { videoId } from "@/tools/tubetrace/covers";
 import { UNKNOWN_CHANNEL, type WatchEntry } from "@/tools/tubetrace/history";
 import { readPhases } from "@/tools/tubetrace/phases";
 import { stampEntries } from "@/tools/tubetrace/recap";
 import { SAMPLE_TIME_ZONE, sampleHistory } from "@/tools/tubetrace/sample";
+import { PASSING, REGULARS } from "@/tools/tubetrace/sample-videos";
 import { longestChannelRun, marathons } from "@/tools/tubetrace/sittings";
 import { differentVideos, isMusic, milestones, mostRewatched, onThisDay } from "@/tools/tubetrace/videos";
 import { readYears } from "@/tools/tubetrace/years";
@@ -180,7 +182,13 @@ describe("the example history", () => {
     expect(readPhases(stamped, 8).rows.length).toBeGreaterThan(5);
     expect(comebacks(channels, 5).length).toBeGreaterThan(1);
     expect(wentQuiet(channels, stamped[stamped.length - 1].local.day, 5).length).toBeGreaterThan(1);
-    expect(mostRewatched(stamped, 1)[0].title).toBe("Rain on a tent, 10 hours");
+    expect(mostRewatched(stamped, 1)[0].title).toMatch(/^Baby Shark Dance/);
+  });
+
+  it("never opens a video before the day it came out", () => {
+    const published = new Map([...Object.values(REGULARS).flatMap(({ videos }) => videos), ...PASSING.map(([, ...video]) => video)].map(([id, day]) => [id, Date.parse(day)]));
+    const tooEarly = sampleHistory().filter(({ url, time }) => !(published.get(videoId(url) ?? "")! < time.getTime()));
+    expect(tooEarly).toEqual([]);
   });
 
   it("is in time order", () => {

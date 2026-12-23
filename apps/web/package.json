@@ -11,7 +11,8 @@
     "check": "astro check",
     "test": "vitest",
     "scan:links": "node scripts/scan-links.mjs",
-    "link:graph": "node scripts/link-graph.mjs"
+    "link:graph": "node scripts/link-graph.mjs",
+    "check:example": "node scripts/check-example-videos.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^4.0.0",

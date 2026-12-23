@@ -1,9 +1,9 @@
 /** The pieces every section of the report is made of. */
-import { createContext, useContext, useState, type PointerEvent, type ReactNode } from "react";
+import { createContext, useState, type PointerEvent, type ReactNode } from "react";
 import { UNKNOWN_CHANNEL } from "../history";
 import { Cover, type Video } from "./art/pictures";
 
-/** True while the report draws the invented example, whose links lead nowhere. */
+/** True while the report draws the example, so nobody takes it for the history of a real person. */
 export const ExampleContext = createContext(false);
 
 export function Section({ id, title, intro, tone, children }: { id: string; title: string; intro: ReactNode; tone?: "night"; children: ReactNode }) {
@@ -19,8 +19,7 @@ export function Section({ id, title, intro, tone, children }: { id: string; titl
 }
 
 export function VideoTitle({ entry }: { entry: Video }) {
-  const isExample = useContext(ExampleContext);
-  if (!entry.url || isExample) return <span className="tt-title">{entry.title}</span>;
+  if (!entry.url) return <span className="tt-title">{entry.title}</span>;
   return (
     <a className="tt-title" href={entry.url} target="_blank" rel="noopener noreferrer">
       {entry.title}

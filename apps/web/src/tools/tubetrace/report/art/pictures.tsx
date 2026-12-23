@@ -1,7 +1,7 @@
 /**
  * The picture of a video and of a channel, wherever the report shows one: the
- * real cover when the visitor turned covers on, the invented one in the
- * example, and the house drawing for everything else.
+ * real cover when the visitor turned covers on, and the house drawing until
+ * then and for whatever has no cover.
  *
  * Takeout has no pictures of channels, and asking for one takes a Google key or
  * a server that would see who the visitor watches. So a channel wears the cover
@@ -15,17 +15,14 @@ import { HouseCover, HouseFace } from "./house";
 
 export type Video = Pick<WatchEntry, "title" | "channel" | "url">;
 
-/** Drawings for channels that do not exist. Null for a name it does not know. */
-export type SampleArt = { cover: (video: Video) => ReactNode; face: (channel: string) => ReactNode };
-
 export type Pictures = {
-  source: "house" | "youtube" | "sample";
-  art?: SampleArt;
+  /** Whether YouTube may be asked for covers. */
+  real: boolean;
   /** The videos whose cover can stand for the channel, best first. */
   videosOf: (channel: string) => string[];
 };
 
-export const PicturesContext = createContext<Pictures>({ source: "house", videosOf: () => [] });
+export const PicturesContext = createContext<Pictures>({ real: false, videosOf: () => [] });
 
 const SeenContext = createContext(true);
 const NEAR = "300px";
@@ -52,39 +49,38 @@ export function videosByChannel(channels: readonly ChannelStats[]): (channel: st
 }
 
 function useYouTubeCover(ids: string[]): string | null {
-  const { source } = useContext(PicturesContext);
+  const { real } = useContext(PicturesContext);
   const seen = useContext(SeenContext);
-  return useCover(source === "youtube" && seen ? ids : NONE);
+  return useCover(real && seen ? ids : NONE);
 }
 
 /** A cover in a box of 320 by 180, for use inside an <svg>. */
 export function CoverDrawing({ video }: { video: Video }) {
-  const { source, art } = useContext(PicturesContext);
   const id = videoId(video.url);
   const url = useYouTubeCover(id ? [id] : NONE);
   if (url) return <image href={url} width="320" height="180" preserveAspectRatio="xMidYMid slice" />;
-  return <>{(source === "sample" && art?.cover(video)) || <HouseCover channel={video.channel} title={video.title} />}</>;
+  return <HouseCover channel={video.channel} title={video.title} />;
 }
 
 /** A channel in a box of 100 by 100, for use inside an <svg>. */
 export function FaceDrawing({ channel }: { channel: string }) {
-  const { source, art, videosOf } = useContext(PicturesContext);
-  const url = useYouTubeCover(source === "youtube" ? videosOf(channel) : NONE);
+  const { real, videosOf } = useContext(PicturesContext);
+  const url = useYouTubeCover(real ? videosOf(channel) : NONE);
   if (url) return <image href={url} width="100" height="100" preserveAspectRatio="xMidYMid slice" />;
-  return <>{(source === "sample" && art?.face(channel)) || <HouseFace channel={channel} />}</>;
+  return <HouseFace channel={channel} />;
 }
 
 /** Holds back the covers inside it until it is close to the screen. */
 export function Seen({ className, children }: { className?: string; children: ReactNode }) {
-  const { source } = useContext(PicturesContext);
+  const { real } = useContext(PicturesContext);
   const box = useRef<HTMLSpanElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
-    if (source !== "youtube" || seen || !box.current) return;
+    if (!real || seen || !box.current) return;
     const watcher = new IntersectionObserver(([entry]) => entry.isIntersecting && setSeen(true), { rootMargin: NEAR });
     watcher.observe(box.current);
     return () => watcher.disconnect();
-  }, [source, seen]);
+  }, [real, seen]);
   return <span className={className} ref={box}><SeenContext.Provider value={seen}>{children}</SeenContext.Provider></span>;
 }
 

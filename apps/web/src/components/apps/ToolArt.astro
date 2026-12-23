@@ -23,7 +23,7 @@ const DRAWN = ["image-to-text", "exif-viewer", "pdf-ocr", "searchable-pdf", "tub
   {slug === "exif-viewer" && <><FileObject kind="photo" /><dl><dt>Taken</dt><dd>14 Aug, 18:42</dd><dt>Lens</dt><dd>f/2.8, 1/250 s</dd><dt>Place</dt><dd>46.02° N, 7.75° E</dd></dl></>}
   {slug === "pdf-ocr" && <><FileObject kind="scan" /><ArrowRight size={28} /><p>Dear tenant,<br />the water will be<br />off on Tuesday…</p></>}
   {slug === "searchable-pdf" && <><FileObject kind="scan" /><p>tuesday<span>2 of 3</span></p></>}
-  {slug === "tubetrace" && <ExamplePosters ids={["hour", "channel", "year"]} />}
+  {slug === "tubetrace" && <ExamplePosters ids={["hour", "crowd", "year"]} />}
   {!DRAWN.includes(slug) && <span class="art-icon"><Icon size={54} /></span>}
 </div>
 

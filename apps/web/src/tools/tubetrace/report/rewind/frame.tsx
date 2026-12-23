@@ -35,7 +35,7 @@ export function Sheet({ alt, paper, ink, children }: SheetProps) {
       <Cutters />
       <rect width={WIDTH} height={HEIGHT} fill={paper} />
       {children}
-      <Words x={MARGIN} y={1290} font="body" size={CREDIT_SIZE} color={ink}>{isExample ? "Invented example. smallwebapps.com" : "smallwebapps.com"}</Words>
+      <Words x={MARGIN} y={1290} font="body" size={CREDIT_SIZE} color={ink}>{isExample ? "Made-up viewer. smallwebapps.com" : "smallwebapps.com"}</Words>
     </svg>
   );
 }

@@ -1,12 +1,14 @@
 /**
- * The example a visitor can open before having a file: an invented history.
+ * The example a visitor can open before having a file.
  *
- * Nobody watched this. The channels, the titles and the dates are made up, and
- * the page marks every screen drawn from it as an example. It is generated from
- * a fixed seed, so the server and the browser draw the same thing, and it is
- * stamped in UTC so it looks the same in every time zone.
+ * The videos are real, by channels most people know, so the cards explain
+ * themselves; see sample-videos.ts. The person is not: nobody watched this, and
+ * the page marks every screen drawn from it as an example. The history comes
+ * from a fixed seed, so the server and the browser draw the same thing, and it
+ * is stamped in UTC so it looks the same in every time zone.
  */
 import { UNKNOWN_CHANNEL, type WatchEntry } from "./history";
+import { PASSING, REGULARS, type SampleVideo } from "./sample-videos";
 
 export const SAMPLE_TIME_ZONE = "UTC";
 
@@ -25,15 +27,15 @@ type Period = {
   most: number;
 };
 
-type SampleChannel = {
+type Regular = {
   name: string;
+  videos: SampleVideo[];
   hours: number[];
   weekendOnly?: boolean;
   music?: boolean;
-  /** Above 0, the share of views that go to the first title of the list. */
+  /** Above 0, the share of views that go to the first video of the list. */
   favourite?: number;
   periods: Period[];
-  titles: string[];
 };
 
 const EVENING = [18, 19, 20, 20, 21, 21, 21, 22, 22, 23];
@@ -41,9 +43,10 @@ const COMMUTE = [7, 7, 8, 8, 12, 18];
 const NIGHT_FEEDS = [1, 2, 2, 3, 3, 4, 5, 20];
 const WORK_HOURS = [9, 10, 11, 14, 15, 16];
 
-const CHANNELS: SampleChannel[] = [
+/** Someone who took up painting, then riddles, then had a baby, and never stopped working to the same music. */
+const CHANNELS: Regular[] = [
   {
-    name: "Slow Crust Sunday",
+    ...REGULARS.bobRoss,
     hours: EVENING,
     periods: [
       { from: "2021-03", to: "2021-08", chance: 0.72, most: 4 },
@@ -51,106 +54,60 @@ const CHANNELS: SampleChannel[] = [
       { from: "2024-01", to: "2024-02", chance: 0.3, most: 2 },
       { from: "2025-12", to: "2026-02", chance: 0.35, most: 3 },
     ],
-    titles: [
-      "My starter died, so we begin again",
-      "Rye loaf, no mixer",
-      "What an underproofed crumb looks like",
-      "Baking in a borrowed oven",
-      "Focaccia for people who cannot wait",
-      "Shaping a boule, slowly",
-      "Seven flours, one recipe",
-      "Why I stopped weighing water",
-    ],
   },
   {
-    name: "Rook and Rye",
+    ...REGULARS.kurzgesagt,
     hours: [20, 21, 22, 22, 23, 23, 0, 0],
     periods: [
       { from: "2021-10", to: "2022-07", chance: 0.66, most: 7 },
       { from: "2022-08", to: "2022-10", chance: 0.2, most: 3 },
       { from: "2024-11", to: "2025-01", chance: 0.22, most: 3 },
     ],
-    titles: [
-      "The quiet move nobody plays",
-      "Losing on time, a study",
-      "Endgames with one extra pawn",
-      "I played the same opening 100 times",
-      "Club night, board four",
-      "A draw that felt like a win",
-      "Blitz until I drop a queen",
-      "Reading an old scoresheet",
-    ],
   },
   {
-    name: "Nine Minute Norwegian",
+    ...REGULARS.tedEd,
     hours: COMMUTE,
     periods: [
       { from: "2022-08", to: "2023-05", chance: 0.74, most: 3 },
       { from: "2023-06", to: "2023-07", chance: 0.2, most: 1 },
     ],
-    titles: [
-      "Lesson 12: ordering coffee",
-      "Lesson 18: the weather, again",
-      "Lesson 23: my brother's boat",
-      "Lesson 31: numbers over a hundred",
-      "Lesson 37: excuses for being late",
-      "Lesson 44: at the dentist",
-      "Lesson 52: a phone call",
-    ],
   },
   {
-    name: "Two Wheels, One Tent",
+    ...REGULARS.markRober,
     hours: [12, 13, 19, 20, 21, 21, 22],
     periods: [
       { from: "2023-04", to: "2023-12", chance: 0.6, most: 5 },
       { from: "2024-07", to: "2024-07", chance: 0.2, most: 2 },
       { from: "2026-04", to: "2026-08", chance: 0.55, most: 5 },
     ],
-    titles: [
-      "Day 1: too much luggage",
-      "Day 9: rain, then more rain",
-      "Day 16: the wrong side of the valley",
-      "Everything I sent home",
-      "Fixing a spoke with string",
-      "A night behind the petrol station",
-      "What I ate for 30 days",
-      "Day 41: the sea",
-    ],
   },
   {
-    name: "Rain for Small People",
+    ...REGULARS.pinkfong,
     hours: NIGHT_FEEDS,
     favourite: 0.55,
     periods: [
       { from: "2024-02", to: "2024-10", chance: 0.82, most: 3 },
       { from: "2024-11", to: "2025-01", chance: 0.4, most: 1 },
     ],
-    titles: ["Rain on a tent, 10 hours", "Washing machine, 8 hours", "Hair dryer in the next room", "Slow fan, dark screen"],
   },
   {
-    name: "The Long Splice",
+    ...REGULARS.superSimpleSongs,
+    hours: NIGHT_FEEDS,
+    periods: [{ from: "2024-04", to: "2024-12", chance: 0.2, most: 2 }],
+  },
+  {
+    ...REGULARS.primitiveTechnology,
     hours: [13, 20, 21, 21, 22, 22, 23],
     periods: [{ from: "2025-02", to: "2025-11", chance: 0.64, most: 6 }],
-    titles: [
-      "Buying a boat that does not float",
-      "Taking out the old engine",
-      "Rot, and where it hides",
-      "Planking, week 3",
-      "I made the wrong cut",
-      "Varnish needs patience",
-      "First time back in the water",
-      "Steam bending in the kitchen",
-    ],
   },
   {
-    name: "Late Lamp Radio",
+    ...REGULARS.lofiGirl,
     hours: WORK_HOURS,
     music: true,
     periods: [{ from: "2021-03", to: "2026-12", chance: 0.34, most: 3 }],
-    titles: ["Desk hours, side A", "Desk hours, side B", "Slow piano for spreadsheets", "Tape loops, no words", "Morning set", "Quiet drums", "Two hours of vibraphone", "Rhodes in the next room", "Low volume jazz", "Strings, no words"],
   },
   {
-    name: "Overtime Bench",
+    ...REGULARS.dudePerfect,
     hours: [21, 22, 22, 23, 23],
     periods: [
       { from: "2021-10", to: "2022-04", chance: 0.3, most: 2 },
@@ -159,45 +116,28 @@ const CHANNELS: SampleChannel[] = [
       { from: "2025-10", to: "2026-04", chance: 0.36, most: 3 },
       { from: "2026-10", to: "2026-12", chance: 0.4, most: 3 },
     ],
-    titles: ["Last night in ten minutes", "The bench unit nobody guards", "One play, four angles", "Trade talk", "Road trip notes"],
   },
   {
-    name: "Paula Plays Everything",
+    ...REGULARS.mrBean,
     hours: [14, 16, 20, 21, 22, 23, 0, 1],
     weekendOnly: true,
     periods: [
       { from: "2021-06", to: "2023-12", chance: 0.36, most: 9 },
       { from: "2025-06", to: "2026-12", chance: 0.4, most: 11 },
     ],
-    titles: [
-      "Island farm, part 1",
-      "Island farm, part 2",
-      "Island farm, part 3",
-      "I finally read the manual",
-      "The train game",
-      "Boss, attempt 40",
-      "A cosy one for Sunday",
-      "Building a bridge badly",
+  },
+  {
+    ...REGULARS.rickAstley,
+    hours: EVENING,
+    periods: [
+      { from: "2021-03", to: "2025-12", chance: 0.03, most: 1 },
+      { from: "2026-01", to: "2026-12", chance: 0.09, most: 1 },
     ],
   },
 ];
 
-const PASSING_FIRST = ["Copper", "Paper", "Second", "Harbour", "Tiny", "Plain", "Northern", "Borrowed", "Folding", "Left", "Salt", "Spare"];
-const PASSING_LAST = ["Ladder", "Workshop", "Almanac", "Kitchen", "Signal", "Garden", "Atlas", "Garage", "Notebook", "Balcony", "Theory", "Minutes"];
-/** Picked by the date, so most passing channels turn up once, as they do in a real history. */
-const PASSING_ENDINGS = ["", " TV", " Daily", " Lab", " Club", " Films", " Archive", " Live", " Weekly", " Studio", " Explained", " at Home", " Abroad", " for Two", " Diaries", " Unboxed", " Collective", " & Sons", " Radio"];
-const PASSING_TITLES = [
-  "How to fix a dripping tap",
-  "The bridge that hums",
-  "Tidying one drawer",
-  "Why maps lie",
-  "Knots for beginners",
-  "A history of the zip",
-  "Moving a piano upstairs",
-  "The last lighthouse keeper",
-  "Repotting without panic",
-  "What is inside a battery",
-];
+/** How many passing channels the person knows on the first day; the rest turn up along the years. */
+const KNOWN_AT_FIRST = 24;
 
 /** Days with nothing at all: two weeks every August, and one long stop. */
 const SILENCES = [
@@ -223,34 +163,33 @@ function randomFrom(seed: number): () => number {
 type Random = () => number;
 const pick = <T,>(items: readonly T[], random: Random) => items[Math.floor(random() * items.length)];
 
-const linkFor = (channel: string, title: string, music = false) => {
-  const id = [...`${channel}/${title}`].reduce((hash, letter) => (Math.imul(hash, 31) + letter.charCodeAt(0)) >>> 0, 7);
-  return `https://${music ? "music" : "www"}.youtube.com/watch?v=example${id.toString(36)}`;
-};
+const linkFor = (id: string, music = false) => `https://${music ? "music" : "www"}.youtube.com/watch?v=${id}`;
+const isOut = (published: string, day: number) => Date.parse(published) < day;
 
 const startOf = (day: number, hours: readonly number[], random: Random) =>
   day + pick(hours, random) * 60 * MINUTE_MS + Math.floor(random() * 60) * MINUTE_MS;
 
-function sittingWith(channel: SampleChannel, most: number, day: number, random: Random): WatchEntry[] {
+function sittingWith(channel: Regular, most: number, day: number, random: Random): WatchEntry[] {
+  const videos = channel.videos.filter(([, published]) => isOut(published, day));
   const length = 1 + Math.floor(random() ** 2 * most);
-  const first = Math.floor(random() * channel.titles.length);
+  const first = Math.floor(random() * videos.length);
   let time = startOf(day, channel.hours, random);
   return Array.from({ length }, (_, index) => {
     const repeats = channel.favourite !== undefined && random() < channel.favourite;
-    const title = channel.titles[repeats ? 0 : (first + index) % channel.titles.length];
-    const entry = { title, channel: channel.name, url: linkFor(channel.name, title, channel.music), time: new Date(time) };
+    const [id, , title] = videos[repeats ? 0 : (first + index) % videos.length];
+    const entry = { title, channel: channel.name, url: linkFor(id, channel.music), time: new Date(time) };
     time += (4 + Math.floor(random() * 19)) * MINUTE_MS;
     return entry;
   });
 }
 
 function passingView(day: number, random: Random): WatchEntry {
-  const ending = PASSING_ENDINGS[(day / DAY_MS) % PASSING_ENDINGS.length];
-  const channel = `${pick(PASSING_FIRST, random)} ${pick(PASSING_LAST, random)}${ending}`;
-  const title = pick(PASSING_TITLES, random);
+  const age = (day - FIRST_DAY) / (LAST_DAY - FIRST_DAY);
+  const known = KNOWN_AT_FIRST + Math.floor((PASSING.length - KNOWN_AT_FIRST) * age ** 2);
+  const [channel, id, , title] = pick(PASSING.slice(0, known).filter(([, , published]) => isOut(published, day)), random);
   const time = new Date(startOf(day, [...EVENING, 12, 13, 17], random));
   // A few videos keep their link and lose their channel, as in a real export.
-  return { title, channel: random() < 0.06 ? UNKNOWN_CHANNEL : channel, url: linkFor(channel, title), time };
+  return { title, channel: random() < 0.06 ? UNKNOWN_CHANNEL : channel, url: linkFor(id), time };
 }
 
 function viewsOf(day: number, random: Random): WatchEntry[] {

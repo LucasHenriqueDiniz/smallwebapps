@@ -1,5 +1,5 @@
 ---
-/** One entry of the invented example, as Takeout writes it, and three of the cards its year adds up to. */
+/** One entry of the example, as Takeout writes it, and three of the cards its year adds up to. */
 import { ArrowDown } from "lucide-react";
 import { byChannel } from "@/tools/tubetrace/channels";
 import { number } from "@/tools/tubetrace/report/format";
@@ -13,7 +13,7 @@ const [favourite] = byChannel(stamped);
 const { entry } = favourite.views[0];
 const lines: [string, string][] = [
   ["title", `Watched ${entry.title}`],
-  ["titleUrl", "https://www.youtube.com/watch?v=…"],
+  ["titleUrl", entry.url ?? ""],
   ["subtitles", entry.channel],
   ["time", entry.time.toISOString()],
 ];
@@ -26,7 +26,7 @@ const lines: [string, string][] = [
   </div>
   <p class="times"><ArrowDown size={26} aria-hidden="true" /> and {number(stamped.length - 1)} more from {YEAR}</p>
   <div class="cards"><ExamplePosters ids={["year", "top", "hour"]} year={YEAR} /></div>
-  <figcaption><span class="sticker">Example, invented</span> The channels and the counts come from a made-up history. <a href="/apps/tubetrace/#example">Open the whole example</a>.</figcaption>
+  <figcaption><span class="sticker">Example</span> The videos are real, the viewer is made up, and the channels have nothing to do with this site. <a href="/apps/tubetrace/#example">Open the whole example</a>.</figcaption>
 </figure>
 
 <style>

@@ -7,7 +7,7 @@ import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "re
 import { forgetCovers, keepChoice, readChoice } from "../covers";
 import { yearsIn, type StampedEntry } from "../recap";
 import { openingYear } from "../rewind";
-import { PicturesContext, videosByChannel, type SampleArt } from "./art/pictures";
+import { PicturesContext, videosByChannel } from "./art/pictures";
 import { CalendarSection } from "./CalendarSection";
 import { ChannelsSection } from "./ChannelsSection";
 import { ClockSection } from "./ClockSection";
@@ -132,32 +132,35 @@ const Parts = memo(function Parts({ all, whole, years, year, covers }: PartsProp
   );
 });
 
-/** Whether covers may be asked for. The choice outlives the visit; the pictures do not outlive the file. */
-function useCoverChoice(): CoverChoice {
+/**
+ * Whether covers may be asked for. The choice outlives the visit; the pictures
+ * do not outlive the file. A yes given on the example is not kept: it says
+ * nothing about showing YouTube one's own history.
+ */
+function useCoverChoice(isExample: boolean): CoverChoice {
   const [shown, setShown] = useState(readChoice);
   useEffect(() => forgetCovers, []);
   return useMemo(() => ({
     shown,
     onChange: (next) => {
-      keepChoice(next);
+      if (!isExample) keepChoice(next);
       setShown(next);
     },
-  }), [shown]);
+  }), [shown, isExample]);
 }
 
-/** `art` is there only for the example, whose channels need their pictures drawn. */
-export function Report({ all, art }: { all: StampedEntry[]; art?: SampleArt }) {
+export function Report({ all, isExample }: { all: StampedEntry[]; isExample: boolean }) {
   const years = useMemo(() => yearsIn(all), [all]);
   const whole = useMemo(() => scopeOf(all, years, null), [all, years]);
   const [year, setYear] = useState<number | null>(() => openingYear(all, years));
   // The bar answers at once; the parts follow when a long history has been counted again.
   const drawnYear = useDeferredValue(year);
-  const covers = useCoverChoice();
+  const covers = useCoverChoice(isExample);
   const videosOf = useMemo(() => videosByChannel(whole.channels), [whole]);
-  const pictures = useMemo(() => ({ source: art ? ("sample" as const) : covers.shown ? ("youtube" as const) : ("house" as const), art, videosOf }), [art, covers.shown, videosOf]);
+  const pictures = useMemo(() => ({ real: covers.shown, videosOf }), [covers.shown, videosOf]);
 
   return (
-    <ExampleContext.Provider value={art !== undefined}>
+    <ExampleContext.Provider value={isExample}>
       <PicturesContext.Provider value={pictures}>
         <div className="tt-report">
           <div className="tt-bar">

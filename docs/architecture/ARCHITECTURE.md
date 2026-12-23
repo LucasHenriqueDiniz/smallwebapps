@@ -35,8 +35,12 @@ of things worth looking at. Two directions were drawn; he asked for a mix of bot
 - Video covers come from `i.ytimg.com`, with no key, only after the visitor asks (`tubetrace/covers.ts`).
   A channel wears the cover of its most opened video. The real picture of a channel takes a Google key
   or a server of ours, which would see who the visitor watches. That was refused.
-- The example is an invented history from a fixed seed (`tubetrace/sample.ts`), run through the same
-  code as a real file and labelled on every screen. A real person's history was not an option.
+- The example is a made-up viewer opening real videos, from a fixed seed (`tubetrace/sample.ts`), run
+  through the same code as a real file and labelled on every screen. The first one had invented
+  channels too, and the owner turned it down: nobody recognised what the cards were counting. The
+  channels (`sample-videos.ts`) are known around the world, suit any age and stay away from politics
+  and public rows. The page says they have nothing to do with the site, keeps no picture of theirs, and
+  names none of them on the home page. A real person's history was not an option.
 - Guide text moved to `data/guide-content/`, one file per guide, away from the template that draws it.
 
 **What this rules out.** Tool windows drawn as desktop windows, category menus in the header, and a
