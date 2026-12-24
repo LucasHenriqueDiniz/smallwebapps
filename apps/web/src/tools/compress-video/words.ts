@@ -26,7 +26,8 @@ export function forecast(clip: Clip, plan: Plan | null, target: number): string 
 export const troubles: Record<Trouble | "no-webcodecs" | "over" | "other", string> = {
   "not-loaded": LOAD_FAILED,
   "not-a-video": "This is not a video that a browser can open.",
-  damaged: "This video is damaged or cut short. Copy it again from the phone or the camera.",
+  unreadable: "The browser could not reach this file. If it is in the cloud, download it first and choose it again.",
+  damaged: "This video could not be read. It may be damaged or cut short. Copy it again from the phone or the camera.",
   undecodable: "This browser cannot open the format inside this video. If it came from an iPhone, try Safari, or Edge on Windows.",
   "no-encoder": "This browser cannot write video. Open this page in Chrome, Edge or Safari.",
   "no-webcodecs": "This browser cannot write video. Open this page in an up to date Chrome, Edge or Safari.",

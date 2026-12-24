@@ -62,7 +62,8 @@ describe("what goes inside", () => {
   test("a link gets its https, unless it says something else", () => {
     expect(["example.com", " example.com/a?b=1 ", "http://example.com", "mailto:ana@example.com", "hello", "tel:900100200"].map(linkOf))
       .toEqual(["https://example.com", "https://example.com/a?b=1", "http://example.com", "mailto:ana@example.com", "hello", "tel:900100200"]);
-    expect(["example.com:8080/menu", "ana@example.com"].map(linkOf)).toEqual(["https://example.com:8080/menu", "mailto:ana@example.com"]);
+    expect(["example.com:8080/menu", "ana@example.com", "example.com?email=ana@example.com"].map(linkOf))
+      .toEqual(["https://example.com:8080/menu", "mailto:ana@example.com", "https://example.com?email=ana@example.com"]);
   });
 
   test("a network with awkward letters in its name and password", () => {

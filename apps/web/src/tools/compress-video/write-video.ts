@@ -2,7 +2,7 @@
 import type { InputAudioTrack } from "mediabunny";
 import { nextPlan, SOUND_RATES, type Clip, type Plan, type Sound } from "./plan";
 
-export type Trouble = "not-loaded" | "not-a-video" | "damaged" | "undecodable" | "no-encoder";
+export type Trouble = "not-loaded" | "unreadable" | "not-a-video" | "damaged" | "undecodable" | "no-encoder";
 export class VideoTrouble extends Error {
   constructor(readonly trouble: Trouble) {
     super(trouble);
@@ -22,8 +22,13 @@ async function readSound(track: InputAudioTrack): Promise<Sound> {
   const { canEncodeAudio, Quality } = await load();
   const { averageBitrate } = await track.computePacketStats(SAMPLED);
   const isReadable = await track.canDecode();
-  const accepted = await Promise.all(SOUND_RATES.map((bitrate) => isReadable && canEncodeAudio("aac", { ...STEREO, quality: new Quality({ bitrate }) })));
-  return { rate: averageBitrate, canCopy: (await track.getCodec()) === "aac", writes: SOUND_RATES.filter((_, i) => accepted[i]) };
+  const ratesOf = async (codec: Sound["codec"]) => {
+    const accepted = await Promise.all(SOUND_RATES.map((bitrate) => isReadable && canEncodeAudio(codec, { ...STEREO, quality: new Quality({ bitrate }) })));
+    return SOUND_RATES.filter((_, i) => accepted[i]);
+  };
+  const aac = await ratesOf("aac");
+  const codec = aac.length > 0 ? "aac" : "opus";
+  return { rate: averageBitrate, canCopy: (await track.getCodec()) === "aac", codec, writes: aac.length > 0 ? aac : await ratesOf(codec) };
 }
 
 export async function readClip(file: File): Promise<Clip> {
@@ -41,8 +46,10 @@ export async function readClip(file: File): Promise<Clip> {
     const videoRate = Math.max(1, (file.size * 8) / seconds - (sound?.rate ?? 0));
     return { bytes: file.size, seconds, width, height, frameRate: Math.min(240, frames.averagePacketRate), videoRate, sound };
   } catch (reason) {
-    // The library opened it and then ran out of file.
-    throw reason instanceof VideoTrouble ? reason : new VideoTrouble("damaged");
+    if (reason instanceof VideoTrouble) throw reason;
+    // A file that is only in the cloud, or on a card that was pulled out.
+    const isOutOfReach = reason instanceof DOMException && ["NotReadableError", "NotFoundError"].includes(reason.name);
+    throw new VideoTrouble(isOutOfReach ? "unreadable" : "damaged");
   } finally {
     input.dispose();
   }
@@ -57,7 +64,11 @@ export async function writeVideo({ file, clip, plan, target, signal, onProgress 
   let before: number | null = null;
   let next: Plan | null = plan;
   for (let tries = 1; next; tries++) {
-    const attempt: Written | null = await writeOnce(file, clip, next, signal, (share) => onProgress(share, tries));
+    const attempt: Written | null = await writeOnce(file, clip, next, signal, (share) => onProgress(share, tries)).catch((reason) => {
+      // A copy that fits is worth more than knowing why a better one failed.
+      if (best) return null;
+      throw reason;
+    });
     if (!attempt) break;
     const { size } = attempt.file;
     if (size <= target && size > (best?.file.size ?? 0)) best = attempt;
@@ -74,6 +85,9 @@ async function writeOnce(file: File, clip: Clip, plan: Plan, signal: AbortSignal
   const codec = await getFirstEncodableVideoCodec(["avc", "vp9", "vp8"], { width, height, quality });
   if (!codec) throw new VideoTrouble("no-encoder");
   const isMp4 = codec === "avc";
+  // A WebM takes no AAC.
+  const soundCodec = isMp4 ? clip.sound?.codec : "opus";
+  const isCopied = sound?.isCopy && (isMp4 || clip.sound?.writes.length === 0);
 
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const output = new Output({ format: isMp4 ? new Mp4OutputFormat() : new WebMOutputFormat(), target: new BufferTarget() });
@@ -95,7 +109,7 @@ async function writeOnce(file: File, clip: Clip, plan: Plan, signal: AbortSignal
         allowTransformationMetadata: false,
       },
       // Without a wish the sound is copied, or written in whatever the file can take.
-      audio: !sound ? { discard: true } : isMp4 && !sound.isCopy ? { codec: "aac", quality: new Quality({ bitrate: sound.rate }), ...STEREO, forceTranscode: true } : {},
+      audio: !sound ? { discard: true } : isCopied ? {} : { codec: soundCodec, quality: new Quality({ bitrate: sound.rate }), ...STEREO, forceTranscode: true },
       // The place and the date the phone wrote down stay behind.
       tags: {},
       showWarnings: false,
@@ -116,7 +130,7 @@ async function writeOnce(file: File, clip: Clip, plan: Plan, signal: AbortSignal
     if (signal.aborted) return null;
     const name = `${file.name.replace(/\.[^.]+$/, "") || "video"}-small.${isMp4 ? "mp4" : "webm"}`;
     const hasSound = conversion.utilizedTracks.some((track) => track.isAudioTrack());
-    const plays = isMp4 && (!sound?.isCopy || clip.sound?.canCopy);
+    const plays = isMp4 && (isCopied ? clip.sound?.canCopy : soundCodec === "aac");
     return {
       file: new File([output.target.buffer!], name, { type: isMp4 ? "video/mp4" : "video/webm" }),
       plan,

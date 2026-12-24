@@ -39,7 +39,7 @@ describe("kindOf", () => {
 
 describe("readableSize", () => {
   it("writes a size the way a file manager does", () => {
-    expect([0, 900, 1536, 3_355_443, 9_960_000, 262_144_000].map(readableSize)).toEqual(["0 bytes", "900 bytes", "1.6 KB", "3.4 MB", "10.0 MB", "263 MB"]);
+    expect([0, 900, 999, 1000, 1536, 999_999, 3_355_443, 9_960_000, 262_144_000].map(readableSize)).toEqual(["0 bytes", "900 bytes", "999 bytes", "1.0 KB", "1.6 KB", "1.0 MB", "3.4 MB", "10.0 MB", "263 MB"]);
   });
 });
 

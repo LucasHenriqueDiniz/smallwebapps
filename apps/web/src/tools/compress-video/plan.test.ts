@@ -2,7 +2,7 @@ import { describe, expect, it, test } from "vitest";
 import { longestFor, MB, nextPlan, planFor, SOUND_RATES, type Clip, type Plan } from "./plan";
 
 /** One minute from a phone, 130 MB. */
-const PHONE: Clip = { bytes: 130 * MB, seconds: 60, width: 1920, height: 1080, frameRate: 30, videoRate: 17_000_000, sound: { rate: 190_123.4, canCopy: true, writes: SOUND_RATES } };
+const PHONE: Clip = { bytes: 130 * MB, seconds: 60, width: 1920, height: 1080, frameRate: 30, videoRate: 17_000_000, sound: { rate: 190_123.4, canCopy: true, codec: "aac", writes: SOUND_RATES } };
 const sizeOf = ({ videoRate, sound }: Plan, seconds: number) => ((videoRate + (sound?.rate ?? 0)) * seconds) / 8;
 
 describe("planFor", () => {

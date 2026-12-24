@@ -15,7 +15,9 @@ export type Sound = {
   rate: number;
   /** An MP4 can take it as it is. */
   canCopy: boolean;
-  /** Bits per second this browser can write sound in, from high to low. Empty when it cannot. */
+  /** What this browser writes sound as. Every player takes AAC, but not every browser writes it. */
+  codec: "aac" | "opus";
+  /** Bits per second it can write that in, from high to low. Empty when it cannot. */
   writes: readonly number[];
 };
 

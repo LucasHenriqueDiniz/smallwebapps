@@ -37,7 +37,8 @@ const UNITS = [{ name: "GB", size: 1e9 }, { name: "MB", size: 1e6 }, { name: "KB
 
 /** In thousands, like a phone, a Mac and most upload limits count. Rounded up, so a size never reads as less than it is. */
 export function readableSize(bytes: number): string {
-  const unit = UNITS.find(({ size }) => bytes >= size);
+  // From 999.1 KB on it would round up to 1000 KB.
+  const unit = UNITS.find(({ size }) => bytes > size * .999);
   if (!unit) return `${bytes} bytes`;
   const { name, size } = unit;
   return `${bytes < 100 * size ? (Math.ceil(bytes / (size / 10)) / 10).toFixed(1) : Math.ceil(bytes / size)} ${name}`;
