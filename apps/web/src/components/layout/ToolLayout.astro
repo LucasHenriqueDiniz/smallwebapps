@@ -38,6 +38,7 @@ interface Props {
   status: AppStatus;
   slug: string;
   disclaimer?: string;
+  takes?: "text";
   fullWidth?: boolean;
   /** Stage layout; omitted leaves the tool's own root wrapper in charge. */
   layout?: AppLayout;
@@ -60,6 +61,7 @@ const {
   status,
   slug,
   disclaimer,
+  takes,
   fullWidth = false,
   layout,
   layoutWidth,
@@ -88,6 +90,8 @@ const schemaCategoryByLabel: Record<string, string> = {
   "Image / Inspection": "MultimediaApplication",
   "PDF Tools": "UtilitiesApplication",
   "YouTube / Data": "UtilitiesApplication",
+  "Social / Data": "UtilitiesApplication",
+  "Video Tools": "MultimediaApplication",
 };
 const schemaApplicationCategory = schemaCategoryByLabel[category] ?? "UtilitiesApplication";
 const softwareSchema = {
@@ -193,7 +197,7 @@ const breadcrumbSchema = {
             <h1 class="page-title">{name}</h1>
             {description && <p class="lead">{description}</p>}
             <p class="tl-local">
-              <Lock size={17} aria-hidden="true" />Runs in this tab. Your file is not uploaded.
+              <Lock size={17} aria-hidden="true" />Runs in this tab. {takes === "text" ? "What you type is not sent anywhere." : "Your file is not uploaded."}
               {disclaimer && <span>{disclaimer}</span>}
             </p>
           </div>

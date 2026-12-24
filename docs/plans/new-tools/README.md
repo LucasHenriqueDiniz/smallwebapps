@@ -8,7 +8,7 @@ the next one starts.
 
 | Wave | Tools | State |
 |---|---|---|
-| 1 | The first 8 of the table: two for data exports, two for PDF, two for photos, one for video and the QR code | Going out since 2026-12-24 |
+| 1 | The first 8 of the table: two for data exports, two for PDF, two for photos, one for video and the QR code | **Out** since 2026-12-24 |
 | 2 | Not chosen. The table starts at number 9 | **Waits for the owner** |
 
 **Why the stop.** Another site of the owner left Google after it published 52 pages in 4 days. Eight pages in a
@@ -164,7 +164,7 @@ real files.
 
 ## Better inside a page that exists
 
-The site has 123 tools nobody can reach from the menu. These requests are popular and belong in one of them, not
+The site has 122 tools nobody can reach from the menu. These requests are popular and belong in one of them, not
 on a new page: a target size in KB (`image-optimize`), join, split and rotate a PDF (number 11 replaces the
 three), PDF to JPG (`pdf-to-image`), a smaller PDF (`pdf-compress`), favicon (`favicon-generator`). The QR code page
 is the first one made again this way, in wave 1: same address, new tool.

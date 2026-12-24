@@ -122,6 +122,9 @@ import RemovePhotoMetadataApp  from "@/tools/remove-photo-metadata/RemovePhotoMe
 import BlurPhotoApp            from "@/tools/blur-photo/BlurPhotoApp";
 import UnlockPdfApp            from "@/tools/unlock-pdf/UnlockPdfApp";
 import SignPdfApp              from "@/tools/sign-pdf/SignPdfApp";
+import InstagramUnfollowersApp from "@/tools/instagram-unfollowers/InstagramUnfollowersApp";
+import WhatsappChatViewerApp   from "@/tools/whatsapp-chat-viewer/WhatsappChatViewerApp";
+import CompressVideoApp        from "@/tools/compress-video/CompressVideoApp";
 
 interface Props {
   slug: string;
@@ -171,6 +174,7 @@ const ALL_SLUGS = [
   "youtube-title-counter", "youtube-description-cleaner",
   "instagram-hashtag-extractor", "instagram-caption-formatter",
   "remove-photo-metadata", "blur-photo", "unlock-pdf", "sign-pdf",
+  "instagram-unfollowers", "whatsapp-chat-viewer", "compress-video",
 ];
 ---
 
@@ -273,7 +277,7 @@ const ALL_SLUGS = [
 {slug === "morse-encoder"          && <MorseEncoderApp            client:load />}
 {slug === "number-formatter"       && <NumberFormatterApp         client:load />}
 {slug === "og-tag-generator"       && <OgTagGeneratorApp          client:load />}
-{slug === "qr-code-generator"      && <QrCodeGeneratorApp         client:load />}
+{slug === "qr-code-generator"      && <QrCodeGeneratorApp         client:visible />}
 {slug === "qr-code-reader"         && <QrCodeReaderApp            client:visible />}
 {slug === "screen-color-picker"    && <ScreenColorPickerApp       client:load />}
 {slug === "svg-to-png"             && <SvgToPngApp                client:visible />}
@@ -325,6 +329,9 @@ const ALL_SLUGS = [
 {slug === "blur-photo"             && <BlurPhotoApp               client:visible />}
 {slug === "unlock-pdf"             && <UnlockPdfApp               client:visible />}
 {slug === "sign-pdf"               && <SignPdfApp                 client:visible />}
+{slug === "instagram-unfollowers"  && <InstagramUnfollowersApp    client:visible />}
+{slug === "whatsapp-chat-viewer"   && <WhatsappChatViewerApp      client:visible />}
+{slug === "compress-video"         && <CompressVideoApp           client:visible />}
 
 {!ALL_SLUGS.includes(slug) && (
   <div style="text-align:center;padding:48px 24px;color:var(--muted);font-family:'Inter',sans-serif">

@@ -7,6 +7,9 @@ import { ArrowRight } from "lucide-react";
 import type { AppDefinition } from "@smallwebapps/data";
 import { FileObject, Padlock } from "@/components/site/FileObject";
 import { toolLook } from "@/data/tool-looks";
+import { siteConfig } from "@/lib/site";
+import { matrixOf } from "@/tools/qr-code-generator/code";
+import { drawCode } from "@/tools/qr-code-generator/draw";
 import { ExamplePosters } from "@/tools/tubetrace/report/ExamplePosters";
 
 interface Props {
@@ -15,7 +18,9 @@ interface Props {
 const { tool } = Astro.props;
 const { slug } = tool;
 const { tone, icon: Icon } = toolLook(tool);
-const DRAWN = ["image-to-text", "exif-viewer", "pdf-ocr", "searchable-pdf", "tubetrace", "remove-photo-metadata", "blur-photo", "sign-pdf", "unlock-pdf"];
+const DRAWN = ["image-to-text", "exif-viewer", "pdf-ocr", "searchable-pdf", "tubetrace", "remove-photo-metadata", "blur-photo", "sign-pdf", "unlock-pdf", "instagram-unfollowers", "whatsapp-chat-viewer", "compress-video", "qr-code-generator"];
+/** A real code, drawn by the tool itself. It opens this site. */
+const code = slug === "qr-code-generator" ? await matrixOf(siteConfig.siteUrl, false) : null;
 /** The face on the portrait, in the squares the tool turns it into. */
 const FACE = ["#3b2418", "#4a2c1c", "#3b2418", "#7a4c33", "#e3a87e", "#b27a57", "#a8745a", "#efb68b", "#c98f69", "#7bc0b6", "#d99a6c", "#8fb0a0"];
 ---
@@ -39,6 +44,10 @@ const FACE = ["#3b2418", "#4a2c1c", "#3b2418", "#7a4c33", "#e3a87e", "#b27a57", 
     </>
   )}
   {slug === "unlock-pdf" && <><FileObject kind="scan" /><svg class="padlock" viewBox="-4 -6 72 92"><Padlock isOpen /></svg></>}
+  {slug === "instagram-unfollowers" && <><FileObject kind="people" /><p><strong>38</strong> don't follow you back</p></>}
+  {slug === "whatsapp-chat-viewer" && <><FileObject kind="chat" /><p>“the other shoe”<span>15 Aug, 07:59</span></p></>}
+  {slug === "compress-video" && <><FileObject kind="clip" /><p><s>148 MB</s><strong>9.4 MB</strong></p></>}
+  {code && <><div class="qr" set:html={drawCode(code, { shape: "rounded", ink: "#101a33", paper: "#ffffff", hasLogo: false })} /><p>Table 12<span>Scan for the menu</span></p></>}
   {slug === "tubetrace" && <ExamplePosters ids={["hour", "crowd", "year"]} />}
   {!DRAWN.includes(slug) && <span class="art-icon"><Icon size={54} /></span>}
 </div>
@@ -64,6 +73,19 @@ const FACE = ["#3b2418", "#4a2c1c", "#3b2418", "#7a4c33", "#e3a87e", "#b27a57", 
 .autograph { position: absolute; right: 7%; bottom: 20px; width: 212px; padding: 12px 16px; border-radius: 16px; background: #fff; transform: rotate(3deg); fill: none; stroke: #183ea8; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .art-unlock-pdf :global(.file-object) { width: 166px; left: 50%; margin-left: -112px; top: 34px; transform: rotate(-4deg); }
 .padlock { position: absolute; left: 50%; bottom: 22px; width: 104px; margin-left: 12px; transform: rotate(6deg); }
+.art-instagram-unfollowers :global(.file-object) { width: 196px; left: 26px; top: 22px; transform: rotate(-3deg); }
+.art-instagram-unfollowers p { right: 20px; bottom: 20px; width: 150px; line-height: 1.2; }
+.art-instagram-unfollowers strong { display: block; font: 800 2.3rem/1 var(--font-display); }
+.art-whatsapp-chat-viewer :global(.file-object) { width: 164px; left: 34px; top: 24px; transform: rotate(-3deg); }
+.art-whatsapp-chat-viewer p { right: 20px; top: 34px; }
+.art-whatsapp-chat-viewer span { display: block; color: var(--on-ink-muted); font-weight: 500; }
+.art-compress-video :global(.file-object) { width: 226px; left: 24px; top: 22px; transform: rotate(-3deg); }
+.art-compress-video p { right: 20px; bottom: 20px; text-align: right; }
+.art-compress-video s { display: block; color: var(--on-ink-muted); text-decoration-color: var(--sticker); text-decoration-thickness: 2.5px; }
+.art-compress-video strong { font: 800 1.9rem/1 var(--font-display); }
+.qr { position: absolute; left: 50%; top: 22px; width: 188px; height: 188px; margin-left: -146px; border-radius: 16px; overflow: hidden; transform: rotate(-3deg); }
+.art-qr-code-generator p { right: 20px; bottom: 26px; font: 800 1.25rem/1.2 var(--font-display); }
+.art-qr-code-generator span { display: block; color: var(--on-ink-muted); font: 500 .98rem/1.35 var(--font-body); }
 .art-tubetrace :global(.tt-sheet) { position: absolute; left: 50%; top: 26px; width: 164px; height: auto; margin-left: -82px; border-radius: 13px; box-shadow: 0 10px 18px -6px rgba(16,31,69,.45); transition: transform .35s cubic-bezier(.2,1.3,.4,1); }
 .art-tubetrace :global(.tt-sheet:nth-child(1)) { transform: translate(-96px, 14px) rotate(-9deg); }
 .art-tubetrace :global(.tt-sheet:nth-child(2)) { transform: translate(96px, 14px) rotate(9deg); }

@@ -4,6 +4,7 @@ import { OcrLanguage } from "@/components/tools/OcrLanguage";
 import { TextResult, ToolError, wordsIn } from "@/components/tools/OcrParts";
 import { useLanding } from "@/components/tools/trip/land";
 import { useTrip } from "@/components/tools/trip/use-trip";
+import { opens } from "@/lib/file-kind";
 import { LOADING_LABEL, ocrShare, READING, type OcrReport } from "@/lib/ocr-share";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { useImagePaste } from "@/lib/use-image-paste";
@@ -33,7 +34,7 @@ export default function ImageToTextApp() {
   async function processImage(file: File) {
     setError("");
     await trip.start(file.name);
-    if (!file.type.startsWith("image/")) return turnDown("This is not a picture. Use a PNG, JPG, WebP or BMP file.");
+    if (!opens("image-to-text", file)) return turnDown("This page reads PNG, JPG, WebP, GIF and BMP pictures. Save this one as one of those and try again.");
     lastFile.current = file;
     setRead(false);
     setFileName(file.name);

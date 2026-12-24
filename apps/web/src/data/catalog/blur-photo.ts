@@ -43,7 +43,7 @@ export const blurPhoto: AppDefinition = {
     privacy: "The photo is opened, covered and saved on your device. It is never uploaded.",
   },
   seo: {
-    title: "Blur Part of a Photo — Faces, Plates and Names",
+    title: "Blur Part of a Photo: Faces, Plates and Names",
     description: "Blur, pixelate or black out a face, a license plate or a name in a photo or screenshot. Full size, no watermark, and the photo stays on your device.",
   },
 };

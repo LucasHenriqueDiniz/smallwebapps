@@ -1,10 +1,10 @@
 /**
  * The files the site is about, drawn as things lying on a desk: a scanned page,
  * one with a lock on it, one waiting for a signature, a printed photo, one with
- * words in it, one of a person and a Takeout archive. Decorative, so hidden from
+ * words in it, one of a person, a Takeout archive, a list of people, a chat and a video. Decorative, so hidden from
  * assistive technology; whatever holds one carries the words.
  */
-export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout";
+export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip";
 
 const TEXT_LINES = [118, 132, 96, 126, 110, 134, 70];
 const TAKEOUT_BARS = [14, 24, 18, 34, 28];
@@ -128,7 +128,53 @@ const Takeout = () => (
   </svg>
 );
 
-const drawings = { scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout };
+const FACES: [skin: string, hair: string, back: string][] = [["#efb68b", "#3b2418", "#a9d2ff"], ["#8a5a3c", "#1d1310", "#ffd34d"], ["#f3c9a5", "#c4501a", "#cbb8ff"]];
+
+/** Three people in a list. Two follow back and one does not. */
+const People = () => (
+  <svg className="file-object" viewBox="0 0 190 176" aria-hidden="true">
+    <rect width="190" height="176" rx="16" fill="#fff" />
+    {FACES.map(([skin, hair, back], i) => (
+      <g key={back} transform={`translate(14 ${12 + i * 53})`}>
+        <circle cx="23" cy="23" r="23" fill={back} />
+        <path d="M6 38a19 19 0 0 1 34 0 23 23 0 0 1-34 0z" fill="#1f7f42" />
+        <path d="M12 24c-3-24 25-24 22 0z" fill={hair} /><ellipse cx="23" cy="23" rx="8.5" ry="10" fill={skin} /><path d="M14 19c5 0 9-2 11-5 2 3 5 5 7 5-1-13-18-13-18 0z" fill={hair} />
+        <rect x="58" y="10" width={[62, 46, 56][i]} height="9" rx="2" fill="#101a33" /><rect x="58" y="27" width={[40, 52, 34][i]} height="6" rx="2" fill="#b3bfd6" />
+        <circle cx="146" cy="23" r="15" fill={i === 1 ? "#c51f3a" : "#1f7f42"} />
+        <path d={i === 1 ? "M140 17l12 12m0-12l-12 12" : "M139 23l5 6 9-11"} fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    ))}
+  </svg>
+);
+
+const Chat = () => (
+  <svg className="file-object" viewBox="0 0 170 216" aria-hidden="true">
+    <rect width="170" height="216" rx="18" fill="#fff" />
+    <path d="M0 18A18 18 0 0 1 18 0h134a18 18 0 0 1 18 18v26H0z" fill="#1f7f42" />
+    <circle cx="27" cy="22" r="12" fill="#d8f3dc" /><rect x="48" y="13" width="58" height="8" rx="2" fill="#fff" /><rect x="48" y="26" width="34" height="5" rx="2" fill="#a9e4bc" />
+    <path d="M14 58h84a10 10 0 0 1 10 10v16a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10V60z" fill="#e6ecf7" /><rect x="24" y="68" width="66" height="5" rx="2" fill="#8c98b4" /><rect x="24" y="79" width="44" height="5" rx="2" fill="#8c98b4" />
+    <path d="M62 104h84a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10H72a10 10 0 0 1-10-10z" fill="#bfe9c4" />
+    <rect x="70" y="112" width="78" height="38" rx="5" fill="#ffc48a" /><circle cx="132" cy="124" r="6" fill="#fff3df" /><path d="M70 142c14-14 24-12 34-4s26 4 44-6v13a5 5 0 0 1-5 5H75a5 5 0 0 1-5-5z" fill="#e0782f" /><rect x="70" y="156" width="46" height="5" rx="2" fill="#3f7a4e" />
+    <path d="M14 178h56a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10v-12z" fill="#e6ecf7" /><rect x="24" y="187" width="40" height="5" rx="2" fill="#8c98b4" />
+  </svg>
+);
+
+const HOLES = Array.from({ length: 7 }, (_, i) => 12 + i * 27.5);
+
+/** A strip of film with a dog on a beach in it. */
+const Clip = () => (
+  <svg className="file-object" viewBox="0 0 210 170" aria-hidden="true">
+    <rect width="210" height="170" rx="10" fill="#101a33" />
+    {HOLES.map((x) => <g key={x} fill="#fff"><rect x={x} y="7" width="15" height="11" rx="3" /><rect x={x} y="152" width="15" height="11" rx="3" /></g>)}
+    <rect x="8" y="25" width="194" height="120" rx="4" fill="#8fdcea" />
+    <circle cx="164" cy="56" r="15" fill="#fff3df" />
+    <path d="M8 88c40-10 60 8 98 2s60-10 96-2v24H8z" fill="#0d7489" /><path d="M8 108c50-10 120-6 194 0v33a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#ffd9a0" />
+    <path d="M44 128l5-22c-6-3-10-8-13-13 7 3 11 4 17 4h28l8-15 4 7 13 4-2 8-11 3-6 9 3 15h-7l-4-13H60l-9 13z" fill="#8a4b22" />
+    <circle cx="105" cy="85" r="33" fill="#fff" /><path d="M95 68l28 17-28 17z" fill="#0d7489" stroke="#0d7489" strokeWidth="4" strokeLinejoin="round" />
+  </svg>
+);
+
+const drawings = { scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip };
 
 export function FileObject({ kind }: { kind: FileObjectKind }) {
   const Drawing = drawings[kind];

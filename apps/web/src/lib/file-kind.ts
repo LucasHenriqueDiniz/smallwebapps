@@ -1,30 +1,104 @@
 /**
- * What a file dropped on the home page is, going by its name and type, and which
- * tools open it. Contents are not read here; the tool does that.
+ * Which tool opens which file, in one place. The home page offers by it, the file
+ * pickers list it, and a tool that goes by the name asks it. Contents are not read here.
  */
-export type FileKind = "takeout" | "pdf" | "image";
+const PHOTO = ["jpg", "jpeg", "png", "webp"];
+const HEIF = ["heic", "heif", "avif"];
+const EXPORT = ["json", "html", "htm"];
 
-export const toolsForKind: Record<FileKind, string[]> = {
-  takeout: ["tubetrace"],
-  pdf: ["sign-pdf", "unlock-pdf", "pdf-ocr", "searchable-pdf"],
-  image: ["remove-photo-metadata", "blur-photo", "image-to-text", "exif-viewer"],
+export const OPENS = {
+  tubetrace: ["zip", "tgz", "tar.gz", ...EXPORT],
+  "instagram-unfollowers": ["zip", ...EXPORT],
+  "whatsapp-chat-viewer": ["zip", "txt"],
+  "compress-video": ["mp4", "m4v", "mov", "webm", "mkv", "3gp"],
+  "sign-pdf": ["pdf"],
+  "unlock-pdf": ["pdf"],
+  "pdf-ocr": ["pdf"],
+  "searchable-pdf": ["pdf"],
+  "remove-photo-metadata": [...PHOTO, ...HEIF],
+  "exif-viewer": [...PHOTO, ...HEIF, "tif", "tiff"],
+  "blur-photo": [...PHOTO, ...HEIF, "gif", "bmp"],
+  "image-to-text": [...PHOTO, "bmp", "gif"],
 };
+export type FileTool = keyof typeof OPENS;
+const FILE_TOOLS = Object.keys(OPENS) as FileTool[];
 
-const TAKEOUT = /\.(zip|tgz|tar\.gz|json|html?)$/i;
-const PDF = /\.pdf$/i;
-const IMAGE = /\.(jpe?g|png|webp|gif|bmp|tiff?|avif|heic|heif)$/i;
+/** These open a picture with the browser's own reader, so a HEIC works in Safari and not in Chrome. */
+export const NEEDS_A_PREVIEW: readonly string[] = ["blur-photo"];
 
-export function kindOf({ name, type }: { name: string; type: string }): FileKind | null {
-  if (PDF.test(name) || type === "application/pdf") return "pdf";
-  if (IMAGE.test(name) || type.startsWith("image/")) return "image";
-  if (TAKEOUT.test(name)) return "takeout";
-  return null;
+/** For a file whose name does not say. */
+const BY_TYPE: Record<string, string> = {
+  "application/pdf": "pdf",
+  "application/zip": "zip",
+  "application/x-zip-compressed": "zip",
+  "application/json": "json",
+  "text/html": "html",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/heic": "heic",
+  "image/heif": "heif",
+  "image/avif": "avif",
+  "image/tiff": "tiff",
+  "image/gif": "gif",
+  "image/bmp": "bmp",
+  "video/mp4": "mp4",
+  "video/quicktime": "mov",
+  "video/webm": "webm",
+  "video/x-matroska": "mkv",
+  "video/3gpp": "3gp",
+};
+const ENDINGS = [...new Set(Object.values(OPENS).flat())];
+
+type Named = { name: string; type: string };
+
+/** The ending of a file some tool here opens, without its dot, or undefined. */
+export function endingOf({ name, type }: Named): string | undefined {
+  const lower = name.toLowerCase();
+  return ENDINGS.find((ending) => lower.endsWith(`.${ending}`)) ?? BY_TYPE[type];
 }
 
-const UNITS = ["bytes", "KB", "MB", "GB"];
+export const opens = (tool: FileTool, file: Named) => OPENS[tool].includes(endingOf(file) ?? "");
 
+/** What the file picker of a tool lists. It knows the last ending only, so .tar.gz goes in as .gz. */
+export function acceptOf(tool: FileTool): string {
+  const types = Object.keys(BY_TYPE).filter((type) => OPENS[tool].includes(BY_TYPE[type]));
+  return [...OPENS[tool].map((ending) => ending.replace("tar.", "")).map((ending) => `.${ending}`), ...types].join();
+}
+
+export type FileKind = "takeout" | "followers" | "chat" | "archive" | "video" | "pdf" | "image";
+
+const FOLLOWERS = /^instagram.*\.zip$|^(followers|following|pending_follow_requests)(_\d+)?\.(json|html?)$/i;
+const CHAT = /whatsapp.*\.zip$|^_chat\.zip$/i;
+
+/** What to call the file and which drawing it gets on the home page. */
+export function kindOf(file: Named): FileKind | null {
+  const ending = endingOf(file);
+  if (!ending) return null;
+  if (OPENS["sign-pdf"].includes(ending)) return "pdf";
+  if (OPENS["compress-video"].includes(ending)) return "video";
+  if (FOLLOWERS.test(file.name)) return "followers";
+  if (ending === "txt" || CHAT.test(file.name)) return "chat";
+  if (ending === "zip") return /takeout/i.test(file.name) ? "takeout" : "archive";
+  return OPENS.tubetrace.includes(ending) ? "takeout" : "image";
+}
+
+/** The maker's name on an export says whose it is. A zip with another name could be any of them. */
+const MADE_FOR: Partial<Record<FileKind, FileTool>> = { takeout: "tubetrace", followers: "instagram-unfollowers", chat: "whatsapp-chat-viewer" };
+
+export function toolsFor(file: Named): FileTool[] {
+  const kind = kindOf(file);
+  const only = kind && MADE_FOR[kind];
+  return FILE_TOOLS.filter((tool) => opens(tool, file) && (!only || tool === only));
+}
+
+const UNITS = [{ name: "GB", size: 1e9 }, { name: "MB", size: 1e6 }, { name: "KB", size: 1e3 }];
+
+/** In thousands, like a phone, a Mac and most upload limits count. Rounded up, so a size never reads as less than it is. */
 export function readableSize(bytes: number): string {
-  const unit = bytes < 1024 ? 0 : Math.min(UNITS.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-  const value = bytes / 1024 ** unit;
-  return `${unit === 0 || value >= 100 ? Math.round(value) : value.toFixed(1)} ${UNITS[unit]}`;
+  // From 999.1 KB on it would round up to 1000 KB.
+  const unit = UNITS.find(({ size }) => bytes > size * .999);
+  if (!unit) return `${bytes} bytes`;
+  const { name, size } = unit;
+  return `${bytes < 100 * size ? (Math.ceil(bytes / (size / 10)) / 10).toFixed(1) : Math.ceil(bytes / size)} ${name}`;
 }

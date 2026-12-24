@@ -6,6 +6,7 @@ import { useLanding } from "@/components/tools/trip/land";
 import { useTrip } from "@/components/tools/trip/use-trip";
 import { LOAD_FAILED } from "@/lib/load-failed";
 import { saveFile } from "@/lib/save-file";
+import { acceptOf } from "@/lib/file-kind";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { useImagePaste } from "@/lib/use-image-paste";
 import { zipFiles } from "@/lib/zip-files";
@@ -69,7 +70,7 @@ export default function RemovePhotoMetadataApp() {
         kind="photo"
         title="Drop your photos here"
         hint="One or a hundred: JPG, PNG, WebP, HEIC or AVIF. The picture is copied as it is, with no loss of quality."
-        accept="image/*,.heic,.heif,.avif"
+        accept={`image/*,${acceptOf("remove-photo-metadata")}`}
         multiple
         onFile={(_, all) => void open(all)}
         trip={trip}

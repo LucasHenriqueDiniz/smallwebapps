@@ -73,7 +73,7 @@ Open work: `docs/plans/`.
   of the work, `arrive`, and `rest` together with the result, or `giveBack` with a message that says why.
   The parts of the result carry `data-result`, and `useLanding` brings them out of the anthill.
 - The home page hands a dropped file to a tool through `lib/handoff.ts`; a tool that takes files reads
-  it with `useHandedFile` and is listed under its file type in `lib/file-kind.ts`.
+  it with `useHandedFile`. `OPENS` in `lib/file-kind.ts` is the one list of which tool opens which file.
 - `clone/` is an unmaintained snapshot outside the pnpm workspace, not part of the site.
 - `apps/botschannel` is not part of this repository's scope. Do not recreate, build, deploy, commit, or modify it unless the user explicitly changes scope.
 

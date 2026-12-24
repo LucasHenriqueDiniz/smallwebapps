@@ -8,12 +8,13 @@ describe("listed tools", () => {
   test("are exactly the indexable tools: 5 on 2026-11-15, and the first wave of new ones since 2026-12-24", () => {
     expect(listedApps.every((app) => isIndexable(app.slug))).toBe(true);
     expect(listedApps.map((app) => app.slug).sort()).toEqual([
-      "blur-photo", "exif-viewer", "image-to-text", "pdf-ocr", "remove-photo-metadata", "searchable-pdf", "sign-pdf", "tubetrace", "unlock-pdf",
+      "blur-photo", "compress-video", "exif-viewer", "image-to-text", "instagram-unfollowers", "pdf-ocr", "qr-code-generator", "remove-photo-metadata", "searchable-pdf", "sign-pdf", "tubetrace", "unlock-pdf",
+      "whatsapp-chat-viewer",
     ]);
   });
 
   test("leave out every category that has nothing indexable", () => {
-    expect(listedCategories).toEqual(["PDF Tools", "Image / Inspection", "YouTube / Data"]);
+    expect(listedCategories).toEqual(["PDF Tools", "Image / Inspection", "YouTube / Data", "Social / Data", "Video Tools"]);
   });
 
   test("group back into the same set by category", () => {

@@ -1,7 +1,11 @@
 import type { AppDefinition } from "@smallwebapps/data";
 import { blurPhoto } from "./catalog/blur-photo";
+import { compressVideo } from "./catalog/compress-video";
+import { instagramUnfollowers } from "./catalog/instagram-unfollowers";
+import { qrCodeGenerator } from "./catalog/qr-code-generator";
 import { signPdf } from "./catalog/sign-pdf";
 import { unlockPdf } from "./catalog/unlock-pdf";
+import { whatsappChatViewer } from "./catalog/whatsapp-chat-viewer";
 import { removePhotoMetadata } from "./catalog/remove-photo-metadata";
 
 export const apps: AppDefinition[] = [
@@ -4521,60 +4525,6 @@ export const apps: AppDefinition[] = [
     },
   },
   {
-    slug: "qr-code-generator",
-    name: "QR Code Generator",
-    category: "Image / Inspection",
-    status: "live",
-    mode: "embedded",
-    layout: "split",
-    implemented: true,
-    shortDescription: "Generate QR codes for links, text, emails, or contact details.",
-    longDescription: "QR Code Generator creates downloadable QR codes locally for URLs, short text, Wi-Fi notes, and quick sharing. No account or server upload is required.",
-    appUrl: "/apps/qr-code-generator/",
-    landingUrl: "/apps/qr-code-generator/",
-    tags: ["qr code","url qr","local","image tools","generator"],
-    features: [
-      "Runs entirely in your browser without uploading your data",
-      "Produces copyable output for real work and documentation",
-      "Designed for quick checks, cleanup, and repeat workflows",
-      "Free to use with no account or server-side processing",
-    ],
-    faq: [
-      { question: "Is QR Code Generator free to use?", answer: "Yes. The tool is free and runs directly in your browser with no account required." },
-      { question: "Does this tool upload my data?", answer: "No. Processing happens locally in the browser tab. Your input is not sent to a server." },
-      { question: "What is this tool best for?", answer: "It is best for qr code generator tasks where you need a fast, practical browser utility." },
-    ],
-    faqExpanded: [
-      { question: "Is QR Code Generator free to use?", answer: "Yes. The tool is completely free, runs directly in your browser, and doesn't require an account or sign-up." },
-      { question: "Does this tool upload my data?", answer: "No. The QR code is generated locally in your browser tab — the text or URL you enter is never sent to a server." },
-      { question: "What can I encode in a QR code?", answer: "URLs, plain text, email addresses, phone numbers, or short notes like Wi-Fi credentials. Any short text string can be encoded." },
-      { question: "What format can I download the QR code in?", answer: "QR codes are generated as a downloadable image file that can be printed or shared digitally." },
-      { question: "Will the QR code stop working if I edit my website later?", answer: "If the QR code encodes a URL, it will keep pointing to that exact URL forever — make sure the destination page stays available, or use a URL you control and can redirect if needed." },
-      { question: "Is there a limit to how much text I can encode?", answer: "QR codes can hold up to a few thousand characters, but very long text produces a denser, harder-to-scan code. Shorter content (like a URL) scans more reliably." },
-      { question: "Can I scan the generated QR code with any phone?", answer: "Yes. Generated QR codes follow the standard QR format readable by any modern smartphone camera or QR scanning app." },
-    ],
-    content: {
-      howToUse: [
-        "Type or paste the text, URL, or other content you want to encode.",
-        "The QR code preview updates automatically as you type.",
-        "Adjust size or error correction settings if available.",
-        "Click download to save the QR code as an image.",
-        "Print or share the image, or embed it in a document.",
-      ],
-      limitations: [
-        "Very long text produces a denser QR code that may be harder to scan from a distance.",
-        "The tool generates static QR codes — content can't be changed after the code is created without generating a new one.",
-        "No built-in analytics or scan tracking, since everything runs locally with no server component.",
-      ],
-      privacy:
-        "QR codes are generated entirely in your browser. The content you enter is never sent to or stored on a server.",
-    },
-    seo: {
-      title: "QR Code Generator — Create Free QR Codes Online, No Upload",
-      description: "Generate QR codes for URLs, text, Wi-Fi, or contact info and download as an image. Free, runs locally in your browser, no account needed.",
-    },
-  },
-  {
     slug: "qr-code-reader",
     name: "QR Code Reader",
     category: "Image / Inspection",
@@ -7422,6 +7372,6 @@ const seoClusterApps: AppDefinition[] = [
 apps.push(...seoClusterApps);
 
 // A new tool has a file of its own; see docs/decisions/app-catalog-layout.md.
-apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf);
+apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf, instagramUnfollowers, whatsappChatViewer, compressVideo, qrCodeGenerator);
 
 export const appMap = Object.fromEntries(apps.map((app) => [app.slug, app]));

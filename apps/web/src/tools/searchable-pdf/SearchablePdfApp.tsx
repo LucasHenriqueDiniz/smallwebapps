@@ -5,7 +5,7 @@ import { OcrLanguage } from "@/components/tools/OcrLanguage";
 import { ToolError } from "@/components/tools/OcrParts";
 import { useLanding } from "@/components/tools/trip/land";
 import { useTrip } from "@/components/tools/trip/use-trip";
-import { readableSize } from "@/lib/file-kind";
+import { acceptOf, opens, readableSize } from "@/lib/file-kind";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { LOADING_LABEL, ocrShare, READING, type OcrReport } from "@/lib/ocr-share";
 import { openPdf, renderPdfPage } from "@/lib/open-pdf";
@@ -46,7 +46,7 @@ export default function SearchablePdfApp() {
   async function processPdf(file: File) {
     setError("");
     await trip.start(file.name);
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return turnDown("This is not a PDF. Pictures go in Image to Text.");
+    if (!opens("searchable-pdf", file)) return turnDown("This is not a PDF. Pictures go in Image to Text.");
     lastFile.current = file;
     setRead(false);
     setNotice("");
@@ -158,7 +158,7 @@ export default function SearchablePdfApp() {
         kind="scan"
         title="Drop a scanned PDF here"
         hint={`You get the same PDF back, with text you can select and search. Up to ${MAX_PAGES} pages, read in this tab.`}
-        accept="application/pdf,.pdf"
+        accept={acceptOf("searchable-pdf")}
         onFile={processPdf}
         trip={trip}
         file={isRead ? fileName : null}

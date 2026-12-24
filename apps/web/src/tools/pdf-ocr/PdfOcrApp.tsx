@@ -4,6 +4,7 @@ import { OcrLanguage } from "@/components/tools/OcrLanguage";
 import { TextResult, ToolError } from "@/components/tools/OcrParts";
 import { useLanding } from "@/components/tools/trip/land";
 import { useTrip } from "@/components/tools/trip/use-trip";
+import { acceptOf, opens } from "@/lib/file-kind";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { LOADING_LABEL, ocrShare, READING, type OcrReport } from "@/lib/ocr-share";
 import { openPdf, renderPdfPage } from "@/lib/open-pdf";
@@ -33,7 +34,7 @@ export default function PdfOcrApp() {
   async function processPdf(file: File) {
     setError("");
     await trip.start(file.name);
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return turnDown("This is not a PDF. Pictures go in Image to Text.");
+    if (!opens("pdf-ocr", file)) return turnDown("This is not a PDF. Pictures go in Image to Text.");
     lastFile.current = file;
     setRead(false);
     setNotice("");
@@ -107,7 +108,7 @@ export default function PdfOcrApp() {
         kind="scan"
         title="Drop a scanned PDF here"
         hint={`Every page is drawn and read in this tab, up to ${MAX_PAGES} pages.`}
-        accept="application/pdf,.pdf"
+        accept={acceptOf("pdf-ocr")}
         onFile={processPdf}
         trip={trip}
         file={isRead ? fileName : null}
