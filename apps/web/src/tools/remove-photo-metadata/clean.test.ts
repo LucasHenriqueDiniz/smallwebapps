@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { asciiBytes, joinBytes } from "@/lib/bytes";
+import { ascii, asciiBytes, joinBytes } from "@/lib/bytes";
 import { cleanPhoto, formatOf, type PhotoFormat } from "./clean";
 import { readNotes } from "./clean-file";
 
@@ -44,6 +44,40 @@ describe.each(["jpeg", "png", "webp"] as const)("%s saved on its side", (format)
 it("keeps the size of a HEIF file, because its parts point at each other by position", async () => {
   const before = await photo("heif");
   expect(cleanPhoto(before, "heif")).toHaveLength(before.length);
+});
+
+/** A box as HEIC and AVIF write them. */
+const box = (name: string, content: string) => joinBytes([Uint8Array.of(0, 0, 0, content.length + 8), asciiBytes(name + content)]);
+
+it("empties the boxes a phone adds to a HEIF, and whatever follows the last one", async () => {
+  const plain = await photo("heif");
+  const before = joinBytes([plain, box("mpvd", "a clip, GPS 46.0207"), box("uuid", "0123456789abcdef edited by Ana"), asciiBytes("zz loose end")]);
+  const after = cleanPhoto(before, "heif");
+  for (const text of ["46.0207", "edited by", "loose end"]) expect(holds(after, text)).toBe(false);
+  expect((await drawn(after)).equals(await drawn(plain))).toBe(true);
+});
+
+it("goes by the first EXIF block when a JPEG has two", async () => {
+  const [turned, upright] = [await photo("jpeg", 6), await photo("jpeg")];
+  const second = upright.subarray(2, 4 + upright.readUInt16BE(4));
+  const end = 4 + turned.readUInt16BE(4);
+  const after = cleanPhoto(joinBytes([turned.subarray(0, end), second, turned.subarray(end)]), "jpeg");
+  expect((await sharp(Buffer.from(after)).metadata()).orientation).toBe(6);
+});
+
+it("drops the thumbnail in a JFIF header, which may show what was cropped out", async () => {
+  const plain = await sharp({ create: { width: 8, height: 8, channels: 3, background: "red" } }).jpeg().toBuffer();
+  const header = joinBytes([Uint8Array.of(0xff, 0xe0, 0, 28), asciiBytes("JFIF\0"), Uint8Array.of(1, 2, 0, 0, 1, 0, 1, 2, 2), asciiBytes("cropped face")]);
+  const rest = plain.subarray(ascii(plain, 6, 4) === "JFIF" ? 20 : 2);
+  const after = cleanPhoto(joinBytes([plain.subarray(0, 2), header, rest]), "jpeg");
+  expect(holds(after, "cropped")).toBe(false);
+  expect((await sharp(Buffer.from(after)).metadata()).width).toBe(8);
+});
+
+it("says no to a WebP whose picture claims to run past the end, with the notes inside it", async () => {
+  const before = Buffer.from(await photo("webp"));
+  before.writeUInt32LE(before.length, before.indexOf("VP8 ") + 4);
+  expect(() => cleanPhoto(before, "webp")).toThrow();
 });
 
 it("drops whatever comes after the picture, where phones put a clip", async () => {

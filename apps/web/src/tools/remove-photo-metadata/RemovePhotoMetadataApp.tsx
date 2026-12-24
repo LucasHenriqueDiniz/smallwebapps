@@ -55,7 +55,11 @@ export default function RemovePhotoMetadataApp() {
   async function saveAll() {
     if (cleaned.length === 1) return saveFile(cleaned[0]);
     setPacking(true);
-    saveFile(await zipFiles(cleaned, "clean-photos.zip"));
+    try {
+      saveFile(await zipFiles(cleaned, "clean-photos.zip"));
+    } catch {
+      setError("The zip could not be made. Download the photos one by one, or fewer at a time.");
+    }
     setPacking(false);
   }
 

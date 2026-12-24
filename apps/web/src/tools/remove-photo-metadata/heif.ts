@@ -3,16 +3,19 @@
  * position in the file, so nothing can be taken out without moving the rest. The
  * notes are written over instead: same size, nothing left to read.
  */
-import { ascii, joinBytes, viewOf } from "@/lib/bytes";
+import { ascii, asciiBytes, joinBytes, viewOf } from "@/lib/bytes";
 
-type Box = { type: string; start: number; end: number };
+type Box = { type: string; at: number; start: number; end: number };
 type Extent = { start: number; end: number };
 
 /** A TIFF block with no entries, after the four bytes that say where it begins. */
 const EMPTY_EXIF = [0, 0, 0, 0, 0x4d, 0x4d, 0, 42, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0];
 const SPACE = 0x20;
+/** What draws the picture. Phones add boxes of their own beside these: a clip with sound, the place, a serial number. */
+const NEEDED = new Set(["ftyp", "meta", "mdat", "moov"]);
+const NOTES_IN_A_SEQUENCE = new Set(["udta", "meta", "uuid"]);
 
-/** The boxes side by side between two positions. `start` is where the content begins. */
+/** The boxes side by side between two positions. `at` is where the box begins and `start` its content. */
 function boxesIn(bytes: Uint8Array, from: number, to: number): Box[] {
   const view = viewOf(bytes);
   const boxes: Box[] = [];
@@ -20,7 +23,7 @@ function boxesIn(bytes: Uint8Array, from: number, to: number): Box[] {
     const short = view.getUint32(at);
     const size = short === 1 ? Number(view.getBigUint64(at + 8)) : short === 0 ? to - at : short;
     if (size < 8 || at + size > to) break;
-    boxes.push({ type: ascii(bytes, at + 4, 4), start: at + (short === 1 ? 16 : 8), end: at + size });
+    boxes.push({ type: ascii(bytes, at + 4, 4), at, start: at + (short === 1 ? 16 : 8), end: at + size });
     at += size;
   }
   return boxes;
@@ -73,8 +76,9 @@ function itemPlaces(bytes: Uint8Array, iloc: Box, idat: Box | undefined): Map<nu
 }
 
 type Note = { kind: "exif" | "text"; pieces: Extent[] };
+type Contents = { notes: Note[]; items: Extent[] };
 
-function notesOf(bytes: Uint8Array): Note[] {
+function contentsOf(bytes: Uint8Array): Contents {
   const meta = boxesIn(bytes, 0, bytes.length).find(({ type }) => type === "meta");
   if (!meta) throw new Error("Broken HEIF");
   const inner = boxesIn(bytes, meta.start + 4, meta.end);
@@ -82,22 +86,47 @@ function notesOf(bytes: Uint8Array): Note[] {
   const [iinf, iloc] = [box("iinf"), box("iloc")];
   if (!iinf || !iloc) throw new Error("Broken HEIF");
   const places = itemPlaces(bytes, iloc, box("idat"));
-  return [...noteItems(bytes, iinf)].map(([id, kind]) => ({ kind, pieces: places.get(id) ?? [] }));
+  const notes = [...noteItems(bytes, iinf)].map(([id, kind]) => ({ kind, pieces: places.get(id) ?? [] }));
+  return { notes, items: [...places.values()].flat() };
 }
 
 /** The TIFF block of the EXIF note, or null when there is none. */
 export function heifExif(bytes: Uint8Array): Uint8Array | null {
-  const note = notesOf(bytes).find(({ kind }) => kind === "exif");
+  const note = contentsOf(bytes).notes.find(({ kind }) => kind === "exif");
   const content = joinBytes((note?.pieces ?? []).map(({ start, end }) => bytes.subarray(start, end)));
   if (content.length < EMPTY_EXIF.length) return null;
   return content.subarray(4 + viewOf(content).getUint32(0));
 }
 
+/** Empties a box and names it "free", which is how the format spells unused space. */
+function empty(bytes: Uint8Array, { at, start, end }: Box) {
+  bytes.fill(0, start, end);
+  bytes.set(asciiBytes("free"), at + 4);
+}
+
+/** Whatever no item points at: pieces of an older version, or something hidden between two pictures. */
+function emptyGaps(bytes: Uint8Array, box: Extent, items: readonly Extent[]) {
+  let at = box.start;
+  for (const { start, end } of [...items].sort((a, b) => a.start - b.start)) {
+    if (start > at) bytes.fill(0, at, Math.min(start, box.end));
+    at = Math.max(at, end);
+  }
+  if (at < box.end) bytes.fill(0, at, box.end);
+}
+
 export function cleanHeif(bytes: Uint8Array): Uint8Array {
   const cleaned = bytes.slice();
-  // A box with a private name: editing history and signatures of where the picture came from.
-  for (const { type, start, end } of boxesIn(bytes, 0, bytes.length)) if (type === "uuid") cleaned.fill(0, start + 16, end);
-  for (const { kind, pieces } of notesOf(bytes)) {
+  const boxes = boxesIn(bytes, 0, bytes.length);
+  const { notes, items } = contentsOf(bytes);
+  const film = boxes.find(({ type }) => type === "moov");
+  for (const box of boxes) {
+    if (!NEEDED.has(box.type)) empty(cleaned, box);
+    // A burst or an animation points into this box from elsewhere, so its gaps are not gaps.
+    if (box.type === "mdat" && !film) emptyGaps(cleaned, box, items);
+  }
+  if (film) boxesIn(bytes, film.start, film.end).filter(({ type }) => NOTES_IN_A_SEQUENCE.has(type)).forEach((box) => empty(cleaned, box));
+  cleaned.fill(0, boxes.at(-1)!.end);
+  for (const { kind, pieces } of notes) {
     pieces.forEach(({ start, end }, piece) => {
       cleaned.fill(kind === "text" ? SPACE : 0, start, end);
       if (kind === "exif" && piece === 0 && end - start >= EMPTY_EXIF.length) cleaned.set(EMPTY_EXIF, start);

@@ -1,3 +1,4 @@
+import { holdsText } from "@/lib/find-bytes";
 import { webpExif } from "@/lib/webp-exif";
 import { cleanPhoto, formatOf, type PhotoFormat } from "./clean";
 import { heifExif } from "./heif";
@@ -15,6 +16,7 @@ export type CleanedPhoto = {
 
 const NOTHING: Notes = { place: null, camera: null, taken: null, others: [], count: 0 };
 const NOT_SUPPORTED = "Only JPG, PNG, WebP, HEIC and AVIF photos can be cleaned. Save this one as a JPG first.";
+const UNREADABLE = "This could not be read. If it is a folder, open it and choose the photos inside.";
 const BROKEN = "This file is damaged, so it was left alone.";
 const NOT_CLEAN = "Some notes would not come out of this file, so it was left alone. Save it as a JPG and try again.";
 
@@ -34,6 +36,9 @@ export async function readNotes(bytes: Uint8Array, format: PhotoFormat): Promise
   return notesIn(raw);
 }
 
+/** How every XMP note begins, wherever a format keeps it. */
+const XMP = "<x:xmpmeta";
+
 /** A HEIC keeps its size, so what was written over is counted instead. */
 function countChanged(before: Uint8Array, after: Uint8Array): number {
   if (before.length !== after.length) return before.length - after.length;
@@ -44,7 +49,8 @@ const cleanName = (name: string) => name.replace(/(\.[^.]+)?$/, (extension) => `
 
 export async function cleanFile(original: File): Promise<CleanedPhoto> {
   const refused = (problem: string, notes = NOTHING): CleanedPhoto => ({ original, notes, cleaned: null, problem, changed: 0 });
-  const bytes = new Uint8Array(await original.arrayBuffer());
+  const bytes = await original.arrayBuffer().then((buffer) => new Uint8Array(buffer), () => null);
+  if (!bytes) return refused(UNREADABLE);
   const format = formatOf(bytes);
   if (!format) return refused(NOT_SUPPORTED);
   let notes = NOTHING;
@@ -52,7 +58,7 @@ export async function cleanFile(original: File): Promise<CleanedPhoto> {
     notes = await readNotes(bytes, format);
     const result = cleanPhoto(bytes, format);
     // The promise of the page, checked on the file that is about to be handed back.
-    if ((await readNotes(result, format)).count > 0) return refused(NOT_CLEAN, notes);
+    if ((await readNotes(result, format)).count > 0 || holdsText(result, XMP)) return refused(NOT_CLEAN, notes);
     const cleaned = new File([result as BlobPart], cleanName(original.name), { type: original.type || `image/${format}` });
     return { original, notes, cleaned, problem: null, changed: countChanged(bytes, result) };
   } catch {

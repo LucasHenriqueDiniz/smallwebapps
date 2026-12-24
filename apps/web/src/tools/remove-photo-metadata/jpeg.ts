@@ -17,6 +17,13 @@ const APP14 = 0xee;
 const APP15 = 0xef;
 const COMMENT = 0xfe;
 
+/** A JFIF header without its thumbnail, which may still show what was cropped out of the photo. */
+function jfifSegment(body: Uint8Array): Uint8Array {
+  const segment = joinBytes([Uint8Array.of(0xff, APP0, 0, 16), body.subarray(0, 14)]);
+  segment.fill(0, 16);
+  return segment;
+}
+
 /** JFIF, the color profile and Adobe's color note change how the picture looks. */
 function isNeeded(marker: number, body: Uint8Array): boolean {
   if (marker === COMMENT) return false;
@@ -45,7 +52,7 @@ function exifSegment(orientation: number): Uint8Array {
 export function cleanJpeg(bytes: Uint8Array): Uint8Array {
   const view = viewOf(bytes);
   const kept: Uint8Array[] = [];
-  let orientation = UPRIGHT;
+  let orientation: number | null = null;
   let hasPicture = false;
   let at = 2;
   while (at + 4 <= bytes.length) {
@@ -57,8 +64,9 @@ export function cleanJpeg(bytes: Uint8Array): Uint8Array {
     const end = at + 2 + view.getUint16(at + 2);
     if (end > bytes.length) throw new Error("Broken JPEG");
     const body = bytes.subarray(at + 4, end);
-    if (marker === APP1 && ascii(body, 0, EXIF.length) === EXIF) orientation = orientationIn(body.subarray(EXIF.length));
-    if (isNeeded(marker, body)) kept.push(bytes.subarray(at, end));
+    // The first EXIF block is the one every program goes by.
+    if (marker === APP1 && ascii(body, 0, EXIF.length) === EXIF) orientation ??= orientationIn(body.subarray(EXIF.length));
+    if (isNeeded(marker, body)) kept.push(marker === APP0 ? jfifSegment(body) : bytes.subarray(at, end));
     at = end;
     if (marker !== START_OF_SCAN) continue;
     hasPicture = true;
@@ -67,7 +75,7 @@ export function cleanJpeg(bytes: Uint8Array): Uint8Array {
     at = scanEnd;
   }
   if (!hasPicture) throw new Error("Broken JPEG");
-  const turn = orientation === UPRIGHT ? [] : [exifSegment(orientation)];
+  const turn = orientation === null || orientation === UPRIGHT ? [] : [exifSegment(orientation)];
   // JFIF asks to be first, so the note about turning goes after it.
   const first = kept[0]?.[1] === APP0 ? 1 : 0;
   return joinBytes([bytes.subarray(0, 2), ...kept.slice(0, first), ...turn, ...kept.slice(first), Uint8Array.of(0xff, END)]);

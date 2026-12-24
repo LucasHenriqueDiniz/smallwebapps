@@ -21,6 +21,11 @@ describe("the squares it turns into", () => {
     expect(squaresFor({ left: 0, top: 0, width: 5, height: 900 }, 6)).toEqual([1, 6]);
   });
 
+  it("never get so small that they are the picture again", () => {
+    expect(squaresFor({ left: 0, top: 0, width: 16, height: 16 }, 16)).toEqual([2, 2]);
+    expect(squaresFor({ left: 0, top: 0, width: 5, height: 5 }, 16)).toEqual([1, 1]);
+  });
+
   it("hold the average of what was there and nothing finer", () => {
     expect([...averages(picture("wbww", "bwww"), 2, 1)]).toEqual([128, 128, 128, 255, 255, 255, 255, 255]);
   });

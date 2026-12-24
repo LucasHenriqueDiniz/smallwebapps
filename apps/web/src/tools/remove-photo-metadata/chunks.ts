@@ -71,6 +71,8 @@ export function cleanWebp(bytes: Uint8Array): Uint8Array {
   let at = RIFF_HEADER_SIZE;
   while (at + CHUNK_HEADER_SIZE <= bytes.length) {
     const size = view.getUint32(at + 4, true);
+    // Only the filler byte at the very end may be missing.
+    if (at + CHUNK_HEADER_SIZE + size > bytes.length) throw new Error("Broken WebP");
     const end = at + CHUNK_HEADER_SIZE + size + (size % 2);
     const name = ascii(bytes, at, 4);
     if (WEBP_NEEDED.has(name)) {

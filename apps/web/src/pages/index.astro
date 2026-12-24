@@ -356,7 +356,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
   .landed { height: auto; gap: 16px; }
   .landed > div { width: 150px; }
   .dock { max-width: calc(100% - 20px); margin-top: 34px; border-radius: 24px; }
-  .dock-row { grid-auto-columns: 82px; gap: 0; padding: 6px; }
+  .dock-row { grid-auto-columns: calc((100% - 12px) / 4.4); gap: 0; padding: 6px; }
   .dock a { padding: 9px 2px 8px; font-size: .84rem; }
   .dock-icon { width: 48px; height: 48px; border-radius: 15px; }
   .tools { margin-top: 104px; }

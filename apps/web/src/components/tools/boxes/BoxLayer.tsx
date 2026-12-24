@@ -1,6 +1,6 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { MoveDiagonal2, X } from "lucide-react";
-import { around, drawn, moved, resized, SMALLEST, type Box, type Corner, type Place, type Point } from "./box";
+import { around, drawn, moved, resized, type Box, type Corner, type Place, type Point } from "./box";
 import "./boxes.css";
 
 type Props<T extends Box> = {
@@ -20,6 +20,8 @@ type Props<T extends Box> = {
 };
 
 const STEP = 0.005;
+/** In pixels on the screen. Less than this is a hand that shook, not a box. */
+const SHORTEST_DRAG = 4;
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] };
 const asStyle = ({ x, y, w, h }: Place): CSSProperties => ({ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` });
 
@@ -32,6 +34,19 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
   const [draft, setDraft] = useState<Place | null>(null);
   const start = useRef<Point | null>(null);
   const hasDrawn = useRef(false);
+  const hasRemoved = useRef(false);
+
+  // The box that had the focus is gone, and the keyboard would start over from the top of the page.
+  useEffect(() => {
+    if (!hasRemoved.current) return;
+    hasRemoved.current = false;
+    (layer.current?.querySelector<HTMLElement>(".box-body") ?? layer.current)?.focus({ preventScroll: true });
+  }, [boxes.length]);
+
+  function remove(id: number) {
+    hasRemoved.current = true;
+    onRemove(id);
+  }
 
   function pointAt({ clientX, clientY }: { clientX: number; clientY: number }): Point {
     const page = layer.current!.getBoundingClientRect();
@@ -50,10 +65,14 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
   }
 
   function endDrawing() {
-    if (draft && draft.w > SMALLEST && draft.h > SMALLEST / 2) {
-      hasDrawn.current = true;
-      onAdd?.(draft);
-    }
+    const { width, height } = layer.current!.getBoundingClientRect();
+    const sides = draft ? [draft.w * width, draft.h * height] : [0, 0];
+    hasDrawn.current = Math.max(...sides) > SHORTEST_DRAG;
+    if (draft && Math.min(...sides) > SHORTEST_DRAG) onAdd?.(draft);
+    forgetDrawing();
+  }
+
+  function forgetDrawing() {
     start.current = null;
     setDraft(null);
   }
@@ -69,15 +88,16 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     <div
       ref={layer}
       className="box-layer"
+      tabIndex={-1}
       data-draws={onAdd ? "" : undefined}
       onPointerDown={(event) => { if (event.target === event.currentTarget) beginDrawing(event); }}
       onPointerMove={goOnDrawing}
       onPointerUp={endDrawing}
-      onPointerCancel={endDrawing}
+      onPointerCancel={forgetDrawing}
       onClick={tap}
     >
       {boxes.map((box, i) => (
-        <PlacedBox key={box.id} box={box} isSelected={box.id === selected} keepsShape={keepsShape} label={label(box, i)} pointAt={pointAt} onSelect={onSelect} onChange={onChange} onRemove={onRemove}>
+        <PlacedBox key={box.id} box={box} isSelected={box.id === selected} keepsShape={keepsShape} label={label(box, i)} pointAt={pointAt} onSelect={onSelect} onChange={onChange} onRemove={remove}>
           {children?.(box)}
         </PlacedBox>
       ))}

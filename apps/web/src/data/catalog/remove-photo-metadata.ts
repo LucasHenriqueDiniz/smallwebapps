@@ -34,11 +34,11 @@ export const removePhotoMetadata: AppDefinition = {
       "Download the clean copies. More than one comes in a zip. Your originals do not change.",
     ],
     limitations: [
-      "The clip inside a motion photo and the extra layer of an HDR photo go away too. The photo itself stays.",
+      "The clip inside a motion photo goes away too, and so does the extra layer of an HDR photo in JPG. The photo itself stays.",
       "TIFF, RAW, GIF and video files are not cleaned. Save a TIFF or a RAW as a JPG first.",
       "The date in the file name stays. Rename a photo called IMG_20260814 if the day matters.",
     ],
-    privacy: "The photos are read and written on your device and never uploaded. Nothing is downloaded either, so it works with the internet off once the page is open.",
+    privacy: "The photos are read and written on your device and never uploaded.",
   },
   seo: {
     title: "Remove Photo Metadata — GPS, Camera and Date",

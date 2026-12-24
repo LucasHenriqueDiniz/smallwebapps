@@ -11,6 +11,8 @@ export type Cover = Box & { effect: Effect; isRound: boolean };
 /** Squares along the longer side of a box: many leave a hint of the picture, few leave none. */
 export const MOST_SQUARES = 16;
 export const FEWEST_SQUARES = 3;
+/** In pixels of the full-size photo. A small box in smaller squares would still be the picture. */
+const LEAST_SIDE = 8;
 
 export type Area = { left: number; top: number; width: number; height: number };
 
@@ -20,9 +22,9 @@ export function areaOf({ x, y, w, h }: Place, width: number, height: number): Ar
   return { left, top, width: Math.min(width, Math.ceil((x + w) * width)) - left, height: Math.min(height, Math.ceil((y + h) * height)) - top };
 }
 
-/** How many squares across and down, close to square whatever the shape of the box. */
-export function squaresFor({ width, height }: Area, along: number): [number, number] {
-  const side = Math.max(width, height) / along;
+/** How many squares across and down, close to square whatever the shape of the box. `least` is the smallest side one may have. */
+export function squaresFor({ width, height }: Area, along: number, least = LEAST_SIDE): [number, number] {
+  const side = Math.max(Math.max(width, height) / along, least);
   return [Math.max(1, Math.round(width / side)), Math.max(1, Math.round(height / side))];
 }
 
@@ -50,8 +52,8 @@ export function averages({ data, width, height }: Pick<ImageData, "data" | "widt
   return colors;
 }
 
-function smallPicture(context: CanvasRenderingContext2D, area: Area, along: number): HTMLCanvasElement {
-  const [across, down] = squaresFor(area, along);
+function smallPicture(context: CanvasRenderingContext2D, area: Area, along: number, least: number): HTMLCanvasElement {
+  const [across, down] = squaresFor(area, along, least);
   const small = document.createElement("canvas");
   [small.width, small.height] = [across, down];
   const pixels = context.getImageData(area.left, area.top, area.width, area.height);
@@ -60,11 +62,11 @@ function smallPicture(context: CanvasRenderingContext2D, area: Area, along: numb
 }
 
 /** Draws one cover on a canvas that already holds the picture. */
-export function drawCover(context: CanvasRenderingContext2D, cover: Cover, along: number) {
+export function drawCover(context: CanvasRenderingContext2D, cover: Cover, along: number, least: number) {
   const area = areaOf(cover, context.canvas.width, context.canvas.height);
   const { left, top, width, height } = area;
   if (width < 1 || height < 1) return;
-  const small = cover.effect === "black" ? null : smallPicture(context, area, along);
+  const small = cover.effect === "black" ? null : smallPicture(context, area, along, least);
   context.save();
   context.beginPath();
   if (cover.isRound) context.ellipse(left + width / 2, top + height / 2, width / 2, height / 2, 0, 0, Math.PI * 2);
@@ -83,9 +85,11 @@ export function drawCover(context: CanvasRenderingContext2D, cover: Cover, along
   context.restore();
 }
 
-export function drawCovered(canvas: HTMLCanvasElement, picture: CanvasImageSource, covers: readonly Cover[], along: number) {
+export function drawCovered(canvas: HTMLCanvasElement, picture: ImageBitmap, covers: readonly Cover[], along: number) {
   const context = canvas.getContext("2d", { willReadFrequently: true })!;
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.drawImage(picture, 0, 0, canvas.width, canvas.height);
-  covers.forEach((cover) => drawCover(context, cover, along));
+  // The copy on the screen is smaller, and has to show what the file will have.
+  const least = (LEAST_SIDE * canvas.width) / picture.width;
+  covers.forEach((cover) => drawCover(context, cover, along, least));
 }
