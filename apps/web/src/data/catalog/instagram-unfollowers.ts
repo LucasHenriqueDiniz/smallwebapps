@@ -34,7 +34,7 @@ export const instagramUnfollowers: AppDefinition = {
       "Create an export to your device. Under Customize information keep only Followers and following. Set the date range to All time.",
       "Pick JSON or HTML as the format. Both work here.",
       "Wait for the email from Instagram and download the zip.",
-      "Drop the zip here without opening it. If your Mac unpacked it, pick followers_1.json and following.json together, from the folder connections/followers_and_following.",
+      "Drop the zip here without opening it. If your Mac unpacked it, open the folder connections/followers_and_following and pick following.json together with every followers file.",
     ],
     limitations: [
       "Instagram decides how long the export takes. With only the follower lists it is often minutes, and it can be days.",

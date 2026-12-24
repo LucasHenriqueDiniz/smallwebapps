@@ -66,10 +66,11 @@ describe("compare", () => {
   });
 
   test("notices an export of the last year only", () => {
-    const today = Date.UTC(2026, 11, 24);
-    expect(looksCut({ followers: at(["ana"], today - 1e10) }, today)).toBe(true);
-    expect(looksCut({ followers: at(["ana"], today - 1e10), following: at(["rui"], today - 1e11) }, today)).toBe(false);
-    expect(looksCut({ followers: at(["ana"], null) }, today)).toBe(false);
+    // Made in 2024 and opened today: what counts is the distance between the follows.
+    const made = Date.UTC(2024, 11, 24);
+    expect(looksCut({ followers: at(["ana"], made - 1e10), following: at(["rui"], made) })).toBe(true);
+    expect(looksCut({ followers: at(["ana"], made), following: at(["rui"], made - 1e11) })).toBe(false);
+    expect(looksCut({ followers: at(["ana"], null) })).toBe(false);
   });
 
   test("searches with or without the @, and puts accounts without a date last", () => {

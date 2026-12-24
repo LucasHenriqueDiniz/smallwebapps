@@ -10,6 +10,7 @@ import { Conversation } from "./Conversation";
 import { openChat, type Chat } from "./open-chat";
 import { ownerOf, peopleIn } from "./parse";
 import { sampleChat } from "./sample";
+import { foldAll } from "./search";
 import { SavePanel } from "./SavePanel";
 import { SearchResults } from "./SearchResults";
 import { dayValue, shortDay } from "./when";
@@ -27,17 +28,18 @@ export default function WhatsappChatViewerApp() {
 
   const show = (name: string, opened: Chat) => setChat((before) => ({ name, opened, number: (before?.number ?? 0) + 1 }));
 
-  async function open(file: File) {
+  async function open(files: File[]) {
     setError("");
-    await trip.start(file.name, "Reading the messages");
+    const name = files.length === 1 ? files[0].name : `${files.length} files`;
+    await trip.start(name, "Reading the messages");
     try {
-      const opened = await openChat(file);
+      const opened = await openChat(files);
       if (!opened) {
         setError("There is no WhatsApp chat in this file. Drop the .zip or .txt that Export chat gives you.");
         return await trip.giveBack();
       }
       await trip.arrive();
-      show(file.name, opened);
+      show(name, opened);
       trip.rest();
     } catch (reason) {
       setError(reason instanceof ZipError ? "This zip is incomplete or has a password. Export the chat again." : "This file could not be read.");
@@ -45,16 +47,17 @@ export default function WhatsappChatViewerApp() {
     }
   }
 
-  useHandedFile((file) => void open(file));
+  useHandedFile((file) => void open([file]));
 
   return (
     <>
       <DropZone
         kind="chat"
         title="Drop an exported chat here"
-        hint="The .zip or .txt that WhatsApp makes with Export chat. It is opened in this tab only."
-        accept=".zip,.txt,application/zip,text/plain"
-        onFile={(file) => void open(file)}
+        hint="The .zip or .txt from Export chat. If the photos came loose beside it, pick them all together."
+        accept=".zip,.txt,application/zip,text/plain,image/*,audio/*,video/*"
+        multiple
+        onFile={(_, all) => void open(all)}
         trip={trip}
         file={isShown ? chat.name : null}
       >
@@ -73,6 +76,11 @@ function Reader({ chat }: { chat: Chat }) {
   const [owner, setOwner] = useState(() => ownerOf(people, title));
   const [search, setSearch] = useState("");
   const wanted = useDeferredValue(search);
+  const isSearching = wanted.trim() !== "";
+  /** Folding a long chat takes a moment, so it waits for the first search. */
+  const [hasSearched, setSearched] = useState(false);
+  if (isSearching && !hasSearched) setSearched(true);
+  const texts = useMemo(() => (hasSearched ? foldAll(messages) : []), [messages, hasSearched]);
   const [goal, setGoal] = useState<{ index: number; isFound: boolean } | null>(null);
   const [first, last] = [messages[0].at, messages[messages.length - 1].at];
 
@@ -106,8 +114,8 @@ function Reader({ chat }: { chat: Chat }) {
           </select>
         </label>
       </div>
-      {wanted.trim()
-        ? <SearchResults messages={messages} search={wanted} onPick={(index) => { setGoal({ index, isFound: true }); setSearch(""); }} />
+      {isSearching
+        ? <SearchResults messages={messages} texts={texts} search={wanted} onPick={(index) => { setGoal({ index, isFound: true }); setSearch(""); }} />
         : <Conversation key={goal ? `${goal.index}${goal.isFound}` : "start"} chat={chat} owner={owner} colorOf={(name) => colors.get(name) ?? 0} goal={goal} />}
       <SavePanel chat={chat} />
     </section>
