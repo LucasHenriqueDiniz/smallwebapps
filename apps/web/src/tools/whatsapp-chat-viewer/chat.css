@@ -1,0 +1,71 @@
+.chat { display: grid; gap: 18px; padding: clamp(16px, 3vw, 28px); border-radius: var(--radius-panel); background: var(--card-bg); }
+.chat > header h2 { margin: 0; font: 800 clamp(1.6rem, 3vw, 2.2rem)/1.1 var(--font-display); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.chat > header p { margin: 6px 0 0; color: var(--muted); }
+.chat > header ul { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; padding: 0; list-style: none; }
+.who-0 { color: #0b6b4f; } .who-1 { color: #9a3412; } .who-2 { color: #1d4ed8; } .who-3 { color: #9d174d; } .who-4 { color: #6b21a8; } .who-5 { color: #705000; }
+[data-theme="dark"] .chat .who-0 { color: #7ddcb5; }
+[data-theme="dark"] .chat .who-1 { color: #ffb38a; }
+[data-theme="dark"] .chat .who-2 { color: #9dbdff; }
+[data-theme="dark"] .chat .who-3 { color: #ff9dc4; }
+[data-theme="dark"] .chat .who-4 { color: #d5b0ff; }
+[data-theme="dark"] .chat .who-5 { color: #f0cf6b; }
+
+.chat-tools, .chat-days { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.chat-tools label:not(.chat-search), .chat-days label { display: grid; gap: 4px; font-size: .95rem; font-weight: 600; color: var(--muted); }
+.chat-tools :is(input, select), .chat-days input[type="date"] { height: 50px; max-width: 220px; padding: 0 14px; border: 0; border-radius: 15px; background: var(--input-bg); color: var(--text); font: 500 1rem var(--font-body); }
+.chat-search { position: relative; flex: 1 1 240px; }
+.chat-search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.chat-tools .chat-search input { width: 100%; max-width: none; padding-left: 46px; }
+
+.chat-box { position: relative; height: min(70vh, 720px); padding: 18px clamp(10px, 2.5vw, 26px) 26px; overflow-y: auto; overscroll-behavior: contain; border-radius: 20px; background: var(--tone-soft); }
+.chat-box ol { display: flex; flex-direction: column; align-items: start; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chat-day, .chat-note { align-self: center; max-width: 52ch; margin: 12px 0 6px; padding: 7px 16px; border-radius: 14px; background: var(--ink); color: #fff; font-size: .95rem; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+.chat-note { margin: 4px 0; background: var(--card-bg); color: var(--muted); font-weight: 500; }
+.chat-line { position: relative; max-width: min(82%, 60ch); min-width: 96px; padding: 9px 14px 8px; border-radius: 18px 18px 18px 6px; background: var(--card-bg); color: var(--text); }
+.chat-line[data-owner] { align-self: end; border-radius: 18px 18px 6px 18px; background: #c9efc4; color: #10291a; }
+[data-theme="dark"] .chat-line[data-owner] { background: #1f5a3a; color: #f1fff5; }
+.chat-line[data-owner] .chat-name { color: inherit; opacity: .8; }
+.chat-line[data-found] { outline: 4px solid var(--sticker); }
+.chat-name { display: block; font-size: .95rem; }
+.chat-line p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-line time { display: block; margin-top: 2px; font-size: .85rem; text-align: right; opacity: .75; }
+.chat-media { margin: 4px 0 6px; }
+.chat-media.is-image, .chat-media.is-video { min-height: 120px; }
+.chat-media :is(img, video) { display: block; max-width: 100%; max-height: 380px; border-radius: 12px; }
+.chat-media audio { display: block; width: 280px; max-width: 100%; min-height: 54px; }
+.chat-media a::after { content: none; }
+.chat-file { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; width: 100%; min-height: 48px; margin: 4px 0; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--input-bg); color: var(--text); font: 600 1rem/1.3 var(--font-body); text-align: left; overflow-wrap: anywhere; }
+button.chat-file { cursor: pointer; }
+.chat-file small { flex-basis: 100%; color: var(--muted); font-size: .92rem; font-weight: 500; }
+.chat-more { display: flex; align-items: center; gap: 8px; min-height: 46px; margin: 10px auto; padding: 0 20px; border: 0; border-radius: 14px; background: var(--card-bg); color: var(--text); font: 600 1rem var(--font-body); cursor: pointer; }
+
+.chat-count { margin: 0 0 12px; font-weight: 600; }
+.chat-results { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chat-results button { display: grid; gap: 3px; width: 100%; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--card-bg); color: var(--text); font: 500 1rem/1.4 var(--font-body); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.chat-results button > span:first-child { color: var(--muted); }
+.chat-results button:hover { background: var(--input-bg); }
+.chat-results mark { border-radius: 4px; background: #ffd34d; color: #101a33; }
+
+.chat-save { display: grid; gap: 12px; padding: clamp(16px, 3vw, 24px); border-radius: 20px; background: var(--input-bg); }
+.chat-save h3 { margin: 0; font: 800 1.35rem/1.1 var(--font-display); letter-spacing: -.02em; }
+.chat-save p { margin: 0; color: var(--muted); }
+.chat-days input[type="date"] { background: var(--card-bg); }
+.chat-days .chat-check { display: flex; align-items: center; gap: 10px; min-height: 50px; color: var(--text); font-size: 1rem; }
+.chat-check input { width: 22px; height: 22px; accent-color: var(--tone); }
+
+/* What goes on paper. On the screen it is not there. */
+.chat-paper { display: none; }
+@media print {
+  body:has(> .chat-paper) > :not(.chat-paper) { display: none !important; }
+  body:has(> .chat-paper) { background: #fff; }
+  .chat-paper { display: block; color: #111; font: 11pt/1.4 var(--font-body); }
+  .chat-paper h1 { margin: 0; font: 700 18pt/1.2 var(--font-display); color: #111; }
+  .chat-paper > p { margin: 4pt 0 14pt; color: #444; }
+  .chat-paper h2 { margin: 14pt 0 6pt; font: 700 11pt/1.3 var(--font-body); color: #111; break-after: avoid; }
+  .chat-paper-line { display: grid; grid-template-columns: 58pt 1fr; padding: 2.5pt 0; break-inside: avoid; }
+  .chat-paper-line time { color: #555; font-size: 9.5pt; padding-top: 1pt; }
+  .chat-paper-line strong { display: block; }
+  .chat-paper-line span { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .chat-paper-line.is-note { color: #555; }
+  .chat-paper-line img { display: block; max-width: 220pt; max-height: 260pt; margin: 4pt 0; }
+}

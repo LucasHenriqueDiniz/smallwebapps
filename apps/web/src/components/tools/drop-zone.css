@@ -1,6 +1,6 @@
 .drop-zone { position: relative; display: grid; grid-template-columns: 176px 1fr; align-content: center; align-items: center; gap: 18px 38px; padding: 40px; border-radius: var(--radius-panel); background: var(--card-bg); transition: background .2s; }
 .drop-zone-file { grid-row: span 2; justify-self: center; width: 100%; transform: rotate(-5deg); transition: transform .35s cubic-bezier(.2,1.5,.4,1); }
-.drop-zone-file:is(.is-scan, .is-locked, .is-contract) { width: 130px; }
+.drop-zone-file:is(.is-scan, .is-locked, .is-contract, .is-chat) { width: 130px; }
 .drop-zone-file .file-object { filter: drop-shadow(0 1px 1px rgba(16,31,69,.22)) drop-shadow(0 12px 12px rgba(16,31,69,.24)); }
 .drop-zone-text { align-self: end; }
 .drop-zone h2 { margin: 0; font: 800 clamp(1.6rem, 2.6vw, 2.1rem)/1.1 var(--font-display); letter-spacing: -.03em; }
@@ -41,7 +41,7 @@
 .trip[data-phase="back"] .trip-turn { transform: scaleX(-1); }
 .trip-ant { position: absolute; left: 14px; bottom: 0; }
 .trip-file { position: absolute; left: 0; bottom: 38px; width: 88px; }
-.trip-file:is(.is-scan, .is-locked, .is-contract) { left: 12px; width: 66px; }
+.trip-file:is(.is-scan, .is-locked, .is-contract, .is-chat) { left: 12px; width: 66px; }
 .trip-file .file-object { display: block; transform: rotate(-9deg); transform-origin: 40% 100%; filter: drop-shadow(0 6px 6px rgba(16,31,69,.22)); }
 /* The door again, on the page the result is on. */
 .trip-hole-left { position: fixed; right: auto; bottom: auto; z-index: 50; animation: none; pointer-events: none; }
@@ -69,9 +69,9 @@
   .trip-way { left: 30px; }
   .trip-ant .ant { width: 80px; height: 80px; }
   .trip-file { bottom: 32px; width: 74px; }
-  .trip-file:is(.is-scan, .is-locked, .is-contract) { left: 10px; width: 56px; }
-  .drop-zone-file, .drop-zone-file:is(.is-scan, .is-locked, .is-contract) { grid-row: auto; width: 88px; }
-  .drop-zone-file:is(.is-scan, .is-locked, .is-contract) { width: 72px; }
+  .trip-file:is(.is-scan, .is-locked, .is-contract, .is-chat) { left: 10px; width: 56px; }
+  .drop-zone-file, .drop-zone-file:is(.is-scan, .is-locked, .is-contract, .is-chat) { grid-row: auto; width: 88px; }
+  .drop-zone-file:is(.is-scan, .is-locked, .is-contract, .is-chat) { width: 72px; }
   .drop-zone-text { align-self: center; }
   .drop-zone-actions, .drop-zone-progress { grid-column: 1 / -1; }
   .drop-zone-actions > * { flex: 1 1 auto; padding-inline: 12px; white-space: nowrap; }

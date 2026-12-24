@@ -18,6 +18,8 @@ const outcome: Record<string, string> = {
   "blur-photo": "Hide a face, a plate or a name",
   "sign-pdf": "Sign it and put the date",
   "unlock-pdf": "Take the password off",
+  "instagram-unfollowers": "See who does not follow you back",
+  "whatsapp-chat-viewer": "Read the chat, search it or print it",
   "exif-viewer": "See the camera, the date and the place inside it",
   "pdf-ocr": "Get the text of a scanned PDF",
   "searchable-pdf": "Get the same PDF back, with text you can search",
@@ -32,7 +34,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     <div class="wrap desk-grid">
       <div class="copy" data-empty>
         <h1>File tools that <span class="sticker">never upload</span> your files</h1>
-        <p class="lead">Drop a PDF, a photo or a YouTube export and pick what you want done. Your browser does the work. No account.</p>
+        <p class="lead">Drop a PDF, a photo, a chat or an export from YouTube or Instagram, and pick what you want done. Your browser does the work. No account.</p>
         <div class="actions">
           <label class="btn pick">
             <input type="file" id="file" class="sr-only" />
@@ -68,6 +70,9 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
       <div class="table" data-full hidden>
         <div class="landed" id="landed">
           <div data-kind="takeout" hidden><FileObject kind="takeout" /></div>
+          <div data-kind="archive" hidden><FileObject kind="takeout" /></div>
+          <div data-kind="followers" hidden><FileObject kind="people" /></div>
+          <div data-kind="chat" hidden><FileObject kind="chat" /></div>
           <div data-kind="pdf" hidden><FileObject kind="scan" /></div>
           <div data-kind="image" hidden><img id="preview" alt="" /></div>
           <p><strong id="file-name"></strong><span id="file-facts"></span><span>Still on your device. Nothing was sent.</span></p>
@@ -175,7 +180,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     each("#landed [data-kind]", (element) => { element.hidden = element.dataset.kind !== next.kind; });
     byId("question").textContent = next.kind
       ? `What do you want from ${next.file.name}?`
-      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image or a Google Takeout file.`;
+      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image, a WhatsApp chat, or an export from Google or Instagram.`;
     byId("file-name").textContent = next.file.name;
     facts.textContent = next.example && next.kind === "takeout" ? "An invented history, six years long" : readableSize(next.file.size);
     showPreview(next.file, next.kind);
@@ -305,6 +310,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
 .dock .tone-tube { --dock-tone: #cf2a45; }
 .dock .tone-image { --dock-tone: #b9510c; }
 .dock .tone-pdf { --dock-tone: #7048d8; }
+.dock .tone-chat { --dock-tone: #1f7f42; }
 .dock a:hover .dock-icon { transform: translateY(-4px); }
 .dock .rests { opacity: .38; }
 .dock .fits { background: rgba(180,196,230,.2); }

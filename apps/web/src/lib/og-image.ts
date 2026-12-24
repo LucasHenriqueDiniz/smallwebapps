@@ -57,7 +57,7 @@ const GROUND_HEIGHT = 96;
 const FOOTING = 6;
 
 /** The page behind each kind of tool, as on the site. */
-const SKIES: Record<Tone, string> = { site: "#d3e4ff", pdf: "#e9e2fc", image: "#fde4d1", tube: "#fde0e4" };
+const SKIES: Record<Tone, string> = { site: "#d3e4ff", pdf: "#e9e2fc", image: "#fde4d1", tube: "#fde0e4", chat: "#d8f3dc" };
 
 const ant = (tone: Tone, size: number, style: Record<string, unknown> = {}): Node => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64">${antMark(INK, PAPERS[tone])}</svg>`;

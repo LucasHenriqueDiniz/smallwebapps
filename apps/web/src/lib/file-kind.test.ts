@@ -6,10 +6,16 @@ import { isFresh } from "@/lib/handoff";
 const kind = (name: string, type = "") => kindOf({ name, type });
 
 describe("kindOf", () => {
-  it("tells the three kinds apart by name, whatever the case", () => {
+  it("tells PDFs, images and Takeout files apart by name, whatever the case", () => {
     expect(["Scan.PDF", "IMG_0012.HEIC", "photo.jpeg"].map((name) => kind(name))).toEqual(["pdf", "image", "image"]);
     expect(["takeout-20261219.zip", "takeout.tgz", "takeout.tar.gz", "watch-history.json", "watch-history.html"].map((name) => kind(name)))
       .toEqual(["takeout", "takeout", "takeout", "takeout", "takeout"]);
+  });
+
+  it("tells the exports apart by the names their makers give them", () => {
+    expect(["instagram-ana-2026-12-24.zip", "followers_1.json", "following.html"].map((name) => kind(name))).toEqual(["followers", "followers", "followers"]);
+    expect(["WhatsApp Chat - Ana.zip", "Conversa do WhatsApp com Ana.txt", "_chat.txt", "notes.txt"].map((name) => kind(name))).toEqual(["chat", "chat", "chat", "chat"]);
+    expect(kind("download (3).zip")).toBe("archive");
   });
 
   it("falls back on the type for a file with no extension", () => {
@@ -18,7 +24,7 @@ describe("kindOf", () => {
   });
 
   it("knows nothing about other files", () => {
-    expect(["letter.docx", "song.mp3", "zip", "notes.txt"].map((name) => kind(name))).toEqual([null, null, null, null]);
+    expect(["letter.docx", "song.mp3", "zip"].map((name) => kind(name))).toEqual([null, null, null]);
   });
 
   it("only ever offers tools the site links to", () => {
