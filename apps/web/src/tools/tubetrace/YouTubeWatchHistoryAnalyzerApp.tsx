@@ -3,6 +3,7 @@ import { FilePicker } from "@/components/tools/DropZone";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { readHistory } from "./read-file";
 import { stampEntries, type StampedEntry } from "./recap";
+import type { PictureOf } from "./report/art/pictures";
 import { ACCEPT, Intake } from "./report/Intake";
 import { Report } from "./report/Report";
 import "./tubetrace.css";
@@ -10,7 +11,7 @@ import "./tubetrace.css";
 /** Opens the example straight away; the home page and the guides link to it. */
 const EXAMPLE_HASH = "#example";
 
-type Open = { name: string; all: StampedEntry[]; note: string | null; isExample: boolean };
+type Open = { name: string; all: StampedEntry[]; note: string | null; isExample: boolean; pictureOf?: PictureOf };
 
 /** Lets the browser paint "Reading your file" before the parser takes the thread. */
 const nextPaint = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
@@ -51,8 +52,8 @@ export default function YouTubeWatchHistoryAnalyzerApp({ peek }: { peek?: ReactN
 
   // Fetched on request: whoever comes with a file has no use for the example.
   async function openExample() {
-    const { SAMPLE_TIME_ZONE, sampleHistory } = await import("./sample");
-    show({ name: "Example history", all: stampEntries(sampleHistory(), SAMPLE_TIME_ZONE), note: null, isExample: true });
+    const { SAMPLE_TIME_ZONE, sampleHistory, samplePicture } = await import("./sample");
+    show({ name: "Example history", all: stampEntries(sampleHistory(), SAMPLE_TIME_ZONE), note: null, isExample: true, pictureOf: samplePicture });
   }
 
   useHandedFile(openFile);
@@ -74,7 +75,7 @@ export default function YouTubeWatchHistoryAnalyzerApp({ peek }: { peek?: ReactN
             <button type="button" className="btn btn-quiet" onClick={() => show(null)}>Close</button>
           </div>
           {open.note && <p className="tt-alert">{open.note}</p>}
-          <Report key={open.name} all={open.all} isExample={open.isExample} />
+          <Report key={open.name} all={open.all} isExample={open.isExample} pictureOf={open.pictureOf} />
         </>
       ) : (
         <Intake busy={busy} progress={progress} error={error} peek={peek} onFile={openFile} onExample={openExample} />

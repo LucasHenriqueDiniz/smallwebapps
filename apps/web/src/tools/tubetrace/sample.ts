@@ -8,7 +8,7 @@
  * is stamped in UTC so it looks the same in every time zone.
  */
 import { UNKNOWN_CHANNEL, type WatchEntry } from "./history";
-import { PASSING, REGULARS, type SampleVideo } from "./sample-videos";
+import { CHANNEL_PICTURES, PASSING, REGULARS, type SampleVideo } from "./sample-videos";
 
 export const SAMPLE_TIME_ZONE = "UTC";
 
@@ -203,6 +203,15 @@ function viewsOf(day: number, random: Random): WatchEntry[] {
   });
   const passing = Array.from({ length: Math.floor(random() ** 3 * (weekend ? 5 : 3)) }, () => passingView(day, random));
   return [...planned, ...passing];
+}
+
+/** Large enough for the biggest face of a poster. */
+const PICTURE_SIZE = 240;
+
+/** Where YouTube serves the picture a channel of the example gave itself. */
+export function samplePicture(channel: string, size = PICTURE_SIZE): string | null {
+  const path = CHANNEL_PICTURES[channel];
+  return path ? `https://yt3.googleusercontent.com/${path}=s${size}-c-k-c0x00ffffff-no-rj` : null;
 }
 
 export function sampleHistory(): WatchEntry[] {

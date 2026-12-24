@@ -32,19 +32,29 @@ of things worth looking at. Two directions were drawn; he asked for a mix of bot
 - TubeTrace opens on a rewind of the year: nine SVG posters of 1080 by 1350, the same drawing on the
   page and in the saved file. The detailed report comes under it. Every number has a rule the page
   states, and none needs data Takeout does not have, so there are still no hours watched.
-- Video covers come from `i.ytimg.com`, with no key, only after the visitor asks (`tubetrace/covers.ts`).
-  A channel wears the cover of its most opened video. The real picture of a channel takes a Google key
-  or a server of ours, which would see who the visitor watches. That was refused.
+- For a visitor's own file, video covers come from `i.ytimg.com`, with no key, only after they ask
+  (`tubetrace/covers.ts`), because asking tells YouTube what they watched. A channel wears the cover of
+  its most opened video. The real picture of a channel takes a Google key or a server of ours, which
+  would see who the visitor watches. That was refused.
+- The example loads its pictures by itself, video covers and channel pictures both: it is the same for
+  every visitor, so it tells YouTube nothing about them. The tool's page opens on it, a year at a time
+  (`tubetrace/report/reel/`). They are asked for near the screen, without cookies or referrer, from the
+  address YouTube serves them at, and never copied here. YouTube still gets an IP address before the
+  visitor has pressed anything, as Google Fonts does on every page, and the privacy policy says so.
 - The example is a made-up viewer opening real videos, from a fixed seed (`tubetrace/sample.ts`), run
   through the same code as a real file and labelled on every screen. The first one had invented
   channels too, and the owner turned it down: nobody recognised what the cards were counting. The
   channels (`sample-videos.ts`) are known around the world, suit any age and stay away from politics
-  and public rows. The page says they have nothing to do with the site, keeps no picture of theirs, and
+  and public rows. The page says they have nothing to do with the site, keeps no copy of their pictures, and
   names none of them on the home page. A real person's history was not an option.
+- The logo is an ant carrying a file (`lib/logo.ts`), chosen among four. One drawing serves the header,
+  the icon files and the share cards, and a second one, with fewer legs and a larger page, serves the
+  16 pixels of a tab, where the first turned to noise.
 - Guide text moved to `data/guide-content/`, one file per guide, away from the template that draws it.
 
 **What this rules out.** Tool windows drawn as desktop windows, category menus in the header, and a
-second search box in the home page. Also a request to YouTube before the visitor presses the button.
+second search box in the home page. Also a request to YouTube about a visitor's own file before they
+press the button, and any request to YouTube from a page that is not the tool's.
 
 ### 2026-11-15 — Search work goes to the YouTube Takeout cluster, and the index narrows to it (proposed)
 

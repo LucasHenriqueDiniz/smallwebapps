@@ -1,6 +1,7 @@
 /**
- * The covers of videos, asked from YouTube's own image server when the visitor
- * turns them on, and never before.
+ * The pictures of videos and channels, asked from YouTube's own image servers.
+ * For a visitor's own file only after they turn them on; for the example, which
+ * says nothing about anybody, as they come near the screen.
  *
  * Each is fetched as data rather than put in an <img>: a saved poster can then
  * carry it, a removed video answers 404 instead of a grey picture, and
@@ -17,21 +18,24 @@ const VIDEO_ID = /^[\w-]{11}$/;
 const covers = new Map<string, Cover>();
 const listeners = new Set<() => void>();
 
-function keep(id: string, cover: Cover) {
-  covers.set(id, cover);
+function keep(address: string, cover: Cover) {
+  covers.set(address, cover);
   for (const listener of listeners) listener();
 }
 
-async function ask(id: string) {
-  if (covers.has(id)) return;
-  covers.set(id, "waiting");
+/** Where YouTube keeps the cover of a video. */
+export const coverAddress = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+
+async function ask(address: string) {
+  if (covers.has(address)) return;
+  covers.set(address, "waiting");
   try {
-    const response = await fetch(`https://i.ytimg.com/vi/${id}/mqdefault.jpg`, { referrerPolicy: "no-referrer", credentials: "omit", cache: "no-store" });
-    if (!response.ok) return keep(id, "missing");
+    const response = await fetch(address, { referrerPolicy: "no-referrer", credentials: "omit", cache: "no-store" });
+    if (!response.ok) return keep(address, "missing");
     const blob = await response.blob();
-    keep(id, { url: URL.createObjectURL(blob), blob });
+    keep(address, { url: URL.createObjectURL(blob), blob });
   } catch {
-    keep(id, "missing");
+    keep(address, "missing");
   }
 }
 
@@ -40,18 +44,18 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
-const urlOf = (id: string) => {
-  const cover = covers.get(id);
+const urlOf = (address: string) => {
+  const cover = covers.get(address);
   return typeof cover === "object" ? cover.url : null;
 };
-/** The first of these videos that still has a cover, or may have one. */
-const candidate = (ids: readonly string[]) => ids.find((id) => covers.get(id) !== "missing") ?? "";
+/** The first of these addresses that still has a picture, or may have one. */
+const candidate = (addresses: readonly string[]) => addresses.find((address) => covers.get(address) !== "missing") ?? "";
 
-/** The cover of the first of these videos that has one, or null while there is none to show. */
-export function useCover(ids: readonly string[]): string | null {
-  const id = useSyncExternalStore(subscribe, () => candidate(ids), () => "");
-  const url = useSyncExternalStore(subscribe, () => urlOf(id), () => null);
-  useEffect(() => { if (id) void ask(id); }, [id]);
+/** The picture at the first of these addresses that has one, or null while there is none to show. */
+export function useCover(addresses: readonly string[]): string | null {
+  const address = useSyncExternalStore(subscribe, () => candidate(addresses), () => "");
+  const url = useSyncExternalStore(subscribe, () => urlOf(address), () => null);
+  useEffect(() => { if (address) void ask(address); }, [address]);
   return url;
 }
 

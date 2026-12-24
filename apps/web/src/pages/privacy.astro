@@ -11,7 +11,7 @@ const lastUpdated = "30 December 2026";
   heading="Privacy Policy"
   lead={`Last updated: ${lastUpdated}`}
 >
-  <p slot="short">Your files and text stay in your browser. What leaves your device is ordinary web-request data to the host and to Google, a basic visit count, the same kind of request data to jsDelivr when you use a text-recognition tool, requests for video covers to YouTube only if you turn them on, and, only if you accept, Google's ad requests and cookies.</p>
+  <p slot="short">Your files and text stay in your browser. What leaves your device is ordinary web-request data to the host and to Google, a basic visit count, the same kind of request data to jsDelivr when you use a text-recognition tool, requests to YouTube for the pictures of the example on the YouTube tool's page, requests for the covers of your own videos only if you turn them on, and, only if you accept, Google's ad requests and cookies.</p>
 
   <p>
     This policy explains what data Small Web Apps collects, what it does not collect, and how
@@ -57,13 +57,15 @@ const lastUpdated = "30 December 2026";
     <a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer">jsDelivr's privacy policy</a>.
   </p>
   <p>
-    A fourth, the <a href="/apps/tubetrace/">YouTube Watch History Analyzer</a>, makes
-    requests only if you ask for pictures. When you press “Show video covers”, your browser downloads the
-    covers of the videos on screen from YouTube's image server (<code>i.ytimg.com</code>), which belongs to
-    Google. Google receives your IP address, your browser type and which videos the covers are for. The
-    requests carry no cookies and do not name the page that made them, and your history file is not sent.
-    Until you press that button, no such request is made.
+    A fourth, the <a href="/apps/tubetrace/">YouTube Watch History Analyzer</a>, shows pictures that come
+    from YouTube's image servers (<code>i.ytimg.com</code> and <code>yt3.googleusercontent.com</code>), which
+    belong to Google. Each request tells Google your IP address, your browser type and which picture was
+    asked for. It carries no cookies and does not name the page that made it.
   </p>
+  <ul>
+    <li><strong>The example</strong> loads its video covers and channel pictures by itself, on the tool's page and in the example report, as they come near your screen. It is a made-up history, the same for every visitor, so those requests say nothing about what you watched.</li>
+    <li><strong>Your own file</strong> loads no picture until you press “Show video covers”. From then on Google also learns which videos the covers on screen are for. The file itself is not sent.</li>
+  </ul>
   <p>
     If you drop a file on the home page, your browser keeps it in this site's storage on your device while
     the tool's page opens. The tool takes it out as soon as it has read it. A file that no tool picks up
@@ -102,7 +104,7 @@ const lastUpdated = "30 December 2026";
   <ul>
     <li><strong><code>swa-theme</code></strong> — remembers whether you chose light or dark mode.</li>
     <li><strong><code>swa_consent</code></strong> — remembers your choice from the cookie banner, so you are not asked again on every page.</li>
-    <li><strong><code>swa-covers</code></strong> — remembers whether you turned video covers on in the YouTube Watch History Analyzer.</li>
+    <li><strong><code>swa-covers</code></strong> — remembers whether you turned video covers on for your own file in the YouTube Watch History Analyzer.</li>
   </ul>
   <p>
     The cookies Google sets after you accept advertising are described in the next section. You can
@@ -264,8 +266,8 @@ const lastUpdated = "30 December 2026";
     described here. Continued use of the site after an update means you accept the revised policy.
   </p>
   <p>
-    <strong>30 December 2026:</strong> section 2 now describes the video covers the YouTube Watch History
-    Analyzer can show, and what happens to a file dropped on the home page. Section 4 names the preference
+    <strong>30 December 2026:</strong> section 2 now describes the pictures the YouTube Watch History
+    Analyzer loads from YouTube, for its example and for your own file, and what happens to a file dropped on the home page. Section 4 names the preference
     that remembers the covers.
   </p>
   <p>

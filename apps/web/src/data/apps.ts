@@ -27,7 +27,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Does this tool upload my watch history file?",
         answer:
-          "No. Your browser opens the file and the code on this page counts it there. You can check: load the page, switch off your internet and drop the file. It still works. The page asks the internet for one thing, and only if you press “Show video covers”: the pictures. They come from YouTube, which then sees which videos they are for.",
+          "No. Your browser opens the file and the code on this page counts it there. You can check: load the page, switch off your internet and drop the file. It still works. For your file the page asks the internet for one thing, and only if you press “Show video covers”: the pictures. They come from YouTube, which then sees which videos they are for. The example is nobody's history, so it loads its pictures from YouTube by itself.",
       },
       {
         question: "Is this a full YouTube analytics replacement?",
@@ -49,7 +49,7 @@ export const apps: AppDefinition[] = [
       {
         question: "Does this tool upload my watch history file?",
         answer:
-          "No. Your browser opens the file and the code on this page counts it there. You can check: load the page, switch off your internet and drop the file. It still works. The page asks the internet for one thing, and only if you press “Show video covers”: the pictures. They come from YouTube, which then sees which videos they are for.",
+          "No. Your browser opens the file and the code on this page counts it there. You can check: load the page, switch off your internet and drop the file. It still works. For your file the page asks the internet for one thing, and only if you press “Show video covers”: the pictures. They come from YouTube, which then sees which videos they are for. The example is nobody's history, so it loads its pictures from YouTube by itself.",
       },
       {
         question: "Is this a full YouTube analytics replacement?",
@@ -157,10 +157,10 @@ export const apps: AppDefinition[] = [
         "Videos you opened while signed out, or with your history paused, are not in the file, because Google did not record them.",
         "A removed video still counts as a view, but its title and its channel are gone from the file.",
         "There are no hours watched. The file does not have them.",
-        "Takeout has no pictures of channels. With covers on, a channel wears the cover of the video you opened most from it. A deleted video has no cover, and keeps our drawing.",
+        "Takeout has no pictures of channels. With covers on, a channel in your report wears the cover of the video you opened most from it. Only the example has the channels' own pictures. A deleted video has no cover, and keeps our drawing.",
       ],
       privacy:
-        "The file is opened and counted by code running in your tab. It is never uploaded, there is no copy of it on our servers, and closing the tab clears it. The cards are made in the tab too. Some of them show videos you watched, so look at a card before you send it. Video covers are off until you turn them on: they come from YouTube, which then sees your IP address and which videos they are for, and nothing else of your file. The choice is kept in your browser, and “Hide video covers” takes it back.",
+        "The file is opened and counted by code running in your tab. It is never uploaded, there is no copy of it on our servers, and closing the tab clears it. The cards are made in the tab too. Some of them show videos you watched, so look at a card before you send it. For your file, video covers are off until you turn them on: they come from YouTube, which then sees your IP address and which videos they are for, and nothing else of your file. The choice is kept in your browser, and “Hide video covers” takes it back. The example on this page loads its pictures from YouTube without asking, because they are the same for every visitor and say nothing about you.",
     },
     seo: {
       title: "YouTube Watch History Analyzer — Read Your Takeout",

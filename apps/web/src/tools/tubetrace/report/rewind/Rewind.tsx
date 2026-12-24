@@ -16,10 +16,9 @@ export type CoverChoice = { shown: boolean; onChange: (shown: boolean) => void }
 
 function Covers({ shown, onChange }: CoverChoice) {
   const isExample = useContext(ExampleContext);
-  const offer = isExample
-    ? "The videos are real, so YouTube has their covers and your browser can fetch them from there. Until you turn them on, these are our own drawings."
-    : "The covers come from YouTube, which will see which videos they are for. Your file stays here. Until you turn them on, these are our own drawings.";
-  const showing = `The covers come from YouTube, one by one, as they come on screen. ${isExample ? "They belong to the channels." : "Your file stays here."}`;
+  if (isExample) return <p className="tt-covers">The pictures come straight from YouTube and belong to the channels. With your own file they wait for you to press a button, because asking for them shows YouTube what you watched.</p>;
+  const offer = "The covers come from YouTube, which will see which videos they are for. Your file stays here. Until you turn them on, these are our own drawings.";
+  const showing = "The covers come from YouTube, one by one, as they come on screen. Your file stays here.";
   return (
     <div className="tt-covers">
       <button type="button" className={shown ? "btn btn-quiet" : "btn"} onClick={() => onChange(!shown)}><ImageIcon size={20} aria-hidden="true" />{shown ? "Hide video covers" : "Show video covers"}</button>

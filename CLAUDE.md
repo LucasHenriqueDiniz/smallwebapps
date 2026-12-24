@@ -53,12 +53,16 @@ Open work: `docs/plans/`.
   `YouTubeWatchHistoryAnalyzerApp.tsx` with the readers and counters beside it and the screens in
   `report/`. `sample.ts` is the example, a made-up viewer of real videos, stamped in UTC so server and
   browser agree. The videos are in `sample-videos.ts`; `pnpm --dir apps/web run check:example` asks
-  YouTube whether each still exists under that title and channel. The
-  rewind posters in `report/rewind/` are SVG, the same drawing on the page and in the saved PNG, so
-  text in them is fitted by `svg-text.ts` and nothing in them may load from outside. `covers.ts` is the
-  only place that asks YouTube for a picture, and only after the visitor's button. Nothing
+  YouTube whether each still exists under that title and channel, and whether its channel's picture
+  still answers. The rewind posters in `report/rewind/` are SVG, the same drawing on the page and in the
+  saved PNG, so text in them is fitted by `svg-text.ts` and nothing in them may load from outside. The pictures
+  are YouTube's own, never copied here: `covers.ts` asks for them in a report, by itself in the example
+  and only after the visitor's button for a file of theirs, and `report/reel/Peek.astro`, the example that
+  runs on the tool's page, has them as lazy images. No other page asks YouTube for anything. Nothing
   reaches the files under `tubetrace/native/`; whether they get deleted or finished is an open owner
   question, so do not treat `native/` as the tool.
+- The logo is an ant carrying a file, drawn in `apps/web/src/lib/logo.ts`, with a drawing of its own for
+  16 pixels. After changing it, run `pnpm --dir apps/web run make:icons` and commit the icon files.
 - The home page hands a dropped file to a tool through `lib/handoff.ts`; a tool that takes files reads
   it with `useHandedFile` and is listed under its file type in `lib/file-kind.ts`.
 - `clone/` is an unmaintained snapshot outside the pnpm workspace, not part of the site.

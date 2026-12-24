@@ -23,20 +23,22 @@ const Steps = () => (
 export function Intake({ peek, error, busy, progress, onFile, onExample }: IntakeProps) {
   return (
     <div className="tt-intake">
-      <DropZone
-        kind="takeout"
-        title="Drop your Takeout file here"
-        hint="The .zip as Google sent it, or the watch history inside: ZIP, TGZ, JSON or HTML."
-        accept={ACCEPT}
-        onFile={onFile}
-        busy={busy}
-        progress={progress}
-      >
-        <button type="button" className="btn btn-quiet" onClick={onExample}>See an example</button>
-      </DropZone>
-      <Steps />
-      {error && <p className="tt-alert" role="alert">{error}</p>}
+      <div className="tt-intake-file">
+        <DropZone
+          kind="takeout"
+          title="Drop your Takeout file here"
+          hint="The .zip as Google sent it, or the watch history inside: ZIP, TGZ, JSON or HTML."
+          accept={ACCEPT}
+          onFile={onFile}
+          busy={busy}
+          progress={progress}
+        >
+          <button type="button" className="btn btn-quiet" onClick={onExample}>See an example</button>
+        </DropZone>
+        {error && <p className="tt-alert" role="alert">{error}</p>}
+      </div>
       {peek}
+      <Steps />
     </div>
   );
 }

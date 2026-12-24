@@ -7,7 +7,7 @@ import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "re
 import { forgetCovers, keepChoice, readChoice } from "../covers";
 import { yearsIn, type StampedEntry } from "../recap";
 import { openingYear } from "../rewind";
-import { PicturesContext, videosByChannel } from "./art/pictures";
+import { facesByChannel, PicturesContext, type PictureOf } from "./art/pictures";
 import { CalendarSection } from "./CalendarSection";
 import { ChannelsSection } from "./ChannelsSection";
 import { ClockSection } from "./ClockSection";
@@ -133,31 +133,33 @@ const Parts = memo(function Parts({ all, whole, years, year, covers }: PartsProp
 });
 
 /**
- * Whether covers may be asked for. The choice outlives the visit; the pictures
- * do not outlive the file. A yes given on the example is not kept: it says
- * nothing about showing YouTube one's own history.
+ * Whether YouTube may be asked for pictures. The example always asks: what it
+ * would tell YouTube is the same for every visitor. For a file of one's own it
+ * is a choice, which outlives the visit; the pictures do not outlive the file.
  */
 function useCoverChoice(isExample: boolean): CoverChoice {
-  const [shown, setShown] = useState(readChoice);
+  const [shown, setShown] = useState(() => isExample || readChoice());
   useEffect(() => forgetCovers, []);
   return useMemo(() => ({
     shown,
     onChange: (next) => {
-      if (!isExample) keepChoice(next);
+      keepChoice(next);
       setShown(next);
     },
-  }), [shown, isExample]);
+  }), [shown]);
 }
 
-export function Report({ all, isExample }: { all: StampedEntry[]; isExample: boolean }) {
+type ReportProps = { all: StampedEntry[]; isExample: boolean; pictureOf?: PictureOf };
+
+export function Report({ all, isExample, pictureOf }: ReportProps) {
   const years = useMemo(() => yearsIn(all), [all]);
   const whole = useMemo(() => scopeOf(all, years, null), [all, years]);
   const [year, setYear] = useState<number | null>(() => openingYear(all, years));
   // The bar answers at once; the parts follow when a long history has been counted again.
   const drawnYear = useDeferredValue(year);
   const covers = useCoverChoice(isExample);
-  const videosOf = useMemo(() => videosByChannel(whole.channels), [whole]);
-  const pictures = useMemo(() => ({ real: covers.shown, videosOf }), [covers.shown, videosOf]);
+  const facesOf = useMemo(() => facesByChannel(whole.channels, pictureOf), [whole, pictureOf]);
+  const pictures = useMemo(() => ({ real: covers.shown, facesOf }), [covers.shown, facesOf]);
 
   return (
     <ExampleContext.Provider value={isExample}>

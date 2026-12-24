@@ -3,7 +3,8 @@ import { byChannel } from "@/tools/tubetrace/channels";
 import { videoId } from "@/tools/tubetrace/covers";
 import type { WatchEntry } from "@/tools/tubetrace/history";
 import { stampEntries, type StampedEntry } from "@/tools/tubetrace/recap";
-import { videosByChannel } from "@/tools/tubetrace/report/art/pictures";
+import { facesByChannel } from "@/tools/tubetrace/report/art/pictures";
+import { coverAddress } from "@/tools/tubetrace/covers";
 import { postersFor } from "@/tools/tubetrace/report/rewind/posters";
 import { fitSize, widthOf, wrap } from "@/tools/tubetrace/report/rewind/svg-text";
 import { openingYear, rewindOf } from "@/tools/tubetrace/rewind";
@@ -65,7 +66,9 @@ describe("covers", () => {
 
   it("stands the most opened video for the channel", () => {
     const stamped = stamp([view("2025-01-01T09:00:00Z", "A", "once0000000"), view("2025-01-02T09:00:00Z", "A", "twice000000"), view("2025-01-03T09:00:00Z", "A", "twice000000")]);
-    expect(videosByChannel(byChannel(stamped))("A")).toEqual(["twice000000", "once0000000"]);
+    const covers = ["twice000000", "once0000000"].map(coverAddress);
+    expect(facesByChannel(byChannel(stamped))("A")).toEqual(covers);
+    expect(facesByChannel(byChannel(stamped), () => "https://example.com/a.jpg")("A")).toEqual(["https://example.com/a.jpg", ...covers]);
   });
 });
 
