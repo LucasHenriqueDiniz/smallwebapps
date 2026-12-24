@@ -10,7 +10,8 @@
 
 .accounts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .accounts a { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; column-gap: 14px; padding: 10px 14px 10px 10px; border-radius: 16px; background: var(--input-bg); color: var(--text); text-decoration: none; line-height: 1.3; }
-.accounts a::after { content: none; }
+/* The mark for links that leave the site. Here every one does. */
+.accounts li a[target]::after { content: none; }
 .accounts span { grid-row: span 2; align-self: center; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tone-soft); color: var(--tone); font: 800 1.2rem var(--font-display); text-transform: uppercase; }
 .accounts strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .accounts strong:last-child { grid-row: span 2; }
