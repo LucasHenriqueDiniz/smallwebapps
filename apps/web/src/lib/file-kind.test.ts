@@ -18,7 +18,12 @@ describe("kindOf", () => {
     expect(kind("download (3).zip")).toBe("archive");
   });
 
+  it("knows a video", () => {
+    expect(["IMG_0042.MOV", "clip.mp4", "screen.webm"].map((name) => kind(name))).toEqual(["video", "video", "video"]);
+  });
+
   it("falls back on the type for a file with no extension", () => {
+    expect(kind("recording", "video/mp4")).toBe("video");
     expect(kind("scan", "application/pdf")).toBe("pdf");
     expect(kind("clipboard", "image/png")).toBe("image");
   });
