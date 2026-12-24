@@ -33,6 +33,7 @@ export default function YouTubeWatchHistoryAnalyzerApp({ peek }: { peek?: ReactN
   const [error, setError] = useState("");
   const trip = useTrip();
   const top = useRef<HTMLDivElement>(null);
+  const isOpening = useRef(false);
 
   function show(next: Open | null) {
     // A transition: a long history takes a slow phone a second to draw, and the page answers meanwhile.
@@ -55,33 +56,33 @@ export default function YouTubeWatchHistoryAnalyzerApp({ peek }: { peek?: ReactN
     if (open) land(top.current.querySelectorAll<HTMLElement>(".tt-wall li"));
   }, [open]);
 
-  async function openFile(file: File) {
+  /** One at a time: the link to the example stays in reach while a file is being read. */
+  async function openWith(read: () => Promise<Open>, whyNot: (reason: unknown) => string, ...carried: Parameters<typeof trip.start>) {
+    if (isOpening.current) return;
+    isOpening.current = true;
     setError("");
     setOpen(null);
-    await trip.start(file.name);
+    await trip.start(...carried);
     try {
-      const next = await openHistory(file, trip.goTo);
-      await trip.arrive("Drawing your years");
-      show(next);
+      show(await read());
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not read this file.");
+      setError(whyNot(reason));
       await trip.giveBack();
     }
+    isOpening.current = false;
   }
 
+  const openFile = (file: File) => openWith(async () => {
+    const next = await openHistory(file, trip.goTo);
+    await trip.arrive("Drawing your years");
+    return next;
+  }, (reason) => (reason instanceof Error ? reason.message : "Could not read this file."), file.name);
+
   // Fetched on request: whoever comes with a file has no use for the example.
-  async function openExample() {
-    setError("");
-    setOpen(null);
-    await trip.start("Example history", "Opening the example");
-    try {
-      const [{ SAMPLE_TIME_ZONE, sampleHistory, samplePicture }] = await Promise.all([import("./sample"), trip.arrive()]);
-      show({ name: "Example history", all: stampEntries(sampleHistory(), SAMPLE_TIME_ZONE), note: null, isExample: true, pictureOf: samplePicture });
-    } catch {
-      setError("The example could not be loaded. Check the connection and try again.");
-      await trip.giveBack();
-    }
-  }
+  const openExample = () => openWith(async () => {
+    const [{ SAMPLE_TIME_ZONE, sampleHistory, samplePicture }] = await Promise.all([import("./sample"), trip.arrive()]);
+    return { name: "Example history", all: stampEntries(sampleHistory(), SAMPLE_TIME_ZONE), note: null, isExample: true, pictureOf: samplePicture };
+  }, () => "The example could not be loaded. Check the connection and try again.", "Example history", "Opening the example");
 
   useHandedFile(openFile);
   useEffect(() => {

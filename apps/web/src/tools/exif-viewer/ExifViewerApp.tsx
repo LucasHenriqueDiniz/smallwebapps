@@ -6,6 +6,7 @@ import { useTrip } from "@/components/tools/trip/use-trip";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { formatExposure } from "./exposure";
 import { fileFacts } from "./file-facts";
+import { formatAltitude, toDms } from "./gps";
 import { isWebp, webpExif } from "./webp-exif";
 
 /** The decoded size, or null when the browser cannot decode the format. */
@@ -28,16 +29,6 @@ function decodePixels(file: File): Promise<{ width: number; height: number } | n
 interface ExifSection {
   title: string;
   fields: { label: string; value: string }[];
-}
-
-function toDMS(decimal: number, isLat: boolean): string {
-  const abs = Math.abs(decimal);
-  const deg = Math.floor(abs);
-  const minFull = (abs - deg) * 60;
-  const min = Math.floor(minFull);
-  const sec = ((minFull - min) * 60).toFixed(1);
-  const dir = isLat ? (decimal >= 0 ? "N" : "S") : (decimal >= 0 ? "E" : "W");
-  return `${deg}° ${min}' ${sec}" ${dir}`;
 }
 
 export default function ExifViewerApp() {
@@ -108,11 +99,11 @@ export default function ExifViewerApp() {
 
       const gps: ExifSection = { title: "GPS", fields: [] };
       if (data.latitude !== undefined && data.longitude !== undefined) {
-        gps.fields.push({ label: "Latitude", value: `${data.latitude.toFixed(6)} (${toDMS(data.latitude, true)})` });
-        gps.fields.push({ label: "Longitude", value: `${data.longitude.toFixed(6)} (${toDMS(data.longitude, false)})` });
+        gps.fields.push({ label: "Latitude", value: `${data.latitude.toFixed(6)} (${toDms(data.latitude, "latitude")})` });
+        gps.fields.push({ label: "Longitude", value: `${data.longitude.toFixed(6)} (${toDms(data.longitude, "longitude")})` });
         gps.fields.push({ label: "Google Maps", value: `https://maps.google.com/?q=${data.latitude},${data.longitude}` });
       }
-      if (data.GPSAltitude) gps.fields.push({ label: "Altitude", value: `${data.GPSAltitude.toFixed(1)}m` });
+      if (data.GPSAltitude) gps.fields.push({ label: "Altitude", value: formatAltitude(data.GPSAltitude, data.GPSAltitudeRef) });
 
       await show([fileSection, camera, image, exposure, dates, gps].filter(s => s.fields.length > 0));
     } catch (reason) {

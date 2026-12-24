@@ -43,17 +43,20 @@ class WatchReel extends HTMLElement {
   #timer = 0;
   #onScreen = false;
   #watcher?: IntersectionObserver;
+  #untilGone?: AbortController;
 
   connectedCallback() {
+    this.#untilGone = new AbortController();
+    const { signal } = this.#untilGone;
     this.#years = [...this.querySelectorAll<HTMLElement>("[data-year]")];
     this.#picks = [...this.querySelectorAll<HTMLButtonElement>("[data-pick]")];
     // React copies this markup when it takes over the page, which may be some years into the reel.
     this.#at = Math.max(0, this.#years.findIndex((year) => year.hasAttribute("data-on")));
     for (const strip of this.querySelectorAll(".reel-strip")) appendTwin(strip);
     this.#dress(hasAccepted());
-    document.addEventListener(CONSENT_EVENT, this.#onConsent);
-    this.#picks.forEach((button, i) => button.addEventListener("click", () => { this.#hold(true); this.#show(i); }));
-    this.querySelector("[data-hold]")?.addEventListener("click", () => this.#hold(!this.hasAttribute("data-held")));
+    document.addEventListener(CONSENT_EVENT, (event) => this.#dress((event as CustomEvent<boolean>).detail), { signal });
+    this.#picks.forEach((button, i) => button.addEventListener("click", () => { this.#hold(true); this.#show(i); }, { signal }));
+    this.querySelector("[data-hold]")?.addEventListener("click", () => this.#hold(!this.hasAttribute("data-held")), { signal });
     if (wantsQuiet()) this.#hold(true);
     this.#watcher = new IntersectionObserver(([entry]) => {
       this.#onScreen = entry.isIntersecting;
@@ -64,12 +67,12 @@ class WatchReel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.#untilGone?.abort();
     this.#watcher?.disconnect();
-    clearTimeout(this.#timer);
-    document.removeEventListener(CONSENT_EVENT, this.#onConsent);
+    // Also ends the turn of a year that is halfway, which looks at the timer when its pictures arrive.
+    this.#onScreen = false;
+    this.#plan();
   }
-
-  #onConsent = (event: Event) => this.#dress((event as CustomEvent<boolean>).detail);
 
   /** Puts the pictures over the drawings, or takes them off. */
   #dress(isAllowed: boolean) {

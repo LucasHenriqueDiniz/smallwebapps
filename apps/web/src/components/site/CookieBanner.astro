@@ -7,7 +7,7 @@
         <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
       <p>
-        We use cookies to serve ads.
+        We use cookies to serve ads. If you accept, the example on the YouTube tool also loads its pictures from YouTube.
         See our <a href="/privacy/">Privacy Policy</a> for details.
         <span class="cb-current" id="cb-current" hidden></span>
       </p>
@@ -29,8 +29,9 @@
    * it back on screen, showing the choice currently stored and letting the
    * visitor change it or close without changing anything.
    *
-   * Deliberately still one choice rather than per-purpose toggles. There is
-   * exactly one purpose that needs consent on this site today — advertising.
+   * Deliberately still one choice rather than per-purpose toggles. Advertising
+   * is the one purpose on this site that sets cookies. The pictures of the
+   * YouTube tool's example wait for the same yes, and the text says so.
    * Cloudflare Web Analytics counts visits without storing anything on the
    * device, so an "analytics" switch would be a control that does nothing.
    * Splitting it is a change to make alongside a real consent-management
@@ -66,8 +67,13 @@
     document.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: value === 'granted' }));
   }
 
+  // What the keyboard goes back to when the banner was asked for.
+  let opener: HTMLElement | null = null;
+
   function hide() {
     banner.style.display = 'none';
+    opener?.focus();
+    opener = null;
   }
 
   function show() {
@@ -115,10 +121,12 @@
 
   // Delegated, so any page can offer the entry point without importing anything.
   document.addEventListener('click', (event) => {
-    const trigger = (event.target as HTMLElement | null)?.closest('[data-cookie-settings]');
+    const trigger = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-cookie-settings]');
     if (!trigger) return;
     event.preventDefault();
     show();
+    opener = trigger;
+    banner.querySelector<HTMLElement>('button:not([hidden])')?.focus();
   });
 </script>
 

@@ -1,6 +1,7 @@
 /** What the text-recognition tools share: failure, and the recognized text. */
 import { useState, type ReactNode } from "react";
 import { Copy, Download } from "lucide-react";
+import { saveFile } from "@/lib/save-file";
 
 const COPIED_MS = 1500;
 
@@ -31,11 +32,7 @@ export function TextResult({ text, onText, size, name, notice, empty, children }
     setTimeout(() => setCopied(false), COPIED_MS);
   }
 
-  function download() {
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    Object.assign(document.createElement("a"), { href: url, download: `${name}.txt` }).click();
-    URL.revokeObjectURL(url);
-  }
+  const download = () => saveFile(new File([text], `${name}.txt`, { type: "text/plain;charset=utf-8" }));
 
   return (
     <section className="rounded-2xl bg-white p-6" data-result>

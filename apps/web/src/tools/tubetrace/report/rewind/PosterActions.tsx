@@ -1,7 +1,8 @@
 /** Save and share, for the poster drawn in the box they are given. */
 import { useState, type RefObject } from "react";
 import { Download, Share2 } from "lucide-react";
-import { canShare, posterFile, savePoster, sharePoster } from "./save-poster";
+import { saveFile } from "@/lib/save-file";
+import { canShare, posterFile, sharePoster } from "./save-poster";
 
 type Props = {
   box: RefObject<HTMLElement | null>;
@@ -31,7 +32,7 @@ function useDelivery({ box, file }: Props) {
 export function QuickSave(props: Props) {
   const { state, deliver } = useDelivery(props);
   return (
-    <button type="button" className="tt-quick-save" aria-label={`Save “${props.name}” as an image`} title="Save as an image" data-state={state} onClick={() => deliver(isTouch() && sharesImages() ? sharePoster : savePoster)}>
+    <button type="button" className="tt-quick-save" aria-label={`Save “${props.name}” as an image`} title="Save as an image" data-state={state} onClick={() => deliver(isTouch() && sharesImages() ? sharePoster : saveFile)}>
       {state === "failed" ? "Failed" : <Download size={20} aria-hidden="true" />}
     </button>
   );
@@ -41,7 +42,7 @@ export function PosterActions(props: Props) {
   const { state, deliver } = useDelivery(props);
   return (
     <>
-      <button type="button" className="btn" disabled={state === "busy"} onClick={() => deliver(savePoster)}><Download size={19} aria-hidden="true" />Save image</button>
+      <button type="button" className="btn" disabled={state === "busy"} onClick={() => deliver(saveFile)}><Download size={19} aria-hidden="true" />Save image</button>
       {sharesImages() && <button type="button" className="btn btn-quiet" disabled={state === "busy"} onClick={() => deliver(sharePoster)}><Share2 size={19} aria-hidden="true" />Share</button>}
       {state === "failed" && <p role="alert">This browser could not make the image. A screenshot works too.</p>}
     </>

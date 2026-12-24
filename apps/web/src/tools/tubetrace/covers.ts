@@ -17,6 +17,8 @@ const VIDEO_ID = /^[\w-]{11}$/;
 
 const covers = new Map<string, Cover>();
 const listeners = new Set<() => void>();
+/** Ends with the file: a picture still on its way then is not wanted any more. */
+let untilClosed = new AbortController();
 
 function keep(address: string, cover: Cover) {
   covers.set(address, cover);
@@ -29,13 +31,14 @@ export const coverAddress = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefa
 async function ask(address: string) {
   if (covers.has(address)) return;
   covers.set(address, "waiting");
+  const { signal } = untilClosed;
   try {
-    const response = await fetch(address, { referrerPolicy: "no-referrer", credentials: "omit", cache: "no-store" });
+    const response = await fetch(address, { signal, referrerPolicy: "no-referrer", credentials: "omit", cache: "no-store" });
     if (!response.ok) return keep(address, "missing");
     const blob = await response.blob();
     keep(address, { url: URL.createObjectURL(blob), blob });
   } catch {
-    keep(address, "missing");
+    if (!signal.aborted) keep(address, "missing");
   }
 }
 
@@ -67,6 +70,8 @@ export function blobOf(url: string): Blob | null {
 
 /** Drops every picture. Called when the file is closed. */
 export function forgetCovers() {
+  untilClosed.abort();
+  untilClosed = new AbortController();
   for (const cover of covers.values()) if (typeof cover === "object") URL.revokeObjectURL(cover.url);
   covers.clear();
 }

@@ -4,6 +4,7 @@
  * An SVG drawn onto a canvas may not load anything, so what it needs goes in
  * first: the two fonts, and the covers already fetched for the screen.
  */
+import { saveFile } from "@/lib/save-file";
 import { blobOf } from "../../covers";
 import { HEIGHT, WIDTH } from "./frame";
 
@@ -75,12 +76,6 @@ async function toPng(poster: SVGSVGElement): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 
-export function savePoster(file: File) {
-  const url = URL.createObjectURL(file);
-  Object.assign(document.createElement("a"), { href: url, download: file.name }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
 /** The poster as a file, or null when this browser would not make it. */
 export async function posterFile(poster: SVGSVGElement, name: string): Promise<File | null> {
   const blob = await toPng(poster).catch(() => null);
@@ -94,6 +89,6 @@ export async function sharePoster(file: File): Promise<void> {
   try {
     await navigator.share({ files: [file] });
   } catch (error) {
-    if ((error as DOMException).name !== "AbortError") savePoster(file);
+    if ((error as DOMException).name !== "AbortError") saveFile(file);
   }
 }
