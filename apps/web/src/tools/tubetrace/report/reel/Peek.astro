@@ -4,8 +4,9 @@
  * by themselves, and what the rest of the report holds.
  *
  * Written at build time, so the browser counts nothing. Without JavaScript the
- * newest year stays put. The pictures are YouTube's own, asked for only near
- * the screen; behind each waits a drawing of ours, for when one does not come.
+ * newest year stays put. The pictures are YouTube's own, and their addresses
+ * wait in `data-picture` until watch-reel.ts may ask for them. Behind each is a
+ * drawing of ours, which is what shows until then.
  */
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { HouseCover } from "../art/house";
@@ -16,9 +17,10 @@ const years = reelYears();
 const oldest = years[years.length - 1].year;
 const openings = years.reduce((sum, { views }) => sum + views, 0);
 
-/** Ten drawings stand in for every picture, so the page does not carry one for each. */
-const DRAWN = years[0].top.concat(years[2].top).map(({ channel }) => channel);
+/** The channels of every top five. Their drawings also stand in for the covers on the tape, or the page would carry one for each. */
+const DRAWN = [...new Set(years.flatMap(({ top }) => top.map(({ channel }) => channel)))];
 const drawing = (place: number) => `#reel-house-${place % DRAWN.length}`;
+const drawingOf = (channel: string) => drawing(Math.max(0, DRAWN.indexOf(channel)));
 /** The part of the drawing a round picture shows. */
 const FACE_BOX = "70 0 180 180";
 
@@ -26,8 +28,8 @@ const FACE_BOX = "70 0 180 180";
  * YouTube answers with a grey picture 120 wide for a video that is gone. Without it, or without any answer, the drawing shows.
  * A new object each time: Astro adds the scope's class to the one it is given, and a shared one grows with every picture.
  */
-const picture = () => ({
-  alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", crossorigin: "anonymous",
+const picture = (address: string) => ({
+  "data-picture": address, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", crossorigin: "anonymous",
   onload: "this.naturalWidth===120&&this.remove()", onerror: "this.remove()",
 } as const);
 const strips = (tape: string[]) => [0, 1].map((side) => tape.filter((_, i) => i % 2 === side));
@@ -45,7 +47,7 @@ const strips = (tape: string[]) => [0, 1].map((side) => tape.filter((_, i) => i 
           <div class="reel-strip">
             <div>
               {strip.map((cover, i) => (
-                <span><svg viewBox="0 0 320 180"><use href={drawing(i + at)} /></svg><img src={cover} width="320" height="180" {...picture()} /></span>
+                <span><svg viewBox="0 0 320 180"><use href={drawing(i + at)} /></svg><img width="320" height="180" {...picture(cover)} /></span>
               ))}
             </div>
           </div>
@@ -53,16 +55,16 @@ const strips = (tape: string[]) => [0, 1].map((side) => tape.filter((_, i) => i 
       </div>
       <p class="reel-count"><strong>{year}</strong>{count(views, "video")} on {count(channels, "channel")}</p>
       <ol class="reel-faces">
-        {top.map(({ channel, views: opened, face }, i) => (
+        {top.map(({ channel, views: opened, face }) => (
           <li>
-            <span class="reel-face"><svg viewBox={FACE_BOX}><use href={drawing(i + at)} width="320" height="180" /></svg><img src={face} width="176" height="176" {...picture()} /></span>
+            <span class="reel-face"><svg viewBox={FACE_BOX}><use href={drawingOf(channel)} width="320" height="180" /></svg><img width="176" height="176" {...picture(face)} /></span>
             <span class="sr-only">{channel}</span> <b>{number(opened)}</b>
           </li>
         ))}
       </ol>
       <p class="reel-first">Most opened <strong>{top[0].channel}</strong></p>
       <div class="reel-again">
-        <span class="reel-cover"><svg viewBox="0 0 320 180"><use href={drawing(at)} /></svg><img src={again.cover} width="480" height="360" {...picture()} /></span>
+        <span class="reel-cover"><svg viewBox="0 0 320 180"><use href={drawingOf(again.channel)} /></svg><img width="480" height="360" {...picture(again.cover)} /></span>
         <p><b>{number(again.count)}×</b> <span>{again.title}</span> <small>{again.channel}</small></p>
       </div>
     </div>
@@ -80,7 +82,7 @@ const strips = (tape: string[]) => [0, 1].map((side) => tape.filter((_, i) => i 
 <div class="reel-about">
   <h2>What comes out of the file</h2>
   <p>Nine cards for each year, to keep or to send. Below them: every day on a calendar, the hours of each weekday, your phases, every channel by name, the marathons, the videos you kept reopening, and any two years side by side.</p>
-  <p><span class="sticker">Example</span> The videos are real and the viewer is made up: {number(openings)} openings, from {oldest} to {years[0].year}. The pictures come from YouTube and belong to the channels, which have nothing to do with this site.</p>
+  <p><span class="sticker">Example</span> The videos are real and the viewer is made up: {number(openings)} openings, from {oldest} to {years[0].year}. The pictures come from YouTube once you open the example or accept the cookie banner, and are our own drawings before that. The channels have nothing to do with this site.</p>
   <p>With your own file no picture is asked for until you press a button, because asking shows YouTube what you watched.</p>
 </div>
 

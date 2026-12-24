@@ -3,9 +3,13 @@
  *
  * A custom element, because React puts this markup back on the page as plain
  * HTML each time a report is closed, and the element starts by itself then.
- * Only the year on screen is drawn, so its pictures are the only ones asked
- * for; the next year's are fetched while this one is being looked at.
+ * YouTube is asked for the pictures only once the visitor has accepted the
+ * cookie banner; until then, and after a no, our drawings show. Only the year on
+ * screen is drawn, so its pictures are the only ones asked for; the next year's
+ * are fetched while this one is being looked at.
  */
+import { CONSENT_EVENT, hasAccepted } from "@/lib/consent";
+
 const YEAR_MS = 4200;
 /** How long a slow connection may hold the next year back. */
 const PATIENCE_MS = 2500;
@@ -46,6 +50,8 @@ class WatchReel extends HTMLElement {
     // React copies this markup when it takes over the page, which may be some years into the reel.
     this.#at = Math.max(0, this.#years.findIndex((year) => year.hasAttribute("data-on")));
     for (const strip of this.querySelectorAll(".reel-strip")) appendTwin(strip);
+    this.#dress(hasAccepted());
+    document.addEventListener(CONSENT_EVENT, this.#onConsent);
     this.#picks.forEach((button, i) => button.addEventListener("click", () => { this.#hold(true); this.#show(i); }));
     this.querySelector("[data-hold]")?.addEventListener("click", () => this.#hold(!this.hasAttribute("data-held")));
     if (wantsQuiet()) this.#hold(true);
@@ -60,6 +66,17 @@ class WatchReel extends HTMLElement {
   disconnectedCallback() {
     this.#watcher?.disconnect();
     clearTimeout(this.#timer);
+    document.removeEventListener(CONSENT_EVENT, this.#onConsent);
+  }
+
+  #onConsent = (event: Event) => this.#dress((event as CustomEvent<boolean>).detail);
+
+  /** Puts the pictures over the drawings, or takes them off. */
+  #dress(isAllowed: boolean) {
+    for (const image of this.querySelectorAll<HTMLImageElement>("img[data-picture]")) {
+      if (isAllowed) image.src = image.dataset.picture ?? "";
+      else image.removeAttribute("src");
+    }
   }
 
   #hold(held: boolean) {

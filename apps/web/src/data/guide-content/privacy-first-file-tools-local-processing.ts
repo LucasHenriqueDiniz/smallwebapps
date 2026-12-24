@@ -31,7 +31,7 @@ export const content: GuideContent = {
       heading: "What still goes over the internet",
       body: [
         "A page that works on your device is still a page. It loads its code, its fonts and often a visit counter or ads, and those requests tell the other side your IP address and your browser. What matters is whether your file is in one of them.",
-        "Here is what goes out on this site. Every page loads fonts from Google, counts the visit with Cloudflare, and on some pages loads Google's ad code, which waits for your permission. The three tools that read text in pictures download their recognition engine from a public server the first time. The YouTube tool downloads the pictures of its example from YouTube, and the covers of your own videos only if you ask. The [privacy policy](/privacy/) lists all of it. Your file is in none of it.",
+        "Here is what goes out on this site. Every page loads fonts from Google, counts the visit with Cloudflare, and on some pages loads Google's ad code, which waits for your permission. The three tools that read text in pictures download their recognition engine from a public server the first time. The YouTube tool downloads the pictures of its example from YouTube when you open it or accept cookies, and the covers of your own videos only if you ask. The [privacy policy](/privacy/) lists all of it. Your file is in none of it.",
       ],
     },
     {

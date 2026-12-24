@@ -57,8 +57,8 @@ Open work: `docs/plans/`.
   still answers. The rewind posters in `report/rewind/` are SVG, the same drawing on the page and in the
   saved PNG, so text in them is fitted by `svg-text.ts` and nothing in them may load from outside. The pictures
   are YouTube's own, never copied here: `covers.ts` asks for them in a report, by itself in the example
-  and only after the visitor's button for a file of theirs, and `report/reel/Peek.astro`, the example that
-  runs on the tool's page, has them as lazy images. No other page asks YouTube for anything. Nothing
+  and only after the visitor's button for a file of theirs, and `report/reel/`, the example that runs at
+  the top of the tool's page, only once the cookie banner was accepted, with our drawings until then. No other page asks YouTube for anything. Nothing
   reaches the files under `tubetrace/native/`; whether they get deleted or finished is an open owner
   question, so do not treat `native/` as the tool.
 - The logo is an ant carrying a file, drawn in `apps/web/src/lib/logo.ts`, with a drawing of its own for

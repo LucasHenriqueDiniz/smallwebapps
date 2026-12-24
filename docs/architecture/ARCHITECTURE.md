@@ -36,11 +36,12 @@ of things worth looking at. Two directions were drawn; he asked for a mix of bot
   (`tubetrace/covers.ts`), because asking tells YouTube what they watched. A channel wears the cover of
   its most opened video. The real picture of a channel takes a Google key or a server of ours, which
   would see who the visitor watches. That was refused.
-- The example loads its pictures by itself, video covers and channel pictures both: it is the same for
-  every visitor, so it tells YouTube nothing about them. The tool's page opens on it, a year at a time
-  (`tubetrace/report/reel/`). They are asked for near the screen, without cookies or referrer, from the
-  address YouTube serves them at, and never copied here. YouTube still gets an IP address before the
-  visitor has pressed anything, as Google Fonts does on every page, and the privacy policy says so.
+- An opened example loads its pictures by itself, video covers and channel pictures both: it is the same
+  for every visitor, so it tells YouTube nothing about them. They are asked for near the screen, without
+  cookies or referrer, from the address YouTube serves them at, and never copied here.
+- The tool's page opens on the example, a year at a time (`tubetrace/report/reel/`). There the pictures
+  wait for a yes to the cookie banner (`lib/consent.ts`), and our drawings show until then and after a
+  no: nobody's IP address goes to YouTube for having opened the page.
 - The example is a made-up viewer opening real videos, from a fixed seed (`tubetrace/sample.ts`), run
   through the same code as a real file and labelled on every screen. The first one had invented
   channels too, and the owner turned it down: nobody recognised what the cards were counting. The
@@ -54,7 +55,7 @@ of things worth looking at. Two directions were drawn; he asked for a mix of bot
 
 **What this rules out.** Tool windows drawn as desktop windows, category menus in the header, and a
 second search box in the home page. Also a request to YouTube about a visitor's own file before they
-press the button, and any request to YouTube from a page that is not the tool's.
+press the button, before they open the example or accept the banner, or from a page that is not the tool's.
 
 ### 2026-11-15 — Search work goes to the YouTube Takeout cluster, and the index narrows to it (proposed)
 

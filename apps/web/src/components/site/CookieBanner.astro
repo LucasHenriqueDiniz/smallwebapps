@@ -21,6 +21,8 @@
 </div>
 
 <script>
+  import { CONSENT_EVENT } from "@/lib/consent";
+
   /**
    * Consent has to be as easy to withdraw as it was to give, so this banner is
    * reopenable: anything carrying `data-cookie-settings` (the footer link) puts
@@ -61,6 +63,7 @@
     });
     // What AdSense obeys. See ConsentMode.astro, which sets it on page load.
     ((window as any).adsbygoogle ??= []).pauseAdRequests = value === 'granted' ? 0 : 1;
+    document.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: value === 'granted' }));
   }
 
   function hide() {
