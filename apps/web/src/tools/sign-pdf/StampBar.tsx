@@ -23,7 +23,7 @@ export function StampBar({ stamps, inHand, placed, hasSelected, pages, isWriting
     <div className="sign-bar">
       <div className="sign-tools">
         <button type="button" onClick={onSignature}><PenLine size={19} aria-hidden="true" />Signature</button>
-        <button type="button" onClick={onText}><Type size={19} aria-hidden="true" />Text or date</button>
+        <button type="button" onClick={onText}><Type size={19} aria-hidden="true" />Text<span className="sign-wide"> or date</span></button>
         <button type="button" className="btn" disabled={placed === 0 || isWriting} onClick={onSave}><Download size={19} aria-hidden="true" />{isWriting ? "Writing" : "Download"}</button>
       </div>
       {stamps.length > 0 && (
@@ -37,8 +37,8 @@ export function StampBar({ stamps, inHand, placed, hasSelected, pages, isWriting
       )}
       <div className="sign-hint">
         <p aria-live="polite">{hint(stamps.length, inHand !== null, placed, hasSelected)}</p>
-        {inHand !== null && <button type="button" onClick={() => onForget(inHand)}><Trash2 size={17} aria-hidden="true" />Throw it away</button>}
-        {inHand === null && hasSelected && pages > 1 && <button type="button" onClick={onEveryPage}><Copy size={17} aria-hidden="true" />Put it on every page</button>}
+        {inHand !== null && <button type="button" onClick={() => onForget(inHand)}><Trash2 size={17} aria-hidden="true" /><span className="sign-wide">Throw it away</span><span className="sign-narrow">Discard</span></button>}
+        {inHand === null && hasSelected && pages > 1 && <button type="button" onClick={onEveryPage}><Copy size={17} aria-hidden="true" /><span className="sign-wide">Put it on every page</span><span className="sign-narrow">Every page</span></button>}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 import { DropZone } from "@/components/tools/DropZone";
 import { ToolError } from "@/components/tools/OcrParts";
@@ -24,6 +24,10 @@ import "./sign-pdf.css";
 /** How wide a signature comes on a page, and how high a line of text does. */
 const [SIGNATURE_WIDTH, TEXT_HIGH, WIDEST_TEXT] = [0.28, 0.0145, 0.7];
 
+/** Up to here, writing is tried as soon as the pages show, and not after somebody has signed them all. */
+const TRIED_AT_ONCE = 30_000_000;
+const TOO_DAMAGED = "You can read this PDF, but it is too damaged to write a signed copy. Print it to a new PDF and sign that one.";
+
 export default function SignPdfApp() {
   const [opened, setOpened] = useState<OpenDocument | null>(null);
   const [locked, setLocked] = useState<File | null>(null);
@@ -40,6 +44,13 @@ export default function SignPdfApp() {
   const trip = useTrip();
   const isShown = (opened !== null || locked !== null) && trip.phase === "rest";
   useLanding(isShown);
+
+  useEffect(() => {
+    if (!opened || opened.source.size > TRIED_AT_ONCE) return;
+    let isOld = false;
+    openToWrite(opened.source).catch(() => { if (!isOld) setError(TOO_DAMAGED); });
+    return () => { isOld = true; };
+  }, [opened]);
 
   function show(document: OpenDocument) {
     void opened?.pdf.loadingTask.destroy();
@@ -145,7 +156,7 @@ export default function SignPdfApp() {
       saveFile(new File([bytes as BlobPart], name, { type: "application/pdf" }));
       setSaved(name);
     } catch {
-      setError("The signed copy could not be written. Reload the page and try again. If it fails again, print the PDF to a new file and sign that one.");
+      setError("The signed copy could not be written. Try again. If it fails again, print the PDF to a new file and sign that one.");
     }
     setBusy(false);
   }
