@@ -34,8 +34,8 @@ export function unlockPdf(file: Blob, password: string): Promise<Unlocked> {
   });
 }
 
-/** The mark of a locked file is in plain sight at its end, even when the rest cannot be read. */
-export const isEncrypted = (bytes: Uint8Array) => holdsText(bytes, "/Encrypt");
+/** The mark of a locked file is in plain sight at its end, even when the rest cannot be read. The word alone can be part of a text. */
+export const isEncrypted = (bytes: Uint8Array) => holdsText(bytes, "/Encrypt", /^\s*(<<|\d+\s+\d+\s+R)/);
 
 const HEADER_WITHIN = 1024;
 export const isPdf = (bytes: Uint8Array) => holdsText(bytes.subarray(0, HEADER_WITHIN), "%PDF-");

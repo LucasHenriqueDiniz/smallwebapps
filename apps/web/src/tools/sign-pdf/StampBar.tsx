@@ -4,6 +4,8 @@ import type { Stamp } from "./stamp";
 type Props = {
   stamps: Stamp[];
   inHand: number | null;
+  /** The one in the hand is on a page already. */
+  isUsed: boolean;
   /** How many are on the pages. */
   placed: number;
   hasSelected: boolean;
@@ -18,7 +20,7 @@ type Props = {
 };
 
 /** Stays on the screen while the pages scroll under it. */
-export function StampBar({ stamps, inHand, placed, hasSelected, pages, isWriting, onSignature, onText, onPick, onForget, onEveryPage, onSave }: Props) {
+export function StampBar({ stamps, inHand, isUsed, placed, hasSelected, pages, isWriting, onSignature, onText, onPick, onForget, onEveryPage, onSave }: Props) {
   return (
     <div className="sign-bar">
       <div className="sign-tools">
@@ -37,8 +39,8 @@ export function StampBar({ stamps, inHand, placed, hasSelected, pages, isWriting
       )}
       <div className="sign-hint">
         <p aria-live="polite">{hint(stamps.length, inHand !== null, placed, hasSelected)}</p>
-        {inHand !== null && <button type="button" onClick={() => onForget(inHand)}><Trash2 size={17} aria-hidden="true" /><span className="sign-wide">Throw it away</span><span className="sign-narrow">Discard</span></button>}
-        {inHand === null && hasSelected && pages > 1 && <button type="button" onClick={onEveryPage}><Copy size={17} aria-hidden="true" /><span className="sign-wide">Put it on every page</span><span className="sign-narrow">Every page</span></button>}
+        {inHand !== null && !isUsed && <button type="button" onClick={() => onForget(inHand)}><Trash2 size={17} aria-hidden="true" /><span className="sign-wide">Throw it away</span><span className="sign-narrow">Discard</span></button>}
+        {inHand === null && hasSelected && pages > 1 && <button type="button" disabled={isWriting} onClick={onEveryPage}><Copy size={17} aria-hidden="true" /><span className="sign-wide">Put it on every page</span><span className="sign-narrow">Every page</span></button>}
       </div>
     </div>
   );

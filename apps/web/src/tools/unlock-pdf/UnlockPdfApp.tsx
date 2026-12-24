@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Download, FileX2, LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { DropZone } from "@/components/tools/DropZone";
 import { ToolError } from "@/components/tools/OcrParts";
@@ -12,7 +12,7 @@ import { useHandedFile } from "@/lib/use-handed-file";
 import { zipFiles } from "@/lib/zip-files";
 import { headline, messages, openFile, wrongPassword, type Entry } from "./open-file";
 
-const icons = { open: LockKeyholeOpen, free: Check, locked: LockKeyhole, damaged: FileX2, "not-a-pdf": FileX2, unreadable: FileX2 };
+const icons = { open: LockKeyholeOpen, free: Check, locked: LockKeyhole, damaged: FileX2, foreign: FileX2, "not-a-pdf": FileX2, unreadable: FileX2 };
 const isUsable = ({ state }: Entry) => ["open", "free", "locked"].includes(state);
 
 export default function UnlockPdfApp() {
@@ -20,6 +20,8 @@ export default function UnlockPdfApp() {
   const [error, setError] = useState("");
   const [problem, setProblem] = useState("");
   const [isTrying, setTrying] = useState(false);
+  /** Goes up with every new set of files, so an answer about the old ones is known to be late. */
+  const round = useRef(0);
   const trip = useTrip();
   const isShown = entries.length > 0 && trip.phase === "rest";
   useLanding(isShown);
@@ -27,7 +29,7 @@ export default function UnlockPdfApp() {
   async function open(files: File[]) {
     setError("");
     setProblem("");
-    setEntries([]);
+    round.current++;
     await trip.start(files.length === 1 ? files[0].name : `${files.length} PDFs`, "Looking at the lock");
     const found: Entry[] = [];
     try {
@@ -50,6 +52,7 @@ export default function UnlockPdfApp() {
 
   /** One password for every file still shut: statements from one bank usually share it. */
   async function tryPassword(password: string) {
+    const mine = round.current;
     setTrying(true);
     setProblem("");
     try {
@@ -60,10 +63,11 @@ export default function UnlockPdfApp() {
         if (entry.state === "locked") tried.push(result);
         next.push(result);
       }
+      if (mine !== round.current) return setTrying(false);
       setEntries(next);
       setProblem(wrongPassword(tried));
     } catch {
-      setProblem(LOAD_FAILED);
+      if (mine === round.current) setProblem(LOAD_FAILED);
     }
     setTrying(false);
   }

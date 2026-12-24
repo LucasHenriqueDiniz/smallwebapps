@@ -4,7 +4,12 @@ import type { Box } from "@/components/tools/boxes/box";
 import { drawingOn } from "./place";
 
 /** A stamp put on a page. The same stamp can be on many. */
-export type Placed = Box & { page: number; stamp: number };
+export type Placed = Box & {
+  page: number;
+  stamp: number;
+  /** The one it was copied from to every page, or itself. */
+  origin: number;
+};
 
 /** `pngOf` gives the picture of a stamp. The pages are read from `pdf`, the same document on the screen. */
 export async function writeSigned(doc: PDFDocument, pdf: PDFDocumentProxy, placed: readonly Placed[], pngOf: (stamp: number) => Promise<ArrayBuffer | Uint8Array>): Promise<Uint8Array> {
@@ -12,9 +17,9 @@ export async function writeSigned(doc: PDFDocument, pdf: PDFDocumentProxy, place
   const used = [...new Set(placed.map(({ stamp }) => stamp))];
   // Once in the file, however many pages show it.
   const images = new Map(await Promise.all(used.map(async (stamp) => [stamp, await doc.embedPng(await pngOf(stamp))] as const)));
-  for (const { page, stamp, ...place } of placed) {
+  for (const { page, stamp, x, y, w, h } of placed) {
     const viewport = (await pdf.getPage(page)).getViewport({ scale: 1 });
-    const { rotation, ...where } = drawingOn({ width: viewport.width, height: viewport.height, convertToPdfPoint: (x, y) => viewport.convertToPdfPoint(x, y) }, place);
+    const { rotation, ...where } = drawingOn({ width: viewport.width, height: viewport.height, convertToPdfPoint: (...point) => viewport.convertToPdfPoint(...point) }, { x, y, w, h });
     doc.getPage(page - 1).drawImage(images.get(stamp)!, { ...where, rotate: degrees(rotation) });
   }
   return doc.save();

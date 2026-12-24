@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Choice } from "@/components/tools/Choice";
 import { INK_CHOICES } from "./SignatureMaker";
 import { Sheet } from "./Sheet";
@@ -10,10 +10,15 @@ export function TextMaker({ onStamp, onClose }: { onStamp: (stamp: NewStamp) => 
   const [text, setText] = useState(() => new Date().toLocaleDateString());
   const [ink, setInk] = useState<Ink>("black");
 
+  const isTaken = useRef(false);
+
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (isTaken.current) return;
+    isTaken.current = true;
     const stamp = await stampOfText(text.trim(), PLAIN, ink, "text");
     if (stamp) onStamp(stamp);
+    else isTaken.current = false;
   }
 
   return (

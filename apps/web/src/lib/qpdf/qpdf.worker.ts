@@ -2,7 +2,7 @@
 /** qpdf works without stopping to breathe, so it does it here, where it cannot freeze the page. */
 import createQpdf from "@neslinesli93/qpdf-wasm";
 import wasmUrl from "@neslinesli93/qpdf-wasm/dist/qpdf.wasm?url";
-import { unlock, unlockedBytes, type Unlocked } from "./unlock";
+import { unlock, unlockedBytes, waysToSay, type Unlocked } from "./unlock";
 
 export type Request = { id: number; file: Blob; password: string };
 export type Reply = { id: number; result: Unlocked } | { id: number; failed: true };
@@ -16,6 +16,15 @@ let complaints: string[] = [];
 console.error = (line: unknown) => void complaints.push(String(line));
 
 async function run(file: Blob, password: string): Promise<Unlocked> {
+  let result: Unlocked = { state: "locked" };
+  for (const way of waysToSay(password)) {
+    result = await tryOnce(file, way);
+    if (result.state !== "locked") break;
+  }
+  return result;
+}
+
+async function tryOnce(file: Blob, password: readonly string[]): Promise<Unlocked> {
   complaints = [];
   const qpdf = await createQpdf({ locateFile: () => wasmUrl });
   qpdf.FS.mkdir(FOLDER);

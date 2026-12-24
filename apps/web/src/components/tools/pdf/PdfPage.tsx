@@ -15,6 +15,8 @@ type Props = {
 const NEAR = "100% 0px";
 /** Sharp on any screen, and small enough for a phone to hold a few at once. */
 const WIDEST = 1800;
+/** Of a receipt two meters long, a phone would draw nothing at all. */
+const LARGEST_AREA = 6_000_000;
 
 /**
  * One page of a PDF. It is drawn when it comes near the screen and let go when it
@@ -44,7 +46,8 @@ export function PdfPage({ pdf, number, shape: guess, children }: Props) {
       if (isGone) return;
       const whole = page.getViewport({ scale: 1 });
       setShape(whole.width / whole.height);
-      const width = Math.min(WIDEST, sheet.current!.clientWidth * window.devicePixelRatio);
+      setBlank(false);
+      const width = Math.min(WIDEST, sheet.current!.clientWidth * window.devicePixelRatio, Math.sqrt((LARGEST_AREA * whole.width) / whole.height));
       const viewport = page.getViewport({ scale: width / whole.width });
       Object.assign(element, { width: Math.round(viewport.width), height: Math.round(viewport.height) });
       task = page.render({ canvas: element, viewport });
