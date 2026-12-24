@@ -59,6 +59,11 @@ read is 2026-11-29 to 2026-12-23, 25 days of the 29 planned. Search Console sett
 Later days mix two sites and answer nothing about these pages. A reading of this window can fill in the
 decision below; day 70 no longer applies, and a new measurement starts from a new day 0.
 
+**No task runs on 2026-12-30.** `smallwebapps-gate-day42` was a one-time task in the owner's Claude app,
+and it was removed on 2026-12-20 in a cleanup of old tasks. To measure again, pick a day 0 with no other
+change planned, write its dates in the table above, and schedule two one-time tasks: one for day 28, one for
+three days after day 42. Each runs the command of its row and opens a docs PR without merging it.
+
 **Reading of 2026-11-17** (day 2, URL Inspection at 12:34Z): **5 of 8** indexed. These are
 `tubetrace`, `youtube-recap-past-years` (new, crawled 2026-11-16), `json-vs-html`, `what-reveals` and
 `pause-delete`. The three out of the index:
