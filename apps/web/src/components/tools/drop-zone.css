@@ -1,4 +1,4 @@
-.drop-zone { display: grid; grid-template-columns: 176px 1fr; align-content: center; align-items: center; gap: 18px 38px; padding: 40px; border-radius: var(--radius-panel); background: var(--card-bg); transition: background .2s; }
+.drop-zone { position: relative; display: grid; grid-template-columns: 176px 1fr; align-content: center; align-items: center; gap: 18px 38px; padding: 40px; border-radius: var(--radius-panel); background: var(--card-bg); transition: background .2s; }
 .drop-zone-file { grid-row: span 2; justify-self: center; width: 100%; transform: rotate(-5deg); transition: transform .35s cubic-bezier(.2,1.5,.4,1); }
 .drop-zone-file.is-scan { width: 130px; }
 .drop-zone-file .file-object { filter: drop-shadow(0 1px 1px rgba(16,31,69,.22)) drop-shadow(0 12px 12px rgba(16,31,69,.24)); }
@@ -8,28 +8,75 @@
 .drop-zone-actions { align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .drop-zone[data-over] { background: var(--tone-soft); }
 .drop-zone[data-over] .drop-zone-file { transform: translateY(10px) scale(1.06); }
-.drop-zone[data-busy] .drop-zone-file { animation: drop-zone-reading 1s ease-in-out infinite alternate; }
-@keyframes drop-zone-reading { from { transform: rotate(-5deg); } to { transform: rotate(4deg) translateY(-6px); } }
+.drop-zone-file { position: relative; }
+/* The ant waits by the file, on the same ground. */
+.drop-zone-ant { position: absolute; right: -8px; bottom: -26px; transform: rotate(5deg); }
+.drop-zone-done { justify-self: center; }
+
 .drop-zone-progress { grid-column: 2; align-self: start; width: 100%; max-width: 420px; height: 10px; border: 0; border-radius: 5px; background: var(--tone-soft); overflow: hidden; appearance: none; }
 .drop-zone-progress::-webkit-progress-bar { background: var(--tone-soft); }
 .drop-zone-progress::-webkit-progress-value { background: var(--tone); }
 .drop-zone-progress::-moz-progress-bar { background: var(--tone); }
+
+/* ── The trip: the ant takes the file along the floor of the panel and in at the door ── */
+.drop-zone[data-trip] { align-content: start; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 20px; min-height: max(276px, var(--was)); scroll-margin: 84px 0 16px; }
+.drop-zone[data-trip] .drop-zone-text { align-self: start; min-width: 0; }
+.drop-zone[data-trip] h2 { font-size: clamp(1.3rem, 2vw, 1.6rem); }
+.drop-zone-name { display: flex; gap: .6em; }
+.drop-zone-name span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drop-zone-name span + span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.drop-zone[data-trip] .drop-zone-progress { grid-column: 1 / -1; }
+/* The walk is the bar. The bar itself stays for whoever cannot see the walk. */
+.trip ~ .drop-zone-progress { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.drop-zone-skip { min-width: 44px; min-height: 44px; margin: -6px -10px 0 0; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--link); font: 600 1rem var(--font-body); cursor: pointer; }
+.drop-zone-skip:hover { background: var(--input-bg); }
+.trip { --hole: 140px; --edge: 26px; --porter: 112px; position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.trip-hole { position: absolute; right: var(--edge); bottom: 0; width: var(--hole); animation: trip-rise .28s cubic-bezier(.2,1.3,.4,1); transform-origin: bottom; }
+.trip-hole svg { display: block; width: 100%; height: auto; }
+/* It ends in the middle of the door, and whatever passes the end is inside. */
+.trip-way { position: absolute; left: 44px; right: calc(var(--edge) + var(--hole) * .583); bottom: 5px; height: 100%; container-type: inline-size; clip-path: inset(-100% 0 -20px -100px); }
+.trip-porter { position: absolute; left: 0; bottom: 0; width: var(--porter); height: 150px; transform: translateX(calc(var(--share) * (100cqw - var(--porter) - var(--hole) * .16))); transition: transform var(--seconds) linear var(--delay); }
+.trip[data-phase="inside"] .trip-porter { transform: translateX(calc(100cqw + 24px)) scale(.5); transform-origin: left bottom; transition: transform .12s ease-in; }
+.trip-turn { position: absolute; inset: 0; transition: transform .16s; }
+.trip[data-phase="back"] .trip-turn { transform: scaleX(-1); }
+.trip-ant { position: absolute; left: 14px; bottom: 0; }
+.trip-file { position: absolute; left: 0; bottom: 38px; width: 88px; }
+.trip-file.is-scan { left: 12px; width: 66px; }
+.trip-file .file-object { display: block; transform: rotate(-9deg); transform-origin: 40% 100%; filter: drop-shadow(0 6px 6px rgba(16,31,69,.22)); }
+/* The door again, on the page the result is on. */
+.trip-hole-left { position: fixed; right: auto; bottom: auto; z-index: 50; animation: none; pointer-events: none; }
+/* Whatever takes a while inside, the hill shows it is at it. */
+.trip[data-phase="inside"] .trip-hole { animation: trip-dig .3s ease-in-out infinite alternate; }
+@keyframes trip-dig { from { transform: scale(1.03, .97); } to { transform: scale(.98, 1.03); } }
+.trip-landing { overflow: clip visible !important; }
+@keyframes trip-rise { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .trip .trip-file .file-object { animation: trip-sway .34s ease-in-out infinite alternate; }
+}
+@keyframes trip-sway { from { transform: rotate(-12deg); } to { transform: rotate(-6deg); } }
+
 .file-picker:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .drop-zone[data-folded] { grid-template-columns: 64px 1fr auto; gap: 20px; min-height: 104px; padding: 18px 24px; }
-.drop-zone[data-folded] :is(.drop-zone-file, .drop-zone-file.is-scan) { grid-row: auto; width: 64px; }
-.drop-zone[data-folded] .drop-zone-file.is-scan { width: 46px; }
 .drop-zone[data-folded] :is(.drop-zone-text, .drop-zone-actions) { align-self: center; }
 .drop-zone[data-folded] h2 { font-size: 1.25rem; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .drop-zone[data-folded] p { margin-top: 3px; font-size: 1rem; }
 
 @media (max-width: 860px) {
   .drop-zone { grid-template-columns: 92px 1fr; gap: 18px; padding: 26px 20px; }
+  .drop-zone[data-trip] { min-height: max(248px, var(--was)); }
+  .trip { --hole: 108px; --edge: 8px; --porter: 96px; }
+  .trip-way { left: 30px; }
+  .trip-ant .ant { width: 80px; height: 80px; }
+  .trip-file { bottom: 32px; width: 74px; }
+  .trip-file.is-scan { left: 10px; width: 56px; }
   .drop-zone-file, .drop-zone-file.is-scan { grid-row: auto; width: 88px; }
   .drop-zone-file.is-scan { width: 72px; }
   .drop-zone-text { align-self: center; }
   .drop-zone-actions, .drop-zone-progress { grid-column: 1 / -1; }
   .drop-zone-actions > * { flex: 1 1 auto; padding-inline: 12px; white-space: nowrap; }
   .drop-zone[data-folded] { grid-template-columns: 52px 1fr; gap: 12px 16px; padding: 18px; }
-  .drop-zone[data-folded] :is(.drop-zone-file, .drop-zone-file.is-scan) { width: 48px; }
+  .drop-zone-done .ant { width: 52px; height: 52px; }
+  .drop-zone-ant { right: -10px; bottom: -18px; }
+  .drop-zone-ant .ant { width: 48px; height: 48px; }
 }

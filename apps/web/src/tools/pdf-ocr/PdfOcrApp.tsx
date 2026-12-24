@@ -1,45 +1,46 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { DropZone } from "@/components/tools/DropZone";
 import { OcrLanguage } from "@/components/tools/OcrLanguage";
-import { Progress, TextResult, ToolError } from "@/components/tools/OcrParts";
+import { TextResult, ToolError } from "@/components/tools/OcrParts";
+import { useLanding } from "@/components/tools/trip/land";
+import { useTrip } from "@/components/tools/trip/use-trip";
 import { useHandedFile } from "@/lib/use-handed-file";
+import { LOADING_LABEL, ocrShare, READING, type OcrReport } from "@/lib/ocr-share";
 import { openPdf, renderPdfPage } from "@/lib/open-pdf";
 import { undecodedImageMessage } from "@/lib/pdf-error";
 import { countWords, joinPages } from "./page-text";
 
 const MAX_PAGES = 50;
-const LOADED = 0.05;
-
-type Status = "idle" | "loading" | "working" | "done" | "error";
 
 export default function PdfOcrApp() {
   const [language, setLanguage] = useState("eng");
-  const [status, setStatus] = useState<Status>("idle");
-  const [currentPage, setCurrentPage] = useState(0);
+  const [isRead, setRead] = useState(false);
   const [totalPages, setTotalPages] = useState(0);
-  const [pageProgress, setPageProgress] = useState(0);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [fileName, setFileName] = useState("");
   const languageRef = useRef(language);
   const lastFile = useRef<File | null>(null);
+  const trip = useTrip();
+  useLanding(isRead);
 
-  const processPdf = useCallback(async (file: File) => {
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      setError("Please select a PDF file.");
-      setStatus("error");
-      return;
-    }
-    lastFile.current = file;
+  function turnDown(reason: string) {
+    setError(reason);
+    return trip.giveBack();
+  }
+
+  async function processPdf(file: File) {
     setError("");
+    await trip.start(file.name);
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return turnDown("This is not a PDF. Pictures go in Image to Text.");
+    lastFile.current = file;
+    setRead(false);
     setNotice("");
     setText("");
     setFileName(file.name);
-    setCurrentPage(0);
     setTotalPages(0);
-    setPageProgress(0);
-    setStatus("loading");
+    trip.goTo(0, LOADING_LABEL);
     try {
       const [pdf, { createWorker }] = await Promise.all([
         file.arrayBuffer().then(openPdf),
@@ -51,20 +52,19 @@ export default function PdfOcrApp() {
       }
       setTotalPages(pageCount);
 
-      const worker = await createWorker(languageRef.current, 1, {
-        logger: (m) => {
-          if (m.status === "recognizing text") setPageProgress(m.progress);
-        },
-      });
+      let page = 1;
+      const follow = (report: OcrReport) => {
+        const share = ocrShare(report, page, pageCount);
+        if (share !== null) trip.goTo(share, report.status === READING ? `Reading page ${page} of ${pageCount}` : LOADING_LABEL);
+      };
+      const worker = await createWorker(languageRef.current, 1, { logger: follow });
       try {
         const pages: string[] = [];
         const undecodedPages: number[] = [];
-        for (let i = 1; i <= pageCount; i++) {
-          setCurrentPage(i);
-          setPageProgress(0);
-          setStatus("working");
-          const { canvas, missingImage } = await renderPdfPage(pdf, i, 2);
-          if (missingImage) undecodedPages.push(i);
+        for (; page <= pageCount; page++) {
+          follow({ status: READING, progress: 0 });
+          const { canvas, missingImage } = await renderPdfPage(pdf, page, 2);
+          if (missingImage) undecodedPages.push(page);
           const { data } = await worker.recognize(canvas);
           pages.push(data.text.trim());
           canvas.width = 0;
@@ -74,22 +74,21 @@ export default function PdfOcrApp() {
         if (undecodedPages.length > 0) {
           const message = undecodedImageMessage(undecodedPages);
           if (!recognized) {
-            setError(message);
-            setStatus("error");
-            return;
+            return await turnDown(message);
           }
           setNotice((pageLimit) => `${pageLimit} ${message}`.trim());
         }
+        await trip.arrive("Writing it out");
         setText(recognized);
-        setStatus("done");
+        setRead(true);
+        trip.rest();
       } finally {
         await worker.terminate();
       }
     } catch {
-      setError("Could not process this PDF. It may be corrupted or password-protected — or recognition failed. Reload the page and try again.");
-      setStatus("error");
+      await turnDown("Could not process this PDF. It may be corrupted or password-protected — or recognition failed. Reload the page and try again.");
     }
-  }, []);
+  }
 
   /** The language only matters while reading, so a new one reads the same file again. */
   function changeLanguage(code: string) {
@@ -99,8 +98,7 @@ export default function PdfOcrApp() {
   }
 
   useHandedFile(processPdf);
-  const busy = status === "loading" || status === "working";
-  const overall = totalPages > 0 ? (currentPage - 1 + pageProgress) / totalPages : 0;
+  const busy = trip.phase !== "rest";
   const words = countWords(text);
 
   return (
@@ -111,20 +109,14 @@ export default function PdfOcrApp() {
         hint={`Every page is drawn and read in this tab, up to ${MAX_PAGES} pages.`}
         accept="application/pdf,.pdf"
         onFile={processPdf}
-        busy={busy ? fileName : null}
-        file={fileName || null}
+        trip={trip}
+        file={isRead ? fileName : null}
       />
       <OcrLanguage value={language} disabled={busy} onChange={changeLanguage} />
 
-      {busy && (
-        <Progress
-          label={status === "loading" ? "Loading the PDF and the recognition engine. The language is downloaded once, then kept." : `Reading page ${currentPage} of ${totalPages}, ${Math.round(pageProgress * 100)}%`}
-          value={status === "working" ? overall : LOADED}
-        />
-      )}
       {error && <ToolError>{error}</ToolError>}
 
-      {status === "done" && (
+      {isRead && (
         <TextResult
           text={text}
           onText={setText}

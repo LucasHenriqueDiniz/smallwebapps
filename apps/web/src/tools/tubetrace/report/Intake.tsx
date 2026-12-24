@@ -2,16 +2,17 @@
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { DropZone } from "@/components/tools/DropZone";
+import type { Trip } from "@/components/tools/trip/use-trip";
 
 export const ACCEPT = ".zip,.tgz,.tar.gz,.gz,.json,.html,application/zip,application/json,text/html";
 
-type IntakeProps = { peek: ReactNode; error: string; busy: string | null; progress: number | null; onFile: (file: File) => void; onExample: () => void };
+type IntakeProps = { peek: ReactNode; error: string; trip: Trip; onFile: (file: File) => void; onExample: () => void };
 
 const Steps = () => (
   <div className="tt-steps">
     <h2>No file yet? Ask Google for it</h2>
     <ol>
-      <li>Open <a href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer">takeout.google.com</a> in the account you watch with.</li>
+      <li>Open <a className="tt-takeout" href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer">takeout.google.com</a> in the account you watch with.</li>
       <li>Click “Deselect all”, then tick only “YouTube and YouTube Music”.</li>
       <li>Create the export. Most people get the email the same day.</li>
       <li>Drop the .zip here. You do not have to unzip it.</li>
@@ -20,7 +21,7 @@ const Steps = () => (
   </div>
 );
 
-export function Intake({ peek, error, busy, progress, onFile, onExample }: IntakeProps) {
+export function Intake({ peek, error, trip, onFile, onExample }: IntakeProps) {
   return (
     <div className="tt-intake">
       <div className="tt-intake-file">
@@ -30,8 +31,7 @@ export function Intake({ peek, error, busy, progress, onFile, onExample }: Intak
           hint="The .zip as Google sent it, or the watch history inside: ZIP, TGZ, JSON or HTML."
           accept={ACCEPT}
           onFile={onFile}
-          busy={busy}
-          progress={progress}
+          trip={trip}
         >
           <button type="button" className="btn btn-quiet" onClick={onExample}>See an example</button>
         </DropZone>

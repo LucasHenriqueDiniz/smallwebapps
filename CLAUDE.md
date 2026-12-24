@@ -62,7 +62,12 @@ Open work: `docs/plans/`.
   reaches the files under `tubetrace/native/`; whether they get deleted or finished is an open owner
   question, so do not treat `native/` as the tool.
 - The logo is an ant carrying a file, drawn in `apps/web/src/lib/logo.ts`, with a drawing of its own for
-  16 pixels. After changing it, run `pnpm --dir apps/web run make:icons` and commit the icon files.
+  16 pixels. After changing it, run `pnpm --dir apps/web run make:icons` and commit the icon files. On a
+  page it is `components/site/Ant.tsx`, and what it does is a `data-ant` on an element around it
+  (`styles/ant.css`). It goes where it has a job, listed in the architecture record, not on every page.
+- A tool that takes a file calls `useTrip` (`components/tools/trip/`): `start`, `goTo` with the real share
+  of the work, `arrive`, and `rest` together with the result, or `giveBack` with a message that says why.
+  The parts of the result carry `data-result`, and `useLanding` brings them out of the anthill.
 - The home page hands a dropped file to a tool through `lib/handoff.ts`; a tool that takes files reads
   it with `useHandedFile` and is listed under its file type in `lib/file-kind.ts`.
 - `clone/` is an unmaintained snapshot outside the pnpm workspace, not part of the site.

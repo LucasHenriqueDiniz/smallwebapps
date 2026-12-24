@@ -1,5 +1,5 @@
 ---
-import AntMark from "./AntMark.astro";
+import { Ant } from "./Ant";
 import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { TOOL_NAV_ORDER, listedApps, listedCategories, listedInCategory, navGuides } from "@/data/listed";
 import { categoryNames, toolLook } from "@/data/tool-looks";
@@ -33,8 +33,8 @@ const searchDataJson = JSON.stringify([...searchApps, ...searchGuides]).replace(
 <a href="#main" class="skip">Skip to content</a>
 <header class="navbar">
   <div class="wrap navbar-inner">
-    <a href="/" class="logo">
-      <AntMark size={40} />
+    <a href="/" class="logo ant-greets">
+      <Ant size={40} />
       <span>Small Web Apps</span>
     </a>
 
@@ -124,6 +124,9 @@ const searchDataJson = JSON.stringify([...searchApps, ...searchGuides]).replace(
   </div>
 </div>
 
+<template id="search-none">
+  <div class="sr-empty"><div data-ant="look"><Ant size={84} load={null} /></div><p></p></div>
+</template>
 <script type="application/json" id="search-data" set:html={searchDataJson} />
 
 <script>
@@ -212,10 +215,9 @@ const searchDataJson = JSON.stringify([...searchApps, ...searchGuides]).replace(
       results.replaceChildren(...found.map(resultFor));
       return;
     }
-    const empty = document.createElement("p");
-    empty.className = "sr-empty";
-    empty.textContent = `Nothing here matches “${term}”.`;
-    results.replaceChildren(empty);
+    // Kept from one letter to the next, so the ant does not start over at each.
+    if (!results.querySelector(".sr-empty")) results.replaceChildren((byId("search-none") as HTMLTemplateElement).content.cloneNode(true));
+    results.querySelector(".sr-empty p")!.textContent = `Nothing here matches “${term}”.`;
   }
 
   function select(index: number) {
@@ -318,7 +320,8 @@ kbd { padding: 2px 8px; border-radius: 7px; background: var(--card-bg); font: 60
 .search-results :global(.sr-item strong) { font-weight: 600; }
 .search-results :global(.sr-item span) { color: var(--tone); font-size: .88rem; font-weight: 600; }
 .search-results :global(.sr-item small) { grid-column: 1 / -1; font-size: .9rem; color: var(--muted); }
-.search-results :global(.sr-empty) { margin: 0; padding: 26px 14px; color: var(--muted); }
+.search-results :global(.sr-empty) { display: flex; align-items: center; gap: 20px; padding: 20px 22px; }
+.search-results :global(.sr-empty p) { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .search-footer { display: flex; gap: 18px; padding: 12px 22px; border-top: 1px solid var(--border); font-size: .84rem; color: var(--muted); }
 .search-footer kbd { background: var(--input-bg); }
 

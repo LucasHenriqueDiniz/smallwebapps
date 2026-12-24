@@ -11,6 +11,7 @@
   scroll-margin-top: 8px;
   min-width: 0;
 }
+.tt:focus { outline: none; }
 [data-theme="dark"] .tt {
   --mark: #ee6479;
   --mark-off: #46557b;
@@ -38,12 +39,14 @@
 .tt-steps ol { counter-reset: step; margin: 16px 0 14px; }
 .tt-steps li { position: relative; padding: 7px 0 7px 40px; line-height: 1.45; counter-increment: step; }
 .tt-steps li::before { content: counter(step); position: absolute; left: 0; top: 5px; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 9px; background: var(--tube-soft); color: var(--tube); font: 700 .95rem/1 var(--font-display); }
-.tt-steps li a { text-underline-offset: 3px; }
+/* Where the whole thing starts, so it looks like something to press. */
+.tt-takeout { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 2px; padding: 0 14px; border-radius: 13px; background: var(--tube-soft); color: var(--tube); font-weight: 600; text-decoration: none; }
+.tt-takeout:hover { background: var(--tube); color: var(--card-bg); }
 .tt-arrow { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; color: var(--link); text-decoration: none; }
 .tt-arrow:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (min-width: 861px) {
-  .tt-intake-file .drop-zone { grid-template-columns: 132px 1fr; gap: 18px 28px; padding: 32px; }
+  .tt-intake-file .drop-zone:not([data-trip]) { grid-template-columns: 132px 1fr; gap: 18px 28px; padding: 32px; }
 }
 /* The title keeps to the left half, and the reel climbs beside it into the coloured band. */
 @supports selector(:has(*)) {
@@ -314,6 +317,7 @@ a.tt-title:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tt-ends .tt-cover { width: 128px; }
   .tt-bar { top: 60px; margin: 10px -8px; border-radius: 16px; }
   .tt-rewind, .tt-section { scroll-margin-top: 50px; }
+  .tt { scroll-margin-top: -10px; }
   .tt-steps { padding: 28px 22px; }
   .tt-open { padding: 16px 18px; }
   .tt-open .btn { flex: 1 1 auto; padding: 0 14px; }

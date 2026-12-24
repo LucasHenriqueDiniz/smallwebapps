@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AD_MARKER, UNKNOWN_CHANNEL, htmlPieces, parseJsonHistory, titleWithoutLink } from "@/tools/tubetrace/history";
+import { AD_MARKER, UNKNOWN_CHANNEL, htmlPieces, readItems, takeoutItems, titleWithoutLink } from "@/tools/tubetrace/history";
 
 const watch = (over: Record<string, unknown> = {}) => ({
   header: "YouTube",
@@ -12,10 +12,10 @@ const watch = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const read = (items: unknown[]) => parseJsonHistory(JSON.stringify(items));
+const read = (items: unknown[]) => readItems(takeoutItems(JSON.stringify(items)));
 const parse = (items: unknown[]) => read(items).entries;
 
-describe("parseJsonHistory", () => {
+describe("the JSON export", () => {
   it("reads a watch event into title, channel, link and time", () => {
     expect(parse([watch()])).toEqual([
       {

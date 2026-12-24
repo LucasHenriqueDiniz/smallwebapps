@@ -8,25 +8,19 @@
 import { gunzipSync, unzipSync } from "fflate";
 import { pickHistoryFile, type ArchiveFile } from "./archive";
 import { parseHtmlDate } from "./dates";
-import { AD_MARKER, UNKNOWN_CHANNEL, countsAsView, htmlPieces, parseJsonHistory, titleWithoutLink, type ParsedHistory, type WatchEntry } from "./history";
+import { AD_MARKER, UNKNOWN_CHANNEL, countsAsView, htmlPieces, readItems, takeoutItems, titleWithoutLink, type ParsedHistory, type WatchEntry } from "./history";
+import { inTurns, piecesOf, type OnProgress } from "./turns";
 
 const MAX_ARCHIVE_BYTES = 300 * 1024 * 1024;
 const TAR_BLOCK = 512;
-const WORK_MS = 40;
+/** How much of the work is over once the file is out of its archive, and once its JSON is parsed. */
+const UNPACKED = 0.1;
+const PARSED = 0.4;
 const HTML_DATE_HELP =
   "HTML dates are read when they name the month in English or Portuguese. For any other date, export again with history set to JSON.";
 const textDecoder = new TextDecoder("utf-8");
 
 export type ReadHistory = { entries: WatchEntry[]; note: string | null };
-type OnProgress = (share: number) => void;
-
-/** Gives the browser a turn. A message, not a timer: timers slow down to one a second in a background tab. */
-const rest = () =>
-  new Promise<void>((resolve) => {
-    const { port1, port2 } = new MessageChannel();
-    port1.onmessage = () => { port1.close(); resolve(); };
-    port2.postMessage(null);
-  });
 
 function readTarString(bytes: Uint8Array, start: number, length: number) {
   const slice = bytes.slice(start, start + length);
@@ -56,6 +50,14 @@ function readTarEntries(bytes: Uint8Array): ArchiveFile[] {
   return entries;
 }
 
+function unpack(open: () => ArchiveFile[]): ArchiveFile[] {
+  try {
+    return open();
+  } catch {
+    throw new Error("This archive could not be opened. The download may have stopped halfway: get it from Google again.");
+  }
+}
+
 async function historyFileIn(file: File): Promise<{ name: string; text: string }> {
   const name = file.name.toLowerCase();
   if (name.endsWith(".json") || name.endsWith(".html")) return { name: file.name, text: await file.text() };
@@ -65,9 +67,9 @@ async function historyFileIn(file: File): Promise<{ name: string; text: string }
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (name.endsWith(".zip")) {
-    return pickHistoryFile(Object.entries(unzipSync(bytes)).map(([path, fileBytes]) => ({ path, bytes: fileBytes })));
+    return pickHistoryFile(unpack(() => Object.entries(unzipSync(bytes)).map(([path, fileBytes]) => ({ path, bytes: fileBytes }))));
   }
-  if (name.endsWith(".tgz") || name.endsWith(".tar.gz")) return pickHistoryFile(readTarEntries(gunzipSync(bytes)));
+  if (name.endsWith(".tgz") || name.endsWith(".tar.gz")) return pickHistoryFile(unpack(() => readTarEntries(gunzipSync(bytes))));
   throw new Error("Use a Google Takeout .zip, .tgz, watch-history.json, or watch-history.html file.");
 }
 
@@ -114,25 +116,34 @@ function readHtmlPiece(html: string): ParsedHistory {
   return { entries, undated };
 }
 
-/**
- * A long history is 50 MB of HTML, and parsing it in one go froze a slow phone
- * for 13 seconds. In pieces, the page keeps answering and can say how far it is.
- */
-async function parseHtmlHistory(text: string, onProgress: OnProgress): Promise<ParsedHistory> {
-  const pieces = htmlPieces(text);
+/** Reads the history piece by piece: in one go, 50 MB of HTML froze a slow phone for 13 seconds. */
+async function readPieces<T>(pieces: readonly T[], read: (piece: T) => ParsedHistory, onProgress: OnProgress): Promise<ParsedHistory> {
   const entries: WatchEntry[] = [];
   let undated = 0;
-  let restAt = performance.now() + WORK_MS;
-  for (const [index, piece] of pieces.entries()) {
-    const read = readHtmlPiece(piece);
-    for (const entry of read.entries) entries.push(entry);
-    undated += read.undated;
-    if (performance.now() < restAt) continue;
-    onProgress((index + 1) / pieces.length);
-    await rest();
-    restAt = performance.now() + WORK_MS;
-  }
+  await inTurns(pieces, (piece) => {
+    const found = read(piece);
+    for (const entry of found.entries) entries.push(entry);
+    undated += found.undated;
+  }, onProgress);
   return { entries, undated };
+}
+
+function itemsIn(text: string) {
+  try {
+    return takeoutItems(text);
+  } catch {
+    throw new Error("This JSON file is damaged or was cut short. Download it from Google again.");
+  }
+}
+
+/** The part of the work from one share to another, reported as a share of the whole. */
+const between = (from: number, to: number, onProgress: OnProgress): OnProgress => (share) => onProgress(from + (to - from) * share);
+
+async function readText(text: string, isJson: boolean, onProgress: OnProgress): Promise<ParsedHistory> {
+  onProgress(UNPACKED);
+  if (!isJson) return readPieces(htmlPieces(text), readHtmlPiece, between(UNPACKED, 1, onProgress));
+  const pieces = piecesOf(itemsIn(text));
+  return readPieces(pieces, readItems, between(PARSED, 1, onProgress));
 }
 
 function noneDatedMessage(undated: number) {
@@ -150,7 +161,7 @@ function undatedMessage(undated: number) {
 export async function readHistory(file: File, onProgress: OnProgress = () => {}): Promise<ReadHistory> {
   const { name, text } = await historyFileIn(file);
   const isJson = name.toLowerCase().endsWith(".json");
-  const { entries, undated } = isJson ? parseJsonHistory(text) : await parseHtmlHistory(text, onProgress);
+  const { entries, undated } = await readText(text, isJson, onProgress);
   const withHelp = (message: string) => (isJson ? message : `${message} ${HTML_DATE_HELP}`);
 
   if (entries.length === 0) {

@@ -1,22 +1,10 @@
-/** What the text-recognition tools share: progress, failure, and the recognized text. */
+/** What the text-recognition tools share: failure, and the recognized text. */
 import { useState, type ReactNode } from "react";
 import { Copy, Download } from "lucide-react";
 
 const COPIED_MS = 1500;
 
 export const wordsIn = (text: string) => text.split(/\s+/).filter(Boolean).length;
-
-export function Progress({ label, value }: { label: string; value: number }) {
-  const percent = `${Math.round(value * 100)}%`;
-  return (
-    <section className="rounded-2xl bg-white p-6" role="status">
-      <p className="m-0 font-semibold">{label}</p>
-      <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-100">
-        <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: percent }} />
-      </div>
-    </section>
-  );
-}
 
 export function ToolError({ children }: { children: ReactNode }) {
   return <p className="m-0 rounded-2xl border border-red-200 bg-red-50 p-5 font-medium text-red-700" role="alert">{children}</p>;
@@ -50,7 +38,7 @@ export function TextResult({ text, onText, size, name, notice, empty, children }
   }
 
   return (
-    <section className="rounded-2xl bg-white p-6">
+    <section className="rounded-2xl bg-white p-6" data-result>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h2 className="m-0 flex-1 basis-48 text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>
           Extracted text <span className="block text-base font-normal text-slate-600" style={{ fontFamily: "var(--font-body)" }}>{size}</span>

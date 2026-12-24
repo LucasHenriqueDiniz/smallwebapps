@@ -2,6 +2,7 @@
 import MainLayout from "@/components/layout/MainLayout.astro";
 import ToolTile from "@/components/apps/ToolTile.astro";
 import AdSlot from "@/components/site/AdSlot.astro";
+import { Ant } from "@/components/site/Ant";
 import { Search } from "lucide-react";
 import { appMap } from "@/data/apps";
 import { TOOL_NAV_ORDER, listedApps, listedCategories, listedInCategory } from "@/data/listed";
@@ -62,8 +63,11 @@ const collectionSchema = {
       {tools.map((tool) => <li data-card data-cat={tool.category} data-search={searchText(tool)}><ToolTile tool={tool} heading="h2" /></li>)}
     </ul>
     <div class="nothing" id="nores" role="status" hidden>
-      <p>No tool here does that yet. <a class="prose-link" href="/contact/#asking-for-a-tool">Ask for it</a>, or go back to the whole list.</p>
-      <button type="button" class="btn btn-quiet" id="clear-btn">Show all tools</button>
+      <div data-ant="look"><Ant size={96} load={null} /></div>
+      <div>
+        <p>No tool here does that yet. <a class="prose-link" href="/contact/#asking-for-a-tool">Ask for it</a>, or go back to the whole list.</p>
+        <button type="button" class="btn btn-quiet" id="clear-btn">Show all tools</button>
+      </div>
     </div>
   </div>
 
@@ -122,6 +126,7 @@ const collectionSchema = {
 .kinds button[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
 .kinds span { margin-left: 5px; font-weight: 500; opacity: .75; }
 .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 28px; margin: 48px 0 0; padding: 0; list-style: none; }
+.nothing:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; }
 .nothing { padding: 20px 0 60px; font-size: 1.15rem; }
 .ad { margin-top: 150px; }
 .ad:not(:has(.ad-slot)) { display: none; }

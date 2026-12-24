@@ -100,9 +100,13 @@ export function htmlPieces(html: string): string[] {
   return [...pieces, html.slice(start)];
 }
 
-export function parseJsonHistory(text: string): ParsedHistory {
+/** What the JSON export lists, before anything is decided about it. */
+export function takeoutItems(text: string): TakeoutItem[] {
   const data = JSON.parse(text);
-  const items: TakeoutItem[] = Array.isArray(data) ? data : data?.BrowserHistory || [];
+  return Array.isArray(data) ? data : data?.BrowserHistory || [];
+}
+
+export function readItems(items: readonly TakeoutItem[]): ParsedHistory {
   const entries: WatchEntry[] = [];
   let undated = 0;
 

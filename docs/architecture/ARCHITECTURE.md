@@ -51,6 +51,14 @@ of things worth looking at. Two directions were drawn; he asked for a mix of bot
 - The logo is an ant carrying a file (`lib/logo.ts`), chosen among four. One drawing serves the header,
   the icon files and the share cards, and a second one, with fewer legs and a larger page, serves the
   16 pixels of a tab, where the first turned to noise.
+- The ant is also the mascot, drawn in parts that move (`antRig`, `styles/ant.css`), and it shows only
+  where it has a job. It waits beside the file on a tool's panel, carries the file in and brings the
+  result out, stands by a finished job, looks around on the 404 and in a search that finds nothing, and
+  walks into the footer, one ant for each tool. The home page and the pages of text get no other.
+- A file going in is one animation for the five tools (`components/tools/trip/`), and the ant's walk is
+  the progress bar: where it stands is the share of the work that is done. It never holds the work up
+  by more than the second it needs to be seen, a press or Esc skips it, and whoever asks for less
+  motion gets a plain bar. A file that will not do is carried back, and the page says why.
 - Guide text moved to `data/guide-content/`, one file per guide, away from the template that draws it.
 
 **What this rules out.** Tool windows drawn as desktop windows, category menus in the header, and a

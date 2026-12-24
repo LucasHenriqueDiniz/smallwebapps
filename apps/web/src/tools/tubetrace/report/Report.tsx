@@ -55,7 +55,7 @@ function YearPicker({ years, year, onPick }: YearProps) {
 }
 
 /** The parts of the report, with the one on screen marked and kept in view in its own row. */
-function Jumps() {
+function Jumps({ isWhole }: { isWhole: boolean }) {
   const row = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState<string>(JUMPS[0][0]);
 
@@ -72,7 +72,7 @@ function Jumps() {
       if (part) watcher.observe(part);
     }
     return () => watcher.disconnect();
-  }, []);
+  }, [isWhole]);
 
   useEffect(() => {
     const link = row.current?.querySelector<HTMLElement>("[aria-current]");
@@ -104,9 +104,9 @@ function LatestVideos({ all }: { all: StampedEntry[] }) {
   );
 }
 
-type PartsProps = { all: StampedEntry[]; whole: Scope; years: number[]; year: number | null; covers: CoverChoice };
+type PartsProps = { all: StampedEntry[]; whole: Scope; years: number[]; year: number | null; covers: CoverChoice; isWhole: boolean };
 
-const Parts = memo(function Parts({ all, whole, years, year, covers }: PartsProps) {
+const Parts = memo(function Parts({ all, whole, years, year, covers, isWhole }: PartsProps) {
   const [today, setToday] = useState({ month: all[all.length - 1].local.month, date: 1 });
   const scope = useMemo(() => scopeOf(all, years, year), [all, years, year]);
 
@@ -119,15 +119,19 @@ const Parts = memo(function Parts({ all, whole, years, year, covers }: PartsProp
   return (
     <>
       <Rewind scope={scope} whole={whole} covers={covers} />
-      <NumbersSection scope={scope} />
-      <CalendarSection scope={scope} years={years} />
-      <ClockSection scope={scope} />
-      <PhasesSection all={all} />
-      <ChannelsSection scope={scope} whole={whole} />
-      <SittingsSection scope={scope} />
-      <VideosSection scope={scope} all={all} today={today} />
-      <YearsSection all={all} />
-      <LatestVideos all={all} />
+      {isWhole && (
+        <>
+          <NumbersSection scope={scope} />
+          <CalendarSection scope={scope} years={years} />
+          <ClockSection scope={scope} />
+          <PhasesSection all={all} />
+          <ChannelsSection scope={scope} whole={whole} />
+          <SittingsSection scope={scope} />
+          <VideosSection scope={scope} all={all} today={today} />
+          <YearsSection all={all} />
+          <LatestVideos all={all} />
+        </>
+      )}
     </>
   );
 });
@@ -157,6 +161,8 @@ export function Report({ all, isExample, pictureOf }: ReportProps) {
   const [year, setYear] = useState<number | null>(() => openingYear(all, years));
   // The bar answers at once; the parts follow when a long history has been counted again.
   const drawnYear = useDeferredValue(year);
+  // The rewind first, since it is what the visitor sees; the rest follows, out of sight, a moment later.
+  const isWhole = useDeferredValue(true, false);
   const covers = useCoverChoice(isExample);
   const facesOf = useMemo(() => facesByChannel(whole.channels, pictureOf), [whole, pictureOf]);
   const pictures = useMemo(() => ({ real: covers.shown, facesOf }), [covers.shown, facesOf]);
@@ -167,10 +173,10 @@ export function Report({ all, isExample, pictureOf }: ReportProps) {
         <div className="tt-report">
           <div className="tt-bar">
             <YearPicker years={years} year={year} onPick={setYear} />
-            <Jumps />
+            <Jumps isWhole={isWhole} />
           </div>
           <div aria-busy={year !== drawnYear}>
-            <Parts all={all} whole={whole} years={years} year={drawnYear} covers={covers} />
+            <Parts all={all} whole={whole} years={years} year={drawnYear} covers={covers} isWhole={isWhole} />
           </div>
         </div>
       </PicturesContext.Provider>

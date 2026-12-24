@@ -1,7 +1,8 @@
 ---
-import AntMark from "./AntMark.astro";
+import { Ant } from "./Ant";
 import { appMap } from "@/data/apps";
 import { TOOL_NAV_ORDER, navGuides } from "@/data/listed";
+import { toolLook } from "@/data/tool-looks";
 
 const tools = TOOL_NAV_ORDER.map((slug) => appMap[slug]);
 // Every page links every guide (see GUIDE_NAV). Folded, the YouTube ones do not make the site look like it is about YouTube.
@@ -11,10 +12,14 @@ const otherGuides = navGuides.filter(({ slug }) => !isYouTube(slug));
 ---
 
 <footer class="footer">
+  <!-- One ant for each tool, with the kind of file it takes. They walk in once, then stand. -->
+  <div class="wrap">
+    <div class="footer-ants" aria-hidden="true">{tools.map((app) => <Ant size={46} load={toolLook(app).tone} />)}</div>
+  </div>
   <div class="wrap footer-top">
     <div class="footer-brand">
-      <a href="/" class="footer-logo">
-        <AntMark size={48} />
+      <a href="/" class="footer-logo ant-greets">
+        <Ant size={48} />
         <span>Small Web Apps</span>
       </a>
       <p>{tools.length} free browser-based tools for PDFs, images and YouTube watch history. No uploads, no accounts.</p>
@@ -47,8 +52,27 @@ const otherGuides = navGuides.filter(({ slug }) => !isYouTube(slug));
   </div>
 </footer>
 
+<script>
+  const row = document.querySelector<HTMLElement>(".footer-ants");
+  if (row) {
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      watcher.disconnect();
+      row.dataset.ant = "walk";
+      row.addEventListener("animationend", (event) => { if (event.target === row) delete row.dataset.ant; });
+    });
+    watcher.observe(row);
+  }
+</script>
+
 <style>
-.footer { margin-top: 96px; background: var(--footer-bg); color: var(--on-ink-muted); }
+.footer-ants { position: absolute; bottom: 100%; display: flex; gap: 20px; margin-bottom: -3px; color: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  .footer-ants[data-ant] { animation: ants-in 2.4s linear; }
+}
+/* From outside the page, at the pace of their legs. */
+@keyframes ants-in { from { transform: translateX(calc(-100% - 60px)); } }
+.footer { position: relative; margin-top: 96px; background: var(--footer-bg); color: var(--on-ink-muted); }
 .footer-top { display: grid; grid-template-columns: 1.3fr 1.1fr 1.1fr .7fr; gap: 40px; padding-block: 60px 44px; }
 .footer-logo { display: inline-flex; align-items: center; gap: 12px; color: #fff; font: 700 1.3rem/1 var(--font-display); letter-spacing: -.03em; text-decoration: none; }
 .footer-brand p { margin: 18px 0 0; max-width: 30ch; }
@@ -63,7 +87,8 @@ const otherGuides = navGuides.filter(({ slug }) => !isYouTube(slug));
 .footer :focus-visible { outline-color: #8db8ff; }
 @media (max-width: 960px) { .footer-top { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) {
-  .footer { margin-top: 64px; }
+  .footer { margin-top: 84px; }
+  .footer-ants { gap: 12px; }
   .footer-top { grid-template-columns: 1fr; gap: 30px; padding-block: 44px 32px; }
   .footer-col a, .footer-col button { display: flex; align-items: center; min-height: 44px; padding: 0; }
   .footer-col summary { padding: 12px 0; }

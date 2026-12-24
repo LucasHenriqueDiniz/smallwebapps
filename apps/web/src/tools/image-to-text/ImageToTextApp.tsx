@@ -1,63 +1,62 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { DropZone } from "@/components/tools/DropZone";
 import { OcrLanguage } from "@/components/tools/OcrLanguage";
-import { Progress, TextResult, ToolError, wordsIn } from "@/components/tools/OcrParts";
+import { TextResult, ToolError, wordsIn } from "@/components/tools/OcrParts";
+import { useLanding } from "@/components/tools/trip/land";
+import { useTrip } from "@/components/tools/trip/use-trip";
+import { LOADING_LABEL, ocrShare, READING, type OcrReport } from "@/lib/ocr-share";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { useImagePaste } from "@/lib/use-image-paste";
 
-type Status = "idle" | "loading-engine" | "recognizing" | "done" | "error";
-
-const ENGINE_LOADED = 0.1;
-
 export default function ImageToTextApp() {
   const [language, setLanguage] = useState("eng");
-  const [status, setStatus] = useState<Status>("idle");
-  const [progress, setProgress] = useState(0);
+  const [isRead, setRead] = useState(false);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [fileName, setFileName] = useState("");
   const [previewUrl, setPreviewUrl] = useState("");
   const languageRef = useRef(language);
   const lastFile = useRef<File | null>(null);
+  const trip = useTrip();
+  useLanding(isRead);
 
-  const processImage = useCallback(async (file: File) => {
-    if (!file.type.startsWith("image/")) {
-      setError("Please select an image file (PNG, JPG, WebP, BMP).");
-      setStatus("error");
-      return;
-    }
-    lastFile.current = file;
+  function turnDown(reason: string) {
+    setError(reason);
+    return trip.giveBack();
+  }
+
+  function follow(report: OcrReport) {
+    const share = ocrShare(report);
+    if (share !== null) trip.goTo(share, report.status === READING ? "Reading the text" : LOADING_LABEL);
+  }
+
+  async function processImage(file: File) {
     setError("");
-    setText("");
-    setProgress(0);
+    await trip.start(file.name);
+    if (!file.type.startsWith("image/")) return turnDown("This is not a picture. Use a PNG, JPG, WebP or BMP file.");
+    lastFile.current = file;
+    setRead(false);
     setFileName(file.name);
     setPreviewUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
       return URL.createObjectURL(file);
     });
-    setStatus("loading-engine");
     try {
       const { createWorker } = await import("tesseract.js");
-      const worker = await createWorker(languageRef.current, 1, {
-        logger: (m) => {
-          if (m.status === "recognizing text") {
-            setStatus("recognizing");
-            setProgress(m.progress);
-          }
-        },
-      });
+      const worker = await createWorker(languageRef.current, 1, { logger: follow });
       try {
         const { data } = await worker.recognize(file);
+        await trip.arrive("Writing it out");
         setText(data.text.trim());
-        setStatus("done");
+        setRead(true);
+        trip.rest();
       } finally {
         await worker.terminate();
       }
     } catch {
-      setError("Text recognition failed. Try a different image, or reload the page and try again.");
-      setStatus("error");
+      await turnDown("Text recognition failed. Try a different image, or reload the page and try again.");
     }
-  }, []);
+  }
 
   /** The language only matters while reading, so a new one reads the same file again. */
   function changeLanguage(code: string) {
@@ -66,7 +65,7 @@ export default function ImageToTextApp() {
     if (lastFile.current) void processImage(lastFile.current);
   }
 
-  const busy = status === "loading-engine" || status === "recognizing";
+  const busy = trip.phase !== "rest";
   useImagePaste((file) => { if (!busy) processImage(file); });
   useHandedFile(processImage);
   const words = wordsIn(text);
@@ -79,20 +78,14 @@ export default function ImageToTextApp() {
         hint="A photo, a scan or a screenshot: PNG, JPG, WebP or BMP. You can also paste one. Clear printed text reads best."
         accept="image/*"
         onFile={processImage}
-        busy={busy ? fileName : null}
-        file={fileName || null}
+        trip={trip}
+        file={isRead ? fileName : null}
       />
       <OcrLanguage value={language} disabled={busy} onChange={changeLanguage} />
 
-      {busy && (
-        <Progress
-          label={status === "loading-engine" ? "Loading the recognition engine. It is downloaded once, then kept." : `Reading the text, ${Math.round(progress * 100)}%`}
-          value={status === "recognizing" ? progress : ENGINE_LOADED}
-        />
-      )}
       {error && <ToolError>{error}</ToolError>}
 
-      {status === "done" && (
+      {isRead && (
         <TextResult
           text={text}
           onText={setText}

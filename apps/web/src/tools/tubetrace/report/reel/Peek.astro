@@ -142,7 +142,8 @@ const strips = (tape: string[]) => [0, 1].map((side) => tape.filter((_, i) => i 
   .reel-bar :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 9px; border: 0; border-radius: 13px; background: none; color: #fff; font: 600 .96rem var(--font-body); text-decoration: none; cursor: pointer; }
   .reel-bar :is(button, a):hover { background: rgba(180,196,230,.2); }
   .reel-bar button[aria-pressed="true"] { background: #fff; color: #101f45; }
-  .reel-bar a { flex: 1; min-width: max-content; }
+  .reel-bar a { flex: 1; min-width: max-content; background: rgba(180,196,230,.2); }
+  .reel-bar a:hover { background: rgba(180,196,230,.34); }
   .reel-bar :focus-visible { outline-color: #8db8ff; outline-offset: -3px; }
   watch-reel:not([data-held]) .reel-hold :global(.lucide-play), watch-reel[data-held] .reel-hold :global(.lucide-pause) { display: none; }
 

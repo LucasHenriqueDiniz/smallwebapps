@@ -86,9 +86,10 @@ function zoneOffset(timeZone: string): (ms: number) => number {
   };
 }
 
-export function stampEntries(entries: readonly WatchEntry[], timeZone: string): StampedEntry[] {
+/** Puts an entry on the calendar and the clock of one zone. */
+export function stamperFor(timeZone: string): (entry: WatchEntry) => StampedEntry {
   const offsetAt = zoneOffset(timeZone);
-  return entries.map((entry) => {
+  return (entry) => {
     const local = new Date(entry.time.getTime() + offsetAt(entry.time.getTime()));
     return {
       entry,
@@ -101,8 +102,10 @@ export function stampEntries(entries: readonly WatchEntry[], timeZone: string): 
         day: Math.floor(local.getTime() / DAY_MS),
       },
     };
-  });
+  };
 }
+
+export const stampEntries = (entries: readonly WatchEntry[], timeZone: string): StampedEntry[] => entries.map(stamperFor(timeZone));
 
 /** Every year with at least one view, newest first. */
 export function yearsIn(stamped: readonly StampedEntry[]): number[] {

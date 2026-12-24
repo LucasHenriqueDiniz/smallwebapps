@@ -1,3 +1,4 @@
+@import "./ant.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -209,6 +210,14 @@ h1, h2, h3 { text-wrap: balance; }
 
 .prose-link { color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .prose-link:hover { text-decoration-thickness: 2px; }
+
+/* It opens in another tab, and says so. A button draws the same icon itself. */
+a[target="_blank"]:not(.btn)::after {
+  content: "";
+  content: "" / "(opens in a new tab)";
+  display: inline-block; width: .8em; height: .8em; margin-left: .25em; background: currentColor; vertical-align: -.02em;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4L10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 
 /* Same look as .prose-link, for a control that acts on the page rather than
    navigating — reopening the cookie banner is a button, not a link. */

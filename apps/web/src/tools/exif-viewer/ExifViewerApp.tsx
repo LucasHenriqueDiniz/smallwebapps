@@ -1,6 +1,8 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { DropZone } from "@/components/tools/DropZone";
 import { ToolError } from "@/components/tools/OcrParts";
+import { useLanding } from "@/components/tools/trip/land";
+import { useTrip } from "@/components/tools/trip/use-trip";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { formatExposure } from "./exposure";
 import { fileFacts } from "./file-facts";
@@ -45,21 +47,35 @@ export default function ExifViewerApp() {
   const [copied, setCopied] = useState(false);
   const [noExif, setNoExif] = useState(false);
 
-  const processFile = useCallback(async (file: File) => {
+  const trip = useTrip();
+  const [isRead, setRead] = useState(false);
+  useLanding(isRead);
+
+  async function show(found: ExifSection[]) {
+    await trip.arrive();
+    setSections(found);
+    setRead(true);
+    trip.rest();
+  }
+
+  async function processFile(file: File) {
     setError("");
+    setRead(false);
     setSections([]);
     setNoExif(false);
     setFileName(file.name);
+    await trip.start(file.name, "Reading what the camera wrote");
+    const pixels = await decodePixels(file);
     // Every image has these, EXIF or not: a PNG screenshot still has a size,
     // a type and dimensions.
-    const fileSection: ExifSection = { title: "File", fields: fileFacts(file, await decodePixels(file)) };
+    const fileSection: ExifSection = { title: "File", fields: fileFacts(file, pixels) };
     try {
       const exifr = (await import("exifr")).default;
       const source = (await isWebp(file)) ? webpExif(new Uint8Array(await file.arrayBuffer())) : file;
       // Without ihdr: false a PNG's own header counts as data, and one with no EXIF is never told so.
       const data = source && await exifr.parse(source, { tiff: true, exif: true, gps: true, iptc: false, ihdr: false });
       if (!data || Object.keys(data).length === 0) {
-        setSections([fileSection]);
+        await show([fileSection]);
         setNoExif(true);
         return;
       }
@@ -98,12 +114,18 @@ export default function ExifViewerApp() {
       }
       if (data.GPSAltitude) gps.fields.push({ label: "Altitude", value: `${data.GPSAltitude.toFixed(1)}m` });
 
-      setSections([fileSection, camera, image, exposure, dates, gps].filter(s => s.fields.length > 0));
-    } catch (e) {
+      await show([fileSection, camera, image, exposure, dates, gps].filter(s => s.fields.length > 0));
+    } catch (reason) {
+      if (pixels) {
+        await show([fileSection]);
+        setError(reason instanceof Error ? reason.message : "Could not read EXIF data.");
+        return;
+      }
+      setError("This file could not be read as a photo. Try a JPEG, TIFF, PNG or WebP file.");
+      await trip.giveBack();
       setSections([fileSection]);
-      setError(e instanceof Error ? e.message : "Could not read EXIF data.");
     }
-  }, []);
+  }
 
   useHandedFile(processFile);
 
@@ -126,7 +148,8 @@ export default function ExifViewerApp() {
         hint="See the camera, the date and, if the phone saved it, the place. JPEG and TIFF files carry the most."
         accept="image/*"
         onFile={processFile}
-        file={fileName || null}
+        trip={trip}
+        file={isRead ? fileName : null}
       >
         {sections.length > 0 && <button type="button" onClick={copyAll} className="btn btn-quiet">{copied ? "Copied" : "Copy all as JSON"}</button>}
       </DropZone>
@@ -142,7 +165,7 @@ export default function ExifViewerApp() {
       {sections.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
           {sections.map((section) => (
-            <section key={section.title} className="rounded-2xl bg-white p-6">
+            <section key={section.title} data-result className="rounded-2xl bg-white p-6">
               <h3 className="mb-3 mt-0 text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{section.title}</h3>
               <dl className="space-y-2">
                 {section.fields.map(({ label, value }) => (
