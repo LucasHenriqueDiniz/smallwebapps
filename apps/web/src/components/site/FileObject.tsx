@@ -1,9 +1,10 @@
 /**
  * The files the site is about, drawn as things lying on a desk: a scanned page,
- * a printed photo, one with words in it, one of a person and a Takeout archive. Decorative, so hidden from
+ * one with a lock on it, one waiting for a signature, a printed photo, one with
+ * words in it, one of a person and a Takeout archive. Decorative, so hidden from
  * assistive technology; whatever holds one carries the words.
  */
-export type FileObjectKind = "scan" | "photo" | "sign" | "portrait" | "takeout";
+export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout";
 
 const TEXT_LINES = [118, 132, 96, 126, 110, 134, 70];
 const TAKEOUT_BARS = [14, 24, 18, 34, 28];
@@ -22,6 +23,47 @@ const Scan = () => (
       <circle cx="122" cy="178" r="20" fill="none" stroke="#6a3fd0" strokeWidth="3" opacity=".75" />
       <path d="M110 178h24M114 171h16M114 185h16" stroke="#6a3fd0" strokeWidth="2.5" strokeLinecap="round" opacity=".75" />
       <path d="M20 184c10-14 14-14 13-2s6 6 12-4 6 8 16 1" fill="none" stroke="#1763d1" strokeWidth="2.5" strokeLinecap="round" />
+    </g>
+  </svg>
+);
+
+/** `isOpen` lifts the shackle: what the tool gives back. */
+export const Padlock = ({ isOpen = false }: { isOpen?: boolean }) => (
+  <>
+    <path d={isOpen ? "M14 38V20a18 18 0 0 1 35-6" : "M14 38V24a18 18 0 0 1 36 0v14"} fill="none" stroke="#8c98b4" strokeWidth="9" strokeLinecap="round" />
+    <rect x="2" y="34" width="60" height="48" rx="10" fill="#ff9142" />
+    <circle cx="32" cy="54" r="7" fill="#6b2c00" /><path d="M29 55h6l3 15H26z" fill="#6b2c00" />
+  </>
+);
+
+const Paper = () => (
+  <>
+    <path d="M6 3h122l39 38v169a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z" fill="#fff" />
+    <path d="M128 3l39 38h-35a4 4 0 0 1-4-4z" fill="#d9e2f3" />
+    <rect x="20" y="26" width="76" height="11" rx="2" fill="#101a33" />
+    <rect x="20" y="44" width="44" height="5" rx="2" fill="#8c98b4" />
+  </>
+);
+
+const Locked = () => (
+  <svg className="file-object" viewBox="0 0 170 216" aria-hidden="true">
+    <Paper />
+    {TEXT_LINES.map((width, i) => <rect key={i} x="20" y={68 + i * 13} width={width} height="5" rx="2" fill="#d9e2f3" />)}
+    <g transform="translate(47 88) scale(1.2)"><Padlock /></g>
+  </svg>
+);
+
+const Contract = () => (
+  <svg className="file-object" viewBox="0 0 170 216" aria-hidden="true">
+    <Paper />
+    {TEXT_LINES.slice(0, 5).map((width, i) => <rect key={i} x="20" y={66 + i * 13} width={width} height="5" rx="2" fill="#b3bfd6" />)}
+    <path d="M22 158l8 8m0-8l-8 8" stroke="#6a3fd0" strokeWidth="4" strokeLinecap="round" />
+    <rect x="38" y="164" width="104" height="4" rx="2" fill="#101a33" />
+    <rect x="38" y="176" width="52" height="5" rx="2" fill="#b3bfd6" />
+    <g transform="translate(88 156) rotate(-48)">
+      <path d="M0 0l14-8v16z" fill="#ffd9a8" /><path d="M0 0l5-3v6z" fill="#101a33" />
+      <rect x="14" y="-8" width="58" height="16" fill="#1763d1" /><rect x="14" y="-3" width="58" height="6" fill="#4b8bea" />
+      <rect x="72" y="-8" width="8" height="16" fill="#c9d5ec" /><path d="M80-8h6a6 6 0 0 1 6 6v4a6 6 0 0 1-6 6h-6z" fill="#e06a86" />
     </g>
   </svg>
 );
@@ -86,7 +128,7 @@ const Takeout = () => (
   </svg>
 );
 
-const drawings = { scan: Scan, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout };
+const drawings = { scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout };
 
 export function FileObject({ kind }: { kind: FileObjectKind }) {
   const Drawing = drawings[kind];

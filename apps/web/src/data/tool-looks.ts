@@ -1,4 +1,4 @@
-import { Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, History, Image, MapPinOff, ScanText, Wrench } from "lucide-react";
+import { Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, History, Image, LockKeyholeOpen, MapPinOff, ScanText, Signature, Wrench } from "lucide-react";
 
 /**
  * How a tool looks wherever it is named: its colour, its icon and a name short
@@ -21,6 +21,8 @@ const bySlug: Record<string, ToolLook> = {
   "remove-photo-metadata": { tone: "image", icon: MapPinOff, short: "Remove Metadata" },
   "blur-photo": { tone: "image", icon: EyeOff, short: "Blur Photo" },
   "pdf-ocr": { tone: "pdf", icon: FileText, short: "PDF to Text" },
+  "sign-pdf": { tone: "pdf", icon: Signature, short: "Sign PDF" },
+  "unlock-pdf": { tone: "pdf", icon: LockKeyholeOpen, short: "Unlock PDF" },
   "searchable-pdf": { tone: "pdf", icon: FileSearch, short: "Searchable PDF" },
 };
 

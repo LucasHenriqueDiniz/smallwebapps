@@ -120,6 +120,8 @@ import OpenGraphCheckerApp     from "@/tools/open-graph-checker/OpenGraphChecker
 // One job each, each with its own file in data/catalog/
 import RemovePhotoMetadataApp  from "@/tools/remove-photo-metadata/RemovePhotoMetadataApp";
 import BlurPhotoApp            from "@/tools/blur-photo/BlurPhotoApp";
+import UnlockPdfApp            from "@/tools/unlock-pdf/UnlockPdfApp";
+import SignPdfApp              from "@/tools/sign-pdf/SignPdfApp";
 
 interface Props {
   slug: string;
@@ -168,7 +170,7 @@ const ALL_SLUGS = [
   "youtube-url-parser", "youtube-chapter-generator", "youtube-tag-extractor",
   "youtube-title-counter", "youtube-description-cleaner",
   "instagram-hashtag-extractor", "instagram-caption-formatter",
-  "remove-photo-metadata", "blur-photo",
+  "remove-photo-metadata", "blur-photo", "unlock-pdf", "sign-pdf",
 ];
 ---
 
@@ -321,6 +323,8 @@ const ALL_SLUGS = [
 
 {slug === "remove-photo-metadata"  && <RemovePhotoMetadataApp     client:visible />}
 {slug === "blur-photo"             && <BlurPhotoApp               client:visible />}
+{slug === "unlock-pdf"             && <UnlockPdfApp               client:visible />}
+{slug === "sign-pdf"               && <SignPdfApp                 client:visible />}
 
 {!ALL_SLUGS.includes(slug) && (
   <div style="text-align:center;padding:48px 24px;color:var(--muted);font-family:'Inter',sans-serif">
