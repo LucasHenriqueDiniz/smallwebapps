@@ -1,7 +1,7 @@
 import { logoPlace, QUIET } from "./draw";
 
-/** Pixels of the copy that is read back. */
-const CHECKED_AT = 640;
+/** Pixels of the copy that is read back. A code with a lot in it needs a closer look, like it does from a phone. */
+const CHECKED_AT = [640, 1280, 2400];
 const LOGO_PIXELS = 480;
 
 function load(source: string): Promise<HTMLImageElement> {
@@ -31,9 +31,12 @@ export async function paint(svg: string, size: number, logo: string, pixels: num
 /** Reads the finished picture the way a phone does. False means a phone may not manage. */
 export async function readsBack(svg: string, size: number, logo: string, payload: string): Promise<boolean> {
   const { default: jsQR } = await import("jsqr");
-  const canvas = await paint(svg, size, logo, CHECKED_AT);
-  const { data, width, height } = canvas.getContext("2d")!.getImageData(0, 0, CHECKED_AT, CHECKED_AT);
-  return jsQR(data, width, height)?.data === payload;
+  for (const pixels of CHECKED_AT) {
+    const canvas = await paint(svg, size, logo, pixels);
+    const { data } = canvas.getContext("2d")!.getImageData(0, 0, pixels, pixels);
+    if (jsQR(data, pixels, pixels)?.data === payload) return true;
+  }
+  return false;
 }
 
 export async function pngOf(svg: string, size: number, logo: string, pixels: number): Promise<File> {

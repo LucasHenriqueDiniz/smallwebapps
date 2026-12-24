@@ -60,14 +60,16 @@ test("too much text gives no code", async () => {
 
 describe("what goes inside", () => {
   test("a link gets its https, unless it says something else", () => {
-    expect(["example.com", " example.com/a?b=1 ", "http://example.com", "mailto:ana@example.com", "hello"].map(linkOf))
-      .toEqual(["https://example.com", "https://example.com/a?b=1", "http://example.com", "mailto:ana@example.com", "hello"]);
+    expect(["example.com", " example.com/a?b=1 ", "http://example.com", "mailto:ana@example.com", "hello", "tel:900100200"].map(linkOf))
+      .toEqual(["https://example.com", "https://example.com/a?b=1", "http://example.com", "mailto:ana@example.com", "hello", "tel:900100200"]);
+    expect(["example.com:8080/menu", "ana@example.com"].map(linkOf)).toEqual(["https://example.com:8080/menu", "mailto:ana@example.com"]);
   });
 
   test("a network with awkward letters in its name and password", () => {
     const wifi = { name: 'Café; "2"', password: "a:b,c\\d", security: "WPA" as const, isHidden: false };
     expect(payloadOf("wifi", { ...EMPTY, wifi })).toBe('WIFI:T:WPA;S:Café\\; \\"2\\";P:a\\:b\\,c\\\\d;;');
     expect(payloadOf("wifi", { ...EMPTY, wifi: { ...wifi, name: "Guest", security: "nopass", isHidden: true } })).toBe("WIFI:T:nopass;S:Guest;H:true;;");
+    expect(payloadOf("wifi", { ...EMPTY, wifi: { ...wifi, password: "" } })).toBe("");
   });
 
   test("a contact, with only what was filled in", () => {

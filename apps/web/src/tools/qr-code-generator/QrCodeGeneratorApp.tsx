@@ -41,11 +41,14 @@ export default function QrCodeGeneratorApp() {
 
   useEffect(() => {
     let isOld = false;
+    setState("checking");
     async function draw() {
-      setState("checking");
       const matrix = await matrixOf(payload || EXAMPLE, logo !== "");
       if (isOld) return;
-      if (!matrix) return setState("too-long");
+      if (!matrix) {
+        setCode(null);
+        return setState("too-long");
+      }
       const svg = drawCode(matrix, { shape, ink, paper, hasLogo: logo !== "" });
       setCode({ svg, size: matrix.size });
       const isRead = await readsBack(svg, matrix.size, logo, payload || EXAMPLE).catch(() => false);
@@ -65,19 +68,27 @@ export default function QrCodeGeneratorApp() {
     if (picture) setLogo(picture);
   }
 
-  async function withPng(run: (png: File) => unknown) {
+  const makePng = () => pngOf(code!.svg, code!.size, logo, PNG_PIXELS);
+
+  async function savePng() {
     setProblem("");
     try {
-      await run(await pngOf(code!.svg, code!.size, logo, PNG_PIXELS));
+      saveFile(await makePng());
     } catch {
       setProblem("The picture could not be made. Try the SVG.");
     }
   }
 
-  async function copy(png: File) {
-    await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
-    setCopied(true);
-    setTimeout(() => setCopied(false), COPIED_MS);
+  async function copy() {
+    setProblem("");
+    try {
+      // Safari allows it only inside the press, so it gets the promise and waits by itself.
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": makePng() })]);
+      setCopied(true);
+      setTimeout(() => setCopied(false), COPIED_MS);
+    } catch {
+      setProblem("This browser did not let the page copy a picture. Download the PNG.");
+    }
   }
 
   const saveSvg = () => saveFile(new File([logo ? withLogo(code!.svg, code!.size, logo) : code!.svg], "qr-code.svg", { type: "image/svg+xml" }));
@@ -110,9 +121,9 @@ export default function QrCodeGeneratorApp() {
           <p role="status">{verdict(isExample, state, warning)}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button type="button" className="btn flex-1" disabled={!isReady} onClick={() => void withPng(saveFile)}><Download size={19} aria-hidden="true" />PNG</button>
+          <button type="button" className="btn flex-1" disabled={!isReady} onClick={() => void savePng()}><Download size={19} aria-hidden="true" />PNG</button>
           <button type="button" className="btn btn-quiet flex-1" disabled={!isReady} onClick={saveSvg}><FileCode2 size={19} aria-hidden="true" />SVG</button>
-          <button type="button" className="btn btn-quiet flex-1" disabled={!isReady} onClick={() => void withPng(copy)}><Copy size={19} aria-hidden="true" />{isCopied ? "Copied" : "Copy"}</button>
+          <button type="button" className="btn btn-quiet flex-1" disabled={!isReady} onClick={() => void copy()}><Copy size={19} aria-hidden="true" />{isCopied ? "Copied" : "Copy"}</button>
         </div>
         {problem && <p role="alert" className="m-0 font-medium text-red-700">{problem}</p>}
       </section>

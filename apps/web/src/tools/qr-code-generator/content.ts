@@ -12,19 +12,23 @@ export const EMPTY: Fields = {
 };
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+const WITH_PORT = /^[^\s/:]+\.[^\s/:]+:\d+([/?#]|$)/;
+const EMAIL = /^[^\s@/:]+@[^\s@/:]+\.[^\s@/:]+$/;
 const DOMAIN = /^[^\s/?#]+\.[^\s/?#]{2,}([/?#]|$)/;
 
 /** A phone opens "example.com" as a search and "https://example.com" as a page. */
 export function linkOf(typed: string): string {
   const link = typed.trim();
-  return !SCHEME.test(link) && DOMAIN.test(link) ? `https://${link}` : link;
+  if (EMAIL.test(link)) return `mailto:${link}`;
+  return WITH_PORT.test(link) || (!SCHEME.test(link) && DOMAIN.test(link)) ? `https://${link}` : link;
 }
 
 const inWifi = (text: string) => text.replace(/[\\;,:"]/g, "\\$&");
 const inCard = (text: string) => text.trim().replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
 
 function wifi({ name, password, security, isHidden }: Wifi): string {
-  if (!name) return "";
+  // A phone cannot join a locked network from a code without its password.
+  if (!name || (security !== "nopass" && !password)) return "";
   return `WIFI:T:${security};S:${inWifi(name)};${security === "nopass" ? "" : `P:${inWifi(password)};`}${isHidden ? "H:true;" : ""};`;
 }
 
