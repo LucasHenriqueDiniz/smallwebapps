@@ -17,39 +17,17 @@ const toolCount = listedApps.length;
     <FileObject kind="scan" /><FileObject kind="takeout" /><FileObject kind="photo" />
   </div>
 
-  <h2>What it is for</h2>
-  <p>
-    Reading the text in a scanned PDF or a photo. Making a scan searchable. Seeing what a photo says
-    about where and when it was taken. Turning your YouTube history into a rewind of the year. Those are
-    the {toolCount} tools today, and the list grows one tool at a time.
-  </p>
-
   <h2>Your file stays with you</h2>
   <p>
-    Many sites that do these jobs ask you to upload the file, and some want an account first. Here the page
-    loads and your own browser does the work. The site has no address to upload a file to, so there is no
-    copy to keep, to leak or to delete.
-  </p>
-  <p>
-    Some tools do fetch things. The three that read text in pictures download their recognition engine and
-    language data the first time, and reuse them after that. The YouTube tool fetches the pictures of
-    its example from YouTube, and the covers of your own videos if you ask for them. Neither sends your file. The <a href="/#check">home page</a> shows how to
-    check that yourself.
-  </p>
-
-  <h2>Where a tool stops</h2>
-  <p>
-    Every tool page says what the tool cannot do: the size it refuses, the formats it does not open, the
-    cases where the answer may be wrong. When you find one that is missing,
-    <a href="/contact/">tell me</a>. Bugs are public issues on
-    <a href="https://github.com/LucasHenriqueDiniz/smallwebapps/issues" target="_blank" rel="noopener noreferrer">GitHub</a>,
-    except security problems, which go by email.
+    Many sites that open files ask you to upload them. Here your own browser does the work, and the
+    site has no address to upload a file to. The <a href="/#check">home page</a> shows how to check that
+    yourself, and the <a href="/privacy/">Privacy Policy</a> lists what does go over the internet.
   </p>
 
   <h2>Who makes it</h2>
   <p>
-    <strong>Lucas Diniz</strong> builds and maintains the site, in the open: you can read every line of the
-    source, file an issue or send a patch on
+    <strong>Lucas Diniz</strong> builds and maintains the site, in the open. You can read the source, report
+    a bug or send a patch on
     <a href="https://github.com/LucasHenriqueDiniz/smallwebapps" target="_blank" rel="noopener noreferrer">GitHub</a>.
     There are more projects at <a href="https://lucashdo.com/" target="_blank" rel="noopener noreferrer">lucashdo.com</a>.
   </p>
@@ -57,22 +35,13 @@ const toolCount = listedApps.length;
   <h2>Who pays for it</h2>
   <p>
     You do not: there is no paid tier. The site is funded by ads served through Google AdSense, and it asks
-    for none until you accept them in the cookie banner. Ads go around the text, never inside a tool's
-    working area, and never look like one of its buttons. The <a href="/privacy/">Privacy Policy</a> says
-    which cookies come with them and how to say no.
-  </p>
-
-  <h2>How it is built</h2>
-  <p>
-    The pages are written with Astro and the tools with React. A tool loads its heavy parts, such as the PDF
-    reader, when you open a file and not before. With JavaScript off you can still read every page, but the
-    tools need it.
+    for none until you accept them in the cookie banner. Ads never go inside a tool's working area and never
+    look like one of its buttons.
   </p>
 
   <h2>Get in touch</h2>
   <p>
-    Something broke, or the tool you need is not here? The <a href="/contact/">contact page</a> has the
-    email and what to put in it. The rules of the site are in the <a href="/terms/">Terms of Service</a>.
+    Something broke, or the tool you need is not here? The <a href="/contact/">contact page</a> has the email.
   </p>
 </ReadingPage>
 

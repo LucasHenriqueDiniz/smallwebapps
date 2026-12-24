@@ -1,6 +1,6 @@
 ---
 /**
- * ExpandedContent — renders visible how-to, use cases, limitations, and privacy sections.
+ * ExpandedContent — renders visible how-to, limitations, and privacy sections.
  * These sections are indexable by search engines and visible to users without JS.
  */
 import { Lock } from "lucide-react";
@@ -8,18 +8,17 @@ import type { AppDeepDive } from "@smallwebapps/data";
 
 interface Props {
   howToUse?: string[];
-  useCases?: string[];
   limitations?: string[];
   privacy?: string;
   deepDive?: AppDeepDive[];
 }
 
-const { howToUse = [], useCases = [], limitations = [], privacy, deepDive = [] } = Astro.props;
+const { howToUse = [], limitations = [], privacy, deepDive = [] } = Astro.props;
 
 /** Names a program wrote, such as titleUrl or GPSAltitude, are set as code; "Phase" is a word. */
 const FIELD_NAME = /^[a-z]|[a-z][A-Z]|[A-Z]{3}/;
 
-const hasContent = howToUse.length > 0 || useCases.length > 0 || limitations.length > 0 || !!privacy || deepDive.length > 0;
+const hasContent = howToUse.length > 0 || limitations.length > 0 || !!privacy || deepDive.length > 0;
 ---
 
 {hasContent && (
@@ -31,21 +30,14 @@ const hasContent = howToUse.length > 0 || useCases.length > 0 || limitations.len
       </section>
     )}
 
-    {useCases.length > 0 && (
-      <section>
-        <h2>Use cases</h2>
-        <ul class="cases">{useCases.map((useCase) => <li>{useCase}</li>)}</ul>
-      </section>
-    )}
-
     {(limitations.length > 0 || privacy) && (
       <section>
-        <h2>What this tool does and does not do</h2>
+        <h2>Privacy and limits</h2>
         <div>
           {privacy && (
             <div class="privacy-box">
               <Lock size={24} aria-hidden="true" />
-              <div><strong>Private by design</strong><p>{privacy}</p></div>
+              <div><strong>Privacy</strong><p>{privacy}</p></div>
             </div>
           )}
           {limitations.length > 0 && <ul class="limits">{limitations.map((item) => <li>{item}</li>)}</ul>}
@@ -90,9 +82,9 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 .steps { counter-reset: step; }
 .steps li { position: relative; min-height: 58px; padding: 0 0 20px 60px; counter-increment: step; }
 .steps li::before { content: counter(step); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--tone-soft); color: var(--tone); font: 800 1.2rem/1 var(--font-display); }
-.cases li, .limits li { padding: 13px 0; border-bottom: 1px solid var(--border); }
-.cases li:first-child, .limits li:first-child { padding-top: 0; }
-.cases li:last-child, .limits li:last-child { border-bottom: 0; }
+.limits li { padding: 13px 0; border-bottom: 1px solid var(--border); }
+.limits li:first-child { padding-top: 0; }
+.limits li:last-child { border-bottom: 0; }
 
 .privacy-box { display: grid; grid-template-columns: auto 1fr; gap: 16px; margin-bottom: 26px; padding: 24px 26px; border-radius: 20px; background: var(--tone-soft); }
 .privacy-box :global(svg) { color: var(--tone); }

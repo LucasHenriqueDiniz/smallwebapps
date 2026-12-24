@@ -11,7 +11,7 @@ export const apps: AppDefinition[] = [
     implemented: true,
     shortDescription: "Analyze your YouTube watch history from a Google Takeout export.",
     longDescription:
-      "Google keeps a list of every video you opened on YouTube, and Takeout sends it to you as a file. Drop that file here and your year comes back as nine cards: your channel of the year, the video you kept reopening, your longest sitting, your hour, and five more. Each one saves as an image. Every other year in the file has its own nine.",
+      "Google keeps a list of every video you opened on YouTube, and Takeout sends it to you as a file. Drop it here and each year in it comes back as nine cards you can save as images: your channel of the year, your longest sitting, your hour and the rest.",
     appUrl: "/apps/tubetrace/",
     landingUrl: "/apps/tubetrace/",
     tags: ["YouTube", "Google Takeout", "Watch History", "Privacy-First", "Local Analysis"],
@@ -24,143 +24,21 @@ export const apps: AppDefinition[] = [
       "Your longest sittings, the videos you opened again and again, and any two years next to each other",
     ],
     faq: [
-      {
-        question: "Does this tool upload my watch history file?",
-        answer:
-          "No. Your browser opens the file and the code on this page counts it there. You can check: load the page, switch off your internet and drop the file. It still works. For your file the page asks the internet for one thing, and only if you press “Show video covers”: the pictures. They come from YouTube, which then sees which videos they are for. The example is nobody's history: it loads its pictures from YouTube once you open it or accept the cookie banner.",
-      },
-      {
-        question: "Is this a full YouTube analytics replacement?",
-        answer:
-          "No. It counts what is in one file. It does not sign in to your account or use the YouTube API, and it will not know about anything you watch after the export.",
-      },
-      {
-        question: "How do I get my Google Takeout export?",
-        answer:
-          "Go to takeout.google.com, tick only YouTube and YouTube Music, and download the archive when Google emails you. The step-by-step guide is linked from this page.",
-      },
-      {
-        question: "Can I see a YouTube recap for 2024 or an earlier year?",
-        answer:
-          "Yes, for any year your file covers. Pick the year at the top and its nine cards change with it: the number of videos, the channel of the year, the top five, the first video, the one you kept reopening, your hour, your longest sitting, the channels you opened for the first time, and every day of the year. There are no hours watched in it, because the export records when each video was opened and not how long it played.",
-      },
-    ],
-    faqExpanded: [
-      {
-        question: "Does this tool upload my watch history file?",
-        answer:
-          "No. Your browser opens the file and the code on this page counts it there. You can check: load the page, switch off your internet and drop the file. It still works. For your file the page asks the internet for one thing, and only if you press “Show video covers”: the pictures. They come from YouTube, which then sees which videos they are for. The example is nobody's history: it loads its pictures from YouTube once you open it or accept the cookie banner.",
-      },
-      {
-        question: "Is this a full YouTube analytics replacement?",
-        answer:
-          "No. It counts what is in one file. It does not sign in to your account or use the YouTube API, and it will not know about anything you watch after the export. For a newer picture, ask Google for a new file.",
-      },
-      {
-        question: "How do I get my Google Takeout export?",
-        answer:
-          "Go to takeout.google.com, click “Deselect all”, tick only “YouTube and YouTube Music” and create the export. The default format works; switching the history to JSON is optional. Google emails you a download link and says most people get it the same day.",
-      },
-      {
-        question: "Can I see a YouTube recap for 2024 or an earlier year?",
-        answer:
-          "Yes, for any year your file covers. Pick the year at the top and its nine cards change with it: the number of videos, the channel of the year, the top five, the first video, the one you kept reopening, your hour, your longest sitting, the channels you opened for the first time, and every day of the year. There are no hours watched in it, because the export records when each video was opened and not how long it played.",
-      },
-      {
-        question: "Why does Takeout offer both JSON and HTML formats?",
-        answer:
-          "HTML is a page for people to read, and it is what Takeout sends unless you change it. JSON is the same list written for programs. This analyzer reads both, and the .zip as Google sends it. In November 2026 we ran it on a real HTML export from an account set to Portuguese: 22,812 entries, and the yearly counts matched a count made separately. The catch with HTML is the date, which is written in your account's language. The analyzer reads dates that name the month in English or Portuguese, skips the ones it cannot read, and tells you how many it skipped. JSON dates look the same in every language and carry their own time zone.",
-      },
-      {
-        question: "Can I analyze search history or only watch history?",
-        answer:
-          "Only watch history, in JSON or HTML. Your searches are in another file of the same export, and this tool does not read that one.",
-      },
-      {
-        question: "What happens to entries with missing titles or 'Watched a video that has been removed'?",
-        answer:
-          "They count as views, with their day and hour. What is lost is the channel: the file no longer names it, so those views stay out of the channel ranking. A line under the channels says how many there are.",
-      },
-      {
-        question: "Will this work with a multi-gigabyte Takeout export?",
-        answer:
-          "Not in one piece: archives over 300 MB are refused. The history itself is small, because it is only text. In the export we tested, 22,812 entries took 24 MB, and the 41 MB .zip around them, with uploaded videos inside, was read in about a second on a laptop. What makes an export huge is your own uploads. Export again with only the history ticked, or unzip yours and drop the history file by itself.",
-      },
+      { question: "Does this tool upload my watch history file?", answer: "No. To check, load the page, switch off your internet and drop the file. It still works." },
+      { question: "Can I see a YouTube recap for 2024 or an earlier year?", answer: "Yes, for any year your file covers. Pick the year at the top and its nine cards change with it. YouTube deletes its own Recap when the year ends, so for an old year this file is what is left." },
+      { question: "Do I need the JSON file or the HTML one?", answer: "Either works, and so does the .zip it came in. HTML is what Takeout sends unless you change it. Pick JSON if your account is in a language other than English or Portuguese: HTML writes the dates in that language, and a date this page cannot read is skipped. It tells you how many were." },
+      { question: "My export has several gigabytes. What do I do?", answer: "Archives over 300 MB are refused. What makes one that large is usually your own uploads. Unzip yours and drop the history file by itself, or export again with only the history ticked." },
+      { question: "Why is my total different from another tool's?", answer: "This page counts an entry when its title begins with “Watched” or its link goes to a video, and drops the ads. YouTube and YouTube Music count together. Takeout puts the community posts you opened in the same file, and a tool that counts every line gives you a higher number." },
     ],
     content: {
-      deepDive: [
-        {
-          heading: "What the watch history export contains",
-          body: [
-            "One record for each thing you did. In watch-history.json the records are a JSON array; in the default format they are blocks on an HTML page. The names below are Google's own, from the schema it publishes for My Activity.",
-            "What is missing matters as much. The file has no duration, no percentage watched and no video length. A tool that shows you total hours from it took your number of videos and multiplied it by a guess.",
-          ],
-          definitions: [
-            { term: "title", definition: "A verb, then the title: “Watched” and the name of the video for a view, “Viewed” for a community post you opened. In the export we checked the verb was in English, although the account was set to Portuguese." },
-            { term: "titleUrl", definition: "The link: https://www.youtube.com/watch?v=VIDEO_ID, or music.youtube.com for YouTube Music. All 22,422 watch links in the export we checked carried the v parameter and nothing else." },
-            { term: "subtitles[0].name", definition: "The channel name. It can be missing: in the export we checked, on 328 views of videos still online and on every ad. This analyzer counts those views, keeps them out of the channel list and the channel total, and says how many there are." },
-            { term: "subtitles[0].url", definition: "The channel's address, missing on the same entries as the name." },
-            { term: "time", definition: "When it happened: an ISO 8601 timestamp in JSON, a date in your account's language in HTML. Every chart on this page comes from it." },
-            { term: "activityControls", definition: "The Google setting that recorded the entry. Videos list “YouTube watch history”, and so do the community posts you opened, so this field alone does not tell you what is a video." },
-            { term: "details", definition: "Only on ads, where it reads “From Google Ads”: 103 of the 22,812 entries in the export we checked. This analyzer drops them." },
-          ],
-        },
-        {
-          heading: "How this analyzer decides what counts as a view",
-          body: [
-            "An entry is a view when its title begins with “Watched” or its link points at a YouTube video. Everything else is left out. That includes the community posts you opened, which Takeout files under the same “YouTube watch history” setting as videos but with a title that begins “Viewed”.",
-            "The rule earns its keep with a combined MyActivity.json, which has your searches, comments and subscriptions in the same list. A search has neither sign: its title begins “Searched for” and its link goes to a results page. The link is there as the second sign because it does not depend on the language of your account.",
-            "So the total here is lower than the one from a tool that counts every line of the file. Ads are out too: an entry whose details read “From Google Ads” is dropped before anything is counted. YouTube and YouTube Music are counted together.",
-          ],
-        },
-        {
-          heading: "How phases, sittings and comebacks are worked out",
-          body: [
-            "Nothing here guesses at your mood or your interests. Each name on the page stands for a rule you could follow with the file and a pencil.",
-          ],
-          definitions: [
-            { term: "Phase", definition: "Two months or more in which one channel was the one you opened most. One month off does not end it. A month in which the leader had fewer than five videos does not start one." },
-            { term: "Sitting", definition: "Videos opened with less than 30 minutes between one and the next. Its length runs from the first video opened to the last one opened. The file does not say when you stopped watching, so that is not time watched." },
-            { term: "Left and came back", definition: "A channel you did not open for 180 days or more, with at least five videos before the break and five after it." },
-            { term: "Went quiet", definition: "A channel you opened 20 times or more, and not once in the last year of the file." },
-            { term: "Opened again", definition: "The same video ID, more than once. YouTube and YouTube Music share the ID, so both count. A removed video has no link and cannot be matched." },
-            { term: "Shades", definition: "The squares of the calendar are split into four groups of about the same size. One marathon day would otherwise leave every normal day looking empty." },
-          ],
-        },
-        {
-          heading: "JSON or HTML: both work",
-          body: [
-            "Takeout sends the history as HTML unless you switch it to JSON. Drop either one, or the .zip or .tgz it came in. The archive is opened in your browser like the rest.",
-            "You do not need to switch. In November 2026 we checked the analyzer against a real HTML export from an account set to Portuguese, with 22,812 entries. It found the file inside the .zip under its Portuguese name, and its yearly counts matched a count made separately. In HTML each entry is a .content-cell block: the first link is the video, the second link is the channel, and the date is the last line.",
-            "The date is the one real difference. HTML writes it in your account's language with a time-zone abbreviation, and the analyzer takes the hour as written. Dates in English and Portuguese that name the month are read. A date in another language, or written only in numbers, may not be, and then its entry is skipped and counted as skipped. If that happens to you, or the hours look shifted, export again with the history set to JSON.",
-          ],
-        },
-      ],
-      howToUse: [
-        "Go to takeout.google.com, signed in to the Google account you watch YouTube with.",
-        "Click “Deselect all”, then tick only “YouTube and YouTube Music”. The default format works; switching the history to JSON is optional.",
-        "Create the export. Google prepares a .zip and emails you a download link. It says most people get it the same day.",
-        "Leave the .zip as it is. If you did unzip it, the history is in the “YouTube and YouTube Music/history/” folder, under a name in your account's language: an account set to Portuguese gets “YouTube e YouTube Music/histórico/histórico-de-visualização.html”. Inside the .zip, the analyzer finds the file by what is in it, whatever it is called.",
-        "Drop the .zip, or the history file, on this page. You can also click to browse for it.",
-        "Look through the cards of your latest year, or play them one by one. Press “Show video covers” if you want the real pictures from YouTube.",
-        "Save or share the cards you like. Pick another year at the top, or “Every year”, and scroll down for the calendar, the hours, the channels and the rest.",
-      ],
-      useCases: [
-        "Find a video you watched years ago and lost: open the day or the channel, and the links are there.",
-        "Count how often you really open a channel before you unsubscribe from it.",
-        "See how many of your videos were opened between midnight and 5 am, if you suspect YouTube is eating your sleep.",
-        "Look at what Google has on you before you clear your history or delete your account.",
-        "Make a recap for 2024, or for any other year YouTube has no Recap to show you for.",
-      ],
       limitations: [
-        "It reads the watch history file from Google Takeout, in JSON or HTML, and nothing else. It does not connect to your YouTube account.",
-        "Videos you opened while signed out, or with your history paused, are not in the file, because Google did not record them.",
-        "A removed video still counts as a view, but its title and its channel are gone from the file.",
-        "There are no hours watched. The file does not have them.",
-        "Takeout has no pictures of channels. With covers on, a channel in your report wears the cover of the video you opened most from it. Only the example has the channels' own pictures. A deleted video has no cover, and keeps our drawing.",
+        "There are no hours watched. The file says when you opened each video, not how long it played.",
+        "It reads watch history and nothing else: no searches, no comments, and no connection to your account.",
+        "Videos you opened while signed out, or with your history paused, are not in the file. A removed video is, but without its title and its channel.",
+        "Takeout has no pictures of channels. With covers on, a channel wears the cover of the video you opened most from it.",
       ],
       privacy:
-        "The file is opened and counted by code running in your tab. It is never uploaded, there is no copy of it on our servers, and closing the tab clears it. The cards are made in the tab too. Some of them show videos you watched, so look at a card before you send it. For your file, video covers are off until you turn them on: they come from YouTube, which then sees your IP address and which videos they are for, and nothing else of your file. The choice is kept in your browser, and “Hide video covers” takes it back. The example loads its pictures from YouTube once you open it or accept the cookie banner. They are the same for every visitor and say nothing about you.",
+        "The file is opened and counted in your tab. It is never uploaded, and closing the tab clears it. Some cards show videos you watched, so look at a card before you send it. For your file, video covers are off until you turn them on: they come from YouTube, which then sees your IP address and which videos they are for. The choice is kept in your browser, and “Hide video covers” takes it back. The example loads its pictures from YouTube once you open it or accept the cookie banner.",
     },
     seo: {
       title: "YouTube Watch History Analyzer — Read Your Takeout",
@@ -250,13 +128,6 @@ export const apps: AppDefinition[] = [
         "Check the Validation panel — it shows 'Valid JSON' instantly, or a clear error message with the problem location if something's wrong.",
         "Use the Quick Inspection panel to see the top-level type, key names, and array lengths at a glance.",
         "Click Copy on the Formatted Output panel to copy the result to your clipboard.",
-      ],
-      useCases: [
-        "Debug an API response by pasting the raw, unformatted JSON and instantly seeing it pretty-printed with proper indentation.",
-        "Validate a config file like package.json or tsconfig.json before committing it, catching syntax errors early.",
-        "Minify a JSON payload (set indent to 0) to reduce its size before using it in a request body or embedding it in code.",
-        "Inspect the shape of an unfamiliar JSON object — how many top-level keys it has and what types they are — without writing any code.",
-        "Teach JSON syntax to students or new developers with immediate, readable validation feedback.",
       ],
       limitations: [
         "Extremely large JSON files (tens of megabytes) may slow down or freeze the browser tab, depending on your device's available memory.",
@@ -360,12 +231,6 @@ export const apps: AppDefinition[] = [
         "Read the signal summary as a checklist of things to inspect, not as a verdict.",
         "Use the results alongside source context, reverse image search, and manual review.",
       ],
-      useCases: [
-        "Screen a social image before sharing it when the source is unclear.",
-        "Check whether an image has metadata or dimension patterns that deserve a closer look.",
-        "Teach a review team what lightweight provenance signals can and cannot show.",
-        "Compare several versions of an image without uploading private files to a detector service.",
-      ],
       limitations: [
         "Cannot prove whether an image is AI-generated or human-made.",
         "Metadata can be stripped, edited, or missing on both real and generated images.",
@@ -464,13 +329,6 @@ export const apps: AppDefinition[] = [
         "Click Copy to copy the cleaned CSV to your clipboard, or Download to save it as a .csv file.",
         "Paste new data at any time — the output updates immediately.",
       ],
-      useCases: [
-        "Clean up a CSV exported from a spreadsheet app that has inconsistent spacing around values.",
-        "Strip out fully blank rows left over from a database or form export before importing elsewhere.",
-        "Quickly check how many columns a messy CSV actually has before writing an import script.",
-        "Prepare a small CSV snippet for a bug report or documentation example.",
-        "Normalize spacing in a CSV before pasting it into another tool that's strict about formatting.",
-      ],
       limitations: [
         "Reads comma-separated input only; it does not detect semicolons or tabs.",
         "Only trims whitespace and removes blank rows — it does not deduplicate, retype, or reorder data.",
@@ -533,13 +391,6 @@ export const apps: AppDefinition[] = [
         "The tool starts right away and reads the PDF's text layer using PDF.js, entirely in your browser.",
         "Review the extracted text in the output panel.",
         "Click Copy to copy the full text to your clipboard for pasting elsewhere.",
-      ],
-      useCases: [
-        "Pull the body text out of a report or contract so you can search, edit, or translate it without retyping.",
-        "Extract a chapter from an e-book PDF to paste into a note-taking app.",
-        "Grab text from an invoice or receipt PDF to copy key details into a spreadsheet.",
-        "Quickly check whether a PDF actually contains selectable text before sending it for OCR processing elsewhere.",
-        "Feed extracted text into a word counter, summarizer, or translation tool for further analysis.",
       ],
       limitations: [
         "Does not work on scanned or image-only PDFs — there must be an underlying text layer.",
@@ -604,13 +455,6 @@ export const apps: AppDefinition[] = [
         "Upload your PDF by clicking the upload area or dragging the file in.",
         "Wait for the tool to render a preview of each page using PDF.js and the canvas API.",
         "Download individual page images, or click 'Download all' to save every page as its own PNG file.",
-      ],
-      useCases: [
-        "Turn a single PDF page into an image to paste into a slide deck or document.",
-        "Create thumbnail previews of a multi-page PDF for a gallery or document management system.",
-        "Extract a diagram or chart from a PDF report as a standalone PNG for reuse.",
-        "Convert an entire PDF into a sequence of images for upload to platforms that don't accept PDF files.",
-        "Generate high-resolution images of a PDF for print without needing desktop software.",
       ],
       limitations: [
         "Output is PNG only — there is currently no option to export as JPG or WebP.",
@@ -678,13 +522,6 @@ export const apps: AppDefinition[] = [
         "Click Split — pdf-lib processes the file entirely in your browser.",
         "The PDF downloads when it is ready. Splitting all pages downloads one file per page.",
       ],
-      useCases: [
-        "Pull a single signed page out of a multi-page contract to send separately.",
-        "Split a scanned book or report into chapters by extracting page ranges.",
-        "Extract just the invoice page from a longer PDF that bundles multiple documents.",
-        "Break a large PDF into smaller files that are easier to email under attachment size limits.",
-        "Separate a multi-page form into individual page files for archiving.",
-      ],
       limitations: [
         "Comma-separated, non-contiguous page selection (e.g. 1,4,9 in a single output file) is not supported — use 'Split all pages' and keep the files you need instead.",
         "Encrypted or password-protected PDFs must be unlocked before splitting.",
@@ -748,13 +585,6 @@ export const apps: AppDefinition[] = [
         "Remove any images you don't want by clicking their remove button.",
         "Click 'Convert to PDF' — jsPDF builds the document entirely in your browser.",
         "Download the generated PDF file.",
-      ],
-      useCases: [
-        "Combine scanned receipt photos into a single PDF for an expense report.",
-        "Turn a set of photographed document pages into one shareable PDF.",
-        "Create a simple PDF portfolio or lookbook from a folder of images.",
-        "Bundle screenshots into a single PDF for sending feedback or bug reports.",
-        "Prepare images for printing as a multi-page document.",
       ],
       limitations: [
         "GIF and SVG images are not supported — convert them to JPG or PNG first.",
@@ -820,13 +650,6 @@ export const apps: AppDefinition[] = [
         "Choose an output format (PNG or JPG).",
         "Click Resize, then download the resulting image.",
       ],
-      useCases: [
-        "Shrink a large photo to fit a website's recommended image dimensions before uploading.",
-        "Resize a profile picture to the exact pixel size required by a social platform.",
-        "Scale down a batch of product photos to a consistent width for an online store.",
-        "Reduce image dimensions to lower file size for email attachments.",
-        "Resize a screenshot to fit within a document or presentation slide.",
-      ],
       limitations: [
         "Upscaling beyond the original resolution will look blurry — this is a limitation of raster images, not the tool.",
         "Only the first frame of animated GIFs is processed; the result is a static image.",
@@ -890,13 +713,6 @@ export const apps: AppDefinition[] = [
         "Enter the crop region's X, Y position and width/height in pixels.",
         "Click Crop image and check the result that appears below the button.",
         "Download the result as a PNG, or change the area and crop again.",
-      ],
-      useCases: [
-        "Crop a wide photo down to a square for a profile picture or avatar.",
-        "Trim a screenshot to remove browser chrome or unwanted edges.",
-        "Cut a 16:9 thumbnail out of a larger image for a video platform.",
-        "Isolate a specific region of a diagram or scanned document for sharing.",
-        "Standardize a batch of images to the same crop dimensions for a gallery.",
       ],
       limitations: [
         "Cropping uses numeric coordinate input rather than interactive drag-to-select.",
@@ -962,13 +778,6 @@ export const apps: AppDefinition[] = [
         "Compare the before/after file size and visual preview side by side.",
         "Click download to save the optimized image to your device.",
       ],
-      useCases: [
-        "Shrink product photos before uploading them to an online store.",
-        "Reduce blog post images to improve page load speed and Core Web Vitals.",
-        "Compress screenshots before attaching them to an email or support ticket.",
-        "Prepare images for a portfolio site without losing visible quality.",
-        "Reduce storage usage for large batches of photos one at a time.",
-      ],
       limitations: [
         "Output format always matches the input format — no JPG-to-WebP conversion.",
         "Very large source images may take a few seconds to process since compression runs in-browser.",
@@ -1022,13 +831,6 @@ export const apps: AppDefinition[] = [
         "Click 'Format' to pretty-print with consistent indentation, or 'Minify' to compress to one line.",
         "Review the output. Nothing is checked, so a missing brace is yours to spot.",
         "Copy the formatted or minified CSS for use in your project.",
-      ],
-      useCases: [
-        "Clean up minified CSS from a third-party file to make it readable.",
-        "Minify a CSS snippet before embedding it inline in HTML.",
-        "Standardize indentation across a stylesheet for consistency.",
-        "Quickly review the structure of CSS copied from browser dev tools.",
-        "Reduce the size of a small CSS file for a static site.",
       ],
       limitations: [
         "Plain CSS only — SCSS, Less, and other preprocessor syntax are not supported.",
@@ -1084,13 +886,6 @@ export const apps: AppDefinition[] = [
         "Check the estimated reading time at 200 words per minute.",
         "Copy all stats to your clipboard with one click if needed.",
       ],
-      useCases: [
-        "Check if a blog post or essay meets a word count requirement.",
-        "Estimate how long a script or presentation will take to read aloud.",
-        "Verify a product description or bio fits within a character limit.",
-        "Analyze text for unique word count to gauge vocabulary variety.",
-        "Quickly count paragraphs in a document for formatting checks.",
-      ],
       limitations: [
         "Reading time is an estimate based on average reading speed, not personalized.",
         "Sentence counting relies on punctuation and may misjudge informal or unpunctuated text.",
@@ -1142,13 +937,6 @@ export const apps: AppDefinition[] = [
         "View all 8 case format outputs update simultaneously.",
         "Click the copy button next to the format you need.",
         "Paste the converted text into your code, document, or URL.",
-      ],
-      useCases: [
-        "Convert a feature name into camelCase for a JavaScript variable and snake_case for a database column in one step.",
-        "Turn a blog post title into kebab-case for a URL slug.",
-        "Standardize inconsistent capitalization across a list of headings.",
-        "Convert a sentence to UPPERCASE for a banner or call-to-action.",
-        "Generate PascalCase names for React components or class names.",
       ],
       limitations: [
         "Word-boundary detection for converting from camelCase/snake_case input may not be perfect for all inputs.",
@@ -1202,13 +990,6 @@ export const apps: AppDefinition[] = [
         "View the result in the output panel along with the line count.",
         "Copy the output for use elsewhere.",
       ],
-      useCases: [
-        "Alphabetize a list of names, tags, or file names.",
-        "Sort a list of values by length to find the shortest or longest entries.",
-        "Shuffle a list of items for randomized assignment or testing.",
-        "Reverse a chronological log to see the most recent entries first.",
-        "Remove duplicate entries from a pasted list before further processing.",
-      ],
       limitations: [
         "Alphabetical sort treats numbers as text, so numeric ordering may not match numeric value (e.g. '10' before '2').",
         "Shuffle uses browser-based randomization, not cryptographically secure randomness.",
@@ -1260,13 +1041,6 @@ export const apps: AppDefinition[] = [
         "Toggle case-sensitive matching and whitespace trimming as needed.",
         "View the deduplicated output and the count of lines removed.",
         "Copy the unique lines for use elsewhere.",
-      ],
-      useCases: [
-        "Clean up a merged email or contact list with repeated entries.",
-        "Remove duplicate keywords from a combined SEO keyword list.",
-        "Deduplicate log file entries before analysis.",
-        "Merge two lists and remove the overlapping items.",
-        "Clean up a list of URLs or file paths with repeats.",
       ],
       limitations: [
         "Deduplication is line-based — it won't catch duplicates that differ in word order or formatting beyond whitespace.",
@@ -1321,13 +1095,6 @@ export const apps: AppDefinition[] = [
         "Toggle regex mode and case-sensitivity as needed, then check the live match count.",
         "Copy the replaced output.",
       ],
-      useCases: [
-        "Replace a variable name across a code snippet.",
-        "Strip out unwanted characters or formatting from pasted text using regex.",
-        "Reformat data by capturing parts of each line and rearranging them with capture groups.",
-        "Standardize quote styles, dashes, or whitespace across a document.",
-        "Bulk-edit a list of URLs or paths with a common pattern change.",
-      ],
       limitations: [
         "Regex mode requires valid JavaScript regular expression syntax.",
         "Very large inputs with complex patterns may take longer to process.",
@@ -1380,13 +1147,6 @@ export const apps: AppDefinition[] = [
         "Optionally enable 'Start with Lorem ipsum dolor sit amet…' for the classic opening.",
         "Copy the generated placeholder text.",
       ],
-      useCases: [
-        "Fill a design mockup with realistic-length placeholder text.",
-        "Test how a layout handles varying amounts of content.",
-        "Generate sample paragraphs for a CMS or template while waiting for real copy.",
-        "Create filler text for a print layout proof.",
-        "Quickly populate form fields during UI testing.",
-      ],
       limitations: [
         "Output is plain text only — no HTML markup is included.",
         "Maximum count per generation is 100 units (words, sentences, or paragraphs).",
@@ -1438,13 +1198,6 @@ export const apps: AppDefinition[] = [
         "View the kebab-case, snake_case, and dot.case outputs generated simultaneously.",
         "Copy whichever variant you need with its individual copy button.",
         "Use the slug in your URL, file name, or package identifier.",
-      ],
-      useCases: [
-        "Generate a URL slug from a blog post or article title.",
-        "Create a file name from a document title using snake_case.",
-        "Convert a project name into a dot.case package identifier.",
-        "Clean up an accented or special-character title for use in a URL.",
-        "Standardize naming conventions across a list of titles.",
       ],
       limitations: [
         "Output is always lowercase — case-preserving slugs aren't generated.",
@@ -1499,13 +1252,6 @@ export const apps: AppDefinition[] = [
         "Check the word, character, and sentence counts below the time estimates.",
         "Edit the text and watch all numbers update live as you type or paste.",
       ],
-      useCases: [
-        "Add an accurate 'X min read' label to a blog post before publishing.",
-        "Check whether a draft article is too long or too short for its intended format.",
-        "Estimate how long a presentation script will take to read aloud (as an upper bound).",
-        "Compare the length of two drafts side by side using word and sentence counts.",
-        "Gauge how content length affects reading time when trimming for a newsletter.",
-      ],
       limitations: [
         "Estimates are based on word count only — it doesn't account for images, headers, code blocks, or complex vocabulary that slow real readers down.",
         "Sentence detection is a simple punctuation match and can be thrown off by abbreviations or unusual punctuation.",
@@ -1558,13 +1304,6 @@ export const apps: AppDefinition[] = [
         "View the Reverse Words panel, which reverses word order within each line.",
         "View the Reverse Lines panel, which reverses the order of lines in multi-line text.",
         "Click Copy on any panel to copy just that result to your clipboard.",
-      ],
-      useCases: [
-        "Create mirror text for a social media post or visual puzzle.",
-        "Reverse the word order of a sentence for a word game or teaching exercise.",
-        "Flip the order of lines in a pasted log or list to read it in reverse sequence.",
-        "Quickly check how a string looks reversed for a coding challenge or algorithm test.",
-        "Generate simple obfuscated text for a low-stakes puzzle (not for security).",
       ],
       limitations: [
         "Character reversal operates on UTF-16 code units, so multi-codepoint emoji and some Unicode combining characters can split incorrectly.",
@@ -1620,13 +1359,6 @@ export const apps: AppDefinition[] = [
         "Check the strength indicator to confirm it meets your needs.",
         "Click copy to copy the password to your clipboard.",
       ],
-      useCases: [
-        "Create a strong password for a new online account during sign-up.",
-        "Generate a password that meets a specific site's character requirements (e.g. must include a symbol).",
-        "Create a short PIN-style code by reducing length and disabling letters.",
-        "Generate passwords for a password manager vault entry.",
-        "Quickly create temporary credentials for testing or shared accounts.",
-      ],
       limitations: [
         "Generates one password at a time — no bulk/batch generation.",
         "Does not check generated passwords against breach databases.",
@@ -1679,12 +1411,6 @@ export const apps: AppDefinition[] = [
         "Review the length, character mix, and estimated strength feedback.",
         "Use the suggestions to create a longer, less predictable password or passphrase.",
         "Clear the field when finished, especially on a shared device.",
-      ],
-      useCases: [
-        "Check whether a new account password is obviously weak before saving it.",
-        "Compare a short complex password with a longer passphrase.",
-        "Teach users why length and uniqueness matter more than simple symbol substitutions.",
-        "Pair the checker with the password generator when you need a stronger random password.",
       ],
       limitations: [
         "Strength estimates are heuristic and cannot model every real-world attack.",
@@ -1742,13 +1468,6 @@ export const apps: AppDefinition[] = [
         "Choose the target unit to see the converted result instantly.",
         "Use the swap button to reverse the conversion direction.",
       ],
-      useCases: [
-        "Convert recipe measurements between metric and imperial units.",
-        "Check a shipping weight in kilograms when given in pounds.",
-        "Convert a temperature reading between Celsius and Fahrenheit.",
-        "Calculate room area in square meters from square feet.",
-        "Convert speed limits or running pace between km/h and mph.",
-      ],
       limitations: [
         "Covers six common categories — specialized units (e.g. nautical, energy) aren't included.",
         "Conversions are within a category only; cross-category conversion isn't supported.",
@@ -1803,13 +1522,6 @@ export const apps: AppDefinition[] = [
         "Review the 32-bit binary representation panel for a nibble-grouped bit-level view of the decimal value.",
         "Edit any field again at any time — all conversions recalculate immediately.",
       ],
-      useCases: [
-        "Convert a decimal byte value to hexadecimal for a color code, memory address, or debug log.",
-        "Translate a binary string from a networking or embedded systems assignment into decimal.",
-        "Check the octal value of a Unix file permission setting like 755 or 644.",
-        "Verify a hex literal in source code by seeing its exact decimal and binary equivalents.",
-        "Teach students how the same value looks across different number bases side by side.",
-      ],
       limitations: [
         "Supports non-negative integers only — no negative numbers or two's complement representation.",
         "Safely handles integers up to 2^53 - 1; the 32-bit binary panel specifically only represents values up to 4,294,967,295 correctly.",
@@ -1862,13 +1574,6 @@ export const apps: AppDefinition[] = [
         "To convert a date to a timestamp: use the date/time picker to select a date and time.",
         "Read the resulting Unix timestamp in both seconds and milliseconds.",
         "Click 'Now' to instantly fill in the current date and time.",
-      ],
-      useCases: [
-        "Debug an API response that returns a created_at field as a raw Unix timestamp.",
-        "Convert a database timestamp column value into a readable date for a report.",
-        "Find the Unix timestamp for a specific deadline or scheduled event.",
-        "Check what date a JWT token's 'exp' or 'iat' claim corresponds to.",
-        "Convert between seconds and milliseconds formats for different programming languages.",
       ],
       limitations: [
         "Designed for typical positive timestamps from 1970 onward — pre-1970 dates are not the primary use case.",
@@ -1923,13 +1628,6 @@ export const apps: AppDefinition[] = [
         "See total days, approximate hours and seconds lived, and your zodiac sign.",
         "Check the countdown to your next birthday.",
       ],
-      useCases: [
-        "Find your exact age in years, months, and days for a form or document.",
-        "Check how many days until your next birthday.",
-        "Calculate how many total days you've been alive for a milestone celebration.",
-        "Look up your Western zodiac sign based on your birth date.",
-        "Verify someone's age in years and months for eligibility purposes.",
-      ],
       limitations: [
         "Zodiac sign uses the Western tropical system only — not Chinese, Vedic, or sidereal systems.",
         "Hours and seconds figures are approximations based on full days, not exact birth time.",
@@ -1982,13 +1680,6 @@ export const apps: AppDefinition[] = [
         "View the calendar-accurate difference in years, months, and days.",
         "Check the total difference in days, weeks, hours, and minutes.",
         "Use the swap button to reverse the date order if needed.",
-      ],
-      useCases: [
-        "Calculate how many days are left until a deadline or event.",
-        "Find the exact duration of a project, contract, or stay.",
-        "Determine someone's age in years, months, and days as of today.",
-        "Check how many weeks pregnant someone is from a start date.",
-        "Calculate the number of days between an invoice date and a due date.",
       ],
       limitations: [
         "Compares calendar dates only — time-of-day and timezone are not factored in.",
@@ -2043,13 +1734,6 @@ export const apps: AppDefinition[] = [
         "View the result update live as you type.",
         "Use the result for budgeting, discounts, grading, or comparisons.",
       ],
-      useCases: [
-        "Calculate a discount amount or sale price.",
-        "Find what percentage a score represents out of a total (e.g. test grading).",
-        "Calculate the percentage increase or decrease in a metric like revenue or weight.",
-        "Determine a tip amount as a percentage of a bill.",
-        "Check what portion one number represents of another for reporting.",
-      ],
       limitations: [
         "Covers the three most common percentage operations — compound percentage scenarios need manual chaining.",
         "Division by zero displays as '—' rather than an error or infinity symbol.",
@@ -2101,13 +1785,6 @@ export const apps: AppDefinition[] = [
         "Enter the annual interest rate.",
         "Enter the loan term, toggling between years and months.",
         "View the monthly payment, total payment, total interest, and amortization table.",
-      ],
-      useCases: [
-        "Estimate monthly payments for a mortgage before applying.",
-        "Compare total interest paid across different loan terms.",
-        "Check how much of an early payment goes toward principal vs interest.",
-        "Calculate a car loan payment for budgeting purposes.",
-        "Understand how a higher interest rate affects total loan cost.",
       ],
       limitations: [
         "Shows principal and interest only — taxes, insurance, PMI, and fees are excluded.",
@@ -2162,13 +1839,6 @@ export const apps: AppDefinition[] = [
         "Enter your height and weight.",
         "View your BMI value, category badge, and healthy weight range for your height.",
         "Check the visual scale bar to see where your BMI falls.",
-      ],
-      useCases: [
-        "Check your BMI category as a general health screening reference.",
-        "Find your healthy weight range for your height.",
-        "Track BMI changes over time alongside other health metrics.",
-        "Convert between metric and imperial for a BMI calculation.",
-        "Use as a starting point before discussing weight goals with a healthcare provider.",
       ],
       limitations: [
         "BMI doesn't account for muscle mass, body composition, age, sex, or ethnicity.",
@@ -2225,13 +1895,6 @@ export const apps: AppDefinition[] = [
         "Click Copy to copy every statistic as labeled text to your clipboard.",
         "Edit the number list at any time; results recalculate instantly.",
       ],
-      useCases: [
-        "Quickly summarize a small dataset (survey scores, test results, measurements) without opening a spreadsheet.",
-        "Check the spread of exam scores using standard deviation and IQR before deciding on a grading curve.",
-        "Paste a column of numbers copied from a spreadsheet to get instant descriptive statistics.",
-        "Compare the mean and median of a dataset to spot skew caused by outliers.",
-        "Verify a manual statistics calculation for a homework or reporting task.",
-      ],
       limitations: [
         "Calculates population standard deviation and variance (divides by n), not sample statistics (n-1) — a distinction that matters for inferential analysis.",
         "Quartiles use a simple index-based method that can differ slightly from Excel, R, or other software using different quartile conventions.",
@@ -2287,13 +1950,6 @@ export const apps: AppDefinition[] = [
         "For files, drag and drop a file to generate its Base64 data URI.",
         "Copy the result to your clipboard or download it as a .txt file.",
       ],
-      useCases: [
-        "Embed a small image as a data URI directly in CSS or HTML to avoid an extra HTTP request.",
-        "Decode a Base64-encoded API response or JWT payload segment to read its contents.",
-        "Encode binary file contents for inclusion in a JSON payload.",
-        "Generate a data URI for a favicon or icon to inline in a stylesheet.",
-        "Quickly check whether a string is valid Base64 by attempting to decode it.",
-      ],
       limitations: [
         "Only standard Base64 is supported, not URL-safe Base64 variants.",
         "Very large files produce very large output strings that may be slow to handle in the browser.",
@@ -2346,13 +2002,6 @@ export const apps: AppDefinition[] = [
         "Type or paste your text or URL into the input box.",
         "The output updates live as you type.",
         "Click copy to copy the result to your clipboard.",
-      ],
-      useCases: [
-        "Encode a search term or special characters before adding it to a query string.",
-        "Decode a URL from server logs to read its query parameters in plain text.",
-        "Encode a redirect URL to safely pass it as a parameter to another URL.",
-        "Debug why a link with special characters isn't working by inspecting its encoded form.",
-        "Decode percent-encoded characters in a URL copied from an email or document.",
       ],
       limitations: [
         "Form-encoding conventions like + for spaces (application/x-www-form-urlencoded) aren't replicated — only standard percent-encoding.",
@@ -2407,13 +2056,6 @@ export const apps: AppDefinition[] = [
         "Copy an individual UUID by clicking it, or use 'Copy all' for the full batch.",
         "Click Generate again at any time for a new set.",
       ],
-      useCases: [
-        "Generate unique IDs for database records during development or testing.",
-        "Create unique session tokens, API keys, or correlation IDs for debugging.",
-        "Generate placeholder unique identifiers for mock data or fixtures.",
-        "Create unique filenames to avoid collisions when uploading files.",
-        "Generate test UUIDs to populate a staging database.",
-      ],
       limitations: [
         "Maximum batch size is 50 per generation — generate multiple batches for more.",
         "Only UUID v4 (random) is supported — no v1 (timestamp-based) or v5 (namespace-based) variants.",
@@ -2465,13 +2107,6 @@ export const apps: AppDefinition[] = [
         "SHA-1, SHA-256, and SHA-512 hashes are computed automatically and shown side by side.",
         "Click the copy button next to any hash to copy it to your clipboard.",
         "Replace the input or drop a new file to compute fresh hashes.",
-      ],
-      useCases: [
-        "Verify a downloaded file's integrity by comparing its SHA-256 to a published checksum.",
-        "Generate a hash of a configuration file to detect unintended changes.",
-        "Compute a checksum to use as a cache key or content-addressed identifier.",
-        "Quickly hash a string for use in a non-cryptographic deduplication check.",
-        "Confirm two files are byte-for-byte identical by comparing their hashes.",
       ],
       limitations: [
         "Not suitable for password hashing — use a dedicated algorithm like bcrypt or Argon2 for that.",
@@ -2526,13 +2161,6 @@ export const apps: AppDefinition[] = [
         "Matches are highlighted live in the test string as you type.",
         "Review the match list below for index, full match, and capture group values.",
       ],
-      useCases: [
-        "Build and debug a regex for validating email addresses or phone numbers.",
-        "Test a pattern for extracting data (like dates or IDs) from log files.",
-        "Verify a find-and-replace regex before using it in your code editor.",
-        "Check whether a regex correctly handles edge cases in sample input.",
-        "Learn how regex flags and capture groups affect matching behavior.",
-      ],
       limitations: [
         "Only JavaScript (ECMAScript) regex syntax is supported, which differs slightly from PCRE, Python, or POSIX regex.",
         "Extremely complex patterns on very long input strings may be slow due to backtracking.",
@@ -2586,13 +2214,6 @@ export const apps: AppDefinition[] = [
         "Click Copy to copy the result to your clipboard.",
         "Expand the 'Common HTML entities reference' table to look up specific entity codes.",
       ],
-      useCases: [
-        "Escape user-submitted text before displaying it in an HTML page to prevent it from being rendered as markup.",
-        "Decode an entity-encoded string copied from an API response or CMS export back into readable text.",
-        "Prepare a code snippet containing < and > characters for safe display inside a blog post or documentation.",
-        "Look up the entity code for a special character like © or — using the reference table.",
-        "Debug why a page is displaying literal &amp; or &lt; instead of the intended character.",
-      ],
       limitations: [
         "Encodes for HTML entity safety only — this is not a full HTML sanitizer and doesn't validate or strip potentially unsafe tags.",
         "Encoding always uses numeric references for non-ASCII characters rather than named entities, even when a named entity exists.",
@@ -2644,13 +2265,6 @@ export const apps: AppDefinition[] = [
         "View the decoded header and payload as formatted JSON.",
         "Check the expiration date and Valid/Expired status badge if an 'exp' claim is present.",
         "Copy the header, payload, or signature independently as needed.",
-      ],
-      useCases: [
-        "Debug an authentication issue by inspecting the claims inside a JWT.",
-        "Check when an access token expires during API development.",
-        "Verify that a token contains the expected user ID, roles, or scopes.",
-        "Inspect the signing algorithm declared in a token's header.",
-        "Decode a token from browser dev tools or server logs to understand its contents.",
       ],
       limitations: [
         "Cannot verify the token's signature — inspection only.",
@@ -2706,13 +2320,6 @@ export const apps: AppDefinition[] = [
         "Check the live preview box, which visually reflects the current ratio.",
         "Adjust dimensions at any time — all outputs recalculate instantly.",
       ],
-      useCases: [
-        "Find the simplified aspect ratio of a photo or video before choosing an export preset.",
-        "Calculate the correct height for a responsive image container given a fixed width and target ratio.",
-        "Resize a video export to a specific width while keeping its original aspect ratio intact.",
-        "Check whether two images share the same aspect ratio before using them interchangeably in a layout.",
-        "Plan print dimensions that match a specific ratio like 3:2 for photo prints.",
-      ],
       limitations: [
         "Ratio simplification rounds width and height to whole numbers before computing GCD, so very precise fractional dimensions may not simplify exactly.",
         "The preview box is a visual approximation capped at a fixed size — it's not meant for pixel-perfect layout testing.",
@@ -2765,13 +2372,6 @@ export const apps: AppDefinition[] = [
         "Optionally enable 'Custom chars' and type additional characters to include in the pool.",
         "Click Generate to produce your random strings.",
         "Copy an individual string or click Copy All to copy every generated string at once.",
-      ],
-      useCases: [
-        "Generate a batch of API keys or client secrets for a development environment.",
-        "Create random test data identifiers for QA or database seeding scripts.",
-        "Build a custom-alphabet token (e.g. hex-only or alphanumeric-only) for a specific system requirement.",
-        "Generate multiple unique short codes at once, like invite codes or coupon strings.",
-        "Produce a random salt or nonce value for a cryptographic or hashing exercise.",
       ],
       limitations: [
         "Does not guarantee uniqueness across generated strings — with short lengths or small character sets, duplicates are statistically possible.",
@@ -2828,13 +2428,6 @@ export const apps: AppDefinition[] = [
         "View the converted values in HEX, RGB, HSL, HSV, and CMYK simultaneously.",
         "Click the copy button next to any format to copy that specific value.",
       ],
-      useCases: [
-        "Convert a designer's HEX color to RGB or HSL for use in CSS variables.",
-        "Find the CMYK equivalent of a brand color for a print document.",
-        "Translate a CSS color name into its HEX code for a design tool.",
-        "Adjust a color's lightness in HSL while keeping the same hue and saturation.",
-        "Quickly preview what a color looks like before using it in a design.",
-      ],
       limitations: [
         "Alpha/transparency values are not included in the conversion.",
         "CMYK values are mathematical approximations, not calibrated to a specific printer profile.",
@@ -2887,13 +2480,6 @@ export const apps: AppDefinition[] = [
         "Enter or pick a background color.",
         "View the computed contrast ratio and pass/fail badges for AA Normal, AA Large, AAA Normal, and AAA Large.",
         "Check the live text preview to see how the combination looks in practice.",
-      ],
-      useCases: [
-        "Verify your website's text and background colors meet WCAG AA accessibility requirements.",
-        "Check if a brand color combination is accessible enough for body text.",
-        "Test multiple color pairs while designing a UI color palette.",
-        "Audit existing pages for accessibility compliance during a review.",
-        "Find the minimum contrast adjustment needed to pass a threshold.",
       ],
       limitations: [
         "Checks luminance-based text contrast only — not color-blindness-specific simulations.",
@@ -2949,13 +2535,6 @@ export const apps: AppDefinition[] = [
         "Add color stops, set each one's color and position percentage.",
         "Copy the generated background CSS property and paste it into your stylesheet.",
       ],
-      useCases: [
-        "Create eye-catching background gradients for hero sections and buttons.",
-        "Build subtle gradient overlays for images and cards.",
-        "Design radial spotlight or glow effects for UI highlights.",
-        "Prototype multi-color brand gradients before committing to a design system.",
-        "Generate gradient CSS for use in design tools or email templates.",
-      ],
       limitations: [
         "Doesn't generate vendor-prefixed CSS for very old browsers.",
         "Conic gradients are not supported — only linear and radial.",
@@ -3007,13 +2586,6 @@ export const apps: AppDefinition[] = [
         "Set blur and spread to control softness and size.",
         "Pick a shadow color and opacity, and toggle inset if needed.",
         "Add more layers to stack shadows, then copy the combined CSS.",
-      ],
-      useCases: [
-        "Create elevation effects for cards, buttons, and modals.",
-        "Design inset shadows for input fields or pressed-button states.",
-        "Build layered, realistic shadows for depth in a design system.",
-        "Prototype hover-state shadow changes before writing CSS.",
-        "Match a shadow style from a design mockup by adjusting values visually.",
       ],
       limitations: [
         "Generates box-shadow only — not text-shadow or filter: drop-shadow().",
@@ -3068,13 +2640,6 @@ export const apps: AppDefinition[] = [
         "Drag each corner's slider to set its radius.",
         "Watch the live preview box update its shape in real time.",
         "Click Copy to copy the generated border-radius CSS property.",
-      ],
-      useCases: [
-        "Design a rounded card or button and get the exact border-radius CSS to paste into your stylesheet.",
-        "Create a circular avatar frame by setting all corners to 50%.",
-        "Round only the top corners of a header or dropdown panel for a specific UI pattern.",
-        "Match a border-radius value from a design mockup by adjusting the sliders visually.",
-        "Experiment with asymmetric corner combinations for a distinctive shape.",
       ],
       limitations: [
         "Supports the standard four-corner radius model only — not the extended 8-value elliptical corner syntax for organic blob shapes.",
@@ -3143,13 +2708,6 @@ export const apps: AppDefinition[] = [
         "Compare the original and estimated output file sizes.",
         "Click download to save the converted image.",
       ],
-      useCases: [
-        "Convert a PNG screenshot to JPG to reduce file size for email attachments.",
-        "Convert JPG photos to WebP to speed up a website's image loading.",
-        "Convert a WebP image to PNG or JPG for compatibility with software that doesn't support WebP.",
-        "Extract a static image from the first frame of an animated GIF.",
-        "Convert a transparent PNG to JPG with a solid background for printing.",
-      ],
       limitations: [
         "Animated GIFs are converted using only their first frame — animation is not preserved.",
         "Converting to JPG removes transparency, replacing it with a solid background.",
@@ -3214,13 +2772,6 @@ export const apps: AppDefinition[] = [
         "Combine multiple transformations — each is applied on top of the current result.",
         "Review the live preview after each transformation.",
         "Download the result as a PNG.",
-      ],
-      useCases: [
-        "Fix a photo taken with a phone held sideways by rotating it 90°.",
-        "Mirror a webcam or selfie photo that appears flipped.",
-        "Rotate a scanned document that was fed into the scanner upside down.",
-        "Create a mirrored version of a logo or graphic for a design layout.",
-        "Combine rotation and flip to correct images from cameras with non-standard orientation metadata.",
       ],
       limitations: [
         "Output is always PNG regardless of the input format.",
@@ -3287,13 +2838,6 @@ export const apps: AppDefinition[] = [
         "Switch to 'Original' at any time to compare with the unfiltered image.",
         "Download the filtered result as a PNG.",
       ],
-      useCases: [
-        "Convert a color photo to grayscale for a classic black-and-white look.",
-        "Apply a sepia filter for a vintage photo effect.",
-        "Use invert to create a negative-style image for design or artistic purposes.",
-        "Apply high contrast to make a faded scanned document more readable.",
-        "Quickly preview how a photo would look in grayscale before using it in print.",
-      ],
       limitations: [
         "Only one filter can be applied at a time — filters cannot be stacked.",
         "Output is always PNG regardless of the input format.",
@@ -3348,13 +2892,6 @@ export const apps: AppDefinition[] = [
         "Build a palette of up to 10 pinned colors.",
         "Click the copy button next to any pinned color to copy its HEX value.",
       ],
-      useCases: [
-        "Extract exact colors from a design mockup or screenshot for use in CSS.",
-        "Build a color palette from a photo for a design project.",
-        "Identify the precise brand colors used in a logo image.",
-        "Match a UI color from a competitor's website screenshot.",
-        "Pick colors from inspiration images for a moodboard.",
-      ],
       limitations: [
         "Maximum of 10 pinned colors per session — refreshing the page clears the palette.",
         "Color accuracy depends on how the browser renders the image, which can be affected by color profiles.",
@@ -3407,13 +2944,6 @@ export const apps: AppDefinition[] = [
         "Preview the generated favicons at 16, 32, 48, and 64 pixels.",
         "Download all sizes as a ZIP, or download individual sizes.",
         "Copy the provided HTML <link> tag snippet into your page's <head>.",
-      ],
-      useCases: [
-        "Generate a full favicon set for a new website from your logo.",
-        "Create a quick text-based favicon (e.g. initials) for a side project.",
-        "Replace an outdated favicon with a refreshed version at all standard sizes.",
-        "Generate an emoji favicon for a fun or personal project.",
-        "Get the correct HTML link tags for adding a favicon without researching the spec.",
       ],
       limitations: [
         "Does not generate the legacy .ico format — only PNG files.",
@@ -3481,13 +3011,6 @@ export const apps: AppDefinition[] = [
         "Click Merge to combine all files into one document.",
         "Download the merged PDF to your device.",
       ],
-      useCases: [
-        "Combine multiple scanned pages into a single PDF for submission.",
-        "Join separate invoice or receipt PDFs into one file for bookkeeping.",
-        "Assemble chapters or sections from separate documents into a single report.",
-        "Merge a cover letter PDF with a resume PDF before applying for a job.",
-        "Combine signed contract pages that were scanned individually.",
-      ],
       limitations: [
         "Password-protected or encrypted PDFs must be unlocked before merging.",
         "Very large files (hundreds of MB combined) may be slow or use significant browser memory.",
@@ -3552,13 +3075,6 @@ export const apps: AppDefinition[] = [
         "Select the rotation amount: 90°, 180°, or 270° clockwise.",
         "Click Rotate to apply the change.",
         "Download the rotated PDF.",
-      ],
-      useCases: [
-        "Fix scanned pages that came out sideways or upside down.",
-        "Correct the orientation of a few pages mixed in from a different scan.",
-        "Rotate landscape-oriented pages to match the rest of a portrait document.",
-        "Prepare a PDF for printing where some pages need a different orientation.",
-        "Standardize page orientation across a document assembled from multiple sources.",
       ],
       limitations: [
         "All pages in a single run receive the same rotation amount.",
@@ -3626,13 +3142,6 @@ export const apps: AppDefinition[] = [
         "Check the live preview to see how the watermark will look.",
         "Click Apply, then download the watermarked PDF.",
       ],
-      useCases: [
-        "Mark draft documents with a 'DRAFT' watermark before sharing for review.",
-        "Add a 'CONFIDENTIAL' stamp across sensitive documents.",
-        "Add a copyright or attribution notice across pages of a shared document.",
-        "Mark sample or preview PDFs with a 'SAMPLE' watermark before selling the full version.",
-        "Add a company name or project code across internal documents.",
-      ],
       limitations: [
         "Text watermarks only — no image or logo watermarks.",
         "The text is drawn in one standard PDF font that covers Western European letters. Cyrillic, Greek, Arabic, Chinese, Japanese and Korean text and emoji cannot be drawn.",
@@ -3699,13 +3208,6 @@ export const apps: AppDefinition[] = [
         "Check the page count, PDF version, and file size.",
         "No download is needed — this is a read-only inspection tool.",
       ],
-      useCases: [
-        "Check who created a PDF and when before relying on it as a source.",
-        "Verify the page count of a document before printing.",
-        "Investigate which software produced a PDF (useful for troubleshooting compatibility issues).",
-        "Confirm the last modification date of a contract or report.",
-        "Audit a batch of PDFs for missing title or author metadata before publishing.",
-      ],
       limitations: [
         "Read-only — this tool cannot edit or remove metadata.",
         "Some metadata fields may be blank if the original PDF creator didn't populate them.",
@@ -3770,12 +3272,6 @@ export const apps: AppDefinition[] = [
         "Compare the original and compressed file sizes shown side by side.",
         "Download the compressed PDF if the size reduction is useful to you.",
       ],
-      useCases: [
-        "Shrink PDFs that have been edited many times and accumulated structural bloat.",
-        "Reduce file size before emailing a document with attachment size limits.",
-        "Clean up PDFs exported from word processors with redundant metadata.",
-        "Check whether a PDF can be made smaller before choosing a more aggressive tool.",
-      ],
       limitations: [
         "Image content is not re-encoded — image-heavy PDFs may see minimal reduction.",
         "Already well-optimized PDFs may show little to no size change.",
@@ -3834,13 +3330,6 @@ export const apps: AppDefinition[] = [
         "Review the generated CSV in the output preview.",
         "Download as a .csv file or copy it to your clipboard.",
       ],
-      useCases: [
-        "Export API response data (JSON) into a CSV for opening in Excel or Google Sheets.",
-        "Convert a JSON dataset to CSV for importing into a database tool.",
-        "Prepare JSON-formatted survey results for analysis in a spreadsheet.",
-        "Turn a JSON list of records into a semicolon-delimited CSV for European locale spreadsheets.",
-        "Quickly inspect the tabular shape of a JSON array during development.",
-      ],
       limitations: [
         "Input must be a top-level JSON array of objects — other JSON shapes need to be reshaped first.",
         "Nested objects/arrays inside values are stringified rather than flattened into separate columns.",
@@ -3893,13 +3382,6 @@ export const apps: AppDefinition[] = [
         "Toggle whether the first row should be used as object keys.",
         "Optionally enable whitespace trimming for cell values.",
         "Review the pretty-printed JSON output, then copy it or download as .json.",
-      ],
-      useCases: [
-        "Convert a CSV export from a spreadsheet into JSON for use in an API or app.",
-        "Turn CSV data from a database export into JSON test fixtures.",
-        "Parse CSV reports from analytics tools into JSON for further processing.",
-        "Convert semicolon-delimited CSV (common in European locales) to standard JSON.",
-        "Quickly inspect CSV data as structured JSON during development or debugging.",
       ],
       limitations: [
         "Delimiter auto-detection may need manual correction for unusual or mixed-delimiter files.",
@@ -3955,13 +3437,6 @@ export const apps: AppDefinition[] = [
         "Click Copy next to any hash to copy it to your clipboard.",
         "Compare the copied hash against a publisher's reference checksum to verify file integrity.",
       ],
-      useCases: [
-        "Verify a downloaded software installer matches the checksum published on the vendor's website.",
-        "Confirm two files are byte-for-byte identical by comparing their SHA-256 hashes.",
-        "Generate a checksum to include alongside a file you're distributing so others can verify it.",
-        "Check that a large file transfer completed without corruption.",
-        "Produce a reference hash for a file used in a security or compliance audit.",
-      ],
       limitations: [
         "The entire file is loaded into browser memory at once, so very large files (multiple GB) may slow down or crash the tab depending on available RAM.",
         "SHA-1 is included for compatibility but is not collision-resistant against a determined attacker — prefer SHA-256 or SHA-512 for security-sensitive verification.",
@@ -4014,13 +3489,6 @@ export const apps: AppDefinition[] = [
         "The Code 128 barcode renders automatically as you type.",
         "Download the barcode image or print it directly from the browser.",
         "Adjust your text and regenerate as needed — there's no save or upload step.",
-      ],
-      useCases: [
-        "Create temporary labels for inventory or storage bins.",
-        "Generate test barcodes for scanner or POS system development.",
-        "Print reference barcodes for internal asset tracking.",
-        "Add a scannable code to a printed document or shipping label.",
-        "Quickly prototype a barcode layout before using a dedicated label printer system.",
       ],
       limitations: [
         "Generates Code 128 only — not UPC-A, EAN-13, QR codes, or other barcode standards.",
@@ -4076,13 +3544,6 @@ export const apps: AppDefinition[] = [
         "Check the 'Other Representations' panel for octal, decimal byte values, and character codes.",
         "Click Copy next to any field to copy that representation to your clipboard.",
       ],
-      useCases: [
-        "Decode a binary or hex byte string found in a networking assignment, CTF challenge, or protocol log.",
-        "Convert a short message to binary for a teaching demonstration of how computers represent text.",
-        "Check the exact UTF-8 byte length and byte values of a string containing special characters.",
-        "Debug why a string looks different than expected by inspecting its raw byte representation.",
-        "Convert between binary, hex, octal, and decimal representations of the same text for a low-level programming exercise.",
-      ],
       limitations: [
         "Binary and hex input must be space-separated byte groups — it does not parse continuous bit streams without separators.",
         "Uses UTF-8 encoding only; other encodings (UTF-16, Latin-1, etc.) are not selectable.",
@@ -4136,13 +3597,6 @@ export const apps: AppDefinition[] = [
         "View each color's hex code and RGB value below its swatch.",
         "Click any color swatch to copy its hex code to your clipboard.",
         "Click 'Export as CSS vars' to copy all colors as CSS custom properties at once.",
-      ],
-      useCases: [
-        "Extract a brand or product photo's color palette to build a matching website color scheme.",
-        "Generate CSS custom properties directly from a design mockup screenshot.",
-        "Pull the dominant colors from a photo for a mood board or presentation.",
-        "Check which colors visually dominate a thumbnail or hero image before publishing.",
-        "Find a complementary accent color by inspecting an image's less-dominant palette entries.",
       ],
       limitations: [
         "Images are downsampled to a maximum of 200px on the longest side before analysis, which trades a little accuracy for speed on large images.",
@@ -4198,13 +3652,6 @@ export const apps: AppDefinition[] = [
         "Click 'Copy as CSS variables' to copy the entire palette as a :root CSS block.",
         "Use the generated shades for backgrounds, borders, hover states, or text colors in your design.",
       ],
-      useCases: [
-        "Build a Tailwind-style color scale (50-950) from a single brand color for a design system.",
-        "Generate hover, active, and disabled states for a button by picking adjacent shades.",
-        "Create a consistent border or divider color a few steps darker than a light background.",
-        "Produce a full palette for a CSS custom-properties theme without opening a design tool.",
-        "Check how a brand color looks across a range of lightness values before committing to a UI palette.",
-      ],
       limitations: [
         "Shades are generated using fixed lightness steps in HSL — this is a practical approximation, not a perceptually uniform color space like OKLCH.",
         "Only 6-digit HEX input is recognized; shorthand 3-digit HEX or named CSS colors are not parsed.",
@@ -4257,13 +3704,6 @@ export const apps: AppDefinition[] = [
         "Read the plain-English explanation of when the schedule runs.",
         "Adjust individual fields and watch the explanation update.",
         "Use the explanation to verify the schedule matches your intent before deploying.",
-      ],
-      useCases: [
-        "Verify a deployment pipeline's cron schedule before merging a CI/CD config change.",
-        "Understand an unfamiliar cron expression found in a Kubernetes CronJob or crontab.",
-        "Debug why a scheduled backup ran at an unexpected time.",
-        "Document automation schedules in plain English for a runbook.",
-        "Double-check a cron expression generated by another tool or AI assistant.",
       ],
       limitations: [
         "Supports the standard 5-field cron format, not 6-field formats with seconds.",
@@ -4318,13 +3758,6 @@ export const apps: AppDefinition[] = [
         "View the converted value across all ten units instantly in the 'All Equivalents' list.",
         "Copy whichever converted value you need for your CSS.",
       ],
-      useCases: [
-        "Convert a design mockup's pixel measurements into rem units for accessible, scalable typography.",
-        "Check what a percentage-based width equals in pixels for a specific parent container size.",
-        "Translate a fixed px value into vw/vh to make an element scale with the viewport.",
-        "Verify how a cm or mm measurement from a print spec would translate to px for a web layout.",
-        "Sanity-check em-based spacing when nested elements have different font sizes.",
-      ],
       limitations: [
         "vh/vw conversions depend on the viewport size you enter manually — they don't read your actual browser window.",
         "em conversions use a single 'parent element' font size field, not a full simulation of nested cascading font sizes.",
@@ -4378,13 +3811,6 @@ export const apps: AppDefinition[] = [
         "Choose Decimal (1 KB = 1000 B) or Binary (1 KiB = 1024 B) mode depending on which convention you need.",
         "Read the converted value across all supported units in the list below.",
       ],
-      useCases: [
-        "Check whether a file will fit under a hosting or upload size limit specified in MB or GB.",
-        "Convert a cloud storage quota listed in GiB into the GB figure shown in a billing dashboard.",
-        "Estimate download time by converting a file size in MB to bits for comparison with a connection speed in Mbps.",
-        "Reconcile the size difference between what an OS reports (binary/GiB) and what a product page advertises (decimal/GB).",
-        "Convert log file or database sizes between units when writing capacity planning documentation.",
-      ],
       limitations: [
         "Purely a unit converter — it does not read or measure the size of an actual file you upload.",
         "Extremely large inputs are still bounded by what fits in a double-precision number before conversion to BigInt, though typical use cases are well within range.",
@@ -4437,13 +3863,6 @@ export const apps: AppDefinition[] = [
         "Paste the modified or updated text into the right box.",
         "View the highlighted differences — additions, deletions, and changes.",
         "Use the highlighted view to review edits before applying or sending them.",
-      ],
-      useCases: [
-        "Review edits to a config file before deploying a change.",
-        "Compare two versions of an article or document for copy review.",
-        "Spot differences between two JSON API responses.",
-        "Check what changed between two versions of a code snippet.",
-        "Verify that a find-and-replace operation only changed what was intended.",
       ],
       limitations: [
         "Very large files (thousands of lines) may render slowly.",
@@ -4499,13 +3918,6 @@ export const apps: AppDefinition[] = [
         "Click Generate to produce the sample rows.",
         "Copy the output to your clipboard or click Download to save it as a file.",
       ],
-      useCases: [
-        "Populate a UI mockup or component demo with realistic-looking names and emails instead of 'John Doe' repeated.",
-        "Seed a local development database with test rows without exposing any real user data.",
-        "Generate sample CSV rows to test a spreadsheet import or data pipeline.",
-        "Create placeholder UUIDs and IP addresses for testing logging or ID-handling code.",
-        "Produce lorem ipsum text blocks alongside structured fields for content-layout testing.",
-      ],
       limitations: [
         "Capped at 100 rows per generation — larger datasets require running the tool multiple times.",
         "Names, companies, and addresses are drawn from small fixed word lists, so patterns repeat in large batches.",
@@ -4529,7 +3941,7 @@ export const apps: AppDefinition[] = [
     implemented: true,
     shortDescription: "View EXIF metadata from images including camera info, GPS location, timestamps, and technical specifications. Extract all metadata locally without uploads.",
     longDescription:
-      "A photo carries notes from the camera that took it: the model, the date and time, the exposure and, if the phone was allowed to save it, the place. Drop a photo and read them. It is worth doing before you send a picture to somebody you do not know. The file is opened in your browser tab and is not uploaded.",
+      "A photo carries notes from the camera that took it: the model, the date and time, the exposure and, if the phone was allowed to save it, the place. Drop a photo to read them before you send it to somebody. It stays in your browser tab.",
     appUrl: "/apps/exif-viewer/",
     landingUrl: "/apps/exif-viewer/",
     tags: ["exif","image metadata","photo metadata","camera","local"],
@@ -4541,59 +3953,23 @@ export const apps: AppDefinition[] = [
       "Everything copied as JSON in one click",
     ],
     faq: [
-      { question: "Is EXIF Viewer free to use?", answer: "Yes. It is free and asks for no account." },
-      { question: "Does this tool upload my data?", answer: "No. The photo is opened inside your browser tab and is not sent anywhere." },
-      { question: "What is this tool best for?", answer: "Seeing what a photo gives away before you share it, and looking up when and with what settings it was taken." },
-    ],
-    faqExpanded: [
-      { question: "Is EXIF Viewer free to use?", answer: "Yes. It is free and asks for no account." },
-      { question: "Does this tool upload my data?", answer: "No. The photo is opened and read inside your browser tab. If you click “Open in Maps”, Google Maps gets the coordinates, as with any link; the photo stays with you." },
-      { question: "What metadata can I see?", answer: "The make and model of the camera, the date and time, the exposure (aperture, shutter speed, ISO), the size in pixels, the orientation and, if it is there, the GPS position." },
-      { question: "Why does my image show no EXIF data?", answer: "Something removed it, or it was never there. Social networks and messaging apps usually strip it, and a screenshot has none. A photo straight from a camera or a phone normally has it all. The size, type and dimensions of the file show up either way." },
-      { question: "Does this tool show GPS location data?", answer: "Yes, if the photo has it. If you see a position here, so will anyone you send the original file to." },
-      { question: "What image formats support EXIF?", answer: "It is most common in JPEG and TIFF files from cameras and phones. HEIC, PNG and WebP can carry it too, and the tool reads it from those as well. A PNG or WebP often has none, because it was a screenshot or the app that made it dropped the data." },
-      { question: "Can I remove EXIF data with this tool?", answer: "No, it only shows it. To remove it, save the picture again with a program that leaves the metadata out, then open the new file here to check." },
+      { question: "Does the place go along when I send a photo?", answer: "If you see a position here, it goes to whoever gets the original file: in an email attachment, a cloud link, or a picture sent “as a file”. The big social networks remove it when you upload." },
+      { question: "Why does my image show no EXIF data?", answer: "Something removed it, or it was never there. Social networks and messaging apps usually strip it, and a screenshot has none. The size, type and dimensions of the file show up either way." },
+      { question: "Can I remove EXIF data with this tool?", answer: "No, it only shows it. Save the picture again with a program that leaves the metadata out, then open the new file here to check." },
+      { question: "What image formats support EXIF?", answer: "JPEG and TIFF files from cameras and phones usually have it. HEIC, PNG and WebP can carry it too, and the tool reads it from those as well." },
     ],
     content: {
-      deepDive: [
-        {
-          heading: "What EXIF records, and why it matters",
-          body: [
-            "The camera writes EXIF at the moment you take the picture, and it travels inside the file. It usually has the make and model of the camera or phone, the lens, the exposure, and the date and time down to the second.",
-            "The part to look out for is the place. If your phone's camera is allowed to use your location, it writes the coordinates into the photo, close enough to point at a building. A normal photo viewer does not show them, and they go along whenever you send the original file.",
-            "The big social networks remove EXIF when you upload, which is why many people think photos never carry it. Attachments in an email, links to a cloud folder, pictures sent “as a file” in a messaging app and downloads from a personal site usually keep everything.",
-          ],
-          definitions: [
-            { term: "Make / Model", definition: "The camera or phone that took the picture, often down to the exact model." },
-            { term: "DateTimeOriginal", definition: "When the picture was taken, by the camera's own clock. The file's modification date is another thing: it changes when you copy or edit the file." },
-            { term: "GPSLatitude / GPSLongitude", definition: "Where the picture was taken, close enough to find an address. It is there when the camera was allowed to use the location." },
-            { term: "GPSAltitude", definition: "The height above sea level, which in a tall building can narrow the place down further." },
-            { term: "Exposure settings", definition: "Shutter speed, aperture, ISO and focal length. Useful to a photographer, and harmless to your privacy." },
-            { term: "Orientation", definition: "Which way up the picture goes. A program that ignores it shows the photo sideways." },
-          ],
-        },
-      ],
       howToUse: [
-        "Drop a photo on the page, or click to choose it. JPEG and TIFF carry the most.",
-        "Read the camera, the exposure, the size and the date.",
+        "Drop a photo on the page, or click to choose it.",
         "Look for a GPS section. If there is one, the photo says where it was taken.",
         "Copy everything as JSON if you need to keep it.",
       ],
-      useCases: [
-        "Check whether a photo gives away where you live before you post it or sell something with it.",
-        "Look up the date a picture was taken, when the file's own date is wrong.",
-        "See the shutter speed, aperture and ISO of a shot you want to repeat.",
-        "Compare what a photo says about itself with what you were told about it.",
-        "Check the size in pixels before you send a picture to print.",
-      ],
       limitations: [
-        "Most pictures that came through a social network or a messaging app have lost their EXIF.",
-        "PNG and WebP files often have none, so an empty result is common for them. If the file does have it, place included, it is shown.",
-        "EXIF can be edited. A date or a place in it is what the file says, and no proof.",
-        "It only shows the data. It does not change or remove it.",
+        "EXIF can be edited. A date or a place in it is what the file says, not proof.",
+        "The date comes from the camera's own clock, which may be wrong.",
       ],
       privacy:
-        "The photo is opened and read in your browser, and never uploaded.",
+        "The photo is read in your browser and never uploaded. If you click “Open in Maps”, Google Maps gets the coordinates.",
     },
     seo: {
       title: "EXIF Viewer — Camera, GPS and Timestamp Metadata",
@@ -4640,13 +4016,6 @@ export const apps: AppDefinition[] = [
         "The first 64 KB of the file is read and converted to a hex dump automatically.",
         "Review the offset (left), hex byte values (middle), and ASCII preview (right) for each 16-byte row.",
         "If the file exceeds 64 KB, a notice confirms only the first portion is shown.",
-      ],
-      useCases: [
-        "Identify a file's real format by checking its magic-number signature in the first few bytes (e.g. PNG files start with 89 50 4E 47).",
-        "Debug a corrupted or unexpectedly-behaving file by inspecting its raw byte structure.",
-        "Check for embedded readable strings inside a binary file using the ASCII preview column.",
-        "Verify that a file was saved with the expected encoding or byte order marker at the start.",
-        "Teach or learn how binary file formats are structured at the byte level.",
       ],
       limitations: [
         "Only the first 64 KB of any file is read and displayed — larger files are truncated, not fully dumped.",
@@ -4702,13 +4071,6 @@ export const apps: AppDefinition[] = [
         "Review the formatted output in the result panel.",
         "Copy the formatted HTML to your clipboard.",
       ],
-      useCases: [
-        "Clean up minified HTML copied from a browser's view-source.",
-        "Format HTML email templates for easier editing.",
-        "Make third-party widget or embed code readable before customizing.",
-        "Standardize indentation across HTML snippets from different sources.",
-        "Quickly inspect the structure of a page fragment during debugging.",
-      ],
       limitations: [
         "Doesn't validate HTML syntax or fix unclosed/mismatched tags.",
         "JSX, Vue, and other template syntaxes may not format reliably.",
@@ -4761,13 +4123,6 @@ export const apps: AppDefinition[] = [
         "Click any row to expand it and read the fuller explanation of what that status code means.",
         "Use the color-coded badges to quickly distinguish success (green), redirection (amber), client errors (red), and server errors (purple).",
         "Reference the code while debugging an API response, browser network tab, or server log.",
-      ],
-      useCases: [
-        "Quickly recall what a status code means while reading an API response or browser DevTools network tab.",
-        "Decide which status code to return from a REST API endpoint you're building (e.g. 201 vs 200, 422 vs 400).",
-        "Explain to a teammate or in documentation why a request returned a specific error code.",
-        "Distinguish between similar codes like 401 vs 403, or 301 vs 302 vs 307, when debugging redirects or auth.",
-        "Look up an unfamiliar code encountered in a server log or monitoring alert.",
       ],
       limitations: [
         "Covers commonly used codes, not the complete IANA HTTP status code registry including rare vendor-specific extensions.",
@@ -4824,13 +4179,6 @@ export const apps: AppDefinition[] = [
         "Click Flatten or Unflatten to process the JSON.",
         "Copy the output for use in your spreadsheet, script, or documentation.",
       ],
-      useCases: [
-        "Flatten a nested API response into dot-path keys for easy import into a spreadsheet or CSV.",
-        "Compare two nested JSON objects more easily by flattening both into simple key-value pairs.",
-        "Prepare nested config or log data for tools that expect flat key-value structures.",
-        "Reconstruct a nested JSON object from a flat key-value export using Unflatten mode.",
-        "Debug deeply nested API payloads by seeing every value's full path at a glance.",
-      ],
       limitations: [
         "Flattening arrays uses numeric index keys, which can make round-tripping large arrays verbose.",
         "Very large or deeply nested JSON documents may take longer to process depending on your device.",
@@ -4883,13 +4231,6 @@ export const apps: AppDefinition[] = [
         "The tool validates the JSON and shows an error if it's malformed.",
         "View the converted XML output, generated automatically.",
         "Copy the XML output for use in your target system.",
-      ],
-      useCases: [
-        "Convert a JSON API response into XML for a legacy system integration.",
-        "Generate XML examples for documentation from JSON test data.",
-        "Prepare JSON config data for tools that require XML input.",
-        "Translate JSON payloads for SOAP-based web services.",
-        "Quickly check what an XML representation of your JSON data would look like.",
       ],
       limitations: [
         "Keys that aren't valid XML element names are renamed, so converting the XML back to JSON doesn't restore them.",
@@ -4945,13 +4286,6 @@ export const apps: AppDefinition[] = [
         "Check headings, lists, links, code blocks, and tables render as expected.",
         "Copy your finalized Markdown once the preview looks correct.",
       ],
-      useCases: [
-        "Preview a README.md before committing it to a repository.",
-        "Draft documentation and check formatting before publishing.",
-        "Write a forum or GitHub comment with Markdown and verify it looks right.",
-        "Check that a code block's syntax and indentation render correctly.",
-        "Review a Markdown-based blog post or notes file before exporting.",
-      ],
       limitations: [
         "Rendering follows common Markdown/GFM conventions, which may differ slightly from a specific platform's renderer.",
         "Scripts, event handlers, and javascript: links in embedded HTML are removed, so interactive snippets will not run in the preview.",
@@ -5004,13 +4338,6 @@ export const apps: AppDefinition[] = [
         "Enter your page title, description, and canonical URL.",
         "Add keywords and an author if you use them, and choose the robots directive.",
         "Copy the generated tags, already escaped for HTML, and paste them into your page's <head>.",
-      ],
-      useCases: [
-        "Prepare a complete meta tag set for a new landing page.",
-        "Standardize the title, author, and robots tags across a set of blog posts.",
-        "Quickly draft title/description pairs within search-result length limits.",
-        "Write a noindex tag for a page that should stay out of search results.",
-        "Rebuild the canonical tag of a page that is reachable under several URLs.",
       ],
       limitations: [
         "Doesn't crawl or validate your live page — tags must be added manually.",
@@ -5067,13 +4394,6 @@ export const apps: AppDefinition[] = [
         "Adjust the speed slider (5-40 WPM) if you plan to play the audio.",
         "Click 'Play Audio' to hear the current Morse code as tones.",
       ],
-      useCases: [
-        "Encode a short message into Morse code for a puzzle, escape room, or classroom activity.",
-        "Decode a Morse code message received from a puzzle, radio transcript, or historical document.",
-        "Listen to Morse code audio at a slow speed to practice recognizing letters by ear.",
-        "Demonstrate how Morse code works in a classroom or presentation with live text-to-tone conversion.",
-        "Convert a callsign or short phrase to Morse for a ham radio or signaling reference.",
-      ],
       limitations: [
         "Only supports the Latin alphabet, digits, and common punctuation — accented characters and non-Latin scripts are not encoded.",
         "Unsupported characters are silently dropped rather than flagged, so double-check longer conversions.",
@@ -5129,13 +4449,6 @@ export const apps: AppDefinition[] = [
         "If using Currency style, choose the currency code.",
         "Adjust minimum and maximum decimal places, then copy the formatted, scientific, or engineering notation result.",
       ],
-      useCases: [
-        "Format a raw number for display in a dashboard using proper thousands separators for the target locale.",
-        "Convert a number into a specific currency format (e.g. €1.234,56) for a European audience.",
-        "Turn a decimal ratio into a percentage string for a report or UI label.",
-        "Get the scientific or engineering notation of a very large or very small number for technical documentation.",
-        "Check how the same number displays differently across locales before localizing a product.",
-      ],
       limitations: [
         "Currency formatting applies standard locale conventions but doesn't perform real currency conversion between currencies.",
         "Limited to a curated set of 8 locales and 10 currencies, not the full list supported by Intl.NumberFormat.",
@@ -5189,13 +4502,6 @@ export const apps: AppDefinition[] = [
         "Set the canonical og:url and choose an og:type (e.g. website, article).",
         "Choose the Twitter card type and add your site's handle if it has one.",
         "Copy the generated <meta property=\"og:...\"> tags, already escaped for HTML, into your page's <head>.",
-      ],
-      useCases: [
-        "Make sure a blog post shows a custom image and summary when shared on Slack.",
-        "Set up consistent Open Graph tags for a new product landing page.",
-        "Fix a page whose link preview shows the wrong image or no image.",
-        "Generate og:type=\"article\" tags for a content site.",
-        "Prepare social preview tags before a marketing campaign launch.",
       ],
       limitations: [
         "Doesn't fetch or validate images — verify the og:image URL is publicly accessible.",
@@ -5251,13 +4557,6 @@ export const apps: AppDefinition[] = [
         "Click download to save the QR code as an image.",
         "Print or share the image, or embed it in a document.",
       ],
-      useCases: [
-        "Generate a QR code linking to your website or social media profile for printed materials.",
-        "Create a QR code for a Wi-Fi network so guests can connect by scanning.",
-        "Encode contact details for a digital business card.",
-        "Generate a QR code linking to a menu, form, or event page.",
-        "Create a QR code for a product page to include on packaging.",
-      ],
       limitations: [
         "Very long text produces a denser QR code that may be harder to scan from a distance.",
         "The tool generates static QR codes — content can't be changed after the code is created without generating a new one.",
@@ -5312,13 +4611,6 @@ export const apps: AppDefinition[] = [
         "The QR code is decoded automatically and the extracted text or URL appears below.",
         "If the result is a URL, click it to open in a new tab, or use 'Copy text' to copy the raw content.",
       ],
-      useCases: [
-        "Check where a QR code on a poster, flyer, or product package actually links to before scanning it with your phone.",
-        "Extract the text or URL from a QR code in a screenshot without needing a phone camera.",
-        "Verify a QR code you generated actually encodes the correct content before printing it.",
-        "Decode a QR code from a photo taken at an angle or in low light where a phone scanner struggles.",
-        "Inspect a suspicious QR code's destination safely before visiting the link.",
-      ],
       limitations: [
         "Decoding accuracy depends on image quality — blurry, low-resolution, or heavily angled photos may fail to decode.",
         "Only detects a single QR code per image; if multiple codes are present, only one result is returned.",
@@ -5342,7 +4634,7 @@ export const apps: AppDefinition[] = [
     implemented: true,
     shortDescription: "Extract text from images with OCR that runs entirely in your browser.",
     longDescription:
-      "Give it a screenshot, a scan or a photo and it types out the words it finds. Pick the language the text is in, drop the picture, then fix what it misread and copy the rest. The reading happens in your browser tab, so the picture is not uploaded.",
+      "Drop a screenshot, a scan or a photo and get the words in it as text you can edit and copy. It reads printed text in 12 languages. The picture stays in your browser tab.",
     appUrl: "/apps/image-to-text/",
     landingUrl: "/apps/image-to-text/",
     tags: ["ocr", "image to text", "extract text", "tesseract", "local", "privacy"],
@@ -5354,52 +4646,24 @@ export const apps: AppDefinition[] = [
       "Free, with no account and no watermark",
     ],
     faq: [
-      { question: "Is Image to Text free to use?", answer: "Yes. It is free and asks for no account." },
       { question: "Does this tool upload my image?", answer: "No. The picture is read inside your browser tab and is not sent anywhere." },
-      { question: "What kind of images work best?", answer: "Sharp pictures of printed text: screenshots, scans, and photos taken straight on in good light. Handwriting and decorative fonts mostly fail." },
-    ],
-    faqExpanded: [
-      { question: "Is Image to Text free to use?", answer: "Yes. It is free and asks for no account." },
-      { question: "Does this tool upload my image?", answer: "No. The reading is done by Tesseract, an open-source text recognition engine, running inside your browser tab. The browser downloads the engine and the data for your language. The picture stays where it is." },
-      { question: "Why does the first run take longer?", answer: "The first time, your browser downloads the engine and the data for the language you picked, a few megabytes in all. It keeps them, so the next picture starts much sooner." },
-      { question: "Which languages are supported?", answer: "English, Portuguese, Spanish, French, German, Italian, Dutch, Polish, Turkish, Russian, Japanese and Simplified Chinese. Pick the one the text is in: Portuguese read as English comes out full of mistakes." },
-      { question: "Can it read handwriting?", answer: "Not in a way you can count on. The engine learned from printed text. Neat block letters sometimes work, and joined-up handwriting usually comes out as nonsense." },
-      { question: "Why is my result full of mistakes?", answer: "Check the language first. After that, look at the picture: blurry, small, tilted, low-contrast or decorative text all cause errors. Cropping closer to the text or taking the picture again at a higher resolution usually helps more than anything else." },
-      { question: "Can I edit the result before copying it?", answer: "Yes. The text comes back in a box you can type in. Fix it there, then use “Copy text” or “Download .txt”." },
-      { question: "Does it work with photos of documents taken with a phone?", answer: "Often, if the photo is straight on, in focus and evenly lit. A strong angle, a shadow across the page or a patch of glare costs you words." },
+      { question: "Which languages are supported?", answer: "English, Portuguese, Spanish, French, German, Italian, Dutch, Polish, Turkish, Russian, Japanese and Simplified Chinese. It reads one at a time: Portuguese read as English comes out full of mistakes." },
+      { question: "Why is my result full of mistakes?", answer: "Check the language first. Then look at the picture: small, blurry, tilted or low-contrast text all cause errors. Crop closer to the text, or take the photo again straight on and in even light." },
     ],
     content: {
-      deepDive: [
-        {
-          heading: "How the recognition actually works",
-          body: [
-            "The engine is Tesseract, which has been open source since 2005. Here it is compiled to WebAssembly, the format browsers use to run programs like this one, and it works in a background thread so the page does not lock up. It comes to your file; your file does not go to it.",
-            "The language is more than a hint. Each one is a separate set of data, with its own letters and its own idea of which letters tend to follow which. Read Portuguese with the English data and an “ã” has nothing to match, so the engine picks the closest wrong letter and then trusts it when it guesses the next one.",
-            "Most of the result is decided before the engine starts. A letter that is eight pixels tall does not hold enough detail to be told apart from its neighbours, and enlarging the picture later adds none. Straight, dark text on a plain, evenly lit background does well. Tilt, shadows, and the smudges JPEG leaves around letters all cost words.",
-          ],
-        },
-      ],
       howToUse: [
-        "Pick the language the text is in. It makes more difference than any other choice.",
+        "Pick the language the text is in.",
         "Drop the picture on the page, click to choose it, or paste it from your clipboard.",
         "Wait for the bar. The first time takes longer, while the engine downloads.",
-        "Read the result against the picture and fix the mistakes in the box. Then copy it, or download it as a .txt file.",
-      ],
-      useCases: [
-        "Take a paragraph out of a screenshot and paste it as text.",
-        "Search for an error message somebody sent you as a picture.",
-        "Stop retyping a page you have on paper or as a photo.",
-        "Get the words back from a picture when the original document is gone.",
-        "Keep the text of labels, receipts or book pages in your notes.",
+        "Compare the text with the picture and fix the mistakes in the box. Then copy it, or download it as a .txt file.",
       ],
       limitations: [
-        "It makes mistakes, even on good pictures. Read the result before you use it, above all numbers and names.",
+        "It makes mistakes, even on good pictures. Check the numbers and the names above all.",
         "Handwriting, decorative fonts and pages with several columns come out badly or not at all.",
-        "It reads one language at a time. In a picture with two, the other one will have errors.",
-        "The first run needs an internet connection: the engine and the language data, a few megabytes, come from the jsDelivr CDN.",
+        "The first run needs the internet, for a few megabytes of engine and language data.",
       ],
       privacy:
-        "The picture is read on your device, by an engine running in your browser. It is never uploaded. What the browser downloads is the engine and its language data, from the jsDelivr CDN, and it keeps them for the next time.",
+        "The picture is read on your device and never uploaded. Your browser downloads the recognition engine, Tesseract, and its language data from the jsDelivr CDN, and keeps them for the next time.",
     },
     seo: {
       title: "Image to Text — Free Browser OCR in 12 Languages",
@@ -5417,7 +4681,7 @@ export const apps: AppDefinition[] = [
     implemented: true,
     shortDescription: "Extract text from scanned PDFs with OCR that runs entirely in your browser.",
     longDescription:
-      "A scanned PDF is a stack of pictures: you can read it, but you cannot select a word. This tool draws each page in your browser tab, reads the words off it and gives you the text to edit, copy or download. The PDF is not uploaded. If you can already select the text in your PDF, you do not need this.",
+      "A scanned PDF is a stack of pictures, so you cannot select a word in it. This tool reads the words off each page and gives you text to edit, copy or download. The PDF stays in your browser tab.",
     appUrl: "/apps/pdf-ocr/",
     landingUrl: "/apps/pdf-ocr/",
     tags: ["pdf ocr", "scanned pdf", "pdf to text", "ocr", "tesseract", "local", "privacy"],
@@ -5428,55 +4692,28 @@ export const apps: AppDefinition[] = [
       "Text you can edit, copy or download as .txt, in 12 languages",
     ],
     faq: [
-      { question: "Is PDF OCR free to use?", answer: "Yes. It is free and asks for no account." },
+      { question: "Do I need this for my PDF?", answer: "Try to select a word in it. If you can, the text is already there: copy it from your PDF reader, without the mistakes that recognition makes. If you cannot, it is a scan, and this tool is for that." },
       { question: "Does this tool upload my PDF?", answer: "No. The pages are drawn and read inside your browser tab, and the file is not sent anywhere." },
-      { question: "How is this different from the PDF Text Extractor?", answer: "The PDF Text Extractor copies text that is already in the file. PDF OCR reads text off pictures of pages, which is all a scan has." },
-    ],
-    faqExpanded: [
-      { question: "Is PDF OCR free to use?", answer: "Yes. It is free and asks for no account." },
-      { question: "Does this tool upload my PDF?", answer: "No. Each page is drawn as a picture and read by Tesseract, an open-source text recognition engine, inside your browser tab. Your browser downloads the engine, its language data and, for a PDF that needs one, an image decoder or a character map. It keeps them for the next time." },
-      { question: "How is this different from the PDF Text Extractor?", answer: "A PDF made on a computer has its text inside, and the PDF Text Extractor copies it out, fast and without mistakes. A scan has only pictures of pages, so the extractor comes back empty. PDF OCR reads the words off those pictures. Not sure which one you have? Try the extractor first." },
-      { question: "Which scan formats can it read?", answer: "Pages stored as JPEG, CCITT fax, JBIG2 or JPEG 2000. Office scanners often use CCITT or JBIG2 for black-and-white pages, and digitized books often use JPEG 2000." },
-      { question: "How many pages can it handle?", answer: "50 at a time, so your browser does not run out of memory. For a longer document, split it first (the PDF Split tool on this site does that) and read one part after the other." },
-      { question: "Why is it slow on my document?", answer: "Your own computer is drawing every page at high resolution and looking at it letter by letter. A few seconds a page is normal, and an older machine takes longer." },
-      { question: "Can it handle a password-protected PDF?", answer: "No. It cannot open an encrypted PDF. Take the password off first, with a program you can give the password to." },
+      { question: "Can I keep the PDF and search in it instead?", answer: "Yes, with the Searchable PDF Converter on this site. It gives you the same PDF back, with the words written over the scan, invisible." },
+      { question: "Why is it slow on my document?", answer: "Your own device is reading every page. A few seconds a page is normal, and an older one takes longer." },
       { question: "Why is my result garbled or full of mistakes?", answer: "Usually the wrong language, a faint or crooked scan, handwriting, or a page with several columns. A straight, clean scan at 300 DPI, read in its own language, gives the best result." },
-      { question: "Does it preserve the document's formatting?", answer: "No. You get plain text, with a line saying “--- Page N ---” between pages. Columns, tables, fonts and pictures are not rebuilt." },
     ],
     content: {
-      deepDive: [
-        {
-          heading: "Rendering each page, then reading it",
-          body: [
-            "It happens in two steps. The page is drawn as a picture, the way a PDF viewer draws it on your screen. Then the engine reads the picture. Both steps run in your browser.",
-            "The engine is Tesseract, open source since 2005, compiled to WebAssembly so a browser can run it. The first time, your browser downloads the data for the language you picked and keeps it, which is why the first document starts more slowly than the next.",
-            "The time adds up page by page, so a long document takes a while. Before you start, try to select a word in the PDF. If you can, the text is already in there: copying it is instant and exact, and reading pictures of the same words would only add mistakes.",
-            "The language is more than a hint. Each one is a separate set of data, with its own letters and its own idea of which letters tend to follow which. Read Portuguese with the English data and an “ã” has nothing to match, so the engine picks the closest wrong letter and then trusts it when it guesses the next one.",
-          ],
-        },
-      ],
       howToUse: [
-        "Pick the language the document is in. It makes more difference than any other choice.",
-        "Drop the scanned PDF on the page, or click to choose it.",
-        "Watch the page count. A few seconds a page is normal.",
-        "Read the text against the scan and fix the mistakes. Each page starts at a “--- Page N ---” line. Then copy it, or download it as a .txt file.",
-      ],
-      useCases: [
-        "Quote a scanned contract, report or letter without retyping it.",
-        "Get the text of an old document that only exists on paper.",
-        "Read the PDF your phone made when you photographed a page.",
-        "Search through faxes and photocopies saved as PDF.",
+        "Pick the language the document is in.",
+        "Drop the scanned PDF on the page, or click to choose it. The first time takes longer, while the engine downloads.",
+        "Compare the text with the scan and fix the mistakes. Each page starts at a “--- Page N ---” line.",
+        "Copy the text, or download it as a .txt file.",
       ],
       limitations: [
-        "It makes mistakes, even on clean scans. Read the result before you use it, above all numbers and names.",
+        "It makes mistakes, even on clean scans. Check the numbers and the names above all.",
         "50 pages at a time. Split a longer PDF first.",
         "It cannot open a PDF that has a password or is damaged.",
-        "Handwriting and pages with several columns come out badly or not at all.",
-        "You get plain text. Formatting, tables and pictures are not kept.",
-        "The first run needs an internet connection: the engine and the language data, a few megabytes, come from the jsDelivr CDN.",
+        "You get plain text. Columns, tables and pictures are not kept.",
+        "The first run needs the internet, for a few megabytes of engine and language data.",
       ],
       privacy:
-        "The PDF is opened, drawn and read on your device. It is never uploaded. What the browser downloads is the engine and its language data, from the jsDelivr CDN, and, for a PDF that needs one, an image decoder or a character map from this site. It keeps them for the next time.",
+        "The PDF is read on your device and never uploaded. Your browser downloads the recognition engine, Tesseract, and its language data from the jsDelivr CDN and, for a PDF that needs one, an image decoder or a character map from this site. It keeps them for the next time.",
     },
     seo: {
       title: "PDF OCR — Scanned PDF to Editable Text, No Upload",
@@ -5494,7 +4731,7 @@ export const apps: AppDefinition[] = [
     implemented: true,
     shortDescription: "Make a scanned PDF selectable and searchable by adding an invisible OCR text layer.",
     longDescription:
-      "You get your scan back looking the same, except that now you can select the words, copy them and find them with Ctrl+F. The tool reads each page in your browser tab and writes the words into the PDF, invisible, over the place where they are printed. The file is not uploaded.",
+      "You get your scan back looking the same, except that now you can select the words, copy them and find them with Ctrl+F. The tool writes them into the PDF, invisible, over the place where they are printed. The file stays in your browser tab.",
     appUrl: "/apps/searchable-pdf/",
     landingUrl: "/apps/searchable-pdf/",
     tags: ["searchable pdf", "ocr pdf", "selectable text", "scanned pdf", "text layer", "local", "privacy"],
@@ -5505,56 +4742,27 @@ export const apps: AppDefinition[] = [
       "7 languages, English, Portuguese and Spanish among them",
     ],
     faq: [
-      { question: "Is the Searchable PDF Converter free to use?", answer: "Yes. It is free and asks for no account." },
-      { question: "Does this tool upload my PDF?", answer: "No. The pages are read and the PDF is written inside your browser tab. The file is not sent anywhere." },
-      { question: "How is this different from the PDF OCR tool?", answer: "PDF OCR gives you the words as text. This one puts them back in the PDF, invisible, so you can search and copy from the document itself." },
-    ],
-    faqExpanded: [
-      { question: "Is the Searchable PDF Converter free to use?", answer: "Yes. It is free and asks for no account." },
-      { question: "Does this tool upload my PDF?", answer: "No. The pages are read by Tesseract, an open-source text recognition engine, and the new PDF is written by a library called pdf-lib. Both run inside your browser tab." },
-      { question: "How is this different from the PDF OCR tool?", answer: "PDF OCR gives you a .txt with the words. This tool writes the words into the PDF, invisible, where they appear on the scan. Use it when you want to keep the document and be able to search it." },
-      { question: "Will the PDF look different afterwards?", answer: "No. The page images are not touched, and the text over them is fully transparent. The file gets a little bigger." },
-      { question: "Why is text selection slightly offset or imperfect?", answer: "The engine reports a box for each word, and the invisible word is fitted to that box. The box is close to the printed word without matching it to the pixel, so a highlight can sit a little to one side. Searching and copying still work." },
-      { question: "Why does it support fewer languages than the other OCR tools?", answer: "The invisible words use a standard PDF font that only has Latin-1 letters. Russian, Japanese, Chinese, Polish and Turkish need letters it does not have, so they are not offered here. PDF OCR can still give you their text." },
-      { question: "Does it work on a PDF that already has selectable text?", answer: "It runs, but it adds a second copy of the words, so a search finds everything twice. If you can already select text in your PDF, you do not need this tool." },
-      { question: "How many pages can it handle?", answer: "50 at a time, so your browser does not run out of memory. For a longer document, split it first and do one part after the other." },
+      { question: "Will the PDF look different afterwards?", answer: "No. The scan is not touched, and the words over it are fully transparent. The file gets a little bigger." },
+      { question: "Does this tool upload my PDF?", answer: "No. The pages are read and the new PDF is written inside your browser tab. The file is not sent anywhere." },
+      { question: "Why does it support fewer languages than PDF OCR?", answer: "The invisible words use a standard PDF font that only has the letters of Western European languages, and a word with any other letter is left out. For Russian, Japanese, Chinese, Polish or Turkish, PDF OCR on this site can give you the text." },
+      { question: "Does it work on a PDF that already has selectable text?", answer: "It runs, but it adds a second copy of the words, and a search finds everything twice. If you can already select text in your PDF, you do not need this tool." },
     ],
     content: {
-      deepDive: [
-        {
-          heading: "The invisible text layer",
-          body: [
-            "The scan of each page stays exactly as it was. Over it, the tool writes every word it recognized, fully transparent, in the spot where the word is printed. You see the scan, and your PDF reader's search finds the words.",
-            "That makes it a safe thing to do to an archive. The engine will misread some words, and with a transcription those mistakes would replace the page. Here they only affect what a search finds. What you see is still the original.",
-            "The engine is Tesseract, open source since 2005, compiled to WebAssembly so a browser can run it. The first time, your browser downloads the data for the language you picked and keeps it, which is why the first document starts more slowly than the next.",
-            "The new file is always somewhat bigger than the scan, because it keeps every page image and adds the text.",
-          ],
-        },
-      ],
       howToUse: [
-        "Pick the language the document is in. It makes more difference than any other choice.",
-        "Drop the scanned PDF on the page, or click to choose it.",
-        "Watch the page count while each page is read and written.",
+        "Pick the language the document is in.",
+        "Drop the scanned PDF on the page, or click to choose it. The first time takes longer, while the engine downloads.",
         "Download the file that ends in “-searchable.pdf”, open it and look for a word with Ctrl/Cmd+F.",
-      ],
-      useCases: [
-        "Find a name, a date or a clause in a scanned contract.",
-        "Copy a quote from pages you photographed with your phone.",
-        "Let your computer's search look inside old scans.",
-        "Keep a signed or stamped document as it looks, and still be able to search it.",
       ],
       limitations: [
         "The invisible words are the ones the engine recognized, mistakes included. Check what you copy.",
         "A highlight can sit a little to one side of the printed word.",
-        "Latin-alphabet languages only. A word with a letter outside Latin-1 is left out.",
         "50 pages at a time. Split a longer PDF first.",
-        "A page whose image cannot be opened gets no text.",
-        "It cannot open a PDF that has a password or is damaged.",
-        "Pages are read the way they appear on screen. Text that is sideways or upside down mostly fails, so rotate those pages first.",
-        "The first run needs an internet connection: the engine and the language data, a few megabytes, come from the jsDelivr CDN.",
+        "It cannot open a PDF that has a password or is damaged, and a page whose image cannot be opened gets no text.",
+        "Text that is sideways or upside down mostly fails. Rotate those pages first.",
+        "The first run needs the internet, for a few megabytes of engine and language data.",
       ],
       privacy:
-        "The PDF is opened, read and written on your device. It is never uploaded. What the browser downloads is the engine and its language data, from the jsDelivr CDN, and, for a PDF that needs one, an image decoder or a character map from this site. It keeps them for the next time.",
+        "The PDF is read and written on your device and never uploaded. Your browser downloads the recognition engine, Tesseract, and its language data from the jsDelivr CDN and, for a PDF that needs one, an image decoder or a character map from this site. It keeps them for the next time.",
     },
     seo: {
       title: "Searchable PDF — Add an OCR Text Layer to a Scan",
@@ -5603,13 +4811,6 @@ export const apps: AppDefinition[] = [
         "View the picked color's HEX, RGB, and HSL values.",
         "Click any value to copy it to your clipboard.",
         "Check the history row below to revisit up to 10 previously picked colors from your session.",
-      ],
-      useCases: [
-        "Sample an exact color from a competitor's website, a design mockup, or a screenshot to match it in your own project.",
-        "Grab a brand color directly from a logo image displayed on screen without opening an image editor.",
-        "Pick a color from a native desktop app (outside the browser) to reuse in a CSS or design file.",
-        "Build a quick palette by picking several colors from a reference image and reviewing them in the history row.",
-        "Check the exact HEX value of a UI element while reviewing a design for consistency.",
       ],
       limitations: [
         "Only works in Chromium-based browsers (Chrome, Edge, Opera) — Firefox and Safari don't support the EyeDropper API.",
@@ -5666,12 +4867,6 @@ export const apps: AppDefinition[] = [
         "Click Convert to render the SVG to the preview panel.",
         "Click Download PNG to save the result, or right-click the preview to copy the image.",
       ],
-      useCases: [
-        "Export a logo or icon designed as SVG into a PNG for a platform that doesn't accept vector formats.",
-        "Generate a higher-resolution 2x or 3x PNG of an icon for retina displays.",
-        "Produce a transparent PNG asset from an SVG graphic for use in a design mockup.",
-        "Quickly preview what an inline SVG snippet looks like as a rendered raster image before shipping it.",
-      ],
       limitations: [
         "SVGs without an explicit width, height, or viewBox may render at an unpredictable default size.",
         "External references inside the SVG (like linked fonts or images) may not render if the browser can't resolve them in this context.",
@@ -5727,13 +4922,6 @@ export const apps: AppDefinition[] = [
         "View the converted times, including the date if it shifts.",
         "Copy the result for sharing in emails or chat.",
       ],
-      useCases: [
-        "Schedule a meeting time that works across multiple offices.",
-        "Convert a server log timestamp from UTC to your local time.",
-        "Check what time a live stream or release goes out in your time zone.",
-        "Plan travel itineraries across time zone changes.",
-        "Coordinate deadlines with remote team members or clients.",
-      ],
       limitations: [
         "Relies on your browser's time zone database, which may lag behind very recent political changes to DST rules.",
         "Doesn't handle recurring event series — each conversion is for a single date/time.",
@@ -5787,13 +4975,6 @@ export const apps: AppDefinition[] = [
         "Check each query parameter's decoded key and value individually.",
         "Copy any individual component for use elsewhere.",
       ],
-      useCases: [
-        "Inspect tracking parameters (utm_source, utm_campaign) in a marketing link.",
-        "Debug a redirect URL to see its target path and query string.",
-        "Check the structure of an API endpoint URL during development.",
-        "Decode percent-encoded characters in a long query string.",
-        "Verify a dynamically generated URL has the expected components.",
-      ],
       limitations: [
         "Designed for absolute URLs with a protocol and host, not relative paths.",
         "Does not validate whether the URL is reachable — it only parses its structure.",
@@ -5846,13 +5027,6 @@ export const apps: AppDefinition[] = [
         "The tool validates the XML and reports any parsing errors.",
         "View the formatted, indented XML output.",
         "Copy the formatted XML for use in your project or documentation.",
-      ],
-      useCases: [
-        "Format a minified XML API response for readability during debugging.",
-        "Clean up an XML config file before committing it to version control.",
-        "Check that an XML feed (RSS, sitemap) is well-formed.",
-        "Prepare a readable XML example for documentation.",
-        "Verify the nesting structure of a complex XML document.",
       ],
       limitations: [
         "Formatting changes only whitespace — it does not validate against an XSD schema.",
@@ -5908,13 +5082,6 @@ export const apps: AppDefinition[] = [
         "View the converted JSON output, with attributes and elements mapped to JSON properties.",
         "Copy the JSON output for use in your application or scripts.",
       ],
-      useCases: [
-        "Convert an XML API response into JSON for use in a JavaScript application.",
-        "Inspect the structure of an RSS or Atom feed as JSON.",
-        "Transform a legacy XML config or export into JSON for modern tooling.",
-        "Debug an XML payload by viewing its JSON-equivalent structure.",
-        "Prepare XML data for processing with JSON-based tools and libraries.",
-      ],
       limitations: [
         "The XML-to-JSON mapping (attributes vs elements, arrays) follows common conventions but isn't a universal standard.",
         "Mixed text and element content may require careful interpretation in the JSON output.",
@@ -5967,13 +5134,6 @@ export const apps: AppDefinition[] = [
         "The tool validates the YAML and reports any syntax errors.",
         "View the converted JSON output with the same data structure.",
         "Copy the JSON output for use in your application or scripts.",
-      ],
-      useCases: [
-        "Convert a Kubernetes manifest or Docker Compose file to JSON for inspection.",
-        "Check the structure of a CI/CD pipeline config (GitHub Actions, GitLab CI) as JSON.",
-        "Transform a YAML config file for use with a JSON-based configuration loader.",
-        "Debug indentation issues in YAML by viewing the resulting JSON structure.",
-        "Prepare YAML-based API specs (like OpenAPI) for JSON-only tooling.",
       ],
       limitations: [
         "Designed for single YAML documents, not multi-document files separated by '---'.",
@@ -6031,13 +5191,6 @@ export const apps: AppDefinition[] = [
         "Add your sitemap URL as a Sitemap directive.",
         "Copy the generated robots.txt and upload it to your site's root.",
       ],
-      useCases: [
-        "Block crawlers from indexing admin, staging, or search-result pages.",
-        "Add a sitemap reference to help search engines discover your pages.",
-        "Set different crawl rules for specific bots (e.g. block an aggressive scraper).",
-        "Prepare a robots.txt file before launching a new site.",
-        "Audit and rebuild an existing robots.txt with cleaner rules.",
-      ],
       limitations: [
         "robots.txt only controls crawling, not indexing — use noindex meta tags to prevent indexing.",
         "Not all crawlers respect robots.txt; it's a guideline, not an enforcement mechanism.",
@@ -6093,12 +5246,6 @@ export const apps: AppDefinition[] = [
         "Copy the output using the Copy button.",
         "Save it as sitemap.xml and upload it to your site's root directory.",
         "Reference the sitemap URL in your robots.txt and submit it in Google Search Console.",
-      ],
-      useCases: [
-        "Build a first sitemap.xml for a small site that doesn't have server-side sitemap generation.",
-        "Quickly turn a list of URLs exported from a crawler or spreadsheet into valid sitemap markup.",
-        "Rebuild a sitemap after a site migration when the URL structure has changed.",
-        "Generate a sitemap for a static site or landing page collection with a handful of URLs.",
       ],
       limitations: [
         "Only produces the <loc> element per URL — it does not add lastmod, changefreq, or priority tags.",
@@ -6156,12 +5303,6 @@ export const apps: AppDefinition[] = [
         "Copy the rule and paste it into your site's .htaccess file.",
         "Repeat for each additional redirect you need.",
       ],
-      useCases: [
-        "Redirect an old blog post URL to its new location after a content restructure.",
-        "Set up a canonical redirect from a non-www or trailing-slash variant to your preferred URL.",
-        "Preserve SEO value when retiring a page by pointing it to its closest replacement.",
-        "Redirect a moved page after a site migration to a new URL structure.",
-      ],
       limitations: [
         "Generates one redirect rule at a time — bulk redirect lists must be assembled manually by repeating the process.",
         "Only produces the Apache mod_alias 'Redirect' syntax; it doesn't cover RewriteRule/RewriteCond patterns for wildcard or regex redirects.",
@@ -6217,12 +5358,6 @@ export const apps: AppDefinition[] = [
         "Enter your script-src value to control which scripts are allowed to run.",
         "Copy the generated Content-Security-Policy header string.",
         "Add it as a response header on your server or CDN, then test the site to confirm nothing is blocked unexpectedly.",
-      ],
-      useCases: [
-        "Draft a starter CSP header for a static site that has never had one before.",
-        "Quickly generate a baseline policy to paste into a Cloudflare, Nginx, or Apache header config.",
-        "Understand how default-src, img-src, and script-src interact by seeing the assembled header.",
-        "Get a readable starting point to harden before a security review or audit.",
       ],
       limitations: [
         "Only default-src, img-src, and script-src are customizable; other directives use fixed baseline values.",
@@ -6280,12 +5415,6 @@ export const apps: AppDefinition[] = [
         "Paste them into a .gitignore file at the root of your repository.",
         "Add any project-specific paths manually below the generated rules.",
       ],
-      useCases: [
-        "Set up a .gitignore for a new Node.js project, covering node_modules, build output, and .env files in one step.",
-        "Combine Python and OS templates for a cross-platform Python project shared between Mac and Windows contributors.",
-        "Add editor-specific ignore rules (.vscode, .idea) to an existing repo without typing them by hand.",
-        "Quickly rebuild a .gitignore after realizing dependency folders were never excluded.",
-      ],
       limitations: [
         "Only covers Node, Python, OS, and editor patterns — other languages and frameworks need manual rules added.",
         "Doesn't retroactively untrack files already committed before the rule existed; use 'git rm --cached' for those.",
@@ -6342,12 +5471,6 @@ export const apps: AppDefinition[] = [
         "Save them as a .dockerignore file next to your Dockerfile.",
         "Rebuild your image and confirm the excluded paths no longer appear in the build context.",
       ],
-      useCases: [
-        "Keep node_modules and build caches out of a Node.js Docker image's build context to speed up builds.",
-        "Prevent .env files and private keys from accidentally being copied into a shared image layer.",
-        "Exclude .git history and GitHub workflow files from the build context of a containerized app.",
-        "Set up a Python service's .dockerignore to skip virtual environments and pytest caches.",
-      ],
       limitations: [
         "Only covers JavaScript, Python, Git, and Secrets patterns — other stacks (Go, Java, Ruby, etc.) need manual rules added.",
         "Doesn't inspect your actual Dockerfile or project, so it can't detect project-specific files that should be excluded.",
@@ -6402,12 +5525,6 @@ export const apps: AppDefinition[] = [
         "The tool automatically reformats it as you type, breaking clauses and joins onto new lines.",
         "Review the formatted output for readability.",
         "Copy the result for use in code, documentation, or a code review comment.",
-      ],
-      useCases: [
-        "Clean up a long single-line query copied from an ORM's generated SQL or database log.",
-        "Make a complex JOIN-heavy query easier to review during a pull request.",
-        "Prepare a readable SQL example for internal documentation or a runbook.",
-        "Reformat a query pasted from Slack or a support ticket before debugging it.",
       ],
       limitations: [
         "Formats based on keyword pattern matching, not a true SQL parser — it doesn't validate syntax or catch errors.",
@@ -6466,12 +5583,6 @@ export const apps: AppDefinition[] = [
         "Copy the generated URL and replace the placeholder campaign value with your real campaign name before using it.",
         "Add utm_term or utm_content manually to the copied URL if your analytics setup tracks those.",
       ],
-      useCases: [
-        "Tag a link shared in an email newsletter so it's attributed correctly in Google Analytics.",
-        "Build a source/medium-tagged URL for a social media post to compare traffic against other channels.",
-        "Create a consistently tagged link for a paid ad campaign landing page.",
-        "Quickly generate a base tagged URL to hand off to a teammate who will fill in campaign specifics.",
-      ],
       limitations: [
         "Only utm_source and utm_medium are set through the form; the campaign parameter uses a placeholder value you must edit manually, and utm_term/utm_content aren't generated at all.",
         "Doesn't validate that the base URL is reachable or correctly formatted beyond basic query string handling.",
@@ -6526,12 +5637,6 @@ export const apps: AppDefinition[] = [
         "List each query parameter as key=value, one per line, in the parameters field.",
         "Review the assembled, properly encoded URL in the output box.",
         "Copy the URL for use in a request, link, or test.",
-      ],
-      useCases: [
-        "Build a search URL with query filters like q, page, and sort without hand-encoding spaces.",
-        "Assemble an API request URL for testing in a browser or a tool like curl.",
-        "Construct a link with several tracking or filter parameters at once from a plain list.",
-        "Quickly rewrite an existing URL's query string by editing the key=value list instead of the raw string.",
       ],
       limitations: [
         "Repeated parameter keys keep only the last value rather than producing multiple entries with the same name.",
@@ -6588,12 +5693,6 @@ export const apps: AppDefinition[] = [
         "Review the output, sorted by frequency with the most repeated words first.",
         "Copy the results as word,count pairs for use in a spreadsheet or content review.",
       ],
-      useCases: [
-        "Check keyword density in an SEO draft before publishing to catch accidental overuse.",
-        "Spot repetitive language in a long-form article or email during self-editing.",
-        "Analyze a transcript to see which terms come up most often in a conversation or interview.",
-        "Compare word frequency between draft revisions to confirm overused phrases were trimmed.",
-      ],
       limitations: [
         "Doesn't filter out stop words (the, and, of, etc.), so common function words will dominate the top of the list.",
         "Word matching is limited to ASCII letters, digits, and apostrophes — accented characters and non-Latin scripts aren't handled correctly.",
@@ -6649,12 +5748,6 @@ export const apps: AppDefinition[] = [
         "Review the extracted values, one per line, in the output box.",
         "Copy the result for use in a spreadsheet, script, or another tool.",
       ],
-      useCases: [
-        "Pull just the email column out of an exported contact list to paste into a mailing tool.",
-        "Extract a single ID column from a large CSV export for a lookup or comparison task.",
-        "Get a plain list of values from one column to deduplicate or sort elsewhere.",
-        "Quickly check what values exist in a specific column without opening the file in Excel or Sheets.",
-      ],
       limitations: [
         "A field that contains a line break takes more than one line in the output.",
         "Extracts one column per run — extracting several columns requires repeating the process.",
@@ -6709,12 +5802,6 @@ export const apps: AppDefinition[] = [
         "The tool parses it and infers a JSON Schema automatically as you type.",
         "Review the generated schema, checking property types and the required list.",
         "Copy the schema and refine it manually — adjusting required fields, adding formats, or loosening types as needed.",
-      ],
-      useCases: [
-        "Draft a starter JSON Schema for an API response to use with a validation library like Ajv or Zod.",
-        "Document the shape of a JSON payload for a teammate or API consumer without writing the schema by hand.",
-        "Quickly check what type each field in a JSON object would be inferred as.",
-        "Bootstrap a schema for a config file format before hardening it with stricter constraints.",
       ],
       limitations: [
         "Every field in the sample is marked as required, since a single example can't indicate which fields are actually optional.",
@@ -6772,13 +5859,6 @@ export const apps: AppDefinition[] = [
         "If the path resolves to undefined, double-check the key names and array indices match your actual JSON structure.",
         "Click Copy to grab the extracted value for use elsewhere.",
       ],
-      useCases: [
-        "Pull a single field like an error message or user ID out of a large API response while debugging.",
-        "Check what a specific nested config value resolves to in a large JSON config file without scrolling through it manually.",
-        "Verify that a webhook payload contains the field your integration expects at the path you assume it's at.",
-        "Extract one item from an array field, like the first tag or the third address, by index.",
-        "Teach dot-path and array-index syntax to someone learning to work with JSON APIs.",
-      ],
       limitations: [
         "This is a simple dot-path extractor, not full JSONPath — no wildcards, filters, slices, or recursive descent (..) are supported.",
         "Input must be strict, valid JSON; JSON5, comments, and trailing commas will fail to parse.",
@@ -6835,12 +5915,6 @@ export const apps: AppDefinition[] = [
         "Review the generated SQL, especially string escaping and NULL handling for empty cells.",
         "Click Copy and paste the statements into your database client or migration script.",
       ],
-      useCases: [
-        "Seed a local test database with realistic sample rows copied from a spreadsheet.",
-        "Turn a handful of rows from a client's CSV export into INSERT statements for a one-off data fix.",
-        "Generate demo data for a staging environment without writing INSERT statements by hand.",
-        "Quickly convert a lookup table exported from Excel or Google Sheets into SQL for a migration script.",
-      ],
       limitations: [
         "Column names are copied from the header row as they are — quote or rename any that contain spaces or reserved words.",
         "Column names are taken directly from the header row, so mismatched or misspelled headers will produce SQL that fails against your actual schema.",
@@ -6895,12 +5969,6 @@ export const apps: AppDefinition[] = [
         "The tool automatically treats the first row as headers and generates a Markdown separator row beneath it.",
         "Review the Output panel — it's already valid GitHub-flavored Markdown table syntax.",
         "Click Copy and paste directly into a README, wiki page, or issue comment.",
-      ],
-      useCases: [
-        "Turn a data export into a formatted comparison table for a GitHub README.",
-        "Paste a spreadsheet of API parameters into a Markdown table for technical documentation.",
-        "Convert survey or benchmark results into a table for a blog post or pull request description.",
-        "Quickly document a small dataset in a wiki page without manually typing pipe separators.",
       ],
       limitations: [
         "Reads comma-separated input only — convert semicolon or tab-separated data first.",
@@ -6957,12 +6025,6 @@ export const apps: AppDefinition[] = [
         "The Output panel updates instantly with each row rejoined using your chosen delimiter.",
         "Click Copy, then paste the result into your spreadsheet, database import tool, or legacy system.",
       ],
-      useCases: [
-        "Convert a comma-separated export to tab-delimited (TSV) for pasting directly into spreadsheet cells as separate columns.",
-        "Produce semicolon-delimited CSV for European Excel locales that treat commas as decimal separators.",
-        "Reformat data for an older import tool or legacy system that only accepts pipe-delimited files.",
-        "Prepare data for a database bulk-load utility that expects a specific field separator.",
-      ],
       limitations: [
         "Only comma-separated input is accepted — it doesn't auto-detect or convert from other source delimiters.",
         "Only three target delimiters are supported (tab, semicolon, pipe); custom or multi-character delimiters aren't available.",
@@ -7017,12 +6079,6 @@ export const apps: AppDefinition[] = [
         "Enter the viewport width in pixels where the minimum size should apply in Option B (defaults to 320).",
         "The Output panel generates a ready-to-use clamp(min, preferred, max) expression.",
         "Copy the value and paste it directly into a CSS property like font-size or padding.",
-      ],
-      useCases: [
-        "Build fluid typography that scales smoothly from a mobile-friendly minimum to a desktop maximum without breakpoint jumps.",
-        "Generate responsive padding or margin values that grow proportionally with viewport width.",
-        "Replace a stack of media-query font-size overrides with a single clamp() declaration.",
-        "Prototype a design system's type scale by testing different min/max pixel pairs quickly.",
       ],
       limitations: [
         "The maximum viewport width used for the calculation is fixed at 1200px and isn't configurable.",
@@ -7079,12 +6135,6 @@ export const apps: AppDefinition[] = [
         "Check that the minified result still parses correctly by eye — this is a text transform, not a CSS validator.",
         "Click Copy to grab the compact version for an embed, prototype, or inline style block.",
       ],
-      useCases: [
-        "Shrink a CSS snippet before embedding it inline in an HTML email or a CMS widget with a size limit.",
-        "Compact a quick style prototype for sharing in a code review comment or Slack message.",
-        "Reduce the size of a small third-party CSS override before pasting it into a customer's site.",
-        "Strip development comments out of a CSS file before a one-off deployment without setting up a build pipeline.",
-      ],
       limitations: [
         "This is a whitespace-and-comment minifier only — it doesn't shorten color values, merge duplicate selectors, or remove unused rules.",
         "It's not a CSS validator; syntactically broken CSS will be minified as-is without any error reported.",
@@ -7139,12 +6189,6 @@ export const apps: AppDefinition[] = [
         "The Output panel updates instantly, with comments stripped and whitespace collapsed.",
         "Check the result for any whitespace-sensitive sections, like <code> blocks styled with white-space: pre, that may have been affected.",
         "Click Copy to grab the compacted markup for your embed, template, or fragment.",
-      ],
-      useCases: [
-        "Compact an HTML email template's markup before pasting it into an email service provider's editor.",
-        "Shrink a widget or embed snippet that will be inserted into a CMS with limited character allowances.",
-        "Strip development comments out of a static HTML fragment before a quick, one-off deployment.",
-        "Clean up whitespace in HTML copied from a design tool or WYSIWYG editor before sharing it.",
       ],
       limitations: [
         "Elements that only your CSS makes whitespace-sensitive (white-space: pre on a <code> or <div>) lose their extra spacing — review those sections after minifying.",
@@ -7202,12 +6246,6 @@ export const apps: AppDefinition[] = [
         "Check that every row has the same number of comma-separated values as you have headers.",
         "Click Copy and paste the table into your README, wiki, or documentation.",
       ],
-      useCases: [
-        "Hand-build a small comparison or feature table for a README without pasting from a spreadsheet.",
-        "Quickly draft a Markdown table of API parameters while writing documentation.",
-        "Create a table of options or settings for a GitHub issue or pull request description.",
-        "Sketch out a data table structure before populating it with real values.",
-      ],
       limitations: [
         "There's no per-column alignment control — every column uses the default left-aligned separator.",
         "Row values are split on plain commas, so a value containing a comma will be split into an extra column incorrectly.",
@@ -7262,12 +6300,6 @@ export const apps: AppDefinition[] = [
         "The Output panel updates instantly with either 'Valid UUID v#' (showing the detected version) or 'Invalid UUID'.",
         "Use the version number to confirm you're working with the UUID type your system expects (e.g. v4 random IDs vs v7 time-ordered IDs).",
         "If it reports invalid, check for missing hyphens, wrong length, or non-hex characters copied in by mistake.",
-      ],
-      useCases: [
-        "Confirm a value copied from a log file or error message is actually a well-formed UUID before searching for it in a database.",
-        "Check which UUID version an API or library is generating (v4 random vs v7 time-ordered) by pasting a sample ID.",
-        "Catch a truncated or corrupted UUID pasted from a spreadsheet cell that got reformatted.",
-        "Validate UUID format in test fixtures or seed data before running them against schema constraints.",
       ],
       limitations: [
         "This checks format only — hyphen placement, hex characters, and version/variant bits — it does not verify the UUID exists in any database or system.",
@@ -7324,12 +6356,6 @@ export const apps: AppDefinition[] = [
         "Each ULID encodes the current timestamp in its first 10 characters and a random suffix in the remaining 16.",
         "Click Copy to grab the full batch for use as test data, seed records, or event IDs.",
       ],
-      useCases: [
-        "Generate a batch of sortable IDs for seeding a test or staging database.",
-        "Create event or log identifiers that sort naturally by creation time without a separate timestamp column.",
-        "Produce sample primary keys for a schema design or API mockup that uses ULIDs instead of UUIDs.",
-        "Quickly get a single ULID to paste into a manual test case or bug report.",
-      ],
       limitations: [
         "ULIDs generated within the same millisecond share an identical timestamp prefix and are not guaranteed to sort monotonically by their random suffix.",
         "Generation is a one-off browser action — there's no persistence, history, or way to regenerate a previously seen ULID.",
@@ -7384,12 +6410,6 @@ export const apps: AppDefinition[] = [
         "The Output panel instantly reports 'Valid Luhn checksum' or 'Invalid Luhn checksum'.",
         "Use a valid result to confirm the digit sequence is internally consistent, not that the account is real.",
         "Use an invalid result to catch a likely typo before the number is submitted somewhere.",
-      ],
-      useCases: [
-        "Catch a transposed or mistyped digit in a card number entered manually into a test form.",
-        "Verify a sample or test card number used in a QA environment actually passes the same checksum production systems check.",
-        "Check whether an IMEI or other Luhn-checked identifier is internally consistent before further lookup.",
-        "Teach how card-validation checksums work without needing a real card number.",
       ],
       limitations: [
         "It validates the checksum only — it cannot confirm a card is real, active, unexpired, or belongs to any account.",
@@ -7446,12 +6466,6 @@ export const apps: AppDefinition[] = [
         "The tool extracts the extension automatically and looks it up in its built-in table.",
         "The Output panel shows the matching Content-Type value, or reports the extension as unrecognized.",
         "Copy the MIME type for use in an HTTP header, upload validator, or config file.",
-      ],
-      useCases: [
-        "Look up the correct Content-Type header value when configuring a file upload endpoint.",
-        "Confirm the MIME type to set for a static asset served from a custom web server config.",
-        "Check what Content-Type a browser or API client should expect for a given file extension while debugging.",
-        "Quickly reference common MIME types while writing API documentation or validation logic.",
       ],
       limitations: [
         "The lookup table covers a curated set of common extensions only — it is not a complete IANA MIME type registry and will report many valid extensions as unknown.",
@@ -7524,12 +6538,6 @@ export const apps: AppDefinition[] = [
         "Copy the output with the Copy button to paste into a bug report, support ticket, or QA note.",
         "Repeat with different strings to compare how the same site is reported across browsers or devices.",
       ],
-      useCases: [
-        "Decode an unfamiliar user-agent string from a server access log while investigating a traffic spike or bot pattern.",
-        "Attach a readable browser/OS/device summary to a bug report instead of pasting the raw, hard-to-read UA string.",
-        "Confirm which browser and OS a customer was using from a support ticket that includes their user-agent.",
-        "Sanity-check analytics segment definitions by parsing sample user-agent strings from your own traffic logs.",
-      ],
       limitations: [
         "Detection is based on substring matching against a small set of known tokens, not a full user-agent parsing database — uncommon or minority browsers will often show as Unknown.",
         "It cannot detect bots, crawlers, or specific device models, and it cannot verify whether a user-agent string has been spoofed.",
@@ -7601,12 +6609,6 @@ export const apps: AppDefinition[] = [
         "Copy the converted result with the Copy button to paste directly into a chmod command or Dockerfile.",
         "Try common presets like 755 (scripts/directories), 644 (regular files), or 600 (private files) to see their rwx breakdown.",
       ],
-      useCases: [
-        "Translate a chmod value like 755 from a deployment guide into rwx notation to confirm exactly which permissions it grants before running it.",
-        "Convert an rwxr-xr-x string seen in an ls -l output back to its octal form for a Dockerfile COPY --chmod instruction or shell script.",
-        "Double-check permission settings while writing server setup documentation so the notes show both notations side by side.",
-        "Teach the relationship between octal chmod numbers and read/write/execute permissions to someone new to Linux system administration.",
-      ],
       limitations: [
         "It converts one value at a time — it does not batch-process a list of files or a full directory listing.",
         "The special permissions digit (setuid/setgid/sticky bit) in 4-digit octal input is accepted but not represented in the rwx output.",
@@ -7676,12 +6678,6 @@ export const apps: AppDefinition[] = [
         "Read the result: 'Valid email' with a normalized lowercase version, or 'Invalid email syntax' if the pattern doesn't match.",
         "Use the normalized output to standardize casing before storing an address in a spreadsheet or database.",
         "Replace the input with the next address and repeat for each one you need to check.",
-      ],
-      useCases: [
-        "Quickly check a single address a customer typed into a contact form before manually following up.",
-        "Confirm the syntax of an email pulled from a resume, business card, or scanned document before entering it into a CRM.",
-        "Normalize casing on an email address (e.g., Ada@Example.COM to ada@example.com) before deduplicating a contact list.",
-        "Spot-check a handful of suspicious-looking rows from a CSV export before running a larger cleanup pass elsewhere.",
       ],
       limitations: [
         "This is a syntax check only — it does not verify inbox ownership, deliverability, or MX/DNS records for the domain.",
@@ -7764,12 +6760,6 @@ export const apps: AppDefinition[] = [
         "Leave the box empty to see a worked example using a sample watch URL with a timestamp.",
         "Copy the result with the Copy button to reuse the video ID or timestamp in a script, spreadsheet, or embed code.",
         "Paste a different URL format (e.g., a playlist link) to confirm which fields are present for that link type.",
-      ],
-      useCases: [
-        "Pull the video ID out of a long watch URL to build a custom embed code or thumbnail link (img.youtube.com/vi/VIDEO_ID/...).",
-        "Extract the playlist ID from a shared link so you can reference it in a playlist-management script.",
-        "Check the timestamp parameter on a shared link to confirm it points to the intended moment in the video before sending it to someone.",
-        "Get a channel handle from a pasted URL when compiling a list of creators for outreach or research notes.",
       ],
       limitations: [
         "It does not recognize youtube.com/shorts/ URLs as a distinct format, so the video ID for Shorts links may not be extracted.",
@@ -7854,12 +6844,6 @@ export const apps: AppDefinition[] = [
         "Make sure your first chapter starts at 00:00 and timestamps are in ascending order, since YouTube requires this to display chapters.",
         "Copy the formatted list with the Copy button and paste it into your video description on YouTube.",
       ],
-      useCases: [
-        "Convert a rough list of timestamps jotted down while editing into clean, consistently spaced chapter markup ready to paste into a description.",
-        "Standardize spacing on chapter lists copied from a script or shared doc where formatting varies between team members.",
-        "Prepare chapter markup for a long-form tutorial or podcast upload before publishing, without hand-aligning each timestamp.",
-        "Quickly reformat chapter notes exported from video editing software into YouTube's expected timestamp-then-title layout.",
-      ],
       limitations: [
         "It does not validate YouTube's chapter requirements — first chapter at 0:00, ascending order, and a 10-second minimum per chapter still need to be checked manually.",
         "Lines without a leading timestamp are not assigned a calculated time; they're marked 00:00 as a placeholder that needs manual correction.",
@@ -7942,12 +6926,6 @@ export const apps: AppDefinition[] = [
         "Review the Keyword candidates list — the top 20 words (3+ letters) ranked by how often they repeat, shown with their counts.",
         "Use the frequency counts to spot which terms dominate your draft, and add or remove hashtags/phrasing accordingly.",
         "Copy the output with the Copy button to paste into a content-planning doc.",
-      ],
-      useCases: [
-        "Check a draft description for accidental keyword stuffing by seeing which words repeat most often before publishing.",
-        "Pull every hashtag already typed into a caption or description into one deduplicated, lowercase list for reuse elsewhere.",
-        "Compare keyword frequency across several video description drafts to decide which phrasing to keep.",
-        "Get a quick word-frequency snapshot of a competitor's public video description (pasted manually) to see which terms they repeat.",
       ],
       limitations: [
         "It does not access YouTube's actual video tag metadata — it only analyzes the text you paste in, not a video's real (often hidden) tags.",
@@ -8032,12 +7010,6 @@ export const apps: AppDefinition[] = [
         "Check the Words count for a quick sense of title length and readability style.",
         "Trim or rephrase the title and watch the counts update live until the risk drops to Low.",
       ],
-      useCases: [
-        "Test a few title variations before publishing to see which stays under the 55-character 'safe' threshold for search and suggested-video placements.",
-        "Check whether a long, descriptive title will get cut off with an ellipsis on mobile before finalizing an upload.",
-        "Compare character counts across A/B title candidates when planning a thumbnail-and-title pairing.",
-        "Quickly verify a translated or localized title hasn't grown past a safe length compared to the original.",
-      ],
       limitations: [
         "Truncation risk is estimated from fixed character thresholds (55/70), not YouTube's actual per-placement rendering, which can vary by font, device, and layout.",
         "It checks one title at a time; there is no batch mode for comparing a list of title options side by side.",
@@ -8121,12 +7093,6 @@ export const apps: AppDefinition[] = [
         "Any full URL in the text is moved onto its own line so it stands out and isn't buried mid-paragraph.",
         "Copy the cleaned description with the Copy button and paste it into YouTube Studio.",
       ],
-      useCases: [
-        "Clean up a description template that's been copy-pasted across dozens of videos and accumulated extra blank lines and trailing spaces.",
-        "Reformat a description where a link got typed in the middle of a sentence, giving it its own clearly visible line instead.",
-        "Standardize spacing before reusing a description as a starting template for a new upload.",
-        "Tidy a description exported from a script or notes app that added inconsistent line breaks.",
-      ],
       limitations: [
         "It does not touch hashtags, timestamps, or chapter markers — only whitespace and URL line placement.",
         "It cannot detect or fix broken/malformed links; it only relocates URLs that are already well-formed.",
@@ -8199,12 +7165,6 @@ export const apps: AppDefinition[] = [
         "Copy the list with the Copy button to paste into a hashtag tracking sheet, a caption for a different post, or a cross-posting draft.",
         "If no hashtags are found, the output will say 'No hashtags found' so you know the input didn't contain any.",
       ],
-      useCases: [
-        "Pull the hashtag set out of a high-performing old caption to reuse or adapt for a new post.",
-        "Audit how many unique hashtags a draft caption actually uses after accounting for accidental duplicates.",
-        "Build a reusable hashtag list for a content calendar by extracting hashtags from several past captions and combining them.",
-        "Prepare a hashtag batch to adapt for a different platform when repurposing an Instagram caption elsewhere.",
-      ],
       limitations: [
         "It only extracts hashtags already typed in your text — it does not suggest new, trending, or related hashtags.",
         "Output hashtags are always lowercased, so any deliberate capitalization for readability is not preserved and must be re-added manually.",
@@ -8276,12 +7236,6 @@ export const apps: AppDefinition[] = [
         "Review the separate Mentions and Hashtags sections, each deduplicated (mentions keep original casing; hashtags are lowercased).",
         "Copy the full formatted output, or copy just the section you need, to rebuild your final post caption.",
       ],
-      useCases: [
-        "Split a caption copied from a shared doc into clean body text, mentions, and hashtags before rebuilding the post in Instagram's composer.",
-        "Check the readability of a caption's plain message by viewing it with hashtags and mentions temporarily removed.",
-        "Audit which accounts a draft caption tags and which hashtags it uses, as two separate lists, before publishing.",
-        "Clean up spacing and stray blank lines in a caption pasted from a notes app before finalizing the post.",
-      ],
       limitations: [
         "It always separates hashtags and mentions from the caption body — there is no option to keep them inline in the cleaned caption output.",
         "Hashtags are lowercased and deduplicated in their own section, so intentional stylized capitalization is not preserved there.",
@@ -8338,12 +7292,6 @@ const seoClusterApps: AppDefinition[] = [
         "Look for accidental repetition, unnatural wording, or missing topic coverage.",
         "Rewrite the content for clarity first; use density numbers only as a supporting signal.",
       ],
-      useCases: [
-        "Audit a landing page draft before publishing it.",
-        "Find repeated phrases that make copy sound stuffed or robotic.",
-        "Compare two versions of product or tool copy for topical focus.",
-        "Check whether important terms appear naturally in a page section.",
-      ],
       limitations: [
         "There is no universal keyword density percentage that guarantees ranking.",
         "The tool does not fetch live URLs or evaluate search intent by itself.",
@@ -8398,12 +7346,6 @@ const seoClusterApps: AppDefinition[] = [
         "Fix missing or weak tags in your source project.",
         "Rebuild the page and paste the updated HTML again to confirm the basics are present.",
       ],
-      useCases: [
-        "Check a static build before deploying a new page.",
-        "Review whether a page has a canonical URL and robots directives.",
-        "Spot missing descriptions or weak title lengths during an SEO QA pass.",
-        "Teach technical SEO basics using visible HTML examples.",
-      ],
       limitations: [
         "The tool analyzes pasted HTML only; it does not crawl a live URL.",
         "Length checks are practical ranges, not ranking rules.",
@@ -8456,12 +7398,6 @@ const seoClusterApps: AppDefinition[] = [
         "Review detected Open Graph and Twitter card fields.",
         "Use the local preview to catch missing title, description, image, or URL values.",
         "Update the source page and recheck before sharing it publicly.",
-      ],
-      useCases: [
-        "Preview a blog post or tool page before sharing it on social platforms.",
-        "Check whether generated OG tags survived a static build.",
-        "Debug why a social card is missing an image or title.",
-        "Compare Open Graph tags with meta title and description values during QA.",
       ],
       limitations: [
         "The preview is an approximation; each platform crops, caches, and refreshes cards differently.",

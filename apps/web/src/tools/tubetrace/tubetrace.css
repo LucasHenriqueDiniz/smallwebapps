@@ -48,11 +48,12 @@
 @media (min-width: 861px) {
   .tt-intake-file .drop-zone:not([data-trip]) { grid-template-columns: 132px 1fr; gap: 18px 28px; padding: 32px; }
 }
-/* The title keeps to the left half, and the reel climbs beside it into the coloured band. */
+/* The title keeps to the left half, and the reel climbs beside it into the coloured band: as far as the
+   five lines of the tool's description allow. With fewer it would cover the link above it. */
 @supports selector(:has(*)) {
   @media (min-width: 1081px) {
     .tool-page:has(.tt) .tl-head { width: calc(50% - 10px); }
-    .tt-intake watch-reel { margin-top: -366px; }
+    .tt-intake watch-reel { margin-top: -334px; }
   }
 }
 

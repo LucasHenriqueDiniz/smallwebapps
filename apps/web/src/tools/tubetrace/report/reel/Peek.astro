@@ -14,8 +14,6 @@ import { count, number } from "../format";
 import { reelYears } from "./reel-years";
 
 const years = reelYears();
-const oldest = years[years.length - 1].year;
-const openings = years.reduce((sum, { views }) => sum + views, 0);
 
 /** The channels of every top five. Their drawings also stand in for the covers on the tape, or the page would carry one for each. */
 const DRAWN = [...new Set(years.flatMap(({ top }) => top.map(({ channel }) => channel)))];
@@ -82,8 +80,7 @@ const strips = (tape: string[]) => [0, 1].map((side) => tape.filter((_, i) => i 
 <div class="reel-about">
   <h2>What comes out of the file</h2>
   <p>Nine cards for each year, to keep or to send. Below them: every day on a calendar, the hours of each weekday, your phases, every channel by name, the marathons, the videos you kept reopening, and any two years side by side.</p>
-  <p><span class="sticker">Example</span> The videos are real and the viewer is made up: {number(openings)} openings, from {oldest} to {years[0].year}. The pictures come from YouTube once you open the example or accept the cookie banner, and are our own drawings before that. The channels have nothing to do with this site.</p>
-  <p>With your own file no picture is asked for until you press a button, because asking shows YouTube what you watched.</p>
+  <p><span class="sticker">Example</span> The videos are real, the viewer is made up, and the channels have nothing to do with this site. The pictures come from YouTube once you open the example or accept the cookie banner.</p>
 </div>
 
 <script>

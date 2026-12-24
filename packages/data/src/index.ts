@@ -33,8 +33,6 @@ export interface AppDeepDive {
 export interface AppContent {
   /** Step-by-step "how to use" instructions. */
   howToUse?: string[];
-  /** Real-world use cases / scenarios for this tool. */
-  useCases?: string[];
   /** Known technical limitations or caveats. */
   limitations?: string[];
   /** Privacy/processing note (e.g. "Your file never leaves your device"). */
@@ -117,7 +115,7 @@ export interface AppDefinition {
   faq: AppFaq[];
   /** Expanded FAQ (5-7 Q&A) shown below the fold and used for FAQPage schema when present. */
   faqExpanded?: AppFaq[];
-  /** Extended content for the "Learn more" modal (how to use, use cases, limitations, privacy). */
+  /** The text under the tool: how to use it, limits, privacy. Each fact once, and only what helps. */
   content?: AppContent;
   disclaimer?: string;
   seo: AppSeo;
