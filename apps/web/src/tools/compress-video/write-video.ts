@@ -2,7 +2,7 @@
 import type { InputAudioTrack } from "mediabunny";
 import { nextPlan, SOUND_RATES, type Clip, type Plan, type Sound } from "./plan";
 
-export type Trouble = "not-loaded" | "not-a-video" | "undecodable" | "no-encoder";
+export type Trouble = "not-loaded" | "not-a-video" | "damaged" | "undecodable" | "no-encoder";
 export class VideoTrouble extends Error {
   constructor(readonly trouble: Trouble) {
     super(trouble);
@@ -40,6 +40,9 @@ export async function readClip(file: File): Promise<Clip> {
     // The first frames can be lighter or heavier than the rest. The size of the file is not.
     const videoRate = Math.max(1, (file.size * 8) / seconds - (sound?.rate ?? 0));
     return { bytes: file.size, seconds, width, height, frameRate: Math.min(240, frames.averagePacketRate), videoRate, sound };
+  } catch (reason) {
+    // The library opened it and then ran out of file.
+    throw reason instanceof VideoTrouble ? reason : new VideoTrouble("damaged");
   } finally {
     input.dispose();
   }

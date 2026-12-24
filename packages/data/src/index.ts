@@ -118,5 +118,7 @@ export interface AppDefinition {
   /** The text under the tool: how to use it, limits, privacy. Each fact once, and only what helps. */
   content?: AppContent;
   disclaimer?: string;
+  /** What the visitor hands over: a file, unless it says text. The header promises that this stays here. */
+  takes?: "text";
   seo: AppSeo;
 }

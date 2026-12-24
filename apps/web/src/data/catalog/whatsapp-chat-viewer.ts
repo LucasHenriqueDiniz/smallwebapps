@@ -46,7 +46,7 @@ export const whatsappChatViewer: AppDefinition = {
     privacy: "The chat is opened in this tab and never sent. It is gone when you close it.",
   },
   seo: {
-    title: "WhatsApp Chat Viewer — Read, Search, Save as PDF",
+    title: "WhatsApp Chat Viewer: Read, Search, Save as PDF",
     description: "Open an exported WhatsApp chat as a conversation, with its photos. Search it, go to a day, and save it as a PDF or CSV. The chat never leaves your browser.",
   },
 };

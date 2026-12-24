@@ -41,7 +41,7 @@ export const removePhotoMetadata: AppDefinition = {
     privacy: "The photos are read and written on your device and never uploaded.",
   },
   seo: {
-    title: "Remove Photo Metadata — GPS, Camera and Date",
+    title: "Remove Photo Metadata: GPS, Camera and Date",
     description: "Take the location, the camera and the date out of JPG, PNG, WebP and HEIC photos, many at once and with no loss of quality. Nothing is uploaded.",
   },
 };

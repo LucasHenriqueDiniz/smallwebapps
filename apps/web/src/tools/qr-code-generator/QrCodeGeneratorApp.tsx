@@ -98,7 +98,7 @@ export default function QrCodeGeneratorApp() {
   return (
     <>
       <section className="qr-panel">
-        <Choice legend="What it opens" value={kind} options={KINDS} onChange={setKind} />
+        <div className="qr-kinds"><Choice legend="What it opens" value={kind} options={KINDS} onChange={setKind} /></div>
         <ContentFields kind={kind} fields={fields} onFields={setFields} />
         <div className="qr-look">
           <Choice legend="Shape" value={shape} options={SHAPES} onChange={setShape} />

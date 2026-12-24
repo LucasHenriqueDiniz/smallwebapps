@@ -7,6 +7,7 @@ export const qrCodeGenerator: AppDefinition = {
   status: "live",
   mode: "embedded",
   layout: "split",
+  takes: "text",
   implemented: true,
   shortDescription: "For a link, a Wi-Fi network or a contact. No account, and it keeps working.",
   longDescription:

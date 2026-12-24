@@ -33,10 +33,12 @@ export function kindOf({ name, type }: { name: string; type: string }): FileKind
   return null;
 }
 
-const UNITS = ["bytes", "KB", "MB", "GB"];
+const UNITS = [{ name: "GB", size: 1e9 }, { name: "MB", size: 1e6 }, { name: "KB", size: 1e3 }];
 
+/** In thousands, like a phone, a Mac and most upload limits count. Rounded up, so a size never reads as less than it is. */
 export function readableSize(bytes: number): string {
-  const unit = bytes < 1024 ? 0 : Math.min(UNITS.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-  const value = bytes / 1024 ** unit;
-  return `${unit === 0 || value >= 100 ? Math.round(value) : value.toFixed(1)} ${UNITS[unit]}`;
+  const unit = UNITS.find(({ size }) => bytes >= size);
+  if (!unit) return `${bytes} bytes`;
+  const { name, size } = unit;
+  return `${bytes < 100 * size ? (Math.ceil(bytes / (size / 10)) / 10).toFixed(1) : Math.ceil(bytes / size)} ${name}`;
 }

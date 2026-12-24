@@ -5,10 +5,11 @@ import { DropZone } from "@/components/tools/DropZone";
 import { ToolError } from "@/components/tools/OcrParts";
 import { useLanding } from "@/components/tools/trip/land";
 import { useTrip } from "@/components/tools/trip/use-trip";
+import { readableSize } from "@/lib/file-kind";
 import { saveFile } from "@/lib/save-file";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { MB, planFor, type Clip } from "./plan";
-import { forecast, lengthOf, megabytes, troubles, warningAbout } from "./words";
+import { forecast, lengthOf, troubles, warningAbout } from "./words";
 import { canWriteVideo, readClip, VideoTrouble, writeVideo, type Written } from "./write-video";
 import "./compress-video.css";
 
@@ -115,7 +116,7 @@ export default function CompressVideoApp() {
           <div className="clip-side">
             {result && <Outcome result={result} before={opened.file.size} />}
             {!result && (
-              <p className="m-0 text-slate-600"><strong className="clip-size">{megabytes(opened.file.size)}</strong>{lengthOf(opened.clip.seconds)}, {opened.clip.width} × {opened.clip.height} pixels</p>
+              <p className="m-0 text-slate-600"><strong className="clip-size">{readableSize(opened.file.size)}</strong>{lengthOf(opened.clip.seconds)}, {opened.clip.width} × {opened.clip.height} pixels</p>
             )}
             <Choice legend={result ? "Try another size" : "How large may it be?"} value={size} options={SIZES} onChange={setSize} />
             {size === "other" && (
@@ -135,7 +136,7 @@ function Outcome({ result, before }: { result: Result; before: number }) {
   const warning = warningAbout(result);
   return (
     <>
-      <h2 role="status">{megabytes(before)} is now {megabytes(file.size)}</h2>
+      <h2 role="status">{readableSize(before)} is now {readableSize(file.size)}</h2>
       <div className="clip-bars" aria-hidden="true"><span /><span style={{ width: `${Math.max(3, (file.size / before) * 100)}%` }} /></div>
       <p className="m-0 text-slate-600">{plan.width} × {plan.height} pixels. Play it before you send it.</p>
       {warning && <p className="m-0 font-medium text-amber-800">{warning}</p>}
