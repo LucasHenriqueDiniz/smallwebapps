@@ -1,5 +1,7 @@
 import type { AppDefinition } from "@smallwebapps/data";
 import { blurPhoto } from "./catalog/blur-photo";
+import { signPdf } from "./catalog/sign-pdf";
+import { unlockPdf } from "./catalog/unlock-pdf";
 import { removePhotoMetadata } from "./catalog/remove-photo-metadata";
 
 export const apps: AppDefinition[] = [
@@ -7420,6 +7422,6 @@ const seoClusterApps: AppDefinition[] = [
 apps.push(...seoClusterApps);
 
 // A new tool has a file of its own; see docs/decisions/app-catalog-layout.md.
-apps.push(removePhotoMetadata, blurPhoto);
+apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf);
 
 export const appMap = Object.fromEntries(apps.map((app) => [app.slug, app]));

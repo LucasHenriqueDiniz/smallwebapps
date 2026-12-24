@@ -37,6 +37,10 @@ describe("a box on a page", () => {
     expect(round(resized(signature, "se", 0.9, 0, true))).toEqual({ id: 2, x: 0.1, y: 0.8, w: 0.6, h: 0.2 });
   });
 
+  it("does not stretch a thin line of text when it is moved", () => {
+    expect(moved({ id: 3, x: 0.1, y: 0.1, w: 0.7, h: 0.007 }, 0.1, 0).h).toBe(0.007);
+  });
+
   it("fits a box larger than the page into it", () => {
     expect(inside({ x: 0.5, y: 0.5, w: 2, h: 3 })).toEqual({ x: 0, y: 0, w: 1, h: 1 });
   });

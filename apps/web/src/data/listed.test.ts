@@ -8,7 +8,7 @@ describe("listed tools", () => {
   test("are exactly the indexable tools: 5 on 2026-11-15, and the first wave of new ones since 2026-12-24", () => {
     expect(listedApps.every((app) => isIndexable(app.slug))).toBe(true);
     expect(listedApps.map((app) => app.slug).sort()).toEqual([
-      "blur-photo", "exif-viewer", "image-to-text", "pdf-ocr", "remove-photo-metadata", "searchable-pdf", "tubetrace",
+      "blur-photo", "exif-viewer", "image-to-text", "pdf-ocr", "remove-photo-metadata", "searchable-pdf", "sign-pdf", "tubetrace", "unlock-pdf",
     ]);
   });
 

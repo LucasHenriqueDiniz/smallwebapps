@@ -40,7 +40,7 @@ export const listedCategories = CATEGORY_ORDER.filter((category) =>
  * last, in catalog order; `listed.test.ts` fails until it is placed.
  */
 export const TOOL_NAV_ORDER = [
-  "remove-photo-metadata", "tubetrace", "pdf-ocr", "blur-photo", "searchable-pdf", "image-to-text", "exif-viewer",
+  "remove-photo-metadata", "sign-pdf", "tubetrace", "blur-photo", "unlock-pdf", "image-to-text", "pdf-ocr", "exif-viewer", "searchable-pdf",
 ];
 
 const navRank = (slug: string) => {
