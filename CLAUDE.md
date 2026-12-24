@@ -90,15 +90,13 @@ engine works inside, and the same fact in two sections were cut on 2026-12-24.
 
 ## Adding or changing tools
 
-1. Add or update the `AppDefinition` in `apps/web/src/data/apps.ts`. Status, implementation, FAQ,
-   features, content and SEO metadata have to agree with what the tool does.
-2. Add the React implementation under `apps/web/src/tools/{slug}`.
-3. Register it in `apps/web/src/components/tools/ToolMount.astro`: the import, the mount line and
-   `ALL_SLUGS`. A slug missing from `ALL_SLUGS` renders "Tool coming soon" under the tool.
-4. Decide its indexing. A new slug is indexable by default: either add it to `COMMODITY` in
-   `indexing.ts`, or place it in `TOOL_NAV_ORDER` in `listed.ts` and update `listed.test.ts`.
-5. A listed tool gets a drawing of what it hands back, a branch in `components/apps/ToolArt.astro`. Its
-   tile is the size of every other one: no tool is featured on the home page.
+Read `docs/adding-a-tool.md` first. It lists every file a tool touches, in order: the island, the ant, the
+colour, the text and its structured data, the index and the checks.
+
+- Status, implementation, FAQ, features, content and SEO metadata have to agree with what the tool does.
+- A slug missing from `ALL_SLUGS` in `ToolMount.astro` renders "Tool coming soon" under the tool.
+- A new slug is indexable by default: add it to `COMMODITY`, or place it in `TOOL_NAV_ORDER`.
+- A tool's tile is the size of every other one: no tool is featured on the home page.
 
 Do not add size or format variants of an existing tool as separate pages. The 12 that existed were
 doorway pages and were retired behind 301s.
