@@ -9,8 +9,12 @@ type Props<T extends Box> = {
   onSelect: (id: number | null) => void;
   onChange: (box: T) => void;
   onRemove: (id: number) => void;
-  /** A new box, drawn or dropped with a tap. Without this, the layer only moves the ones it has. */
-  onAdd?: (place: Place) => void;
+  /**
+   * A new box, drawn or dropped with a tap, and the point that was pressed. Near an
+   * edge that is not the middle of the box, which is kept inside the page. Without
+   * this, the layer only moves the ones it has.
+   */
+  onAdd?: (place: Place, middle: Point) => void;
   /** The size of one dropped with a tap. */
   tapSize?: { w: number; h: number };
   keepsShape?: boolean;
@@ -68,7 +72,7 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     const { width, height } = layer.current!.getBoundingClientRect();
     const sides = draft ? [draft.w * width, draft.h * height] : [0, 0];
     hasDrawn.current = Math.max(...sides) > SHORTEST_DRAG;
-    if (draft && Math.min(...sides) > SHORTEST_DRAG) onAdd?.(draft);
+    if (draft && Math.min(...sides) > SHORTEST_DRAG) onAdd?.(draft, { x: draft.x + draft.w / 2, y: draft.y + draft.h / 2 });
     forgetDrawing();
   }
 
@@ -80,7 +84,8 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
   /** A press that did not go anywhere. It comes after the drag it may have ended. */
   function tap(event: MouseEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || hasDrawn.current) return;
-    if (onAdd) onAdd(around(pointAt(event), tapSize.w, tapSize.h));
+    const point = pointAt(event);
+    if (onAdd) onAdd(around(point, tapSize.w, tapSize.h), point);
     else onSelect(null);
   }
 

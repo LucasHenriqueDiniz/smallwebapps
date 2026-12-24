@@ -10,14 +10,14 @@ export const unlockPdf: AppDefinition = {
   implemented: true,
   shortDescription: "Type the password one last time and keep a copy that opens without it.",
   longDescription:
-    "Bank statements, payslips and lab results arrive with a password, and you type it every time you open them. Drop the PDF here, type the password once and download a copy that opens straight away. The file and the password stay in your browser.",
+    "Bank statements, payslips and lab results arrive with a password, and you type it every time you open them. Drop the PDF here, type the password once and download a copy that opens straight away.",
   appUrl: "/apps/unlock-pdf/",
   landingUrl: "/apps/unlock-pdf/",
   tags: ["unlock pdf", "remove pdf password", "bank statement", "pdf restrictions", "print pdf"],
   features: [
     "Many PDFs at once, with one password for all of them or one each",
     "Takes off the block on printing, copying and editing",
-    "Every lock PDF has used, from the first one to 256-bit AES",
+    "Every kind of password PDF has had, from the first ones to 256-bit AES",
     "Text, images, links and form fields stay as they were",
   ],
   faq: [
@@ -34,7 +34,7 @@ export const unlockPdf: AppDefinition = {
     ],
     limitations: [
       "It cannot recover a password nobody knows.",
-      "Books and documents protected by a shop or a library app (DRM) are locked in another way and do not open here.",
+      "Books protected by a shop or a library app (DRM), and PDFs locked with a certificate, do not open here. They have no password to type.",
       "A digital signature inside the PDF stops being valid, because the file changes.",
       "On a phone, a PDF over about 200 MB may not fit in memory.",
     ],

@@ -14,9 +14,9 @@ export const SMALLEST = 0.01;
 
 const between = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
-/** Keeps the size and pushes the box back inside the page. */
+/** Keeps the size and pushes the box back inside the page. A line of small text is thinner than anybody would draw it. */
 export function inside<T extends Place>(box: T): T {
-  const [w, h] = [between(box.w, SMALLEST, 1), between(box.h, SMALLEST, 1)];
+  const [w, h] = [Math.min(box.w, 1), Math.min(box.h, 1)];
   return { ...box, w, h, x: between(box.x, 0, 1 - w), y: between(box.y, 0, 1 - h) };
 }
 

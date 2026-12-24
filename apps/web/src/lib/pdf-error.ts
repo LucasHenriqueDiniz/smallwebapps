@@ -33,6 +33,7 @@ export function undecodedImageMessage(pages: number[]): string {
 /** A file that cannot be a PDF tool's to work on, and why. */
 export const unusablePdf = {
   damaged: "This PDF is damaged and could not be opened.",
+  foreign: "This PDF is locked with a certificate or by the shop that sold it, not with a password. It does not open here.",
   "not-a-pdf": "This is not a PDF.",
   unreadable: "This could not be read. If it is a folder, open it and choose the PDFs inside.",
 } as const;

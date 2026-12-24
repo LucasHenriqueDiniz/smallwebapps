@@ -3,13 +3,23 @@ import { dropPaper, inkBounds, type Color } from "./ink";
 import type { Shape } from "./place";
 
 /** Something to put on a page: a signature, a name or a date, as a picture without a background. */
-export type Stamp = { id: number; kind: "signature" | "text"; name: string; picture: Blob; url: string; shape: Shape };
+export type Stamp = {
+  id: number;
+  kind: "signature" | "text";
+  name: string;
+  picture: Blob;
+  url: string;
+  shape: Shape;
+  /** Of text, how high the ink is beside its letter size, so a dash stays thin and "xo" stays small. */
+  inkHeight: number;
+};
 export type NewStamp = Omit<Stamp, "id" | "url">;
 
 export type Ink = "black" | "blue";
 export const INKS: Record<Ink, Color> = { black: [17, 20, 30], blue: [24, 62, 168] };
 export const cssOf = (ink: Ink) => `rgb(${INKS[ink].join(" ")})`;
 
+/** In shares of the width of the pad. */
 type Point = readonly [x: number, y: number];
 export type Stroke = Point[];
 
@@ -34,12 +44,21 @@ async function cutOut(context: CanvasRenderingContext2D, stamp: Pick<NewStamp, "
   const { canvas, context: cut } = newCanvas(bounds.w, bounds.h);
   cut.drawImage(context.canvas, -bounds.x, -bounds.y);
   const picture = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-  return picture && { ...stamp, picture, shape: bounds.w / bounds.h };
+  return picture && { ...stamp, picture, shape: bounds.w / bounds.h, inkHeight: bounds.h / TEXT_HEIGHT };
 }
 
-/** Draws strokes as one smooth line each: the points become the bends and the middles between them the stops. */
-export function drawStrokes(context: CanvasRenderingContext2D, strokes: readonly Stroke[], thickness: number) {
-  Object.assign(context, { lineWidth: thickness, lineCap: "round", lineJoin: "round" });
+/** Width over height of the pad people draw on. */
+export const PAD_SHAPE = 5 / 2;
+/** Of the pen, in shares of the width of the pad. */
+const THICKNESS = 1 / 135;
+
+/**
+ * Draws strokes on a canvas this wide, as one smooth line each: the points become
+ * the bends and the middles between them the stops.
+ */
+export function drawStrokes(context: CanvasRenderingContext2D, strokes: readonly Stroke[], width: number) {
+  context.scale(width, width);
+  Object.assign(context, { lineWidth: THICKNESS, lineCap: "round", lineJoin: "round" });
   for (const stroke of strokes) {
     const [first] = stroke;
     const last = stroke[stroke.length - 1];
@@ -55,13 +74,12 @@ export function drawStrokes(context: CanvasRenderingContext2D, strokes: readonly
 }
 
 /** The pad is small on a phone, so the strokes are drawn again larger for the file. */
-const DRAWN_LARGER = 3;
+const DRAWN_WIDE = 1600;
 
-export function stampOfStrokes(strokes: readonly Stroke[], pad: { width: number; height: number; thickness: number }, ink: Ink) {
-  const { context } = newCanvas(pad.width * DRAWN_LARGER, pad.height * DRAWN_LARGER);
-  context.scale(DRAWN_LARGER, DRAWN_LARGER);
+export function stampOfStrokes(strokes: readonly Stroke[], ink: Ink) {
+  const { context } = newCanvas(DRAWN_WIDE, DRAWN_WIDE / PAD_SHAPE);
   context.strokeStyle = cssOf(ink);
-  drawStrokes(context, strokes, pad.thickness);
+  drawStrokes(context, strokes, DRAWN_WIDE);
   return cutOut(context, { kind: "signature", name: "Drawn signature" });
 }
 

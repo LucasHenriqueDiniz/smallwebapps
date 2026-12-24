@@ -12,6 +12,8 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     if (!element.open) element.showModal();
     // The browser would pick the close button, which is the last thing anybody wants here.
     headingElement.current!.focus();
+    // Closed, and not only taken away: that gives the focus back to the button that opened it.
+    return () => element.close();
   }, []);
 
   return (

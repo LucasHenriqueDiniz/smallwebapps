@@ -1,18 +1,7 @@
 import { useEffect, useRef, type PointerEvent } from "react";
-import { cssOf, drawStrokes, type Ink, type Stroke } from "./stamp";
+import { cssOf, drawStrokes, PAD_SHAPE, type Ink, type Stroke } from "./stamp";
 
-/** What a pen of this pad looks like beside its width, on a phone and on a wide screen alike. */
-const THICKNESS = 1 / 150;
-const [WIDE, HIGH] = [5, 2];
-
-export type Pad = { width: number; height: number; thickness: number };
-export const padOf = (canvas: HTMLCanvasElement): Pad => ({ width: canvas.clientWidth, height: canvas.clientHeight, thickness: Math.max(2.4, canvas.clientWidth * THICKNESS) });
-
-type Props = {
-  strokes: Stroke[];
-  ink: Ink;
-  onStrokes: (strokes: Stroke[], pad: Pad) => void;
-};
+type Props = { strokes: Stroke[]; ink: Ink; onStrokes: (strokes: Stroke[]) => void };
 
 export function DrawPad({ strokes, ink, onStrokes }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -20,39 +9,38 @@ export function DrawPad({ strokes, ink, onStrokes }: Props) {
 
   useEffect(() => {
     const element = canvas.current!;
-    const pad = padOf(element);
-    const sharp = Math.max(2, window.devicePixelRatio);
-    Object.assign(element, { width: pad.width * sharp, height: pad.height * sharp });
+    const width = Math.round(element.clientWidth * Math.max(2, window.devicePixelRatio));
+    Object.assign(element, { width, height: Math.round(width / PAD_SHAPE) });
     const context = element.getContext("2d")!;
-    context.scale(sharp, sharp);
     context.strokeStyle = cssOf(ink);
-    drawStrokes(context, strokes, pad.thickness);
+    drawStrokes(context, strokes, width);
   }, [strokes, ink]);
 
+  /** In shares of the width of the pad, so a phone turned half way loses nothing. */
   function pointsOf(event: PointerEvent<HTMLCanvasElement>): Stroke {
-    const { left, top } = event.currentTarget.getBoundingClientRect();
+    const { left, top, width } = event.currentTarget.getBoundingClientRect();
     // A fast hand moves several times between two frames, and the browser keeps every stop.
     const stops = event.nativeEvent.getCoalescedEvents?.() ?? [];
-    return (stops.length > 0 ? stops : [event.nativeEvent]).map(({ clientX, clientY }) => [clientX - left, clientY - top] as const);
+    return (stops.length > 0 ? stops : [event.nativeEvent]).map(({ clientX, clientY }) => [(clientX - left) / width, (clientY - top) / width] as const);
   }
 
   function begin(event: PointerEvent<HTMLCanvasElement>) {
     if (event.button !== 0 || !event.isPrimary) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     isDown.current = true;
-    onStrokes([...strokes, pointsOf(event)], padOf(event.currentTarget));
+    onStrokes([...strokes, pointsOf(event)]);
   }
 
   function goOn(event: PointerEvent<HTMLCanvasElement>) {
     if (!isDown.current || !event.isPrimary) return;
-    onStrokes([...strokes.slice(0, -1), [...strokes[strokes.length - 1], ...pointsOf(event)]], padOf(event.currentTarget));
+    onStrokes([...strokes.slice(0, -1), [...strokes[strokes.length - 1], ...pointsOf(event)]]);
   }
 
   const end = () => { isDown.current = false; };
 
   return (
     <div className="sign-pad">
-      <canvas ref={canvas} style={{ aspectRatio: `${WIDE} / ${HIGH}` }} role="img" aria-label={strokes.length ? "Your signature" : "Empty pad. Draw with a mouse, a finger or a pen."} onPointerDown={begin} onPointerMove={goOn} onPointerUp={end} onPointerCancel={end} />
+      <canvas ref={canvas} style={{ aspectRatio: PAD_SHAPE }} role="img" aria-label={strokes.length ? "Your signature" : "Empty pad. Draw with a mouse, a finger or a pen."} onPointerDown={begin} onPointerMove={goOn} onPointerUp={end} onPointerCancel={end} />
       {strokes.length === 0 && <p>Sign here</p>}
     </div>
   );

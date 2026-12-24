@@ -10,7 +10,7 @@ export const signPdf: AppDefinition = {
   implemented: true,
   shortDescription: "Draw, type or photograph your signature and put it on the page.",
   longDescription:
-    "Somebody sent you a form or a contract to sign and send back. Open it here, make your signature, tap the place where it goes and download the signed copy. No printer, no account and no limit of documents. The contract and your signature never leave your browser.",
+    "Somebody sent you a form or a contract to sign and send back. Open it here, make your signature, tap the place where it goes and download the signed copy. No printer, no account and no limit of documents.",
   appUrl: "/apps/sign-pdf/",
   landingUrl: "/apps/sign-pdf/",
   tags: ["sign pdf", "signature", "esign", "contract", "initials", "date"],

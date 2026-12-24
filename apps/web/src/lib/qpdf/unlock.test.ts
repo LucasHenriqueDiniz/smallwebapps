@@ -3,7 +3,7 @@ import createQpdf from "@neslinesli93/qpdf-wasm";
 import { PDFDocument } from "pdf-lib";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { isEncrypted, isPdf } from ".";
-import { unlock, unlockedBytes } from "./unlock";
+import { unlock, unlockedBytes, waysToSay } from "./unlock";
 
 const PATH = "/file.pdf";
 const wasmPath = new URL(import.meta.resolve("@neslinesli93/qpdf-wasm/dist/qpdf.wasm")).pathname;
@@ -25,12 +25,13 @@ async function lock(bytes: Uint8Array, open: string, owner: string): Promise<Uin
   return unlockedBytes(qpdf);
 }
 
-async function open(bytes: Uint8Array, password: string) {
+async function openWith(bytes: Uint8Array, way: readonly string[]) {
   const qpdf = await qpdfWith(bytes);
   complaints.length = 0;
-  const state = unlock(qpdf, PATH, password, complaints);
+  const state = unlock(qpdf, PATH, way, complaints);
   return { state, bytes: state === "open" ? unlockedBytes(qpdf) : null };
 }
+const open = (bytes: Uint8Array, password: string) => openWith(bytes, waysToSay(password)[0]);
 
 describe("a PDF with a password", () => {
   const plain = new Uint8Array(readFileSync(new URL("../../../public/samples/scan.pdf", import.meta.url)));
@@ -59,6 +60,31 @@ describe("a PDF with a password", () => {
     const { state, bytes } = await open(await lock(plain, "", "other"), "");
     expect(state).toBe("open");
     expect(isEncrypted(bytes!)).toBe(false);
+  });
+
+  it("opens an old one whose password has accents, said the old way", async () => {
+    const qpdf = await qpdfWith(plain);
+    const [, old] = waysToSay("coração");
+    expect(old).toEqual(["--password-mode=hex-bytes", "--password=636f7261e7e36f"]);
+    // Encrypting takes the bytes as they come, so the old letters go in as bytes too.
+    expect(qpdf.callMain(["--allow-weak-crypto", "--password-mode=hex-bytes", "--encrypt", "636f7261e7e36f", "6f", "128", "--", PATH, "/open.pdf"])).toBe(0);
+    const locked = unlockedBytes(qpdf);
+    expect((await open(locked, "coração")).state).toBe("locked");
+    expect((await openWith(locked, old)).state).toBe("open");
+    expect(waysToSay("s3nha")).toHaveLength(1);
+    expect(waysToSay("пароль")).toHaveLength(1);
+  });
+
+  it("says when the lock is not a password at all", async () => {
+    const text = Buffer.from(locked).toString("latin1");
+    expect(text).toContain("/Filter /Standard");
+    const foreign = new Uint8Array(Buffer.from(text.replace("/Filter /Standard", "/Filter /Adobe.Pu"), "latin1"));
+    expect((await open(foreign, "s3nha")).state).toBe("foreign");
+  });
+
+  it("is not claimed for a PDF that only mentions the word", () => {
+    const says = (words: string) => isEncrypted(new TextEncoder().encode(words));
+    expect([says("(how /Encrypt works) Tj"), says("<< /Root 1 0 R /Encrypt 12 0 R >>"), says("/Encrypt<</Filter/Standard")]).toEqual([false, true, true]);
   });
 
   it("is told apart from a damaged file", async () => {

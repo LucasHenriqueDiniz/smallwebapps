@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, Eraser, PenLine, Type, Undo2 } from "lucide-react";
 import { Choice } from "@/components/tools/Choice";
 import { FilePicker } from "@/components/tools/DropZone";
-import { DrawPad, type Pad } from "./DrawPad";
+import { DrawPad } from "./DrawPad";
 import { Sheet } from "./Sheet";
 import { cssOf, stampOfPhoto, stampOfStrokes, stampOfText, type Ink, type NewStamp, type Stroke } from "./stamp";
 
@@ -25,14 +25,22 @@ export function SignatureMaker({ onStamp, onClose }: Props) {
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [name, setName] = useState("");
   const [problem, setProblem] = useState("");
-  const pad = useRef<Pad | null>(null);
+  /** One signature at a time, however often the button is pressed. */
+  const isTaken = useRef(false);
+  const isOpen = useRef(true);
+  useEffect(() => () => { isOpen.current = false; }, []);
 
   useEffect(() => {
     if (way === "type") loadHands().catch(() => setProblem("The handwriting did not load. Check your connection, or draw your signature."));
   }, [way]);
 
-  function use(stamp: NewStamp | string | null) {
+  async function use(making: Promise<NewStamp | string | null>) {
+    if (isTaken.current) return;
+    isTaken.current = true;
+    const stamp = await making.catch(() => "The picture could not be made. Try again.");
+    if (!isOpen.current) return;
     if (stamp && typeof stamp !== "string") return onStamp(stamp);
+    isTaken.current = false;
     setProblem(stamp ?? "Make a larger signature. This one is hard to see.");
   }
 
@@ -45,11 +53,11 @@ export function SignatureMaker({ onStamp, onClose }: Props) {
 
       {way === "draw" && (
         <>
-          <DrawPad strokes={strokes} ink={ink} onStrokes={(next, size) => { setStrokes(next); pad.current = size; }} />
+          <DrawPad strokes={strokes} ink={ink} onStrokes={setStrokes} />
           <div className="flex flex-wrap gap-3">
             <button type="button" className="btn btn-quiet" disabled={!strokes.length} onClick={() => setStrokes(strokes.slice(0, -1))}><Undo2 size={19} aria-hidden="true" />Undo</button>
             <button type="button" className="btn btn-quiet" disabled={!strokes.length} onClick={() => setStrokes([])}><Eraser size={19} aria-hidden="true" />Clear</button>
-            <button type="button" className="btn ml-auto" disabled={!strokes.length} onClick={async () => use(await stampOfStrokes(strokes, pad.current!, ink))}>Use this signature</button>
+            <button type="button" className="btn ml-auto" disabled={!strokes.length} onClick={() => void use(stampOfStrokes(strokes, ink))}>Use this signature</button>
           </div>
         </>
       )}
@@ -63,7 +71,7 @@ export function SignatureMaker({ onStamp, onClose }: Props) {
           <ul className="sign-hands" aria-label="Pick a handwriting">
             {HANDS.map((hand) => (
               <li key={hand}>
-                <button type="button" disabled={!name.trim()} aria-label={`Use ${name.trim() || "your name"} in ${hand}`} style={{ fontFamily: `"${hand}", cursive`, fontWeight: hand === "Sacramento" ? 400 : 600, color: cssOf(ink) }} onClick={async () => use(await stampOfText(name.trim(), `"${hand}", cursive`, ink, "signature"))}>
+                <button type="button" disabled={!name.trim()} aria-label={`Use ${name.trim() || "your name"} in ${hand}`} style={{ fontFamily: `"${hand}", cursive`, fontWeight: hand === "Sacramento" ? 400 : 600, color: cssOf(ink) }} onClick={() => void use(stampOfText(name.trim(), `"${hand}", cursive`, ink, "signature"))}>
                   {name.trim() || "Your name"}
                 </button>
               </li>
@@ -76,7 +84,7 @@ export function SignatureMaker({ onStamp, onClose }: Props) {
       {way === "photo" && (
         <>
           <p className="m-0 text-slate-600">Sign a white sheet with a dark pen and take a photo of it. The paper is removed and the ink stays.</p>
-          <div><FilePicker accept="image/*" onFile={async (file) => use(await stampOfPhoto(file, ink))}><Camera size={19} aria-hidden="true" />Choose the photo</FilePicker></div>
+          <div><FilePicker accept="image/*" onFile={(file) => void use(stampOfPhoto(file, ink))}><Camera size={19} aria-hidden="true" />Choose the photo</FilePicker></div>
         </>
       )}
 

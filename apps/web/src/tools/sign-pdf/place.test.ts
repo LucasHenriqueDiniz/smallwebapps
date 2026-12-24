@@ -51,6 +51,11 @@ describe("fitted", () => {
     expect((w * 600) / (h * 800)).toBeCloseTo(3);
   });
 
+  test("does not make a long line of text taller than it is", () => {
+    const { w, h } = fitted({ x: 0.1, y: 0.1 }, 0.7, 74, 0.7);
+    expect((w * 0.7) / h).toBeCloseTo(74);
+  });
+
   test("never hangs out of the page", () => {
     const { x, y, w, h } = fitted({ x: 0.9, y: 0.95 }, 0.5, 0.2, 1.5);
     expect(x + w).toBeLessThanOrEqual(1);
@@ -76,7 +81,7 @@ test("writeSigned puts one picture in the file and draws it on every page asked 
   doc.addPage([600, 800]);
   doc.addPage([600, 800]);
   const pdf = await openPdf(await doc.save());
-  const placed = [1, 3].map((page) => ({ ...PLACE, id: page, page, stamp: 7 }));
+  const placed = [1, 3].map((page) => ({ ...PLACE, id: page, origin: page, page, stamp: 7 }));
   const out = await openPdf(await writeSigned(doc, pdf, placed, async () => PNG));
   const { OPS } = await import("pdfjs-dist");
   const pictures = await Promise.all([1, 2, 3].map(async (page) => (await (await out.getPage(page)).getOperatorList()).fnArray.filter((op) => op === OPS.paintImageXObject).length));
