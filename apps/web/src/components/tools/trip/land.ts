@@ -6,8 +6,8 @@ import { useLayoutEffect } from "react";
  * they belong. They are the real pieces, already in place, so skipping the
  * flight only means they are there.
  */
-const FLIGHT_MS = 440;
-const BETWEEN_MS = 26;
+const FLIGHT_MS = 400;
+const BETWEEN_MS = 20;
 const HOLE_LEAVES_MS = 260;
 /** Past this, the result has nothing to do with the hole any more. */
 const FORGET_MS = 20_000;
