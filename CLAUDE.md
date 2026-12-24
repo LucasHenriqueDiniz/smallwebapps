@@ -84,7 +84,9 @@ Every `/apps/{slug}/` page must remain useful if JavaScript fails. Include:
 - FAQ content matching any FAQ structured data;
 - related internal links, to listed pages only.
 
-Do not ship thin pages containing only a widget.
+Do not ship thin pages containing only a widget. Do not pad them either: text stays when it helps somebody
+use the tool, tells them where it stops, or answers something they would ask. Lists of use cases, how the
+engine works inside, and the same fact in two sections were cut on 2026-12-24.
 
 ## Adding or changing tools
 

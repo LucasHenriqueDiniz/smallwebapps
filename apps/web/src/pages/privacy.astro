@@ -11,12 +11,10 @@ const lastUpdated = "24 December 2026";
   heading="Privacy Policy"
   lead={`Last updated: ${lastUpdated}`}
 >
-  <p slot="short">Your files and text stay in your browser. What leaves your device is ordinary web-request data to the host and to Google, a basic visit count, the same kind of request data to jsDelivr when you use a text-recognition tool, requests to YouTube for the pictures of the YouTube tool's example, only if you open it or accept the cookie banner, and for the covers of your own videos, only if you turn them on, and, only if you accept, Google's ad requests and cookies.</p>
+  <p slot="short">Your files and text stay in your browser. What leaves your device: what any page sends when it loads, a visit count, the downloads a few tools need (section 2), requests to YouTube for the covers of your own videos if you turn them on and, only if you accept, Google's ad requests and cookies.</p>
 
   <p>
-    This policy explains what data Small Web Apps collects, what it does not collect, and how
-    third parties — principally Google — use cookies and similar technologies when you visit
-    this site. It applies to <strong>smallwebapps.com</strong> and every tool and guide page on it.
+    This policy applies to <strong>smallwebapps.com</strong> and every tool and guide on it.
   </p>
 
   <h2>1. Who runs this site</h2>
@@ -35,18 +33,13 @@ const lastUpdated = "24 December 2026";
 
   <h2>2. What the tools do with your files and text</h2>
   <p>
-    Every tool on this site runs entirely inside your browser tab. When you select a file, paste
-    text, or type into a tool, that content is processed locally using JavaScript and standard
-    browser APIs. <strong>It is never uploaded to a server, never transmitted to us, and never
-    stored by us.</strong> Closing or refreshing the tab discards it from memory.
+    Every tool on this site runs inside your browser tab. What you open, paste or type is processed
+    there. <strong>It is never uploaded to a server, never transmitted to us, and never stored by
+    us.</strong> Closing or refreshing the tab discards it. Small Web Apps is a static site: it has no
+    application backend, no database, and no file-upload endpoint.
   </p>
   <p>
-    This is a technical property of how the site is built, not just a promise: Small Web Apps is
-    a static site with no application backend, no database, and no file-upload endpoint. If a
-    tool needs a network request to work, that tool's own page says so in its limitations section.
-  </p>
-  <p>
-    Three tools need one today. <a href="/apps/image-to-text/">Image to Text</a>,
+    Some tools do download things. <a href="/apps/image-to-text/">Image to Text</a>,
     <a href="/apps/pdf-ocr/">PDF OCR</a> and
     <a href="/apps/searchable-pdf/">Searchable PDF</a> download their
     text-recognition engine and language data from <strong>jsDelivr</strong>, a public content
@@ -57,7 +50,7 @@ const lastUpdated = "24 December 2026";
     <a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer">jsDelivr's privacy policy</a>.
   </p>
   <p>
-    A fourth, the <a href="/apps/tubetrace/">YouTube Watch History Analyzer</a>, shows pictures that come
+    The <a href="/apps/tubetrace/">YouTube Watch History Analyzer</a> shows pictures that come
     from YouTube's image servers (<code>i.ytimg.com</code> and <code>yt3.googleusercontent.com</code>), which
     belong to Google. Each request tells Google your IP address, your browser type and which picture was
     asked for. It carries no cookies and does not name the page that made it.
@@ -75,18 +68,10 @@ const lastUpdated = "24 December 2026";
 
   <h2>3. What is collected automatically</h2>
   <p>
-    The site is hosted on Cloudflare Pages. Like any web host, Cloudflare processes standard
-    request data in order to deliver pages and protect the site from abuse. This typically includes:
-  </p>
-  <ul>
-    <li>your IP address;</li>
-    <li>your browser type, version, and operating system (user agent);</li>
-    <li>the page URL you requested and the referring page, if any;</li>
-    <li>the date and time of the request.</li>
-  </ul>
-  <p>
-    We do not maintain our own server logs, and we do not build profiles, accounts, or mailing
-    lists from this data. Cloudflare's handling of it is governed by
+    The site is hosted on Cloudflare Pages. To deliver pages and protect the site from abuse,
+    Cloudflare processes your IP address, your browser and operating system, the page you asked for,
+    the page you came from, and the date and time. We keep no server logs of our own and build no
+    profiles, accounts, or mailing lists. Cloudflare's handling of this data is governed by
     <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.
   </p>
   <p>
@@ -186,16 +171,9 @@ const lastUpdated = "24 December 2026";
       — review the interests Google associates with you and turn off personalized ads across Google services.
     </li>
     <li>
-      <a href="https://optout.networkadvertising.org" target="_blank" rel="noopener noreferrer">Network Advertising Initiative opt-out</a>
-      — opt out of interest-based ads from participating NAI member networks.
-    </li>
-    <li>
-      <a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer">Digital Advertising Alliance WebChoices</a>
-      — manage interest-based advertising from participating DAA companies.
-    </li>
-    <li>
-      <a href="https://www.google.com/settings/ads/anonymous" target="_blank" rel="noopener noreferrer">Google's ads opt-out page</a>
-      — opt out of personalized advertising served by Google specifically.
+      The <a href="https://optout.networkadvertising.org" target="_blank" rel="noopener noreferrer">Network Advertising Initiative</a>
+      and the <a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer">Digital Advertising Alliance</a>
+      — opt out of interest-based ads from the companies that belong to them.
     </li>
     <li>
       <strong>Your browser</strong> — block or delete third-party cookies, or use private browsing.
@@ -252,14 +230,7 @@ const lastUpdated = "24 December 2026";
     retention schedule, and advertising data is retained by Google under Google's.
   </p>
 
-  <h2>12. Links to other sites</h2>
-  <p>
-    Some guides and tool pages link to external resources such as Google Takeout, documentation, or
-    the project's GitHub repository. Those sites have their own privacy policies, and this policy
-    does not cover them.
-  </p>
-
-  <h2>13. Changes to this policy</h2>
+  <h2>12. Changes to this policy</h2>
   <p>
     If this policy changes materially — for example if a new service is added, or a tool begins
     sending data to a server — the "last updated" date at the top will change and the change will be
@@ -268,7 +239,7 @@ const lastUpdated = "24 December 2026";
   <p>
     <strong>24 December 2026:</strong> section 2 now describes the pictures the YouTube Watch History
     Analyzer loads from YouTube, for its example and for your own file, and what happens to a file dropped on the home page. Section 4 names the preference
-    that remembers the covers.
+    that remembers the covers. The policy was also made shorter. Nothing else changed in what the site does.
   </p>
   <p>
     <strong>23 December 2026:</strong> Google's ad script now waits for you to accept, as section 5
@@ -277,15 +248,5 @@ const lastUpdated = "24 December 2026";
   <p>
     <strong>22 December 2026:</strong> section 6 now names Cloudflare Web Analytics. Earlier versions
     said the site ran no analytics. Sections 2 and 3 now name jsDelivr and Google Fonts.
-  </p>
-
-  <h2>14. Contact</h2>
-  <p>
-    Questions about this policy, or about how a specific tool handles data, can be sent to
-    <!--email_off-->
-    <a href="mailto:lucas.hdo@hotmail.com">lucas.hdo@hotmail.com</a>
-    <!--/email_off-->
-    or raised on the
-    <a href="https://github.com/LucasHenriqueDiniz/smallwebapps/issues" target="_blank" rel="noopener noreferrer">project issue tracker</a>.
   </p>
 </ReadingPage>

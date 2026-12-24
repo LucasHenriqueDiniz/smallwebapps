@@ -10,6 +10,23 @@ explains.
 Newest first. A superseded decision stays, marked — knowing why an alternative lost is worth as
 much as knowing why the winner won.
 
+### 2026-12-24 — The pages say only what helps
+
+**Status.** Accepted, by the owner.
+
+**Context.** Most of the text was written to pass the AdSense review, which refused the site for low value.
+The verdict asks for real interest from visitors, and the site has none to show yet. The owner's reading is
+that the problem was never the length of the pages.
+
+**Decision.** A page keeps the steps, the limits, the privacy note and the questions somebody would ask, each
+said once. Use-case lists are gone from every tool, listed or not, and so is the field that held them. The
+listed tools also lost the sections on how the engine works. A guide keeps what answers its title. Addresses,
+titles, descriptions, headings (H1) and structured data types did not change, and neither did the sections
+that answer what people already search for: seeing the Recap of a past year, exporting the history and
+reading `watch-history.json`.
+
+**What this rules out.** A minimum number of words for a page, as a goal or as a check.
+
 ### 2026-12-23 — One look for the site: files on a desk, and the home page takes the file
 
 **Status.** Accepted. The owner approved the look and had PR #75 published on 2026-12-24, which closed the

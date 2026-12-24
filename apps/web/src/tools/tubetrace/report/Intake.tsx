@@ -15,7 +15,7 @@ const Steps = () => (
       <li>Open <a className="tt-takeout" href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer">takeout.google.com</a> in the account you watch with.</li>
       <li>Click “Deselect all”, then tick only “YouTube and YouTube Music”.</li>
       <li>Create the export. Most people get the email the same day.</li>
-      <li>Drop the .zip here. You do not have to unzip it.</li>
+      <li>Drop the .zip here, still zipped. If you opened it, drop the watch-history.json or watch-history.html inside.</li>
     </ol>
     <a className="tt-arrow" href="/guides/how-to-export-youtube-watch-history/">Every screen, step by step <ArrowRight size={18} aria-hidden="true" /></a>
   </div>

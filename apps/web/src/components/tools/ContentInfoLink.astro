@@ -2,10 +2,8 @@
 /**
  * ContentInfoLink — "How this tool works" jump link in the breadcrumb strip.
  *
- * This used to be a modal that re-rendered howToUse / useCases / limitations /
- * privacy, which meant every tool page shipped that copy twice (median 39% of
- * each page's body text was a literal duplicate of itself). ExpandedContent is
- * the canonical, crawlable copy; this only points at it.
+ * A link and not a modal: a modal would carry the text of the page twice.
+ * ExpandedContent is the only copy.
  *
  * Renders nothing if `content` has no usable fields, so the strip stays clean
  * on tools that carry no written content.
@@ -21,7 +19,6 @@ const { content, targetId = "tool-guide" } = Astro.props;
 
 const hasContent =
   (content?.howToUse?.length ?? 0) > 0 ||
-  (content?.useCases?.length ?? 0) > 0 ||
   (content?.limitations?.length ?? 0) > 0 ||
   !!content?.privacy;
 ---

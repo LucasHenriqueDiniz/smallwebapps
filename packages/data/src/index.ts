@@ -33,8 +33,6 @@ export interface AppDeepDive {
 export interface AppContent {
   /** Step-by-step "how to use" instructions. */
   howToUse?: string[];
-  /** Real-world use cases / scenarios for this tool. */
-  useCases?: string[];
   /** Known technical limitations or caveats. */
   limitations?: string[];
   /** Privacy/processing note (e.g. "Your file never leaves your device"). */
