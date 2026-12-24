@@ -24,6 +24,14 @@ const isWanted = (image: HTMLImageElement) => {
   return !strip || getComputedStyle(strip).display !== "none";
 };
 
+/** A strip runs past itself and starts over: a second copy after the first hides the jump. */
+function appendTwin(strip: Element) {
+  if (strip.childElementCount > 1) return;
+  const twin = strip.firstElementChild?.cloneNode(true) as HTMLElement;
+  twin.dataset.twin = "";
+  strip.append(twin);
+}
+
 class WatchReel extends HTMLElement {
   #years: HTMLElement[] = [];
   #picks: HTMLButtonElement[] = [];
@@ -35,6 +43,9 @@ class WatchReel extends HTMLElement {
   connectedCallback() {
     this.#years = [...this.querySelectorAll<HTMLElement>("[data-year]")];
     this.#picks = [...this.querySelectorAll<HTMLButtonElement>("[data-pick]")];
+    // React copies this markup when it takes over the page, which may be some years into the reel.
+    this.#at = Math.max(0, this.#years.findIndex((year) => year.hasAttribute("data-on")));
+    for (const strip of this.querySelectorAll(".reel-strip")) appendTwin(strip);
     this.#picks.forEach((button, i) => button.addEventListener("click", () => { this.#hold(true); this.#show(i); }));
     this.querySelector("[data-hold]")?.addEventListener("click", () => this.#hold(!this.hasAttribute("data-held")));
     if (wantsQuiet()) this.#hold(true);
@@ -62,14 +73,16 @@ class WatchReel extends HTMLElement {
     this.#timer = 0;
     if (!this.#onScreen || this.hasAttribute("data-held")) return;
     const next = (this.#at + 1) % this.#years.length;
-    const ready = this.#fetch(next);
     this.#timer = window.setTimeout(async () => {
       const planned = this.#timer;
+      // Asked for halfway, so they do not compete with the pictures being looked at.
+      const ready = this.#fetch(next);
+      await wait(YEAR_MS / 2);
       await Promise.race([ready, wait(PATIENCE_MS)]);
       if (planned !== this.#timer) return;
       if (document.hidden) this.#plan();
       else this.#show(next);
-    }, YEAR_MS);
+    }, YEAR_MS / 2);
   }
 
   /** Pictures of a year that is not drawn wait for this, being lazy. */

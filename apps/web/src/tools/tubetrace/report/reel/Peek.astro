@@ -22,11 +22,14 @@ const drawing = (place: number) => `#reel-house-${place % DRAWN.length}`;
 /** The part of the drawing a round picture shows. */
 const FACE_BOX = "70 0 180 180";
 
-/** YouTube answers with a grey picture 120 wide for a video that is gone. Without it, or without any answer, the drawing shows. */
-const picture = {
+/**
+ * YouTube answers with a grey picture 120 wide for a video that is gone. Without it, or without any answer, the drawing shows.
+ * A new object each time: Astro adds the scope's class to the one it is given, and a shared one grows with every picture.
+ */
+const picture = () => ({
   alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", crossorigin: "anonymous",
   onload: "this.naturalWidth===120&&this.remove()", onerror: "this.remove()",
-} as const;
+} as const);
 const strips = (tape: string[]) => [0, 1].map((side) => tape.filter((_, i) => i % 2 === side));
 ---
 
@@ -40,13 +43,11 @@ const strips = (tape: string[]) => [0, 1].map((side) => tape.filter((_, i) => i 
       <div class="reel-tape" aria-hidden="true">
         {strips(tape).map((strip) => (
           <div class="reel-strip">
-            {[false, true].map((isTwin) => (
-              <div data-twin={isTwin || undefined}>
-                {strip.map((cover, i) => (
-                  <span><svg viewBox="0 0 320 180"><use href={drawing(i + at)} /></svg><img src={cover} width="320" height="180" {...picture} /></span>
-                ))}
-              </div>
-            ))}
+            <div>
+              {strip.map((cover, i) => (
+                <span><svg viewBox="0 0 320 180"><use href={drawing(i + at)} /></svg><img src={cover} width="320" height="180" {...picture()} /></span>
+              ))}
+            </div>
           </div>
         ))}
       </div>
@@ -54,14 +55,14 @@ const strips = (tape: string[]) => [0, 1].map((side) => tape.filter((_, i) => i 
       <ol class="reel-faces">
         {top.map(({ channel, views: opened, face }, i) => (
           <li>
-            <span class="reel-face"><svg viewBox={FACE_BOX}><use href={drawing(i + at)} width="320" height="180" /></svg><img src={face} width="176" height="176" {...picture} /></span>
+            <span class="reel-face"><svg viewBox={FACE_BOX}><use href={drawing(i + at)} width="320" height="180" /></svg><img src={face} width="176" height="176" {...picture()} /></span>
             <span class="sr-only">{channel}</span> <b>{number(opened)}</b>
           </li>
         ))}
       </ol>
       <p class="reel-first">Most opened <strong>{top[0].channel}</strong></p>
       <div class="reel-again">
-        <span class="reel-cover"><svg viewBox="0 0 320 180"><use href={drawing(at)} /></svg><img src={again.cover} width="480" height="360" {...picture} /></span>
+        <span class="reel-cover"><svg viewBox="0 0 320 180"><use href={drawing(at)} /></svg><img src={again.cover} width="480" height="360" {...picture()} /></span>
         <p><b>{number(again.count)}×</b> <span>{again.title}</span> <small>{again.channel}</small></p>
       </div>
     </div>
