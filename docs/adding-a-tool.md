@@ -22,7 +22,7 @@ owner's call, and a wave waits for him to see the one before it.
 - `lib/zip-file.ts` lists a zip and cuts out one file at a time, whatever its size.
 - A PDF is shown with `components/tools/pdf/PdfPage.tsx`, asked for its password with `PasswordForm.tsx` beside it, and
   opened or repaired by `lib/qpdf/`.
-- `useHandedFile` receives a file dropped on the home page. `lib/file-kind.ts` says which tools take which file.
+- `useHandedFile` receives a file dropped on the home page. `OPENS` in `lib/file-kind.ts` is the only list of which tool opens which file: the home page offers by it, `acceptOf` gives it to the file picker, and a tool that goes by the name asks `opens` or `endingOf`. Do not write a second list in the tool.
 
 **3. Colour and drawing.**
 - `data/tool-looks.ts`: the colour of its kind of file, an icon and a short name for the bar. A new kind of

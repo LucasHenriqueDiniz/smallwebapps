@@ -5,7 +5,7 @@ import { ToolError } from "@/components/tools/OcrParts";
 import { PasswordForm } from "@/components/tools/pdf/PasswordForm";
 import { useLanding } from "@/components/tools/trip/land";
 import { useTrip } from "@/components/tools/trip/use-trip";
-import { readableSize } from "@/lib/file-kind";
+import { acceptOf, readableSize } from "@/lib/file-kind";
 import { LOAD_FAILED } from "@/lib/load-failed";
 import { saveFile } from "@/lib/save-file";
 import { useHandedFile } from "@/lib/use-handed-file";
@@ -91,7 +91,7 @@ export default function UnlockPdfApp() {
         kind="locked"
         title="Drop your locked PDFs here"
         hint="One or many. You type the password once, and get copies that open without it."
-        accept="application/pdf,.pdf"
+        accept={acceptOf("unlock-pdf")}
         multiple
         onFile={(_, all) => void open(all)}
         trip={trip}

@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { DropZone } from "@/components/tools/DropZone";
 import type { Trip } from "@/components/tools/trip/use-trip";
+import { acceptOf } from "@/lib/file-kind";
 
-export const ACCEPT = ".zip,.tgz,.tar.gz,.gz,.json,.html,application/zip,application/json,text/html";
+export const ACCEPT = acceptOf("tubetrace");
 
 type IntakeProps = { peek: ReactNode; error: string; trip: Trip; onFile: (file: File) => void; onExample: () => void };
 

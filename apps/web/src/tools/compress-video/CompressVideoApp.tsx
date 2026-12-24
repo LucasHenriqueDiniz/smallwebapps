@@ -5,7 +5,7 @@ import { DropZone } from "@/components/tools/DropZone";
 import { ToolError } from "@/components/tools/OcrParts";
 import { useLanding } from "@/components/tools/trip/land";
 import { useTrip } from "@/components/tools/trip/use-trip";
-import { readableSize } from "@/lib/file-kind";
+import { acceptOf, readableSize } from "@/lib/file-kind";
 import { saveFile } from "@/lib/save-file";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { MB, planFor, type Clip } from "./plan";
@@ -101,7 +101,7 @@ export default function CompressVideoApp() {
         kind="clip"
         title="Drop a video here"
         hint="Say how large it may be, and the copy comes out under that."
-        accept="video/*,.mkv,.mov,.mp4,.webm"
+        accept={`video/*,${acceptOf("compress-video")}`}
         onFile={(file) => void open(file)}
         trip={trip}
         file={isShown ? opened.file.name : null}

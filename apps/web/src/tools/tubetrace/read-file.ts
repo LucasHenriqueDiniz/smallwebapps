@@ -6,6 +6,7 @@
  * so it is read here.
  */
 import { gunzipSync, unzipSync } from "fflate";
+import { endingOf } from "@/lib/file-kind";
 import { pickHistoryFile, type ArchiveFile } from "./archive";
 import { parseHtmlDate } from "./dates";
 import { AD_MARKER, UNKNOWN_CHANNEL, countsAsView, htmlPieces, readItems, takeoutItems, titleWithoutLink, type ParsedHistory, type WatchEntry } from "./history";
@@ -58,18 +59,22 @@ function unpack(open: () => ArchiveFile[]): ArchiveFile[] {
   }
 }
 
-async function historyFileIn(file: File): Promise<{ name: string; text: string }> {
-  const name = file.name.toLowerCase();
-  if (name.endsWith(".json") || name.endsWith(".html")) return { name: file.name, text: await file.text() };
+type HistoryFile = { isJson: boolean; text: string };
+
+const inArchive = ({ name, text }: { name: string; text: string }): HistoryFile => ({ isJson: /\.json$/i.test(name), text });
+
+export async function historyFileIn(file: File): Promise<HistoryFile> {
+  const ending = endingOf(file);
+  if (ending === "json" || ending === "html" || ending === "htm") return { isJson: ending === "json", text: await file.text() };
 
   if (file.size > MAX_ARCHIVE_BYTES) {
     throw new Error("This archive is too large for a browser tab. Try exporting only YouTube watch history.");
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (name.endsWith(".zip")) {
-    return pickHistoryFile(unpack(() => Object.entries(unzipSync(bytes)).map(([path, fileBytes]) => ({ path, bytes: fileBytes }))));
+  if (ending === "zip") {
+    return inArchive(pickHistoryFile(unpack(() => Object.entries(unzipSync(bytes)).map(([path, fileBytes]) => ({ path, bytes: fileBytes })))));
   }
-  if (name.endsWith(".tgz") || name.endsWith(".tar.gz")) return pickHistoryFile(unpack(() => readTarEntries(gunzipSync(bytes))));
+  if (ending === "tgz" || ending === "tar.gz") return inArchive(pickHistoryFile(unpack(() => readTarEntries(gunzipSync(bytes)))));
   throw new Error("Use a Google Takeout .zip, .tgz, watch-history.json, or watch-history.html file.");
 }
 
@@ -159,8 +164,7 @@ function undatedMessage(undated: number) {
 }
 
 export async function readHistory(file: File, onProgress: OnProgress = () => {}): Promise<ReadHistory> {
-  const { name, text } = await historyFileIn(file);
-  const isJson = name.toLowerCase().endsWith(".json");
+  const { isJson, text } = await historyFileIn(file);
   const { entries, undated } = await readText(text, isJson, onProgress);
   const withHelp = (message: string) => (isJson ? message : `${message} ${HTML_DATE_HELP}`);
 

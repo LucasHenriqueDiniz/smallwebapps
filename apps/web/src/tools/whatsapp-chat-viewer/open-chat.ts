@@ -1,3 +1,4 @@
+import { endingOf } from "@/lib/file-kind";
 import { nameOf, openZip } from "@/lib/zip-file";
 import { parseChat, titleOf, type Message } from "./parse";
 
@@ -15,7 +16,7 @@ type Entry = Media & { name: string; title: string };
 /** What is inside a zip, or the files as they are: some phones send the text and the photos loose. */
 async function entriesOf(files: readonly File[]): Promise<Entry[]> {
   const lists = await Promise.all(files.map(async (file): Promise<Entry[]> => {
-    if (!/\.zip$/i.test(file.name) && file.type !== "application/zip") return [{ name: file.name, title: file.name, size: file.size, read: async () => file }];
+    if (endingOf(file) !== "zip") return [{ name: file.name, title: file.name, size: file.size, read: async () => file }];
     return (await openZip(file)).map(({ path, size, read }) => ({ name: nameOf(path), title: file.name, size, read }));
   }));
   return lists.flat();

@@ -4,6 +4,7 @@ import { DropZone, FilePicker } from "@/components/tools/DropZone";
 import { ToolError } from "@/components/tools/OcrParts";
 import { useLanding } from "@/components/tools/trip/land";
 import { useTrip } from "@/components/tools/trip/use-trip";
+import { acceptOf } from "@/lib/file-kind";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { ZipError } from "@/lib/zip-file";
 import { AccountList } from "./AccountList";
@@ -11,7 +12,7 @@ import { compare, looksCut, newestIn, type View } from "./compare";
 import { missing, readExport, type Export } from "./export";
 import { sampleExport, sampleOlder } from "./sample";
 
-const ACCEPT = ".zip,.json,.html,application/zip,application/json";
+const ACCEPT = acceptOf("instagram-unfollowers");
 
 const views: { view: View; title: string; about: string }[] = [
   { view: "one-way", title: "Don't follow you back", about: "You follow them. They do not follow you." },

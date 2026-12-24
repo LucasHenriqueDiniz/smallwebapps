@@ -132,10 +132,10 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
 </MainLayout>
 
 <script>
-  import { kindOf, readableSize, toolsForKind, type FileKind } from "@/lib/file-kind";
+  import { kindOf, NEEDS_A_PREVIEW, readableSize, toolsFor, type FileKind } from "@/lib/file-kind";
   import { dropForgotten, HANDOFF_HASH, leaveFile } from "@/lib/handoff";
 
-  type Held = { file: File; kind: FileKind | null; example: boolean };
+  type Held = { file: File; kind: FileKind | null; tools: string[]; example: boolean };
 
   const SAMPLES: Record<string, { path: string; name: string; type: string }> = {
     scan: { path: "/samples/scan.pdf", name: "scan.pdf", type: "application/pdf" },
@@ -156,8 +156,11 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     preview.removeAttribute("src");
     if (kind !== "image") return;
     preview.onload = () => { facts.textContent += `, ${preview.naturalWidth} × ${preview.naturalHeight}`; };
-    // A format this browser cannot draw, HEIC on most: the tools may still read it.
-    preview.onerror = () => preview.removeAttribute("src");
+    // A format this browser cannot draw, HEIC on most: the tools that read it by themselves still can.
+    preview.onerror = () => {
+      preview.removeAttribute("src");
+      if (held?.file === file) offer({ ...held, tools: held.tools.filter((tool) => !NEEDS_A_PREVIEW.includes(tool)) });
+    };
     preview.src = URL.createObjectURL(file);
   }
 
@@ -167,23 +170,28 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     row.scrollTo({ left: tool ? tool.offsetLeft - (row.clientWidth - tool.offsetWidth) / 2 : 0, behavior: "smooth" });
   }
 
-  function hold(next: Held | null) {
+  /** Shows the tools that open what is held, and says so when there is none. */
+  function offer(next: Held | null) {
     held = next;
-    const fits = next?.kind ? toolsForKind[next.kind] : [];
-    each("[data-empty]", (element) => { element.hidden = next !== null; });
-    each("[data-full]", (element) => { element.hidden = next === null; });
+    const fits = next?.tools ?? [];
     each("#options [data-tool]", (element) => { element.hidden = !fits.includes(element.dataset.tool ?? ""); });
     each(".dock [data-tool]", (element) => {
       element.classList.toggle("fits", fits.includes(element.dataset.tool ?? ""));
       element.classList.toggle("rests", next !== null && !fits.includes(element.dataset.tool ?? ""));
     });
     showInDock(next === null ? null : desk.querySelector<HTMLElement>(".dock .fits"));
+    if (next) byId("question").textContent = fits.length > 0
+      ? `What do you want from ${next.file.name}?`
+      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image, a video, a WhatsApp chat, or an export from Google or Instagram.`;
+  }
+
+  function hold(next: Held | null) {
+    offer(next);
+    each("[data-empty]", (element) => { element.hidden = next !== null; });
+    each("[data-full]", (element) => { element.hidden = next === null; });
     if (!next) return;
 
     each("#landed [data-kind]", (element) => { element.hidden = element.dataset.kind !== next.kind; });
-    byId("question").textContent = next.kind
-      ? `What do you want from ${next.file.name}?`
-      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image, a video, a WhatsApp chat, or an export from Google or Instagram.`;
     byId("file-name").textContent = next.file.name;
     facts.textContent = next.example && next.kind === "takeout" ? "An invented history, six years long" : readableSize(next.file.size);
     showPreview(next.file, next.kind);
@@ -192,13 +200,14 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     if (desk.getBoundingClientRect().top < 0) desk.scrollIntoView();
   }
 
-  const receive = (file: File | undefined) => file && hold({ file, kind: kindOf(file), example: false });
+  const heldOf = (file: File, example: boolean): Held => ({ file, kind: kindOf(file), tools: toolsFor(file), example });
+  const receive = (file: File | undefined) => file && hold(heldOf(file, false));
 
   async function pickUp(sample: string) {
-    if (sample === "takeout") return hold({ file: new File([], "takeout.zip"), kind: "takeout", example: true });
+    if (sample === "takeout") return hold(heldOf(new File([], "takeout.zip"), true));
     const { path, name, type } = SAMPLES[sample];
     const response = await fetch(path);
-    if (response.ok) hold({ file: new File([await response.blob()], name, { type }), kind: kindOf({ name, type }), example: true });
+    if (response.ok) hold(heldOf(new File([await response.blob()], name, { type }), true));
   }
 
   /** The tool page picks the file up from this browser; see lib/handoff.ts. */
@@ -228,7 +237,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
       const link = element as HTMLAnchorElement;
       const tool = link.closest<HTMLElement>("[data-tool]")?.dataset.tool ?? "";
       const newTab = event.metaKey || event.ctrlKey || event.shiftKey;
-      if (newTab || !held?.kind || !toolsForKind[held.kind].includes(tool)) return;
+      if (newTab || !held?.tools.includes(tool)) return;
       event.preventDefault();
       void openWith(link);
     }),

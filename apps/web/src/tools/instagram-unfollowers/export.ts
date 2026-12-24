@@ -1,4 +1,5 @@
 /** Reads the follower lists out of the export Instagram gives, in JSON or in HTML. */
+import { endingOf } from "@/lib/file-kind";
 import { nameOf, openZip } from "@/lib/zip-file";
 
 /** An account in a list, and when the follow or the request happened, in milliseconds. */
@@ -50,7 +51,7 @@ export function readHtml(html: string): Account[] {
 type Part = { path: string; text: () => Promise<string> };
 
 async function partsOf(file: File): Promise<Part[]> {
-  if (!/\.zip$/i.test(file.name)) return [{ path: file.name, text: () => file.text() }];
+  if (endingOf(file) !== "zip") return [{ path: file.name, text: () => file.text() }];
   return (await openZip(file)).map(({ path, read }) => ({ path, text: async () => (await read()).text() }));
 }
 

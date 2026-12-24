@@ -11,6 +11,7 @@ import { useTrip } from "@/components/tools/trip/use-trip";
 import { LOAD_FAILED } from "@/lib/load-failed";
 import { unusablePdf } from "@/lib/pdf-error";
 import { saveFile } from "@/lib/save-file";
+import { acceptOf } from "@/lib/file-kind";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { openDocument, type OpenDocument } from "./open-document";
 import { fitted, onAnother, type Shape } from "./place";
@@ -183,7 +184,7 @@ export default function SignPdfApp() {
         kind="contract"
         title="Drop the PDF you have to sign"
         hint="Draw your signature, type it or use a photo of it. Then put it where it goes."
-        accept="application/pdf,.pdf"
+        accept={acceptOf("sign-pdf")}
         onFile={(file) => void open(file)}
         trip={trip}
         file={isShown ? (opened?.name ?? locked?.name) : null}

@@ -1,6 +1,7 @@
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, test } from "vitest";
+import { describe, expect, it, test } from "vitest";
 import { arranged, compare, looksCut } from "./compare";
+import { OPENS } from "@/lib/file-kind";
 import { missing, readExport, readHtml, readJson } from "./export";
 
 const FOLDER = "connections/followers_and_following";
@@ -11,6 +12,11 @@ const zip = (files: Record<string, string>) => new File([zipSync(Object.fromEntr
 const names = (accounts: { name: string }[] | undefined) => accounts?.map(({ name }) => name);
 
 describe("readExport", () => {
+  it.each(OPENS["instagram-unfollowers"].filter((ending) => ending !== "zip"))("opens a loose .%s, like the home page says", async (ending) => {
+    const content = ending === "json" ? followers(["ana"]) : '<a href="https://www.instagram.com/ana">ana</a>';
+    expect((await readExport([new File([content], `followers_1.${ending}`)])).followers).toHaveLength(1);
+  });
+
   test("joins the numbered parts and reads both shapes of the list", async () => {
     const found = await readExport([zip({
       [`${FOLDER}/followers_1.json`]: followers(["ana", "rui"]),

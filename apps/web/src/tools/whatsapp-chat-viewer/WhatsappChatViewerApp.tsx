@@ -4,6 +4,7 @@ import { DropZone } from "@/components/tools/DropZone";
 import { ToolError } from "@/components/tools/OcrParts";
 import { useLanding } from "@/components/tools/trip/land";
 import { useTrip } from "@/components/tools/trip/use-trip";
+import { acceptOf } from "@/lib/file-kind";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { ZipError } from "@/lib/zip-file";
 import { Conversation } from "./Conversation";
@@ -55,7 +56,7 @@ export default function WhatsappChatViewerApp() {
         kind="chat"
         title="Drop an exported chat here"
         hint="The .zip or .txt from Export chat. If the photos came loose beside it, pick them all together."
-        accept=".zip,.txt,application/zip,text/plain,image/*,audio/*,video/*"
+        accept={`${acceptOf("whatsapp-chat-viewer")},text/plain,image/*,audio/*,video/*`}
         multiple
         onFile={(_, all) => void open(all)}
         trip={trip}
