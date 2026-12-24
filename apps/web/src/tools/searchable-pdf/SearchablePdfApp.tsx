@@ -1,23 +1,22 @@
-import { useState, useRef, useCallback } from "react";
+import { useRef, useState } from "react";
+import { Download, ExternalLink } from "lucide-react";
+import { DropZone } from "@/components/tools/DropZone";
+import { OcrLanguage } from "@/components/tools/OcrLanguage";
+import { ToolError } from "@/components/tools/OcrParts";
+import { useLanding } from "@/components/tools/trip/land";
+import { useTrip } from "@/components/tools/trip/use-trip";
+import { readableSize } from "@/lib/file-kind";
+import { useHandedFile } from "@/lib/use-handed-file";
+import { LOADING_LABEL, ocrShare, READING, type OcrReport } from "@/lib/ocr-share";
 import { openPdf, renderPdfPage } from "@/lib/open-pdf";
 import { undecodedImageMessage } from "@/lib/pdf-error";
 import { placeWord } from "./text-layer";
 
 // Restricted to languages whose alphabets fit the WinAnsi encoding of the
-// standard PDF fonts — the invisible text layer cannot encode other scripts.
-const LANGUAGES = [
-  { code: "eng", label: "English" },
-  { code: "por", label: "Portuguese" },
-  { code: "spa", label: "Spanish" },
-  { code: "fra", label: "French" },
-  { code: "deu", label: "German" },
-  { code: "ita", label: "Italian" },
-  { code: "nld", label: "Dutch" },
-];
+// standard PDF fonts: the invisible text layer cannot encode other scripts.
+const LANGUAGES = ["eng", "por", "spa", "fra", "deu", "ita", "nld"];
 
 const MAX_PAGES = 50;
-
-type Status = "idle" | "loading" | "working" | "done" | "error";
 
 interface OcrWord {
   text: string;
@@ -26,28 +25,30 @@ interface OcrWord {
 
 export default function SearchablePdfApp() {
   const [language, setLanguage] = useState("eng");
-  const [status, setStatus] = useState<Status>("idle");
-  const [currentPage, setCurrentPage] = useState(0);
+  const [isRead, setRead] = useState(false);
   const [totalPages, setTotalPages] = useState(0);
-  const [pageProgress, setPageProgress] = useState(0);
   const [resultUrl, setResultUrl] = useState("");
   const [resultSize, setResultSize] = useState(0);
   const [wordTotal, setWordTotal] = useState(0);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [fileName, setFileName] = useState("");
-  const [isDragging, setIsDragging] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const languageRef = useRef(language);
-  languageRef.current = language;
+  const lastFile = useRef<File | null>(null);
+  const trip = useTrip();
+  useLanding(isRead);
 
-  const processPdf = useCallback(async (file: File) => {
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      setError("Please select a PDF file.");
-      setStatus("error");
-      return;
-    }
+  function turnDown(reason: string) {
+    setError(reason);
+    return trip.giveBack();
+  }
+
+  async function processPdf(file: File) {
     setError("");
+    await trip.start(file.name);
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return turnDown("This is not a PDF. Pictures go in Image to Text.");
+    lastFile.current = file;
+    setRead(false);
     setNotice("");
     setResultUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
@@ -56,10 +57,8 @@ export default function SearchablePdfApp() {
     setResultSize(0);
     setWordTotal(0);
     setFileName(file.name);
-    setCurrentPage(0);
     setTotalPages(0);
-    setPageProgress(0);
-    setStatus("loading");
+    trip.goTo(0, LOADING_LABEL);
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const [pdf, { createWorker }, { PDFDocument, StandardFonts, degrees, rgb }] = await Promise.all([
@@ -75,20 +74,19 @@ export default function SearchablePdfApp() {
       }
       setTotalPages(pageCount);
 
-      const worker = await createWorker(languageRef.current, 1, {
-        logger: (m) => {
-          if (m.status === "recognizing text") setPageProgress(m.progress);
-        },
-      });
+      let page = 1;
+      const follow = (report: OcrReport) => {
+        const share = ocrShare(report, page, pageCount);
+        if (share !== null) trip.goTo(share, report.status === READING ? `Adding text to page ${page} of ${pageCount}` : LOADING_LABEL);
+      };
+      const worker = await createWorker(languageRef.current, 1, { logger: follow });
       try {
         const undecodedPages: number[] = [];
         let recognizedWords = 0;
-        for (let i = 1; i <= pageCount; i++) {
-          setCurrentPage(i);
-          setPageProgress(0);
-          setStatus("working");
-          const { canvas, viewport, missingImage } = await renderPdfPage(pdf, i, 2);
-          if (missingImage) undecodedPages.push(i);
+        for (; page <= pageCount; page++) {
+          follow({ status: READING, progress: 0 });
+          const { canvas, viewport, missingImage } = await renderPdfPage(pdf, page, 2);
+          if (missingImage) undecodedPages.push(page);
           const { data } = await worker.recognize(canvas, {}, { blocks: true, text: true });
           canvas.width = 0;
           canvas.height = 0;
@@ -99,7 +97,7 @@ export default function SearchablePdfApp() {
               for (const line of para.lines)
                 for (const w of line.words) words.push({ text: w.text, bbox: w.bbox });
 
-          const outPage = outDoc.getPage(i - 1);
+          const outPage = outDoc.getPage(page - 1);
           for (const w of words) {
             const text = w.text.trim();
             const { x, y, size, rotation } = placeWord(w.bbox, viewport);
@@ -123,141 +121,70 @@ export default function SearchablePdfApp() {
         if (undecodedPages.length > 0) {
           const message = undecodedImageMessage(undecodedPages);
           if (recognizedWords === 0) {
-            setError(message);
-            setStatus("error");
-            return;
+            return await turnDown(message);
           }
           setNotice((pageLimit) => `${pageLimit} ${message}`.trim());
         }
         const outBytes = await outDoc.save();
         const blob = new Blob([outBytes as BlobPart], { type: "application/pdf" });
+        await trip.arrive("Putting the PDF together");
         setResultUrl(URL.createObjectURL(blob));
         setResultSize(blob.size);
         setWordTotal(recognizedWords);
-        setStatus("done");
+        setRead(true);
+        trip.rest();
       } finally {
         await worker.terminate();
       }
     } catch {
-      setError("Could not process this PDF. It may be corrupted or password-protected — or recognition failed. Reload the page and try again.");
-      setStatus("error");
+      await turnDown("Could not process this PDF. It may be corrupted or password-protected — or recognition failed. Reload the page and try again.");
     }
-  }, []);
-
-  function onDrop(e: React.DragEvent) {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files[0];
-    if (file) processPdf(file);
   }
 
-  const busy = status === "loading" || status === "working";
-  const overall = totalPages > 0 ? (currentPage - 1 + pageProgress) / totalPages : 0;
+  /** The language only matters while reading, so a new one reads the same file again. */
+  function changeLanguage(code: string) {
+    languageRef.current = code;
+    setLanguage(code);
+    if (lastFile.current) void processPdf(lastFile.current);
+  }
+
+  useHandedFile(processPdf);
+  const busy = trip.phase !== "rest";
   const outName = (fileName.replace(/\.pdf$/i, "") || "document") + "-searchable.pdf";
 
   return (
     <>
-      <section className="flex flex-wrap items-center gap-3">
-        <label className="text-sm font-medium text-slate-700" htmlFor="searchable-pdf-language">
-          Text language
-        </label>
-        <select
-          id="searchable-pdf-language"
-          value={language}
-          onChange={(e) => setLanguage(e.target.value)}
-          disabled={busy}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700"
-        >
-          {LANGUAGES.map((l) => (
-            <option key={l.code} value={l.code}>{l.label}</option>
-          ))}
-        </select>
-        <p className="text-xs text-slate-400">
-          Pick the language the document is written in — it strongly affects accuracy.
-        </p>
-      </section>
+      <DropZone
+        kind="scan"
+        title="Drop a scanned PDF here"
+        hint={`You get the same PDF back, with text you can select and search. Up to ${MAX_PAGES} pages, read in this tab.`}
+        accept="application/pdf,.pdf"
+        onFile={processPdf}
+        trip={trip}
+        file={isRead ? fileName : null}
+      />
+      <OcrLanguage value={language} disabled={busy} onChange={changeLanguage} only={LANGUAGES} />
 
-      <section
-        className={`rounded-2xl border-2 border-dashed p-10 text-center transition cursor-pointer ${
-          isDragging ? "border-blue-400 bg-blue-50" : "border-slate-200 bg-white hover:border-slate-300"
-        } ${busy ? "pointer-events-none opacity-60" : ""}`}
-        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={onDrop}
-        tabIndex={0}
-        onKeyDown={(e) => { if (e.key === "Enter") fileInputRef.current?.click(); }}
-        onClick={() => fileInputRef.current?.click()}
-      >
-        <svg className="mx-auto mb-4 h-10 w-10 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-        </svg>
-        <p className="text-sm font-medium text-slate-700">Drop a scanned PDF here, or click to browse</p>
-        <p className="mt-1 text-xs text-slate-400">
-          You get the same PDF back with selectable, searchable text — processed locally, up to {MAX_PAGES} pages
-        </p>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="application/pdf,.pdf"
-          className="hidden"
-          onChange={(e) => { const f = e.target.files?.[0]; if (f) processPdf(f); e.target.value = ""; }}
-        />
-      </section>
+      {error && <ToolError>{error}</ToolError>}
 
-      {busy && (
-        <section className="rounded-2xl border border-blue-200 bg-blue-50 p-5">
-          <p className="text-sm font-medium text-blue-800">
-            {status === "loading"
-              ? "Loading PDF and OCR engine… (language data is downloaded once, then cached)"
-              : `Adding text layer to page ${currentPage} of ${totalPages}… ${Math.round(pageProgress * 100)}%`}
+      {isRead && (
+        <section data-result className="rounded-2xl bg-white p-6">
+          <h2 className="m-0 text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>Your searchable PDF is ready</h2>
+          <p className="mb-0 mt-1 text-slate-600">
+            {totalPages} {totalPages === 1 ? "page" : "pages"}, {wordTotal.toLocaleString("en-US")} {wordTotal === 1 ? "word" : "words"} in the invisible text layer{resultSize > 0 ? `, ${readableSize(resultSize)}` : ""}.
           </p>
-          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-blue-100">
-            <div
-              className="h-full rounded-full bg-blue-500 transition-all"
-              style={{ width: status === "working" ? `${Math.round(overall * 100)}%` : "5%" }}
-            />
-          </div>
-        </section>
-      )}
-
-      {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
-          <p className="text-sm font-medium text-red-700">✗ {error}</p>
-        </div>
-      )}
-
-      {status === "done" && resultUrl && (
-        <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-          <h3 className="text-sm font-semibold text-emerald-800">Searchable PDF ready</h3>
-          <p className="mt-1 text-sm text-emerald-700">
-            {totalPages} page{totalPages !== 1 ? "s" : ""} processed, {wordTotal.toLocaleString()} words placed in the invisible text layer
-            {resultSize > 0 ? ` — ${(resultSize / 1024 / 1024).toFixed(2)} MB` : ""}.
-          </p>
-          {notice && <p className="mt-2 text-xs font-medium text-amber-700">{notice}</p>}
+          {notice && <p className="mb-0 mt-2 font-medium text-amber-800">{notice}</p>}
           {wordTotal === 0 && (
-            <p className="mt-2 text-xs text-slate-600">
-              No text was recognized — the download still works, but nothing will be selectable. Check the language setting and scan quality. If the text looks clear, the tool may be unable to decode the image it is stored in.
+            <p className="mb-0 mt-2 text-slate-600">
+              No text was recognized. The download still works, but nothing in it will be selectable. Check the language and the quality of the scan. If the text looks clear, the tool may be unable to decode the image it is stored in.
             </p>
           )}
-          <div className="mt-3 flex flex-wrap gap-2">
-            <a
-              href={resultUrl}
-              download={outName}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition"
-            >
-              Download {outName}
-            </a>
-            <a
-              href={resultUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg border border-emerald-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-emerald-50 transition"
-            >
-              Preview in new tab
-            </a>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href={resultUrl} download={outName} className="btn"><Download size={19} aria-hidden="true" />Download {outName}</a>
+            <a href={resultUrl} target="_blank" rel="noopener noreferrer" className="btn btn-quiet"><ExternalLink size={19} aria-hidden="true" />Preview in new tab</a>
           </div>
-          <p className="mt-3 text-xs text-slate-500">
-            Open the result and try selecting or searching (Ctrl/Cmd+F) the text. Selection follows the OCR result, so proofread anything you copy.
+          <p className="mb-0 mt-4 text-slate-600">
+            Open it and search for a word (Ctrl or Cmd + F). Selection follows what was recognized, so proofread anything you copy.
           </p>
         </section>
       )}

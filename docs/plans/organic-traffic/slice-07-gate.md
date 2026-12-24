@@ -53,6 +53,12 @@ Slices 3, 4 and 6 deployed and their dates written down. All three are:
 | 42 | 2026-12-27 | end of the window; read on 2026-12-30 or later, for Search Console's lag |
 | 70 | 2027-01-24 | second reading, only if day 42 selects "hold" |
 
+**Closed on 2026-12-24, by the owner's decision.** He chose to publish the new look (PR #75) without
+waiting for day 42. The last whole day of the old site is **2026-12-23**, so the window that can still be
+read is 2026-11-29 to 2026-12-23, 25 days of the 29 planned. Search Console settles it from 2026-12-26 on.
+Later days mix two sites and answer nothing about these pages. A reading of this window can fill in the
+decision below; day 70 no longer applies, and a new measurement starts from a new day 0.
+
 **Reading of 2026-11-17** (day 2, URL Inspection at 12:34Z): **5 of 8** indexed. These are
 `tubetrace`, `youtube-recap-past-years` (new, crawled 2026-11-16), `json-vs-html`, `what-reveals` and
 `pause-delete`. The three out of the index:

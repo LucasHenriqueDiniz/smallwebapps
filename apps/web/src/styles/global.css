@@ -1,92 +1,190 @@
+@import "./ant.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ── Light (default) ── */
+/* ── Light (default) ──
+   Paper files on a sky-blue desk. Ink is navy, never black; the orange is the
+   sticker and nothing else; each kind of file has one colour of its own. */
 :root {
   color-scheme: light;
-  --page-bg: #ffffff;
-  --surface: rgba(255,255,255,0.78);
+  --page-bg: #f6f8fd;
+  --surface: #ffffff;
   --surface-strong: #ffffff;
-  --border: #e0e7ef;
-  --text: #0f172a;
-  --muted: #475569;
-  /* orange-700. In light mode the accent is only ever small text (the section
-     eyebrows), and orange-500 (#f97316) is 2.8:1 on white, under the 4.5:1 AA
-     asks of text. Dark mode keeps orange-500, which passes there. */
-  --accent: #c2410c;
-  --accent-soft: #fff2e2;
-  --teal-soft: #ddfbf6;
+  --border: #d5deec;
+  --text: #101a33;
+  --muted: #4a5773;
+  /* Small accent text. orange-700 is 5:1 on the page; the sticker's own orange
+     is a fill, and always carries ink. */
+  --accent: #b8430f;
+  --accent-soft: #ffe9da;
 
-  /* site palette */
-  --blue: #1a73e8;
-  --blue-dark: #1557b0;
-  --orange: #ff6b35;
-  --bg: #eef3fb;
-  --shadow: 0 2px 16px rgba(0,0,0,0.08);
-  --font-display: 'Bricolage Grotesque', 'Inter', sans-serif;
+  --sky: #d3e4ff;
+  --sky-deep: #b9d3fb;
+  --ink: #101f45;
+  --on-ink: #ffffff;
+  --on-ink-muted: #b4c4e6;
+  --sticker: #ff9142;
+  --on-sticker: #1d1206;
+
+  /* Fill for a primary action, and the same hue as text. In dark the two part:
+     white needs a darker blue under it than the page needs on it. */
+  --blue: #155ac2;
+  --blue-dark: #104b9f;
+  --link: #155ac2;
+  --focus: #1763d1;
+
+  /* One colour per kind of file: PDF, image, YouTube. */
+  --pdf: #6a3fd0;
+  --pdf-soft: #e9e2fc;
+  --image: #ad4a08;
+  --image-soft: #fde4d1;
+  --tube: #c51f3a;
+  --tube-soft: #fde0e4;
+
+  --bg: #edf2fb;
+  --shadow: 0 1px 2px rgba(16,31,69,.06);
+  /* Paper lying loose on the desk. The only shadow on the site. */
+  --paper-shadow: 0 1px 1px rgba(16,31,69,.10), 0 14px 28px -10px rgba(16,31,69,.34);
+  --font-display: 'Bricolage Grotesque', 'Instrument Sans', sans-serif;
+  --font-body: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --radius-panel: 24px;
+  --radius-control: 14px;
 
   /* semantic */
   --nav-bg: #ffffff;
-  --nav-border: #e0e7ef;
-  --nav-text: #444444;
+  --nav-border: #d5deec;
+  --nav-text: #26345a;
   --card-bg: #ffffff;
-  --card-border: #e4edf8;
-  --hero-bg-start: #ffffff;
-  --hero-bg-end: #eaeffd;
-  --footer-bg: #0f172a;
-  --input-bg: #f4f7fb;
-  --input-border: #e0e7ef;
+  --card-border: #d5deec;
+  --footer-bg: #101f45;
+  --input-bg: #f2f6fd;
+  --input-border: #c3cfe3;
   --drop-bg: #ffffff;
-  --drop-header-bg: #f8faff;
+  --drop-header-bg: #f2f6fd;
 }
 
 /* ── Dark ── */
 [data-theme="dark"] {
   color-scheme: dark;
-  --page-bg: #0f1117;
-  --surface: rgba(30,36,50,0.85);
-  --surface-strong: #1a1f2e;
-  --border: #2a3148;
-  --text: #e8eaf0;
-  --muted: #8b95aa;
-  --accent: #f97316;
-  --accent-soft: #2a1a0a;
-  --teal-soft: #0a2222;
+  --page-bg: #0c1326;
+  --surface: #16203b;
+  --surface-strong: #16203b;
+  --border: #2a3858;
+  --text: #e9eefb;
+  --muted: #a6b3cf;
+  --accent: #ffa666;
+  --accent-soft: #3a2414;
 
-  --nav-bg: #13161f;
-  --nav-border: #252c3e;
-  --nav-text: #c8cfdd;
-  --card-bg: #1a1f2e;
-  --card-border: #252c3e;
-  --hero-bg-start: #13161f;
-  --hero-bg-end: #0f1117;
-  --input-bg: #1a1f2e;
-  --input-border: #2a3148;
-  --drop-bg: #1a1f2e;
-  --drop-header-bg: #13161f;
+  --sky: #152752;
+  --sky-deep: #1e366e;
+  --ink: #070d1c;
+  --on-ink-muted: #a6b3cf;
 
-  --bg: #181d2a;
-  --shadow: 0 2px 16px rgba(0,0,0,0.35);
+  --blue: #2c6fdc;
+  --blue-dark: #4a86e6;
+  --link: #8db8ff;
+  --focus: #8db8ff;
+
+  --pdf: #b59cf7;
+  --pdf-soft: #2a2152;
+  --image: #f5a56b;
+  --image-soft: #3c2417;
+  --tube: #ff8593;
+  --tube-soft: #43192a;
+
+  --bg: #121b33;
+  --shadow: 0 1px 2px rgba(0,0,0,.3);
+  --paper-shadow: 0 1px 1px rgba(0,0,0,.4), 0 16px 30px -10px rgba(0,0,0,.7);
+
+  --nav-bg: #0c1326;
+  --nav-border: #2a3858;
+  --nav-text: #cbd6ee;
+  --card-bg: #16203b;
+  --card-border: #2a3858;
+  --footer-bg: #070d1c;
+  --input-bg: #101930;
+  --input-border: #3a4a70;
+  --drop-bg: #16203b;
+  --drop-header-bg: #101930;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0; min-height: 100vh;
   background: var(--page-bg);
   color: var(--text);
-  font-family: 'Inter', "Segoe UI", sans-serif;
-  transition: background 0.2s, color 0.2s;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
 a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+h1, h2, h3 { text-wrap: balance; }
+/* A display set by a class would otherwise win over the attribute. */
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ── Shared pieces ── */
+.wrap { width: min(1232px, 100% - 48px); margin-inline: auto; }
+@media (max-width: 640px) { .wrap { width: calc(100% - 32px); } }
+
+.tone-pdf   { --tone: var(--pdf);   --tone-soft: var(--pdf-soft); }
+.tone-image { --tone: var(--image); --tone-soft: var(--image-soft); }
+.tone-tube  { --tone: var(--tube);  --tone-soft: var(--tube-soft); }
+.tone-site  { --tone: var(--link);  --tone-soft: var(--sky); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px;
+  border: 0; border-radius: var(--radius-control);
+  background: var(--blue); color: #fff;
+  font: 600 1rem/1.2 var(--font-body); text-decoration: none; cursor: pointer;
+  transition: background .15s, transform .12s;
+}
+.btn:hover { background: var(--blue-dark); }
+.btn:active { transform: translateY(1px); }
+.btn-quiet { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--input-border); }
+.btn-quiet:hover { background: var(--input-bg); }
+
+/* The orange sticker: the promise in the home title, and the mark on anything invented. */
+.sticker {
+  display: inline-block; padding: .02em .32em .08em; border-radius: .22em;
+  background: var(--sticker); color: var(--on-sticker);
+  transform: rotate(-1.6deg); white-space: nowrap;
+}
+
+.icon-tile {
+  display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px; border-radius: 13px;
+  background: var(--tone-soft); color: var(--tone);
+}
+
+.page-title {
+  margin: 0; font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(2rem, 4.4vw, 3.1rem); line-height: 1.04; letter-spacing: -.03em;
+}
+.block-title {
+  margin: 0; font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.1; letter-spacing: -.025em;
+}
+.lead { margin: 0; font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.55; color: var(--muted); text-wrap: pretty; }
 
 .card-surface {
   background: var(--surface);
-  backdrop-filter: blur(18px);
   border: 1px solid var(--border);
-  box-shadow: 0 18px 45px rgba(15,23,42,0.08);
 }
 
 .section-shell {
@@ -101,8 +199,8 @@ a { color: inherit; }
 }
 
 .section-title {
-  @apply text-3xl font-semibold tracking-tight md:text-4xl;
-  color: var(--text);
+  margin: 0; font-family: var(--font-display); font-weight: 800; color: var(--text);
+  font-size: clamp(2rem, 4.4vw, 3.1rem); line-height: 1.04; letter-spacing: -.03em;
 }
 
 .section-copy {
@@ -110,14 +208,16 @@ a { color: inherit; }
   color: var(--muted);
 }
 
-/* orange-700 on white is 5.2:1; orange-600 was 3.6:1, under AA for body text.
-   On the dark page it is the other way round (orange-700 drops to 3.6:1), so
-   dark mode keeps orange-600. */
-.prose-link {
-  @apply text-orange-700 underline decoration-orange-300 underline-offset-4 transition hover:text-orange-800;
+.prose-link { color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.prose-link:hover { text-decoration-thickness: 2px; }
+
+/* It opens in another tab, and says so. A button draws the same icon itself. */
+a[target="_blank"]:not(.btn)::after {
+  content: "";
+  content: "" / "(opens in a new tab)";
+  display: inline-block; width: .8em; height: .8em; margin-left: .25em; background: currentColor; vertical-align: -.02em;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4L10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-[data-theme="dark"] .prose-link       { color: #ea580c; }
-[data-theme="dark"] .prose-link:hover { color: #fb923c; }
 
 /* Same look as .prose-link, for a control that acts on the page rather than
    navigating — reopening the cookie banner is a button, not a link. */
@@ -153,7 +253,7 @@ a { color: inherit; }
 [data-theme="dark"] .bg-white            { background-color: var(--card-bg) !important; }
 [data-theme="dark"] .bg-slate-50         { background-color: var(--input-bg) !important; }
 [data-theme="dark"] .bg-slate-100        { background-color: var(--input-bg) !important; }
-[data-theme="dark"] .bg-slate-950        { background-color: #0a0d14 !important; }
+[data-theme="dark"] .bg-slate-950        { background-color: #070d1c !important; }
 
 /* Borders and dividers — the ramp collapses onto one token, as it already did
    for 200 and 300. The tools use the shade for emphasis, not for hue. */
@@ -169,22 +269,22 @@ a { color: inherit; }
 [data-theme="dark"] .text-slate-800      { color: var(--text) !important; }
 [data-theme="dark"] .text-slate-700      { color: var(--muted) !important; }
 [data-theme="dark"] .text-slate-600      { color: var(--muted) !important; }
-[data-theme="dark"] .text-slate-500      { color: var(--muted) !important; opacity: .7; }
-[data-theme="dark"] .text-slate-400      { color: var(--muted) !important; opacity: .55; }
+[data-theme="dark"] .text-slate-500      { color: var(--muted) !important; }
+[data-theme="dark"] .text-slate-400      { color: #8b99b8 !important; }
 
 /* Tinted panels — info, success, danger, warning. A light tint block cannot
    survive theme inversion, so the fill becomes a low-alpha wash of the same
    hue over the dark page, matching the "Runs locally" badge in ToolLayout.
    Their foreground inverts with them: a 600/700 accent is dark by design and
    would be unreadable on the wash. */
-[data-theme="dark"] .bg-blue-50          { background-color: rgba(26,115,232,.12) !important; }
-[data-theme="dark"] .bg-blue-100         { background-color: rgba(26,115,232,.18) !important; }
-[data-theme="dark"] .bg-blue-200         { background-color: rgba(26,115,232,.24) !important; }
-[data-theme="dark"] .border-blue-200     { border-color: rgba(26,115,232,.35) !important; }
-[data-theme="dark"] .border-blue-300     { border-color: rgba(26,115,232,.45) !important; }
+[data-theme="dark"] .bg-blue-50          { background-color: rgba(86,146,240,.12) !important; }
+[data-theme="dark"] .bg-blue-100         { background-color: rgba(86,146,240,.18) !important; }
+[data-theme="dark"] .bg-blue-200         { background-color: rgba(86,146,240,.24) !important; }
+[data-theme="dark"] .border-blue-200     { border-color: rgba(86,146,240,.35) !important; }
+[data-theme="dark"] .border-blue-300     { border-color: rgba(86,146,240,.45) !important; }
 [data-theme="dark"] .text-blue-600,
 [data-theme="dark"] .text-blue-700,
-[data-theme="dark"] .text-blue-800       { color: #7ab0f5 !important; }
+[data-theme="dark"] .text-blue-800       { color: #8db8ff !important; }
 
 [data-theme="dark"] .bg-emerald-50       { background-color: rgba(34,197,94,.10) !important; }
 [data-theme="dark"] .bg-emerald-100      { background-color: rgba(34,197,94,.16) !important; }
@@ -222,8 +322,8 @@ a { color: inherit; }
 
 /* Focus ring. The rule this replaces named ring-orange-200, which no tool has
    ever used; the tools ring on blue, 95 times, and had no dark rule at all. */
-[data-theme="dark"] .focus\:ring-blue-200:focus { --tw-ring-color: rgba(26,115,232,.45) !important; }
-[data-theme="dark"] .ring-blue-200       { --tw-ring-color: rgba(26,115,232,.45) !important; }
+[data-theme="dark"] .focus\:ring-blue-200:focus { --tw-ring-color: rgba(86,146,240,.45) !important; }
+[data-theme="dark"] .ring-blue-200       { --tw-ring-color: rgba(86,146,240,.45) !important; }
 /* card-surface used in old pages */
 [data-theme="dark"] .card-surface {
   background: var(--surface) !important;

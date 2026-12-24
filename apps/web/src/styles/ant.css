@@ -1,0 +1,53 @@
+/* How the ant moves. An element says what it is doing in data-ant, and every ant
+   inside it does it: walk, wait, look, cheer, no. Nothing here runs for whoever
+   asked for less motion, and the ant then simply stands. */
+.ant { display: block; flex: none; overflow: visible; }
+.ant :is(g, path, ellipse) { transform-box: view-box; }
+.ant-whole { transform-origin: 32px 61px; }
+.ant-load { transform-origin: 20px 34px; }
+.ant-head { transform-origin: 41px 44px; }
+.ant-lid { transform: scaleY(0); transform-origin: 53.5px 36px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-ant="walk"] .ant-leg { animation: ant-stride .17s ease-in-out infinite alternate; }
+  [data-ant="walk"] .ant-leg:nth-of-type(even) { animation-direction: alternate-reverse; }
+  [data-ant="walk"] .ant-whole { animation: ant-bob .17s ease-in-out infinite alternate; }
+  [data-ant="walk"] .ant-load { animation: ant-sway .34s ease-in-out infinite alternate; }
+  [data-ant="walk"] .ant-feeler { animation: ant-feel .34s ease-in-out infinite alternate; }
+
+  /* Standing about: a blink and a twitch every few seconds. */
+  [data-ant="wait"] .ant-lid { animation: ant-blink 5.2s infinite; }
+  [data-ant="wait"] .ant-feeler { animation: ant-twitch 5.2s infinite; }
+  [data-ant="wait"] .ant-feeler + .ant-feeler { animation-delay: .12s; }
+
+  /* Lost: it looks one way, then the other. */
+  [data-ant="look"] .ant-head { animation: ant-look 4.6s ease-in-out infinite; }
+  [data-ant="look"] .ant-lid { animation: ant-blink 4.6s infinite; }
+  [data-ant="look"] .ant-feeler { animation: ant-feel .9s ease-in-out infinite alternate; }
+
+  /* Glad, once: two hops with the feelers up. */
+  [data-ant="cheer"] .ant-whole { animation: ant-hop .34s cubic-bezier(.3,0,.4,1) 2 alternate-reverse, ant-hop .34s .68s cubic-bezier(.3,0,.4,1) 2 alternate-reverse; }
+  [data-ant="cheer"] .ant-feeler { animation: ant-feel .12s ease-in-out 10 alternate; }
+
+  /* This one will not do. */
+  [data-ant="no"] .ant-head { animation: ant-no .16s ease-in-out 6 alternate; }
+
+  /* A step forward, the feelers up and the page put straight: what the logo does under the pointer. */
+  .ant-greets:is(:hover, :focus-visible) .ant-whole { animation: ant-step .62s ease-in-out; }
+  .ant-greets:is(:hover, :focus-visible) .ant-leg { animation: ant-stride .155s ease-in-out 4 alternate; }
+  .ant-greets:is(:hover, :focus-visible) .ant-leg:nth-of-type(even) { animation-direction: alternate-reverse; }
+  .ant-greets:is(:hover, :focus-visible) .ant-load { animation: ant-straighten .8s .1s cubic-bezier(.3,1.6,.5,1) both; }
+  .ant-greets:is(:hover, :focus-visible) .ant-feeler { animation: ant-feel .16s ease-in-out 6 alternate; }
+}
+
+@keyframes ant-stride { from { transform: rotate(24deg); } to { transform: rotate(-24deg); } }
+@keyframes ant-bob { to { transform: translateY(-1.6px); } }
+@keyframes ant-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes ant-feel { from { transform: rotate(-9deg); } to { transform: rotate(13deg); } }
+@keyframes ant-twitch { 0%, 78%, 90%, 100% { transform: none; } 82% { transform: rotate(15deg); } 86% { transform: rotate(-8deg); } }
+@keyframes ant-blink { 0%, 46%, 50%, 100% { transform: scaleY(0); } 48% { transform: scaleY(1); } }
+@keyframes ant-look { 0%, 12%, 88%, 100% { transform: none; } 24%, 42% { transform: rotate(-17deg) translateY(-1px); } 58%, 76% { transform: rotate(13deg); } }
+@keyframes ant-hop { from { transform: translateY(-9px) scale(.98, 1.03); } to { transform: none; } }
+@keyframes ant-no { from { transform: rotate(-8deg) translateX(-1px); } to { transform: rotate(8deg) translateX(1px); } }
+@keyframes ant-step { 0%, 100% { transform: none; } 45%, 60% { transform: translateX(5px); } }
+@keyframes ant-straighten { 0%, 100% { transform: none; } 40% { transform: translateY(-3px) rotate(9deg); } }

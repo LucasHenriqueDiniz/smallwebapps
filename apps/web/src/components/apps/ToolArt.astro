@@ -1,0 +1,54 @@
+---
+/**
+ * What a tool hands back, drawn: the picture on its tile. A tool without a
+ * drawing here shows its icon, so a new one is never blank.
+ */
+import { ArrowRight } from "lucide-react";
+import type { AppDefinition } from "@smallwebapps/data";
+import { FileObject } from "@/components/site/FileObject";
+import { toolLook } from "@/data/tool-looks";
+import { ExamplePosters } from "@/tools/tubetrace/report/ExamplePosters";
+
+interface Props {
+  tool: Pick<AppDefinition, "slug" | "category">;
+}
+const { tool } = Astro.props;
+const { slug } = tool;
+const { tone, icon: Icon } = toolLook(tool);
+const DRAWN = ["image-to-text", "exif-viewer", "pdf-ocr", "searchable-pdf", "tubetrace"];
+---
+
+<div class={`art art-${slug} tone-${tone}`} aria-hidden="true">
+  {slug === "image-to-text" && <><FileObject kind="sign" /><p>LAKE TRAIL<br />2.4 km<br />No camping</p></>}
+  {slug === "exif-viewer" && <><FileObject kind="photo" /><dl><dt>Taken</dt><dd>14 Aug, 18:42</dd><dt>Lens</dt><dd>f/2.8, 1/250 s</dd><dt>Place</dt><dd>46.02° N, 7.75° E</dd></dl></>}
+  {slug === "pdf-ocr" && <><FileObject kind="scan" /><ArrowRight size={28} /><p>Dear tenant,<br />the water will be<br />off on Tuesday…</p></>}
+  {slug === "searchable-pdf" && <><FileObject kind="scan" /><p>tuesday<span>2 of 3</span></p></>}
+  {slug === "tubetrace" && <ExamplePosters ids={["hour", "crowd", "year"]} />}
+  {!DRAWN.includes(slug) && <span class="art-icon"><Icon size={54} /></span>}
+</div>
+
+<style>
+/* The posters are a thousand shapes each: the browser leaves them for when they come near the screen. */
+.art { position: relative; content-visibility: auto; height: 236px; border-radius: 24px; background: var(--tone-soft); overflow: hidden; font-weight: 600; line-height: 1.35; }
+.art :global(.file-object) { position: absolute; transition: transform .35s cubic-bezier(.2,1.3,.4,1); filter: drop-shadow(0 10px 10px rgba(16,31,69,.2)); }
+.art > p, .art > dl { position: absolute; margin: 0; padding: 13px 17px; border-radius: 14px; background: var(--ink); color: #fff; font-size: .98rem; }
+.art-image-to-text :global(.file-object) { width: 210px; left: 24px; top: 20px; transform: rotate(-4deg); }
+.art-image-to-text p { right: 22px; bottom: 20px; }
+.art-exif-viewer :global(.file-object) { width: 204px; right: 22px; top: 18px; transform: rotate(4deg); }
+.art-exif-viewer dl { left: 20px; bottom: 18px; display: grid; grid-template-columns: auto 1fr; gap: 1px 12px; }
+.art-exif-viewer dt { color: var(--on-ink-muted); font-weight: 500; }
+.art-exif-viewer dd { margin: 0; }
+.art-pdf-ocr :global(.file-object) { width: 146px; left: 28px; top: 28px; transform: rotate(-3deg); }
+.art-pdf-ocr > :global(svg.lucide) { position: absolute; left: 50%; top: 46px; margin-left: 4px; color: var(--tone); }
+.art-pdf-ocr p { right: 20px; bottom: 26px; background: #fff; color: #101a33; }
+.art-searchable-pdf :global(.file-object) { width: 172px; left: 50%; margin-left: -86px; top: 46px; transform: rotate(2deg); }
+.art-searchable-pdf p { left: 50%; top: 20px; display: flex; gap: 32px; transform: translateX(-50%); white-space: nowrap; }
+.art-searchable-pdf span { color: var(--on-ink-muted); font-weight: 500; }
+.art-tubetrace :global(.tt-sheet) { position: absolute; left: 50%; top: 26px; width: 164px; height: auto; margin-left: -82px; border-radius: 13px; box-shadow: 0 10px 18px -6px rgba(16,31,69,.45); transition: transform .35s cubic-bezier(.2,1.3,.4,1); }
+.art-tubetrace :global(.tt-sheet:nth-child(1)) { transform: translate(-96px, 14px) rotate(-9deg); }
+.art-tubetrace :global(.tt-sheet:nth-child(2)) { transform: translate(96px, 14px) rotate(9deg); }
+.art-icon { display: grid; place-items: center; height: 100%; color: var(--tone); }
+:global(a:hover) > .art :global(.file-object) { transform: rotate(-1deg) translateY(-6px); }
+:global(a:hover) > .art-tubetrace :global(.tt-sheet:nth-child(1)) { transform: translate(-112px, 8px) rotate(-13deg); }
+:global(a:hover) > .art-tubetrace :global(.tt-sheet:nth-child(2)) { transform: translate(112px, 8px) rotate(13deg); }
+</style>

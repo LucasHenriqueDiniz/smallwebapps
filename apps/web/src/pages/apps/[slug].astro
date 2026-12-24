@@ -60,13 +60,11 @@ const toolGuides = guidesForTool(app.slug);
     slot="related"
     items={toolGuides}
     title="Guides for this tool"
-    eyebrow="Read next"
   />
   <RelatedApps
     slot="related"
     items={relatedApps}
     title={relatedInCategory ? `More tools in ${categoryShortLabel}` : "Other tools on this site"}
-    eyebrow="Related tools"
     viewAllHref={categoryHref}
   />
 </ToolLayout>

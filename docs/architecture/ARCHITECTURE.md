@@ -10,6 +10,61 @@ explains.
 Newest first. A superseded decision stays, marked — knowing why an alternative lost is worth as
 much as knowing why the winner won.
 
+### 2026-12-23 — One look for the site: files on a desk, and the home page takes the file
+
+**Status.** Accepted. The owner approved the look and had PR #75 published on 2026-12-24, which closed the
+Search reading of `docs/plans/organic-traffic/slice-07-gate.md` three days early.
+
+**Context.** The owner called the guides ugly, the home page generic, and the watch history page short
+of things worth looking at. Two directions were drawn; he asked for a mix of both.
+
+**Decision.**
+- The home page takes a file, names what the site can do with it and hands it to the tool. The file
+  waits in IndexedDB for at most two minutes (`lib/handoff.ts`), and the tool deletes it on pick-up.
+  A URL cannot carry it, and a server would break the promise in the title.
+- Each file type has a colour (`data/tool-looks.ts`): red for YouTube, orange for pictures, purple for
+  PDF. The orange sticker marks the promise in the home title and anything invented.
+- No tool is the favourite. The first draft put YouTube right under the top of the home page, and the
+  owner turned that down: it is one tool of a box that will grow. Every tool gets a tile of the same size in the home page and in `/apps/`
+  (`ToolTile`, `ToolArt`), in the order of `TOOL_NAV_ORDER`, where kinds of file alternate. The
+  YouTube guides stay one click from every page, folded in the footer, because the decision of
+  2026-11-15 on Search work stands: what changed is what a visitor sees first, not what is indexed.
+- TubeTrace opens on a rewind of the year: nine SVG posters of 1080 by 1350, the same drawing on the
+  page and in the saved file. The detailed report comes under it. Every number has a rule the page
+  states, and none needs data Takeout does not have, so there are still no hours watched.
+- For a visitor's own file, video covers come from `i.ytimg.com`, with no key, only after they ask
+  (`tubetrace/covers.ts`), because asking tells YouTube what they watched. A channel wears the cover of
+  its most opened video. The real picture of a channel takes a Google key or a server of ours, which
+  would see who the visitor watches. That was refused.
+- An opened example loads its pictures by itself, video covers and channel pictures both: it is the same
+  for every visitor, so it tells YouTube nothing about them. They are asked for near the screen, without
+  cookies or referrer, from the address YouTube serves them at, and never copied here.
+- The tool's page opens on the example, a year at a time (`tubetrace/report/reel/`). There the pictures
+  wait for a yes to the cookie banner (`lib/consent.ts`), and our drawings show until then and after a
+  no: nobody's IP address goes to YouTube for having opened the page.
+- The example is a made-up viewer opening real videos, from a fixed seed (`tubetrace/sample.ts`), run
+  through the same code as a real file and labelled on every screen. The first one had invented
+  channels too, and the owner turned it down: nobody recognised what the cards were counting. The
+  channels (`sample-videos.ts`) are known around the world, suit any age and stay away from politics
+  and public rows. The page says they have nothing to do with the site, keeps no copy of their pictures, and
+  names none of them on the home page. A real person's history was not an option.
+- The logo is an ant carrying a file (`lib/logo.ts`), chosen among four. One drawing serves the header,
+  the icon files and the share cards, and a second one, with fewer legs and a larger page, serves the
+  16 pixels of a tab, where the first turned to noise.
+- The ant is also the mascot, drawn in parts that move (`antRig`, `styles/ant.css`), and it shows only
+  where it has a job. It waits beside the file on a tool's panel, carries the file in and brings the
+  result out, stands by a finished job, looks around on the 404 and in a search that finds nothing, and
+  walks into the footer, one ant for each tool. The home page and the pages of text get no other.
+- A file going in is one animation for the five tools (`components/tools/trip/`), and the ant's walk is
+  the progress bar: where it stands is the share of the work that is done. It never holds the work up
+  by more than the second it needs to be seen, a press or Esc skips it, and whoever asks for less
+  motion gets a plain bar. A file that will not do is carried back, and the page says why.
+- Guide text moved to `data/guide-content/`, one file per guide, away from the template that draws it.
+
+**What this rules out.** Tool windows drawn as desktop windows, category menus in the header, and a
+second search box in the home page. Also a request to YouTube about a visitor's own file before they
+press the button, before they open the example or accept the banner, or from a page that is not the tool's.
+
 ### 2026-11-15 — Search work goes to the YouTube Takeout cluster, and the index narrows to it (proposed)
 
 **Status.** Proposed. The owner chose **option A** on 2026-11-15. It binds when the plan merges.

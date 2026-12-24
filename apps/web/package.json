@@ -11,13 +11,15 @@
     "check": "astro check",
     "test": "vitest",
     "scan:links": "node scripts/scan-links.mjs",
-    "link:graph": "node scripts/link-graph.mjs"
+    "link:graph": "node scripts/link-graph.mjs",
+    "check:example": "node scripts/check-example-videos.mjs",
+    "make:icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^4.0.0",
     "@astrojs/sitemap": "^3.0.0",
     "@astrojs/tailwind": "^5.0.0",
-    "@fontsource/inter": "^5.3.0",
+    "@fontsource/bricolage-grotesque": "^5.3.2",
     "@radix-ui/react-accordion": "^1.2.4",
     "@radix-ui/react-alert-dialog": "^1.1.7",
     "@radix-ui/react-aspect-ratio": "^1.1.3",

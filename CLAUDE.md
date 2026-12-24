@@ -41,7 +41,8 @@ Open work: `docs/plans/`.
   loader all follow it. A tool is linked from navigation, related blocks and guides if and only if it
   is indexable, so anything that links or counts tools reads `listed.ts`, not `apps.ts`.
 - Guides have metadata in `apps/web/src/data/guides.ts` (`indexable: false` unlists one) and body text
-  in `apps/web/src/pages/guides/[slug].astro`. A listed guide also needs an entry in `GUIDE_NAV` in
+  in `apps/web/src/data/guide-content/{slug}.ts`, drawn by `apps/web/src/pages/guides/[slug].astro`.
+  A guide's picture is a branch in `components/guides/GuideCover.astro`. A listed guide also needs an entry in `GUIDE_NAV` in
   `listed.ts`, and `modifiedDate` is the date of the last real edit, because the sitemap publishes it.
 - Tool pages are data-driven through `apps/web/src/pages/apps/[slug].astro` and `ToolLayout.astro`.
   Tool implementations live in `apps/web/src/tools/{slug}`.
@@ -49,9 +50,26 @@ Open work: `docs/plans/`.
   without it every click costs a 301. A removed page gets 301s in `apps/web/public/_redirects`, one
   line with the slash and one without.
 - TubeTrace is a tool like any other, in `apps/web/src/tools/tubetrace/`. What the site serves is
-  `YouTubeWatchHistoryAnalyzerApp.tsx` with `archive.ts`, `history.ts` and `recap.ts`. Nothing
+  `YouTubeWatchHistoryAnalyzerApp.tsx` with the readers and counters beside it and the screens in
+  `report/`. `sample.ts` is the example, a made-up viewer of real videos, stamped in UTC so server and
+  browser agree. The videos are in `sample-videos.ts`; `pnpm --dir apps/web run check:example` asks
+  YouTube whether each still exists under that title and channel, and whether its channel's picture
+  still answers. The rewind posters in `report/rewind/` are SVG, the same drawing on the page and in the
+  saved PNG, so text in them is fitted by `svg-text.ts` and nothing in them may load from outside. The pictures
+  are YouTube's own, never copied here: `covers.ts` asks for them in a report, by itself in the example
+  and only after the visitor's button for a file of theirs, and `report/reel/`, the example that runs at
+  the top of the tool's page, only once the cookie banner was accepted, with our drawings until then. No other page asks YouTube for anything. Nothing
   reaches the files under `tubetrace/native/`; whether they get deleted or finished is an open owner
   question, so do not treat `native/` as the tool.
+- The logo is an ant carrying a file, drawn in `apps/web/src/lib/logo.ts`, with a drawing of its own for
+  16 pixels. After changing it, run `pnpm --dir apps/web run make:icons` and commit the icon files. On a
+  page it is `components/site/Ant.tsx`, and what it does is a `data-ant` on an element around it
+  (`styles/ant.css`). It goes where it has a job, listed in the architecture record, not on every page.
+- A tool that takes a file calls `useTrip` (`components/tools/trip/`): `start`, `goTo` with the real share
+  of the work, `arrive`, and `rest` together with the result, or `giveBack` with a message that says why.
+  The parts of the result carry `data-result`, and `useLanding` brings them out of the anthill.
+- The home page hands a dropped file to a tool through `lib/handoff.ts`; a tool that takes files reads
+  it with `useHandedFile` and is listed under its file type in `lib/file-kind.ts`.
 - `clone/` is an unmaintained snapshot outside the pnpm workspace, not part of the site.
 - `apps/botschannel` is not part of this repository's scope. Do not recreate, build, deploy, commit, or modify it unless the user explicitly changes scope.
 
@@ -77,6 +95,8 @@ Do not ship thin pages containing only a widget.
    `ALL_SLUGS`. A slug missing from `ALL_SLUGS` renders "Tool coming soon" under the tool.
 4. Decide its indexing. A new slug is indexable by default: either add it to `COMMODITY` in
    `indexing.ts`, or place it in `TOOL_NAV_ORDER` in `listed.ts` and update `listed.test.ts`.
+5. A listed tool gets a drawing of what it hands back, a branch in `components/apps/ToolArt.astro`. Its
+   tile is the size of every other one: no tool is featured on the home page.
 
 Do not add size or format variants of an existing tool as separate pages. The 12 that existed were
 doorway pages and were retired behind 301s.

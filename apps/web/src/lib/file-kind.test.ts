@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { isIndexable } from "@/data/indexing";
+import { kindOf, readableSize, toolsForKind } from "@/lib/file-kind";
+import { isFresh } from "@/lib/handoff";
+
+const kind = (name: string, type = "") => kindOf({ name, type });
+
+describe("kindOf", () => {
+  it("tells the three kinds apart by name, whatever the case", () => {
+    expect(["Scan.PDF", "IMG_0012.HEIC", "photo.jpeg"].map((name) => kind(name))).toEqual(["pdf", "image", "image"]);
+    expect(["takeout-20261219.zip", "takeout.tgz", "takeout.tar.gz", "watch-history.json", "watch-history.html"].map((name) => kind(name)))
+      .toEqual(["takeout", "takeout", "takeout", "takeout", "takeout"]);
+  });
+
+  it("falls back on the type for a file with no extension", () => {
+    expect(kind("scan", "application/pdf")).toBe("pdf");
+    expect(kind("clipboard", "image/png")).toBe("image");
+  });
+
+  it("knows nothing about other files", () => {
+    expect(["letter.docx", "song.mp3", "zip", "notes.txt"].map((name) => kind(name))).toEqual([null, null, null, null]);
+  });
+
+  it("only ever offers tools the site links to", () => {
+    expect(Object.values(toolsForKind).flat().every(isIndexable)).toBe(true);
+  });
+});
+
+describe("readableSize", () => {
+  it("writes a size the way a file manager does", () => {
+    expect([0, 900, 1536, 3_355_443, 262_144_000].map(readableSize)).toEqual(["0 bytes", "900 bytes", "1.5 KB", "3.2 MB", "250 MB"]);
+  });
+});
+
+describe("isFresh", () => {
+  it("throws away a file nobody collected within two minutes", () => {
+    expect(isFresh(0, 119_000)).toBe(true);
+    expect(isFresh(0, 120_000)).toBe(false);
+  });
+});

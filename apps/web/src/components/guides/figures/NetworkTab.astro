@@ -1,0 +1,43 @@
+---
+/** Two Network tabs, drawn: a page that keeps the file and one that sends it. */
+const pages = [
+  {
+    name: "Works on your device",
+    rows: [["GET", "page.html", "24 kB"], ["GET", "tool.js", "61 kB"], ["GET", "font.woff2", "38 kB"], ["POST", "visit-count", "0.6 kB"]],
+    verdict: "You dropped a 4 MB file and nothing of that size left.",
+  },
+  {
+    name: "Uploads",
+    rows: [["GET", "page.html", "31 kB"], ["GET", "app.js", "88 kB"], ["POST", "upload", "4.0 MB"], ["GET", "result.pdf", "3.1 MB"]],
+    verdict: "There it is: a POST as large as your file.",
+  },
+];
+---
+
+<figure>
+  <div class="pages">
+    {pages.map(({ name, rows, verdict }) => (
+      <div>
+        <b>{name}</b>
+        <table>
+          <thead><tr><th scope="col">Method</th><th scope="col">Name</th><th scope="col">Size</th></tr></thead>
+          <tbody>{rows.map(([method, file, size]) => <tr class:list={{ upload: file === "upload" }}><td>{method}</td><td>{file}</td><td>{size}</td></tr>)}</tbody>
+        </table>
+        <p>{verdict}</p>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+.pages { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+b { font: 700 1.2rem/1.3 var(--font-display); letter-spacing: -.02em; }
+table { width: 100%; margin: 12px 0; border-collapse: collapse; border-radius: 12px; overflow: hidden; background: #101f45; color: #fff; font: 500 .92rem/1.4 ui-monospace, Menlo, monospace; }
+th, td { padding: 9px 12px; text-align: left; }
+th { color: #b4c4e6; font-weight: 500; }
+:is(th, td):last-child { text-align: right; white-space: nowrap; }
+tbody tr { border-top: 1px solid rgba(180,196,230,.2); }
+.upload { background: #c51f3a; }
+p { margin: 0 !important; font-size: 1.02rem; line-height: 1.45; }
+@media (max-width: 640px) { .pages { grid-template-columns: minmax(0, 1fr); } }
+</style>

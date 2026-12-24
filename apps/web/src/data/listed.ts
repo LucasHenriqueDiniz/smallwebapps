@@ -34,12 +34,12 @@ export const listedCategories = CATEGORY_ORDER.filter((category) =>
 );
 
 /**
- * The order navigation shows tools in, by slug. Since 2026-11-15 search work
- * goes to the YouTube Takeout cluster, so TubeTrace leads wherever a list has
- * room for one tool. A listed tool missing here goes last, in catalog order;
- * `listed.test.ts` fails until it is placed.
+ * The order navigation shows tools in, by slug. No tool is the favourite: the
+ * site is a box of small tools, and kinds of file alternate so that no kind
+ * looks like the main one (decided 2026-12-23). A listed tool missing here goes
+ * last, in catalog order; `listed.test.ts` fails until it is placed.
  */
-export const TOOL_NAV_ORDER = ["tubetrace", "image-to-text", "pdf-ocr", "searchable-pdf", "exif-viewer"];
+export const TOOL_NAV_ORDER = ["image-to-text", "pdf-ocr", "tubetrace", "exif-viewer", "searchable-pdf"];
 
 const navRank = (slug: string) => {
   const rank = TOOL_NAV_ORDER.indexOf(slug);
@@ -54,12 +54,13 @@ export function listedInCategory(category: string) {
 
 /**
  * The guides the footer links from every page, in order, with a short label.
- * Every listed guide is here, the YouTube cluster first and the recap guide
- * ahead of it; `listed.test.ts` fails when a listed guide is missing or an
+ * Every listed guide is here, the one about every tool first and the YouTube
+ * ones after it; `listed.test.ts` fails when a listed guide is missing or an
  * unlisted one is named. That puts each guide one click from "/" and gives it
  * an inbound link from every page (slice 5 of docs/plans/organic-traffic/).
  */
 const GUIDE_NAV: [slug: string, label: string][] = [
+  ["privacy-first-file-tools-local-processing", "How local processing works"],
   ["youtube-recap-past-years", "YouTube Recap for past years"],
   ["how-to-export-youtube-watch-history", "Export your watch history"],
   ["youtube-watch-history-json-format", "watch-history.json, field by field"],
@@ -67,7 +68,6 @@ const GUIDE_NAV: [slug: string, label: string][] = [
   ["why-youtube-watch-counts-differ", "Why watch counts differ"],
   ["what-your-youtube-history-reveals", "What your history reveals"],
   ["pause-delete-youtube-history", "Pausing and deleting history"],
-  ["privacy-first-file-tools-local-processing", "How local processing works"],
 ];
 
 export const navGuides: (GuideDefinition & { navLabel: string })[] = GUIDE_NAV.flatMap(([slug, navLabel]) => {

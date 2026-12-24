@@ -3,6 +3,7 @@
  * ExpandedContent — renders visible how-to, use cases, limitations, and privacy sections.
  * These sections are indexable by search engines and visible to users without JS.
  */
+import { Lock } from "lucide-react";
 import type { AppDeepDive } from "@smallwebapps/data";
 
 interface Props {
@@ -15,270 +16,103 @@ interface Props {
 
 const { howToUse = [], useCases = [], limitations = [], privacy, deepDive = [] } = Astro.props;
 
+/** Names a program wrote, such as titleUrl or GPSAltitude, are set as code; "Phase" is a word. */
+const FIELD_NAME = /^[a-z]|[a-z][A-Z]|[A-Z]{3}/;
+
 const hasContent = howToUse.length > 0 || useCases.length > 0 || limitations.length > 0 || !!privacy || deepDive.length > 0;
 ---
 
 {hasContent && (
   <div class="expanded-content" id="tool-guide">
     {howToUse.length > 0 && (
-      <section class="content-section">
-        <div class="cs-head">
-          <span class="cs-eyebrow">Step by step</span>
-          <h2>How to use it</h2>
-        </div>
-        <ol class="steps">
-          {howToUse.map((step, i) => (
-            <li class="step">
-              <span class="step-num" aria-hidden="true">{i + 1}</span>
-              <p>{step}</p>
-            </li>
-          ))}
-        </ol>
+      <section>
+        <h2>How to use it</h2>
+        <ol class="steps">{howToUse.map((step) => <li>{step}</li>)}</ol>
       </section>
     )}
 
     {useCases.length > 0 && (
-      <section class="content-section">
-        <div class="cs-head">
-          <span class="cs-eyebrow">When to use it</span>
-          <h2>Use cases</h2>
-        </div>
-        <ul class="cases">
-          {useCases.map((useCase) => (
-            <li class="case">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-              <p>{useCase}</p>
-            </li>
-          ))}
-        </ul>
+      <section>
+        <h2>Use cases</h2>
+        <ul class="cases">{useCases.map((useCase) => <li>{useCase}</li>)}</ul>
       </section>
     )}
 
     {(limitations.length > 0 || privacy) && (
-      <section class="content-section">
-        <div class="cs-head">
-          <span class="cs-eyebrow">Limits &amp; privacy</span>
-          <h2>What this tool does and does not do</h2>
+      <section>
+        <h2>What this tool does and does not do</h2>
+        <div>
+          {privacy && (
+            <div class="privacy-box">
+              <Lock size={24} aria-hidden="true" />
+              <div><strong>Private by design</strong><p>{privacy}</p></div>
+            </div>
+          )}
+          {limitations.length > 0 && <ul class="limits">{limitations.map((item) => <li>{item}</li>)}</ul>}
         </div>
-        {privacy && (
-          <div class="privacy-box">
-            <div class="privacy-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            </div>
-            <div>
-              <strong>Private by design</strong>
-              <p>{privacy}</p>
-            </div>
-          </div>
-        )}
-        {limitations.length > 0 && (
-          <ul class="limits">
-            {limitations.map((item) => (
-              <li class="limit">
-                <span class="limit-dot" aria-hidden="true"></span>
-                <p>{item}</p>
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
     )}
 
     {deepDive.map((section) => (
-      <section class="content-section">
-        <div class="cs-head">
-          <span class="cs-eyebrow">Background</span>
-          <h2>{section.heading}</h2>
-        </div>
+      <section>
+        <h2>{section.heading}</h2>
         <div class="deep-body">
           {section.body.map((para) => <p>{para}</p>)}
+          {section.definitions && section.definitions.length > 0 && (
+            <dl>
+              {section.definitions.map((d) => (
+                <div>
+                  <dt class:list={{ code: FIELD_NAME.test(d.term) }}>{d.term}</dt>
+                  <dd>{d.definition}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {section.source && (
+            <p class="deep-source">
+              Source: <a href={section.source.url} target="_blank" rel="noopener noreferrer">{section.source.label}</a>
+            </p>
+          )}
         </div>
-        {section.definitions && section.definitions.length > 0 && (
-          <dl class="deep-defs">
-            {section.definitions.map((d) => (
-              <div class="deep-def">
-                <dt>{d.term}</dt>
-                <dd>{d.definition}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {section.source && (
-          <p class="deep-source">
-            Source: <a href={section.source.url} target="_blank" rel="noopener noreferrer">{section.source.label}</a>
-          </p>
-        )}
       </section>
     ))}
   </div>
 )}
 
 <style>
-.expanded-content {
-  scroll-margin-top: 80px;
-  margin-top: 48px;
-  padding-top: 40px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
+.expanded-content { scroll-margin-top: 8px; margin-top: 88px; }
+.expanded-content > section { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2.1fr); gap: 18px 64px; padding: 44px 0; border-top: 1px solid var(--border); }
+.expanded-content > section:first-child { border-top: 0; padding-top: 0; }
+h2 { margin: 0; font: 800 clamp(1.5rem, 2.4vw, 1.9rem)/1.12 var(--font-display); letter-spacing: -.025em; }
+p, li, dd { font-size: 1.05rem; line-height: 1.65; text-wrap: pretty; }
+ol, ul { margin: 0; padding: 0; list-style: none; }
 
-/* ── Standard section head: eyebrow + display title ── */
-.cs-head { margin-bottom: 18px; }
-.cs-eyebrow {
-  display: block;
-  font-size: .68rem;
-  font-weight: 700;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 6px;
-}
-.cs-head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--text);
-  line-height: 1.3;
-}
+.steps { counter-reset: step; }
+.steps li { position: relative; min-height: 58px; padding: 0 0 20px 60px; counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--tone-soft); color: var(--tone); font: 800 1.2rem/1 var(--font-display); }
+.cases li, .limits li { padding: 13px 0; border-bottom: 1px solid var(--border); }
+.cases li:first-child, .limits li:first-child { padding-top: 0; }
+.cases li:last-child, .limits li:last-child { border-bottom: 0; }
 
-/* ── How to use: numbered step cards ── */
-.steps {
-  margin: 0; padding: 0; list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  counter-reset: step;
-}
-.step {
-  display: flex; align-items: flex-start; gap: 13px;
-  background: var(--card-bg);
-  border: 1.5px solid var(--card-border);
-  border-radius: 14px;
-  padding: 14px 16px;
-}
-.step-num {
-  flex-shrink: 0;
-  width: 28px; height: 28px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--blue) 11%, transparent);
-  color: var(--blue);
-  font-family: var(--font-display);
-  font-size: .85rem; font-weight: 800;
-}
-.step p {
-  margin: 2px 0 0;
-  font-size: .9rem;
-  line-height: 1.6;
-  color: var(--text);
-}
+.privacy-box { display: grid; grid-template-columns: auto 1fr; gap: 16px; margin-bottom: 26px; padding: 24px 26px; border-radius: 20px; background: var(--tone-soft); }
+.privacy-box :global(svg) { color: var(--tone); }
+.privacy-box strong { font: 700 1.15rem/1.35 var(--font-display); }
+.privacy-box p { margin: 4px 0 0; }
 
-/* ── Use cases: check grid ── */
-.cases {
-  margin: 0; padding: 0; list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 20px;
-}
-.case {
-  display: flex; align-items: flex-start; gap: 10px;
-  padding: 4px 0;
-}
-.case svg {
-  flex-shrink: 0;
-  margin-top: 3px;
-  color: #16a34a;
-}
-.case p {
-  margin: 0;
-  font-size: .9rem;
-  line-height: 1.6;
-  color: var(--text);
-}
+.deep-body p { margin: 0 0 1em; }
+.deep-body > :last-child { margin-bottom: 0; }
+dl { margin: 26px 0 0; }
+dl div { display: grid; grid-template-columns: 190px 1fr; gap: 4px 24px; padding: 14px 0; border-top: 1px solid var(--border); }
+dt { font-weight: 600; font-size: 1.05rem; line-height: 1.65; color: var(--tone); overflow-wrap: anywhere; }
+dt.code { font: 600 .98rem/1.75 ui-monospace, Menlo, monospace; }
+dd { margin: 0; }
+.deep-source { font-size: .98rem; color: var(--muted); }
+.deep-source a { text-underline-offset: 3px; }
 
-/* ── Privacy box ── */
-.privacy-box {
-  display: flex; align-items: flex-start; gap: 14px;
-  background: color-mix(in srgb, var(--blue) 6%, var(--card-bg));
-  border: 1.5px solid color-mix(in srgb, var(--blue) 22%, transparent);
-  border-radius: 14px;
-  padding: 16px 18px;
-  margin-bottom: 16px;
-}
-.privacy-icon {
-  flex-shrink: 0;
-  width: 38px; height: 38px;
-  border-radius: 11px;
-  display: flex; align-items: center; justify-content: center;
-  background: color-mix(in srgb, var(--blue) 12%, transparent);
-  color: var(--blue);
-}
-.privacy-box strong {
-  display: block;
-  font-size: .85rem;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 3px;
-}
-.privacy-box p {
-  margin: 0;
-  font-size: .87rem;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-/* ── Limitations ── */
-.limits {
-  margin: 0; padding: 0; list-style: none;
-  display: flex; flex-direction: column; gap: 8px;
-}
-.limit { display: flex; align-items: flex-start; gap: 10px; }
-.limit-dot {
-  flex-shrink: 0;
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: #f59e0b;
-  margin-top: 8px;
-}
-.limit p {
-  margin: 0;
-  font-size: .88rem;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-@media (max-width: 700px) {
-  .expanded-content { margin-top: 32px; padding-top: 28px; gap: 30px; }
-  .steps, .cases { grid-template-columns: 1fr; }
-  .cs-head h2 { font-size: 1.15rem; }
-}
-.deep-body { display: flex; flex-direction: column; gap: 12px; }
-.deep-body p {
-  margin: 0; font-size: .95rem; line-height: 1.75; color: var(--muted);
-}
-.deep-defs {
-  margin: 16px 0 0; padding: 0;
-  display: flex; flex-direction: column; gap: 10px;
-}
-.deep-def {
-  display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 14px;
-  padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px;
-  background: var(--input-bg);
-}
-.deep-def dt {
-  margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: .82rem; font-weight: 600; color: var(--blue); word-break: break-word;
-}
-.deep-def dd {
-  margin: 0; font-size: .9rem; line-height: 1.6; color: var(--muted);
-}
-.deep-source { margin: 14px 0 0; font-size: .82rem; color: var(--muted); }
-.deep-source a { color: var(--blue); }
-@media (max-width: 640px) {
-  .deep-def { grid-template-columns: 1fr; gap: 4px; }
+@media (max-width: 860px) {
+  .expanded-content { margin-top: 64px; }
+  .expanded-content > section { grid-template-columns: minmax(0, 1fr); padding: 34px 0; }
+  .steps li { padding-left: 54px; }
+  dl div { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

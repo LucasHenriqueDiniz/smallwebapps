@@ -1,0 +1,29 @@
+---
+/** One invented view as watch-history.json writes it, with what each line is for. */
+const lines: [key: string, value: string, meaning: string][] = [
+  ["header", '"YouTube"', "YouTube, or YouTube Music"],
+  ["title", '"Watched Day 41: the sea"', "“Watched” makes it a video"],
+  ["titleUrl", '"https://www.youtube.com/watch?v=…"', "The video's ID is after v="],
+  ["subtitles", '[{ "name": "Two Wheels, One Tent" }]', "The channel. Missing on some"],
+  ["time", '"2026-07-14T22:31:08.412Z"', "When you opened it, in UTC"],
+  ["products", '["YouTube"]', "The same on every entry"],
+  ["activityControls", '["YouTube watch history"]', "The setting that saved it"],
+];
+---
+
+<figure>
+  <dl>
+    {lines.map(([key, value, meaning]) => <div><dt><i>"{key}"</i>: {value}</dt><dd>{meaning}</dd></div>)}
+  </dl>
+  <figcaption><span class="sticker">Example, invented</span> The channel and the video do not exist. The fields are the real ones.</figcaption>
+</figure>
+
+<style>
+dl { margin: 0; }
+dl div { display: grid; grid-template-columns: 1.55fr 1fr; gap: 4px 20px; align-items: center; margin-bottom: 6px; }
+dt { padding: 11px 16px; border-radius: 12px; background: #101f45; color: #fff; font: 500 .94rem/1.45 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+dt i { font-style: normal; color: #ffb27a; }
+dd { margin: 0; line-height: 1.35; }
+.sticker { font: 700 .95rem/1.5 var(--font-body); padding: 1px 9px; margin-right: 6px; }
+@media (max-width: 640px) { dl div { grid-template-columns: minmax(0, 1fr); margin-bottom: 14px; } }
+</style>

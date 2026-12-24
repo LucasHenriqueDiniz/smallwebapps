@@ -23,8 +23,11 @@ import ConsentMode from "../site/ConsentMode.astro";
 import ContentInfoLink from "../tools/ContentInfoLink.astro";
 import ExpandedFaq from "../apps/ExpandedFaq.astro";
 import ExpandedContent from "../apps/ExpandedContent.astro";
+import { Lock } from "lucide-react";
+import { listedCategories } from "@/data/listed";
+import { categoryNames, toolLook } from "@/data/tool-looks";
 import { siteConfig } from "@/lib/site";
-import { canonicalUrl as toCanonicalUrl } from "@/lib/urls";
+import { canonicalUrl as toCanonicalUrl, categoryPath } from "@/lib/urls";
 import { isIndexable } from "@/data/indexing";
 import type { AppContent, AppFaq, AppLayout, AppLayoutRail, AppLayoutWidth, AppStatus } from "@smallwebapps/data";
 import "../../styles/global.css";
@@ -75,7 +78,8 @@ const pageTitle    = seoTitle    ?? `${name} — ${siteConfig.name}`;
 const pageDesc     = seoDescription ?? `Free browser-based ${name.toLowerCase()} tool. No uploads, no accounts.`;
 const canonicalUrl = toCanonicalUrl(`/apps/${slug}`);
 const ogImageUrl   = new URL(`/og/${slug}.png`, siteConfig.siteUrl).toString();
-const isLive       = status === "live";
+const { tone, icon: Icon } = toolLook({ slug, category });
+const categoryIsListed = listedCategories.includes(category);
 const indexable    = isIndexable(slug);
 const displayFaq   = faqExpanded.length ? faqExpanded : faq;
 const schemaCategoryByLabel: Record<string, string> = {
@@ -133,7 +137,8 @@ const breadcrumbSchema = {
   <link rel="icon" type="image/x-icon"   href="/favicon.ico" />
   <link rel="apple-touch-icon"           href="/apple-touch-icon.png" />
   <link rel="manifest"                   href="/site.webmanifest" />
-  <meta name="theme-color" content="#1a73e8" />
+  <meta name="theme-color" content="#f6f8fd" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c1326" media="(prefers-color-scheme: dark)" />
   <meta property="og:type"        content="website" />
   <meta property="og:title"       content={pageTitle} />
   <meta property="og:description" content={pageDesc} />
@@ -165,74 +170,55 @@ const breadcrumbSchema = {
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet" />
 </head>
-<body>
+<body class={`tone-${tone}`} style="--header-bg: var(--tone-soft)">
   <Header />
 
   <!-- The page's one main landmark, as in MainLayout: everything between
-       header and footer. Tool pages were the only template without one. -->
-  <main class="tool-page">
-    <!-- ── Breadcrumb strip ── -->
-    <div class="tl-strip">
-      <div class="tl-strip-inner">
-        <a href="/apps/" class="tl-back">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
-          All tools
-        </a>
-        <span class="tl-sep">›</span>
-        <span class="tl-name">{name}</span>
-        <span class={`tl-badge ${isLive ? "live" : "soon"}`}>● {isLive ? "Live" : "Coming soon"}</span>
-        <span class="tl-cat">{category}</span>
-        {disclaimer && (
-          <span class="tl-disclaimer">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            {disclaimer}
-          </span>
-        )}
-        <span class="tl-spacer"></span>
-        <ContentInfoLink content={content} />
+       header and footer. -->
+  <main id="main" class="tool-page">
+    <div class="tl-band">
+      <div class={fullWidth ? "tl-head-full" : "wrap"}>
+        <div class="tl-crumbs">
+          <nav aria-label="Breadcrumb">
+            <a href="/apps/">All tools</a>
+            {categoryIsListed && <Fragment><span aria-hidden="true">/</span><a href={categoryPath(category)}><span class="tl-cat">{categoryNames[category] ?? category}</span></a></Fragment>}
+          </nav>
+          <ContentInfoLink content={content} />
+        </div>
+        <div class="tl-head">
+          <span class="tl-icon" aria-hidden="true"><Icon size={34} strokeWidth={1.9} /></span>
+          <div>
+            <h1 class="page-title">{name}</h1>
+            {description && <p class="lead">{description}</p>}
+            <p class="tl-local">
+              <Lock size={17} aria-hidden="true" />Runs in this tab. Your file is not uploaded.
+              {disclaimer && <span>{disclaimer}</span>}
+            </p>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- ── Tool content ── -->
-    <div class={fullWidth ? 'tl-body-full' : 'tl-body'}>
-      <!-- Tool hero: title + the tool itself fill the fold; next section peeks below -->
-      <section class="tl-hero">
-        <div class="tl-hero-bg" aria-hidden="true"></div>
-        <div class="tl-head">
-          <h1 class="tl-title">{name}</h1>
-          {description && <p class="tl-desc">{description}</p>}
-        </div>
-        <div class="tl-tool">
-          <div class="tl-tool-chrome">
-            <span class="tl-chrome-title">{name}</span>
-            <span class="tl-chrome-badge">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              Runs locally
-            </span>
-          </div>
-          <div class="tl-tool-body">
-            <div
-              class="tl-stage"
-              data-layout={layout}
-              data-layout-width={layoutWidth}
-              data-rail-first={layoutRailFirst ? "" : undefined}
-              style={layoutRail ? `--tl-stage-rail: ${layoutRail}px` : undefined}
-            >
-              <slot />
-            </div>
-          </div>
-        </div>
-      </section>
+    <div class={fullWidth ? "tl-body-full" : "tl-body wrap"}>
+      <div
+        class="tl-stage"
+        data-layout={layout}
+        data-layout-width={layoutWidth}
+        data-rail-first={layoutRailFirst ? "" : undefined}
+        style={layoutRail ? `--tl-stage-rail: ${layoutRail}px` : undefined}
+      >
+        <slot />
+      </div>
       <!--
         Everything below the tool. One ad unit, two positions, no second
         <ins>: at >= 1440px this is a two-column grid and the rail is a
         sticky right column spanning both content rows; below that the grid
-        becomes block flow and the rail lands where source order puts it —
-        between the long-form content and the FAQ, exactly where the single
-        slot used to sit. Rendering two units and hiding one by breakpoint
-        would push into a display:none container, which never fills.
+        becomes block flow and the rail lands where source order puts it,
+        between the long-form content and the FAQ. Rendering two units and
+        hiding one by breakpoint would push into a display:none container,
+        which never fills.
 
         Related links come after the FAQ so every piece of original content
         sits between the tool and the first link off the page.
@@ -262,72 +248,34 @@ const breadcrumbSchema = {
 </html>
 
 <style>
-*, *::before, *::after { box-sizing: border-box; }
+.tool-page { display: flex; flex-direction: column; }
 
-body {
-  margin: 0; min-height: 100vh;
-  background: var(--page-bg); color: var(--text);
-  font-family: 'Inter', sans-serif;
-}
+/* ── The top: the colour of the kind of file this tool opens ──
+      It runs on behind the first stretch of the tool, so the two read as one. */
+.tl-band { padding: 10px 0 150px; background: var(--tone-soft); }
+.tl-head-full { padding-inline: 24px; }
+.tl-crumbs { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.tl-crumbs nav { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.tl-crumbs nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 500; text-decoration: none; }
+.tl-crumbs nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tl-head { display: grid; grid-template-columns: auto 1fr; gap: 26px; margin-top: 14px; }
+.tl-icon { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 22px; background: var(--tone); color: var(--tone-soft); }
+.tl-head .lead { margin-top: 14px; max-width: 68ch; }
+.tl-local { position: relative; margin: 14px 0 0; padding-left: 25px; font-weight: 600; color: var(--tone); }
+.tl-local :global(svg) { position: absolute; left: 0; top: .28em; }
+.tl-local span { display: block; margin-top: 4px; color: var(--muted); font-weight: 500; }
 
-.tool-page { display: flex; flex-direction: column; min-height: calc(100vh - 62px); }
-
-/* Strip */
-.tl-strip {
-  background: var(--nav-bg); border-bottom: 1px solid var(--border);
-  padding: 0 24px; flex-shrink: 0;
-}
-.tl-strip-inner {
-  max-width: 1280px; margin: 0 auto;
-  height: 44px; display: flex; align-items: center; gap: 8px;
-  overflow: hidden;
-}
-.tl-back {
-  display: flex; align-items: center; gap: 5px;
-  font-size: .78rem; font-weight: 500; color: var(--muted);
-  text-decoration: none; white-space: nowrap; flex-shrink: 0;
-  transition: color .15s;
-}
-.tl-back:hover { color: var(--blue); }
-.tl-sep { color: var(--muted); opacity: .4; font-size: .8rem; flex-shrink: 0; }
-.tl-name { font-size: .86rem; font-weight: 700; color: var(--text); white-space: nowrap; flex-shrink: 0; }
-.tl-badge {
-  font-size: .65rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; flex-shrink: 0;
-}
-.tl-badge.live { background: #dcfce7; color: #15803d; }
-.tl-badge.soon { background: #fef3c7; color: #92400e; }
-[data-theme="dark"] .tl-badge.live { background: rgba(34,197,94,.15); color: #86efac; }
-[data-theme="dark"] .tl-badge.soon { background: rgba(245,158,11,.15); color: #fde68a; }
-.tl-cat {
-  font-size: .74rem; color: var(--muted); opacity: .7;
-  white-space: nowrap; flex-shrink: 0;
-}
-.tl-disclaimer {
-  display: flex; align-items: center; gap: 4px;
-  font-size: .72rem; color: #f59e0b; font-style: italic;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.tl-spacer { flex: 1; }
-
-/* Body */
-.tl-body {
-  --tl-gutter: 24px;
-  --tl-pad-top: 32px;
-  --tl-rail-w: 300px;
-  flex: 1;
-  max-width: 1280px; width: 100%; margin: 0 auto;
-  padding: var(--tl-pad-top) var(--tl-gutter) 64px;
-}
+.tl-body { flex: 1; margin-top: -114px; padding-bottom: 24px; --tl-rail-w: 300px; }
+.tl-body-full { flex: 1; width: 100%; margin-top: -114px; padding-bottom: 24px; --tl-rail-w: 300px; }
 
 /* ── Below the tool: content column, and on wide screens a sticky ad rail ──
       Under 1440px this is plain block flow, so the rail renders in source
       order (after the long-form content, before the FAQ) — the position the
       single slot already had. The grid only turns on where there is room for
-      it, and the container grows by exactly as much as the rail costs, so no
-      column gets narrower than it is today. */
+      it. */
 @media (min-width: 1440px) {
-  .tl-body { max-width: 1560px; }
-  .tl-lower {
+  .tl-lower:has(.ad-slot) { width: min(1564px, 100vw - 64px); margin-left: 50%; transform: translateX(-50%); }
+  .tl-lower:has(.ad-slot) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--tl-rail-w);
     column-gap: 32px;
@@ -339,8 +287,7 @@ body {
     grid-column: 2;
     grid-row: 1 / span 2;
     position: sticky;
-    /* the site header is sticky at 62px; this clears it with air to spare */
-    top: 80px;
+    top: 90px; /* clears the sticky header */
     /* line the rail up with the first section's top rule */
     margin-top: 48px;
   }
@@ -354,94 +301,6 @@ body {
     min-height: 600px;
   }
   .tl-rail :global(.ad-slot .adsbygoogle) { min-height: 600px; }
-}
-.tl-body-full {
-  --tl-gutter: 0px;
-  --tl-pad-top: 32px;
-  flex: 1; width: 100%;
-  padding: var(--tl-pad-top) var(--tl-gutter) 64px;
-}
-
-/* ── Tool hero: fills ~80% of the viewport so the tool is the main content
-      and the next section peeks below the fold ── */
-.tl-hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  /* 80vh minus navbar (62px) + breadcrumb strip (44px) + body top padding */
-  min-height: calc(80vh - 138px);
-  min-height: calc(80svh - 138px);
-}
-.tl-hero-bg {
-  position: absolute;
-  /* Bleed out to the body padding edge only. A hardcoded inset overshoots
-     once the gutter shrinks at <= 640px and the page scrolls sideways. */
-  inset: calc(-1 * var(--tl-pad-top)) calc(-1 * var(--tl-gutter)) 0;
-  pointer-events: none;
-  background-image: radial-gradient(color-mix(in srgb, var(--text) 8%, transparent) 1.2px, transparent 1.2px);
-  background-size: 26px 26px;
-  -webkit-mask-image: radial-gradient(ellipse 85% 60% at 50% 0%, black 15%, transparent 68%);
-  mask-image: radial-gradient(ellipse 85% 60% at 50% 0%, black 15%, transparent 68%);
-}
-/* ── The tool as an "app window": chrome bar + tinted stage body ── */
-.tl-tool {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  border: 1.5px solid var(--card-border);
-  border-radius: 20px;
-  background: var(--card-bg);
-  box-shadow: 0 28px 60px -28px rgba(15, 23, 42, .22), 0 2px 10px rgba(15, 23, 42, .05);
-  overflow: hidden;
-}
-[data-theme="dark"] .tl-tool {
-  box-shadow: 0 28px 60px -28px rgba(0, 0, 0, .6), 0 2px 10px rgba(0, 0, 0, .3);
-}
-
-.tl-tool-chrome {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 11px 16px;
-  background: var(--drop-header-bg);
-  border-bottom: 1px solid var(--card-border);
-  flex-shrink: 0;
-}
-.tl-chrome-title {
-  flex: 1;
-  text-align: left;
-  font-size: .74rem;
-  font-weight: 600;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 0;
-}
-.tl-chrome-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-  font-size: .67rem;
-  font-weight: 700;
-  color: #16a34a;
-  background: rgba(34, 197, 94, .1);
-  padding: 3px 10px;
-  border-radius: 20px;
-  white-space: nowrap;
-}
-[data-theme="dark"] .tl-chrome-badge { color: #86efac; background: rgba(34, 197, 94, .13); }
-
-.tl-tool-body {
-  flex: 1;
-  min-width: 0;
-  padding: clamp(16px, 2.5vw, 28px);
-  background:
-    radial-gradient(100% 90% at 50% 0%, color-mix(in srgb, var(--blue) 5%, transparent), transparent 65%),
-    var(--bg);
 }
 
 /* ── Stage layouts ──
@@ -519,39 +378,11 @@ body {
 .tl-stage[data-layout-width="xl"] { max-width: 36rem; margin-inline: auto; }
 .tl-stage[data-layout-width="5xl"] { max-width: 64rem; margin-inline: auto; }
 
-.tl-head { position: relative; margin-bottom: 20px; }
-.tl-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3vw, 2.2rem);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-.tl-desc {
-  margin: 8px 0 0;
-  max-width: 760px;
-  font-size: .92rem;
-  line-height: 1.65;
-  color: var(--muted);
-}
-.tl-body-full .tl-head { padding: 0 24px; }
 
 @media (max-width: 640px) {
-  .tl-cat, .tl-sep { display: none; }
-  .tl-body, .tl-body-full {
-    --tl-gutter: 16px;
-    --tl-pad-top: 16px;
-    padding: var(--tl-pad-top) var(--tl-gutter) 48px;
-  }
-  .tl-body-full .tl-head { padding: 0 16px; }
-  .tl-tool { border-radius: 16px; }
-  .tl-tool-chrome { padding: 9px 12px; }
-  /* The title used to be hidden here because the traffic lights already
-     filled the bar. With those gone it is the only thing naming the tool,
-     so it stays and the badge keeps its place at the right. */
-  .tl-chrome-badge { margin-left: auto; }
-  .tl-tool-body { padding: 12px; }
+  .tl-band { padding: 0 0 132px; }
+  .tl-head { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 2px; }
+  .tl-icon { display: none; }
+  .tl-head-full { padding-inline: 16px; }
 }
 </style>

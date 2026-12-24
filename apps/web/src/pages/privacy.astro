@@ -1,339 +1,291 @@
 ---
-import MainLayout from "@/components/layout/MainLayout.astro";
+import ReadingPage from "@/components/layout/ReadingPage.astro";
 
-const lastUpdated = "23 December 2026";
+const lastUpdated = "24 December 2026";
 ---
 
-<MainLayout
+<ReadingPage
   title="Privacy Policy"
   description="How Small Web Apps handles your data: browser-only tool processing, hosting logs, cookies, Google AdSense advertising, and your privacy rights."
   canonicalPath="/privacy"
+  heading="Privacy Policy"
+  lead={`Last updated: ${lastUpdated}`}
 >
-  <section class="static-page">
-    <div class="static-inner">
-      <span class="static-eyebrow">Privacy</span>
-      <h1>Privacy Policy</h1>
-      <p class="static-meta">Last updated: {lastUpdated}</p>
+  <p slot="short">Your files and text stay in your browser. What leaves your device is ordinary web-request data to the host and to Google, a basic visit count, the same kind of request data to jsDelivr when you use a text-recognition tool, requests to YouTube for the pictures of the YouTube tool's example, only if you open it or accept the cookie banner, and for the covers of your own videos, only if you turn them on, and, only if you accept, Google's ad requests and cookies.</p>
 
-      <div class="static-card">
-        <p>
-          This policy explains what data Small Web Apps collects, what it does not collect, and how
-          third parties — principally Google — use cookies and similar technologies when you visit
-          this site. It applies to <strong>smallwebapps.com</strong> and every tool and guide page on it.
-        </p>
+  <p>
+    This policy explains what data Small Web Apps collects, what it does not collect, and how
+    third parties — principally Google — use cookies and similar technologies when you visit
+    this site. It applies to <strong>smallwebapps.com</strong> and every tool and guide page on it.
+  </p>
 
-        <h2>1. Who runs this site</h2>
-        <p>
-          Small Web Apps is an independent project built and operated by <strong>Lucas Diniz</strong>
-          as an individual, not as a registered company. For the purposes of the EU and UK GDPR, Lucas
-          Diniz is the data controller for this site.
-        </p>
-        <p>
-          Privacy questions and data requests:
-          <!--email_off-->
-          <a class="prose-link" href="mailto:lucas.hdo@hotmail.com">lucas.hdo@hotmail.com</a>
-          <!--/email_off-->
-          — see the <a class="prose-link" href="/contact/">Contact page</a> for other channels.
-        </p>
+  <h2>1. Who runs this site</h2>
+  <p>
+    Small Web Apps is an independent project built and operated by <strong>Lucas Diniz</strong>
+    as an individual, not as a registered company. For the purposes of the EU and UK GDPR, Lucas
+    Diniz is the data controller for this site.
+  </p>
+  <p>
+    Privacy questions and data requests:
+    <!--email_off-->
+    <a href="mailto:lucas.hdo@hotmail.com">lucas.hdo@hotmail.com</a>
+    <!--/email_off-->
+    — see the <a href="/contact/">Contact page</a> for other channels.
+  </p>
 
-        <h2>2. What the tools do with your files and text</h2>
-        <p>
-          Every tool on this site runs entirely inside your browser tab. When you select a file, paste
-          text, or type into a tool, that content is processed locally using JavaScript and standard
-          browser APIs. <strong>It is never uploaded to a server, never transmitted to us, and never
-          stored by us.</strong> Closing or refreshing the tab discards it from memory.
-        </p>
-        <p>
-          This is a technical property of how the site is built, not just a promise: Small Web Apps is
-          a static site with no application backend, no database, and no file-upload endpoint. If a
-          tool needs a network request to work, that tool's own page says so in its limitations section.
-        </p>
-        <p>
-          Three tools need one today. <a class="prose-link" href="/apps/image-to-text/">Image to Text</a>,
-          <a class="prose-link" href="/apps/pdf-ocr/">PDF OCR</a> and
-          <a class="prose-link" href="/apps/searchable-pdf/">Searchable PDF</a> download their
-          text-recognition engine and language data from <strong>jsDelivr</strong>, a public content
-          delivery network (<code>cdn.jsdelivr.net</code>), when you open a file in them. jsDelivr
-          receives what any web request carries, such as your IP address, your browser type and which
-          files were requested, including the recognition language you picked. It does not receive your
-          image or PDF. Its handling of that data is described in
-          <a class="prose-link" href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer">jsDelivr's privacy policy</a>.
-        </p>
+  <h2>2. What the tools do with your files and text</h2>
+  <p>
+    Every tool on this site runs entirely inside your browser tab. When you select a file, paste
+    text, or type into a tool, that content is processed locally using JavaScript and standard
+    browser APIs. <strong>It is never uploaded to a server, never transmitted to us, and never
+    stored by us.</strong> Closing or refreshing the tab discards it from memory.
+  </p>
+  <p>
+    This is a technical property of how the site is built, not just a promise: Small Web Apps is
+    a static site with no application backend, no database, and no file-upload endpoint. If a
+    tool needs a network request to work, that tool's own page says so in its limitations section.
+  </p>
+  <p>
+    Three tools need one today. <a href="/apps/image-to-text/">Image to Text</a>,
+    <a href="/apps/pdf-ocr/">PDF OCR</a> and
+    <a href="/apps/searchable-pdf/">Searchable PDF</a> download their
+    text-recognition engine and language data from <strong>jsDelivr</strong>, a public content
+    delivery network (<code>cdn.jsdelivr.net</code>), when you open a file in them. jsDelivr
+    receives what any web request carries, such as your IP address, your browser type and which
+    files were requested, including the recognition language you picked. It does not receive your
+    image or PDF. Its handling of that data is described in
+    <a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer">jsDelivr's privacy policy</a>.
+  </p>
+  <p>
+    A fourth, the <a href="/apps/tubetrace/">YouTube Watch History Analyzer</a>, shows pictures that come
+    from YouTube's image servers (<code>i.ytimg.com</code> and <code>yt3.googleusercontent.com</code>), which
+    belong to Google. Each request tells Google your IP address, your browser type and which picture was
+    asked for. It carries no cookies and does not name the page that made it.
+  </p>
+  <ul>
+    <li><strong>The example</strong> loads its video covers and channel pictures when you open it, as they come near your screen. The preview of it at the top of the tool's page loads them only if you have accepted the cookie banner, and shows our own drawings otherwise. The example is a made-up history, the same for every visitor, so those requests say nothing about what you watched.</li>
+    <li><strong>Your own file</strong> loads no picture until you press “Show video covers”. The choice is kept for your next visits, until you press “Hide video covers”. While it is on, Google also learns which videos the covers on screen are for. The file itself is not sent.</li>
+  </ul>
+  <p>
+    If you drop a file on the home page, your browser keeps it in this site's storage on your device while
+    the tool's page opens. The tool takes it out as soon as it has read it. A file that no tool picks up
+    is not used after two minutes, and is deleted the next time you open the home page or a tool that
+    takes files.
+  </p>
 
-        <h2>3. What is collected automatically</h2>
-        <p>
-          The site is hosted on Cloudflare Pages. Like any web host, Cloudflare processes standard
-          request data in order to deliver pages and protect the site from abuse. This typically includes:
-        </p>
-        <ul class="static-list">
-          <li>your IP address;</li>
-          <li>your browser type, version, and operating system (user agent);</li>
-          <li>the page URL you requested and the referring page, if any;</li>
-          <li>the date and time of the request.</li>
-        </ul>
-        <p>
-          We do not maintain our own server logs, and we do not build profiles, accounts, or mailing
-          lists from this data. Cloudflare's handling of it is governed by
-          <a class="prose-link" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.
-        </p>
-        <p>
-          Every page also loads its typefaces from <strong>Google Fonts</strong>
-          (<code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>), so Google receives the
-          same kind of request data. Google describes what it does with it in the
-          <a class="prose-link" href="https://developers.google.com/fonts/faq/privacy" target="_blank" rel="noopener noreferrer">Google Fonts privacy FAQ</a>.
-        </p>
+  <h2>3. What is collected automatically</h2>
+  <p>
+    The site is hosted on Cloudflare Pages. Like any web host, Cloudflare processes standard
+    request data in order to deliver pages and protect the site from abuse. This typically includes:
+  </p>
+  <ul>
+    <li>your IP address;</li>
+    <li>your browser type, version, and operating system (user agent);</li>
+    <li>the page URL you requested and the referring page, if any;</li>
+    <li>the date and time of the request.</li>
+  </ul>
+  <p>
+    We do not maintain our own server logs, and we do not build profiles, accounts, or mailing
+    lists from this data. Cloudflare's handling of it is governed by
+    <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.
+  </p>
+  <p>
+    Every page also loads its typefaces from <strong>Google Fonts</strong>
+    (<code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>), so Google receives the
+    same kind of request data. Google describes what it does with it in the
+    <a href="https://developers.google.com/fonts/faq/privacy" target="_blank" rel="noopener noreferrer">Google Fonts privacy FAQ</a>.
+  </p>
 
-        <h2>4. Cookies and local storage</h2>
-        <p>
-          Small Web Apps itself sets no first-party tracking cookies. It uses your browser's local
-          storage for two small preferences that never leave your device:
-        </p>
-        <ul class="static-list">
-          <li><strong><code>swa-theme</code></strong> — remembers whether you chose light or dark mode.</li>
-          <li><strong><code>swa_consent</code></strong> — remembers your choice from the cookie banner, so you are not asked again on every page.</li>
-        </ul>
-        <p>
-          The cookies Google sets after you accept advertising are described in the next section. You can
-          clear both local-storage values at any time through your browser's site-data settings.
-        </p>
+  <h2>4. Cookies and local storage</h2>
+  <p>
+    Small Web Apps itself sets no first-party tracking cookies. It uses your browser's local
+    storage for three small preferences that never leave your device:
+  </p>
+  <ul>
+    <li><strong><code>swa-theme</code></strong> — remembers whether you chose light or dark mode.</li>
+    <li><strong><code>swa_consent</code></strong> — remembers your choice from the cookie banner, so you are not asked again on every page.</li>
+    <li><strong><code>swa-covers</code></strong> — remembers whether you turned video covers on for your own file in the YouTube Watch History Analyzer.</li>
+  </ul>
+  <p>
+    The cookies Google sets after you accept advertising are described in the next section. You can
+    clear these values at any time through your browser's site-data settings.
+  </p>
 
-        <h2>5. Advertising</h2>
-        <p>
-          Small Web Apps is set up to serve advertising through <strong>Google AdSense</strong>, which is
-          what is intended to keep the tools free to use. No ad units are being served on the site at
-          present.
-        </p>
-        <p>
-          On pages where ads may appear, Google's ad script loads when the page opens, whatever you choose
-          in the cookie banner. Google then receives the request data any web server gets, such as your IP
-          address, your browser type and the address of the page, plus a short report that the script ran.
-          The script is told to wait: <strong>until you accept, it requests no ads and sets no
-          cookies</strong>, and if you decline, it keeps waiting. Once you accept, it requests ads and stores the following:
-        </p>
-        <ul class="static-list">
-          <li><strong><code>FCCDCF</code></strong> and <strong><code>FCNEC</code></strong> — cookies under this site's domain, kept for 13 and 12 months;</li>
-          <li><strong><code>IDE</code></strong> — a cookie under <code>doubleclick.net</code>, used to choose and measure ads, kept for more than a year;</li>
-          <li><strong><code>test_cookie</code></strong> — also under <code>doubleclick.net</code>, which checks whether the browser accepts cookies, kept for 15 minutes;</li>
-          <li><strong><code>google_ama_config</code></strong> — an entry in your browser's local storage.</li>
-        </ul>
-        <p>
-          Google may set more cookies when ads are served. It lists them in
-          <a class="prose-link" href="https://business.safety.google/adscookies/" target="_blank" rel="noopener noreferrer">its table of advertising cookies</a>.
-          The following applies whenever ads are served:
-        </p>
-        <ul class="static-list">
-          <li>
-            Third-party vendors, <strong>including Google</strong>, use cookies to serve ads based on your
-            prior visits to this site or other sites.
-          </li>
-          <li>
-            Google's use of advertising cookies enables it and its partners to serve ads to you based on
-            your visit to this and other sites on the internet.
-          </li>
-          <li>
-            Third parties may also use web beacons, device identifiers, and your IP address to measure ad
-            performance, limit how often you see the same ad, and detect invalid clicks or fraud.
-          </li>
-          <li>
-            Ads, personalized or not, are only requested after you accept in the cookie banner. If you
-            decline, none are shown.
-          </li>
-        </ul>
-        <p>
-          Advertising is never placed inside a tool's working area, and ads are never disguised as tool
-          controls, navigation, or download buttons.
-        </p>
+  <h2>5. Advertising</h2>
+  <p>
+    Small Web Apps is set up to serve advertising through <strong>Google AdSense</strong>, which is
+    what is intended to keep the tools free to use. No ad units are being served on the site at
+    present.
+  </p>
+  <p>
+    On pages where ads may appear, Google's ad script loads when the page opens, whatever you choose
+    in the cookie banner. Google then receives the request data any web server gets, such as your IP
+    address, your browser type and the address of the page, plus a short report that the script ran.
+    The script is told to wait: <strong>until you accept, it requests no ads and sets no
+    cookies</strong>, and if you decline, it keeps waiting. Once you accept, it requests ads and stores the following:
+  </p>
+  <ul>
+    <li><strong><code>FCCDCF</code></strong> and <strong><code>FCNEC</code></strong> — cookies under this site's domain, kept for 13 and 12 months;</li>
+    <li><strong><code>IDE</code></strong> — a cookie under <code>doubleclick.net</code>, used to choose and measure ads, kept for more than a year;</li>
+    <li><strong><code>test_cookie</code></strong> — also under <code>doubleclick.net</code>, which checks whether the browser accepts cookies, kept for 15 minutes;</li>
+    <li><strong><code>google_ama_config</code></strong> — an entry in your browser's local storage.</li>
+  </ul>
+  <p>
+    Google may set more cookies when ads are served. It lists them in
+    <a href="https://business.safety.google/adscookies/" target="_blank" rel="noopener noreferrer">its table of advertising cookies</a>.
+    The following applies whenever ads are served:
+  </p>
+  <ul>
+    <li>
+      Third-party vendors, <strong>including Google</strong>, use cookies to serve ads based on your
+      prior visits to this site or other sites.
+    </li>
+    <li>
+      Google's use of advertising cookies enables it and its partners to serve ads to you based on
+      your visit to this and other sites on the internet.
+    </li>
+    <li>
+      Third parties may also use web beacons, device identifiers, and your IP address to measure ad
+      performance, limit how often you see the same ad, and detect invalid clicks or fraud.
+    </li>
+    <li>
+      Ads, personalized or not, are only requested after you accept in the cookie banner. If you
+      decline, none are shown.
+    </li>
+  </ul>
+  <p>
+    Advertising is never placed inside a tool's working area, and ads are never disguised as tool
+    controls, navigation, or download buttons.
+  </p>
 
-        <h2>6. Analytics</h2>
-        <p>
-          We only measure the basics, and we do not sell your information. The site uses
-          <strong>Cloudflare Web Analytics</strong> to count visits, which pages are opened, the country,
-          the type of browser and device, the site that linked here, and how fast pages load. It sets no
-          cookies, stores nothing on your device, and does not see the files or text you put into a tool.
-          Cloudflare explains what it records in the
-          <a class="prose-link" href="https://developers.cloudflare.com/web-analytics/data-metrics/" target="_blank" rel="noopener noreferrer">Web Analytics documentation</a>.
-        </p>
+  <h2>6. Analytics</h2>
+  <p>
+    We only measure the basics, and we do not sell your information. The site uses
+    <strong>Cloudflare Web Analytics</strong> to count visits, which pages are opened, the country,
+    the type of browser and device, the site that linked here, and how fast pages load. It sets no
+    cookies, stores nothing on your device, and does not see the files or text you put into a tool.
+    Cloudflare explains what it records in the
+    <a href="https://developers.cloudflare.com/web-analytics/data-metrics/" target="_blank" rel="noopener noreferrer">Web Analytics documentation</a>.
+  </p>
 
-        <h2>7. Your choices and controls</h2>
-        <ul class="static-list">
-          <li>
-            <strong>The cookie banner on this site</strong> — accept or decline advertising cookies.
-            Google's ad script waits for you to accept before it requests ads or sets cookies. Your choice
-            is also passed on through Google Consent Mode, which defaults to <em>denied</em> until you
-            choose otherwise. You can change it at any time: the
-            <button type="button" class="prose-link prose-link-btn" data-cookie-settings>Cookie settings</button>
-            link in the footer reopens the banner with your current choice shown. If you decline after
-            accepting, the requests stop, and cookies already set stay until they expire or you clear
-            them. The visit count in
-            section 6 uses no storage, so the banner does not control it.
-          </li>
-          <li>
-            <a class="prose-link" href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ad Settings</a>
-            — review the interests Google associates with you and turn off personalized ads across Google services.
-          </li>
-          <li>
-            <a class="prose-link" href="https://optout.networkadvertising.org" target="_blank" rel="noopener noreferrer">Network Advertising Initiative opt-out</a>
-            — opt out of interest-based ads from participating NAI member networks.
-          </li>
-          <li>
-            <a class="prose-link" href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer">Digital Advertising Alliance WebChoices</a>
-            — manage interest-based advertising from participating DAA companies.
-          </li>
-          <li>
-            <a class="prose-link" href="https://www.google.com/settings/ads/anonymous" target="_blank" rel="noopener noreferrer">Google's ads opt-out page</a>
-            — opt out of personalized advertising served by Google specifically.
-          </li>
-          <li>
-            <strong>Your browser</strong> — block or delete third-party cookies, or use private browsing.
-            The tools on this site work normally with third-party cookies blocked.
-          </li>
-        </ul>
+  <h2>7. Your choices and controls</h2>
+  <ul>
+    <li>
+      <strong>The cookie banner on this site</strong> — accept or decline advertising cookies.
+      Google's ad script waits for you to accept before it requests ads or sets cookies. Your choice
+      is also passed on through Google Consent Mode, which defaults to <em>denied</em> until you
+      choose otherwise. You can change it at any time: the
+      <button type="button" class="prose-link prose-link-btn" data-cookie-settings>Cookie settings</button>
+      link in the footer reopens the banner with your current choice shown. If you decline after
+      accepting, the requests stop, and cookies already set stay until they expire or you clear
+      them. The visit count in
+      section 6 uses no storage, so the banner does not control it.
+    </li>
+    <li>
+      <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ad Settings</a>
+      — review the interests Google associates with you and turn off personalized ads across Google services.
+    </li>
+    <li>
+      <a href="https://optout.networkadvertising.org" target="_blank" rel="noopener noreferrer">Network Advertising Initiative opt-out</a>
+      — opt out of interest-based ads from participating NAI member networks.
+    </li>
+    <li>
+      <a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer">Digital Advertising Alliance WebChoices</a>
+      — manage interest-based advertising from participating DAA companies.
+    </li>
+    <li>
+      <a href="https://www.google.com/settings/ads/anonymous" target="_blank" rel="noopener noreferrer">Google's ads opt-out page</a>
+      — opt out of personalized advertising served by Google specifically.
+    </li>
+    <li>
+      <strong>Your browser</strong> — block or delete third-party cookies, or use private browsing.
+      The tools on this site work normally with third-party cookies blocked.
+    </li>
+  </ul>
 
-        <h2>8. If you are in the EEA, UK, or Switzerland</h2>
-        <p>
-          Where the GDPR or UK GDPR applies, the legal basis for processing is:
-          <strong>consent</strong> for advertising cookies (Article 6(1)(a)), and
-          <strong>legitimate interests</strong> for the security and delivery of the site, for loading
-          the fonts in section 3 and the ad script in section 5, and for the visit count in section 6
-          (Article 6(1)(f)) — specifically, serving pages reliably, protecting the site from abuse, being
-          able to run ads for those who accept them, and knowing which pages are used.
-        </p>
-        <p>You have the right to:</p>
-        <ul class="static-list">
-          <li>request access to personal data held about you;</li>
-          <li>request correction or erasure of that data;</li>
-          <li>object to or request restriction of processing;</li>
-          <li>withdraw consent at any time, without affecting processing carried out before withdrawal;</li>
-          <li>lodge a complaint with your national data protection authority.</li>
-        </ul>
-        <p>
-          Because this site holds no accounts and no user database, in most cases the only personal data
-          connected to you is held by Cloudflare and Google under their own policies. Requests sent to the
-          contact address above will be answered, and pointed to the right controller where that applies.
-        </p>
+  <h2>8. If you are in the EEA, UK, or Switzerland</h2>
+  <p>
+    Where the GDPR or UK GDPR applies, the legal basis for processing is:
+    <strong>consent</strong> for advertising cookies (Article 6(1)(a)), and
+    <strong>legitimate interests</strong> for the security and delivery of the site, for loading
+    the fonts in section 3 and the ad script in section 5, and for the visit count in section 6
+    (Article 6(1)(f)) — specifically, serving pages reliably, protecting the site from abuse, being
+    able to run ads for those who accept them, and knowing which pages are used.
+  </p>
+  <p>You have the right to:</p>
+  <ul>
+    <li>request access to personal data held about you;</li>
+    <li>request correction or erasure of that data;</li>
+    <li>object to or request restriction of processing;</li>
+    <li>withdraw consent at any time, without affecting processing carried out before withdrawal;</li>
+    <li>lodge a complaint with your national data protection authority.</li>
+  </ul>
+  <p>
+    Because this site holds no accounts and no user database, in most cases the only personal data
+    connected to you is held by Cloudflare and Google under their own policies. Requests sent to the
+    contact address above will be answered, and pointed to the right controller where that applies.
+  </p>
 
-        <h2>9. If you are in California or another US state with privacy rights</h2>
-        <p>
-          Small Web Apps does not sell personal information and does not share it for cross-context
-          behavioural advertising in exchange for money. Advertising cookies set by Google may still
-          constitute "sharing" under the CPRA; declining through the cookie banner, or using Google's
-          opt-out links above, is the way to limit that. You may also request to know, delete, or correct
-          personal information by writing to the contact address above, and you will not be treated
-          differently for exercising those rights.
-        </p>
+  <h2>9. If you are in California or another US state with privacy rights</h2>
+  <p>
+    Small Web Apps does not sell personal information and does not share it for cross-context
+    behavioural advertising in exchange for money. Advertising cookies set by Google may still
+    constitute "sharing" under the CPRA; declining through the cookie banner, or using Google's
+    opt-out links above, is the way to limit that. You may also request to know, delete, or correct
+    personal information by writing to the contact address above, and you will not be treated
+    differently for exercising those rights.
+  </p>
 
-        <h2>10. Children</h2>
-        <p>
-          This site is a general-audience developer and productivity toolset. It is not directed at
-          children under 13 (or under 16 in the EEA/UK), and it does not knowingly collect personal
-          information from them. Ad serving on this site is not configured as child-directed. If you
-          believe a child has provided personal information here, contact us and it will be removed.
-        </p>
+  <h2>10. Children</h2>
+  <p>
+    This site is a general-audience developer and productivity toolset. It is not directed at
+    children under 13 (or under 16 in the EEA/UK), and it does not knowingly collect personal
+    information from them. Ad serving on this site is not configured as child-directed. If you
+    believe a child has provided personal information here, contact us and it will be removed.
+  </p>
 
-        <h2>11. Data retention</h2>
-        <p>
-          We hold no user database, so there is nothing on our side to retain or delete. Tool content
-          exists only in your browser's memory for the duration of your session. Hosting request logs and
-          visit counts are retained by Cloudflare under its own retention schedule, and advertising data is retained by
-          Google under Google's.
-        </p>
+  <h2>11. Data retention</h2>
+  <p>
+    We hold no user database, so there is nothing on our side to retain or delete. Tool content
+    exists only in your browser: in its memory while the tool is open, and in its storage during the wait
+    described in section 2. Hosting request logs and visit counts are retained by Cloudflare under its own
+    retention schedule, and advertising data is retained by Google under Google's.
+  </p>
 
-        <h2>12. Links to other sites</h2>
-        <p>
-          Some guides and tool pages link to external resources such as Google Takeout, documentation, or
-          the project's GitHub repository. Those sites have their own privacy policies, and this policy
-          does not cover them.
-        </p>
+  <h2>12. Links to other sites</h2>
+  <p>
+    Some guides and tool pages link to external resources such as Google Takeout, documentation, or
+    the project's GitHub repository. Those sites have their own privacy policies, and this policy
+    does not cover them.
+  </p>
 
-        <h2>13. Changes to this policy</h2>
-        <p>
-          If this policy changes materially — for example if a new service is added, or a tool begins
-          sending data to a server — the "last updated" date at the top will change and the change will be
-          described here. Continued use of the site after an update means you accept the revised policy.
-        </p>
-        <p>
-          <strong>23 December 2026:</strong> Google's ad script now waits for you to accept, as section 5
-          describes. Before, it requested ads and set cookies whatever the choice.
-        </p>
-        <p>
-          <strong>22 December 2026:</strong> section 6 now names Cloudflare Web Analytics. Earlier versions
-          said the site ran no analytics. Sections 2 and 3 now name jsDelivr and Google Fonts.
-        </p>
+  <h2>13. Changes to this policy</h2>
+  <p>
+    If this policy changes materially — for example if a new service is added, or a tool begins
+    sending data to a server — the "last updated" date at the top will change and the change will be
+    described here. Continued use of the site after an update means you accept the revised policy.
+  </p>
+  <p>
+    <strong>24 December 2026:</strong> section 2 now describes the pictures the YouTube Watch History
+    Analyzer loads from YouTube, for its example and for your own file, and what happens to a file dropped on the home page. Section 4 names the preference
+    that remembers the covers.
+  </p>
+  <p>
+    <strong>23 December 2026:</strong> Google's ad script now waits for you to accept, as section 5
+    describes. Before, it requested ads and set cookies whatever the choice.
+  </p>
+  <p>
+    <strong>22 December 2026:</strong> section 6 now names Cloudflare Web Analytics. Earlier versions
+    said the site ran no analytics. Sections 2 and 3 now name jsDelivr and Google Fonts.
+  </p>
 
-        <h2>14. Contact</h2>
-        <p>
-          Questions about this policy, or about how a specific tool handles data, can be sent to
-          <!--email_off-->
-          <a class="prose-link" href="mailto:lucas.hdo@hotmail.com">lucas.hdo@hotmail.com</a>
-          <!--/email_off-->
-          or raised on the
-          <a class="prose-link" href="https://github.com/LucasHenriqueDiniz/smallwebapps/issues" target="_blank" rel="noopener noreferrer">project issue tracker</a>.
-        </p>
-
-        <div class="static-highlight">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <p>
-            The short version: your files and text stay in your browser. What leaves your device is
-            ordinary web-request data to the host and to Google, a basic visit count, the same kind
-            of request data to jsDelivr when you use a text-recognition tool, and, only if you accept,
-            Google's ad requests and cookies.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-</MainLayout>
-
-<style>
-.static-page {
-  max-width: 760px; margin: 0 auto; padding: 64px 24px 80px;
-  font-family: 'Inter', sans-serif;
-}
-.static-inner { display: flex; flex-direction: column; gap: 20px; }
-.static-eyebrow {
-  display: inline-flex; align-items: center;
-  background: rgba(26,115,232,.1); color: var(--blue);
-  padding: 4px 14px; border-radius: 20px;
-  font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
-  width: fit-content;
-}
-h1 {
-  font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 900;
-  color: var(--text); letter-spacing: -.5px; line-height: 1.15; margin: 0;
-}
-.static-meta {
-  margin: -8px 0 0; font-size: .82rem; color: var(--muted); font-weight: 500;
-}
-.static-card {
-  background: var(--surface-strong); border: 1px solid var(--border);
-  border-radius: 20px; padding: 32px;
-  display: flex; flex-direction: column; gap: 14px;
-  box-shadow: var(--shadow);
-}
-.static-card p {
-  font-size: .95rem; line-height: 1.8; color: var(--muted); margin: 0;
-}
-.static-card h2 {
-  font-size: 1.05rem; font-weight: 700; color: var(--text);
-  margin: 18px 0 0; letter-spacing: -.2px;
-}
-.static-card h2:first-of-type { margin-top: 8px; }
-.static-card code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: .85em; background: rgba(26,115,232,.08);
-  padding: 1px 6px; border-radius: 5px; color: var(--blue);
-}
-.static-list {
-  margin: 0; padding-left: 20px;
-  font-size: .95rem; line-height: 1.8; color: var(--muted);
-}
-.static-list li { margin: 6px 0; }
-.static-highlight {
-  display: flex; align-items: flex-start; gap: 12px;
-  background: rgba(26,115,232,.07); border: 1px solid rgba(26,115,232,.15);
-  border-radius: 12px; padding: 16px 18px; margin-top: 12px;
-  color: var(--blue);
-}
-.static-highlight svg { flex-shrink: 0; margin-top: 2px; }
-.static-highlight p  { color: var(--blue) !important; font-weight: 500; font-size: .88rem !important; line-height: 1.6 !important; }
-</style>
+  <h2>14. Contact</h2>
+  <p>
+    Questions about this policy, or about how a specific tool handles data, can be sent to
+    <!--email_off-->
+    <a href="mailto:lucas.hdo@hotmail.com">lucas.hdo@hotmail.com</a>
+    <!--/email_off-->
+    or raised on the
+    <a href="https://github.com/LucasHenriqueDiniz/smallwebapps/issues" target="_blank" rel="noopener noreferrer">project issue tracker</a>.
+  </p>
+</ReadingPage>

@@ -1,0 +1,181 @@
+---
+/**
+ * What comes out of a file, before there is one: the example's years rewinding
+ * by themselves, and what the rest of the report holds.
+ *
+ * Written at build time, so the browser counts nothing. Without JavaScript the
+ * newest year stays put. The pictures are YouTube's own, and their addresses
+ * wait in `data-picture` until watch-reel.ts may ask for them. Behind each is a
+ * drawing of ours, which is what shows until then.
+ */
+import { ArrowRight, Pause, Play } from "lucide-react";
+import { HouseCover } from "../art/house";
+import { count, number } from "../format";
+import { reelYears } from "./reel-years";
+
+const years = reelYears();
+const oldest = years[years.length - 1].year;
+const openings = years.reduce((sum, { views }) => sum + views, 0);
+
+/** The channels of every top five. Their drawings also stand in for the covers on the tape, or the page would carry one for each. */
+const DRAWN = [...new Set(years.flatMap(({ top }) => top.map(({ channel }) => channel)))];
+const drawing = (place: number) => `#reel-house-${place % DRAWN.length}`;
+const drawingOf = (channel: string) => drawing(Math.max(0, DRAWN.indexOf(channel)));
+/** The part of the drawing a round picture shows. */
+const FACE_BOX = "70 0 180 180";
+
+/**
+ * YouTube answers with a grey picture 120 wide for a video that is gone. Without it, or without any answer, the drawing shows.
+ * A new object each time: Astro adds the scope's class to the one it is given, and a shared one grows with every picture.
+ */
+const picture = (address: string) => ({
+  "data-picture": address, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", crossorigin: "anonymous",
+  onload: "this.naturalWidth===120&&this.remove()", onerror: "this.remove()",
+} as const);
+const strips = (tape: string[]) => [0, 1].map((side) => tape.filter((_, i) => i % 2 === side));
+---
+
+<watch-reel style={`--paper: ${years[0].paper}`} role="group" aria-label="The example, year by year">
+  <svg width="0" height="0" aria-hidden="true">
+    {DRAWN.map((channel, i) => <symbol id={`reel-house-${i}`} viewBox="0 0 320 180"><HouseCover channel={channel} /></symbol>)}
+  </svg>
+
+  {years.map(({ year, paper, views, channels, top, again, tape }, at) => (
+    <div class="reel-year" data-year={year} data-paper={paper} data-on={at === 0 ? "" : undefined}>
+      <div class="reel-tape" aria-hidden="true">
+        {strips(tape).map((strip) => (
+          <div class="reel-strip">
+            <div>
+              {strip.map((cover, i) => (
+                <span><svg viewBox="0 0 320 180"><use href={drawing(i + at)} /></svg><img width="320" height="180" {...picture(cover)} /></span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="reel-count"><strong>{year}</strong>{count(views, "video")} on {count(channels, "channel")}</p>
+      <ol class="reel-faces">
+        {top.map(({ channel, views: opened, face }) => (
+          <li>
+            <span class="reel-face"><svg viewBox={FACE_BOX}><use href={drawingOf(channel)} width="320" height="180" /></svg><img width="176" height="176" {...picture(face)} /></span>
+            <span class="sr-only">{channel}</span> <b>{number(opened)}</b>
+          </li>
+        ))}
+      </ol>
+      <p class="reel-first">Most opened <strong>{top[0].channel}</strong></p>
+      <div class="reel-again">
+        <span class="reel-cover"><svg viewBox="0 0 320 180"><use href={drawingOf(again.channel)} /></svg><img width="480" height="360" {...picture(again.cover)} /></span>
+        <p><b>{number(again.count)}×</b> <span>{again.title}</span> <small>{again.channel}</small></p>
+      </div>
+    </div>
+  ))}
+
+  <div class="reel-bar">
+    <button type="button" class="reel-hold" data-hold aria-label="Pause the years"><Pause size={20} aria-hidden="true" /><Play size={20} aria-hidden="true" /></button>
+    <div role="group" aria-label="Year">
+      {years.map(({ year }, i) => <button type="button" data-pick aria-pressed={i === 0 ? "true" : "false"}>{year}</button>)}
+    </div>
+    <a href="#example">Open the example <ArrowRight size={18} aria-hidden="true" /></a>
+  </div>
+</watch-reel>
+
+<div class="reel-about">
+  <h2>What comes out of the file</h2>
+  <p>Nine cards for each year, to keep or to send. Below them: every day on a calendar, the hours of each weekday, your phases, every channel by name, the marathons, the videos you kept reopening, and any two years side by side.</p>
+  <p><span class="sticker">Example</span> The videos are real and the viewer is made up: {number(openings)} openings, from {oldest} to {years[0].year}. The pictures come from YouTube once you open the example or accept the cookie banner, and are our own drawings before that. The channels have nothing to do with this site.</p>
+  <p>With your own file no picture is asked for until you press a button, because asking shows YouTube what you watched.</p>
+</div>
+
+<script>
+  import "./watch-reel";
+</script>
+
+<style>
+  watch-reel {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template: 1fr auto / minmax(0, 1fr);
+    min-height: 660px; border-radius: 28px;
+    background: var(--paper); color: #fff;
+    transition: background-color .5s;
+  }
+  watch-reel > svg { position: absolute; }
+  .reel-year { display: none; }
+  .reel-year[data-on] { display: grid; grid-template: auto auto auto 1fr / minmax(0, 1fr); padding: 28px 28px 18px; }
+
+  /* ── The tape of covers, leaning, running off three edges ── */
+  .reel-tape { position: absolute; z-index: -1; top: -60px; bottom: -60px; right: -40px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 52%; transform: rotate(7deg); animation: reel-rush .9s cubic-bezier(.16,1,.3,1); }
+  .reel-strip { animation: reel-drift 46s linear infinite; }
+  .reel-strip:nth-child(2) { animation-direction: reverse; }
+  .reel-strip > div { display: grid; gap: 12px; padding-bottom: 12px; }
+  .reel-strip span { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 10px; }
+  watch-reel :is(.reel-strip, .reel-face, .reel-cover) :is(svg, img) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  watch-reel:is([data-held], :not([data-running])) .reel-strip { animation-play-state: paused; }
+
+  .reel-count { font: 600 1.15rem/1.4 var(--font-body); white-space: nowrap; }
+  .reel-count strong { display: block; margin: 0 0 8px -.04em; font: 800 clamp(6.4rem, 12vw, 9.6rem)/.8 var(--font-display); letter-spacing: -.045em; animation: reel-drop .55s cubic-bezier(.2,1.4,.4,1) backwards; }
+
+  .reel-faces { display: flex; align-items: flex-end; margin-top: 20px !important; }
+  .reel-faces li { position: relative; margin-left: -10px; animation: reel-pop .5s cubic-bezier(.2,1.5,.4,1) backwards; }
+  .reel-face { position: relative; display: block; overflow: hidden; width: 82px; aspect-ratio: 1; border: 4px solid #fff; border-radius: 50%; background: #fff; }
+  .reel-faces li:first-child { margin-left: 0; }
+  .reel-faces li:first-child .reel-face { width: 128px; border-width: 5px; }
+  /* The count hangs from the picture on a tag of its own, readable over any cover behind. */
+  .reel-faces b { position: absolute; left: 50%; bottom: -9px; padding: 1px 9px; border-radius: 9px; background: #101f45; color: #fff; font: 700 .95rem/1.5 var(--font-body); transform: translateX(-50%); }
+  .reel-first { max-width: 47%; margin: 20px 0 12px !important; line-height: 1.35; }
+  /* Room for two lines whether or not they are used: a year taller than the last would push the page down. */
+  .reel-first strong, .reel-again span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .reel-first strong { min-height: 2.3em; font: 700 1.3rem/1.15 var(--font-display); letter-spacing: -.02em; }
+  .reel-faces li:nth-child(2) { animation-delay: .06s; }
+  .reel-faces li:nth-child(3) { animation-delay: .12s; }
+  .reel-faces li:nth-child(4) { animation-delay: .18s; }
+  .reel-faces li:nth-child(5) { animation-delay: .24s; }
+
+  .reel-again { align-self: end; display: grid; grid-template-columns: 46% 1fr; align-items: center; gap: 18px; width: min(100%, 520px); padding: 12px; border-radius: 18px; background: #ffc83d; color: #1d1206; transform: rotate(-1.5deg); animation: reel-deal .6s .12s cubic-bezier(.2,1.2,.4,1) backwards; }
+  .reel-cover { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 10px; }
+  .reel-again p { min-width: 0; line-height: 1.3; }
+  .reel-again b { display: block; font: 800 2.9rem/.95 var(--font-display); letter-spacing: -.05em; }
+  .reel-again span { min-height: 2.6em; font-weight: 600; }
+  .reel-again small { display: block; overflow: hidden; color: inherit; text-overflow: ellipsis; white-space: nowrap; }
+
+  .reel-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 12px 12px; padding: 5px; border-radius: 18px; background: #101f45; }
+  .reel-bar div { display: flex; }
+  .reel-bar :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 9px; border: 0; border-radius: 13px; background: none; color: #fff; font: 600 .96rem var(--font-body); text-decoration: none; cursor: pointer; }
+  .reel-bar :is(button, a):hover { background: rgba(180,196,230,.2); }
+  .reel-bar button[aria-pressed="true"] { background: #fff; color: #101f45; }
+  .reel-bar a { flex: 1; min-width: max-content; background: rgba(180,196,230,.2); }
+  .reel-bar a:hover { background: rgba(180,196,230,.34); }
+  .reel-bar :focus-visible { outline-color: #8db8ff; outline-offset: -3px; }
+  watch-reel:not([data-held]) .reel-hold :global(.lucide-play), watch-reel[data-held] .reel-hold :global(.lucide-pause) { display: none; }
+
+  /* Read last: getting the file comes before knowing the rest of the report. */
+  .reel-about { order: 1; display: grid; align-content: start; gap: 12px; padding: 34px; border-radius: var(--radius-panel); background: var(--card-bg); }
+  .reel-about p { max-width: 70ch; color: var(--muted); }
+
+  @keyframes reel-drift { to { transform: translateY(-50%); } }
+  @keyframes reel-rush { from { transform: rotate(7deg) translateY(-46%); } }
+  @keyframes reel-drop { from { opacity: 0; transform: translateY(-46%); } }
+  @keyframes reel-pop { from { opacity: 0; transform: scale(.4); } }
+  @keyframes reel-deal { from { opacity: 0; transform: translateY(60px) rotate(6deg); } }
+
+  @media (max-width: 860px) {
+    watch-reel { min-height: 630px; }
+    .reel-year[data-on] { padding: 24px 18px 16px; }
+    .reel-tape { grid-template-columns: 1fr; right: -44px; width: 46%; }
+    .reel-strip:nth-child(2) { display: none; }
+    .reel-count strong { font-size: min(6.4rem, 27vw); }
+    .reel-face { width: 64px; }
+    .reel-faces li:first-child .reel-face { width: 98px; }
+    .reel-count { font-size: min(1.1rem, 4.5vw); }
+    .reel-again { gap: 12px; padding: 10px; }
+    .reel-again b { font-size: 2.3rem; }
+    .reel-bar { margin: 0 8px 8px; }
+    .reel-bar div { flex: 1; justify-content: space-between; }
+    .reel-bar button { padding: 0; }
+    .reel-bar a { flex-basis: 100%; }
+    .reel-about { padding: 26px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reel-year *, watch-reel { animation: none !important; transition: none; }
+    .reel-bar .reel-hold { display: none; }
+  }
+</style>

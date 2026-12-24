@@ -1,0 +1,37 @@
+---
+/** What is left of a real export after each rule. Counts from docs/research/2026-11-15-organic-traffic/measurements/. */
+import { number } from "@/tools/tubetrace/report/format";
+
+const steps = [
+  { left: 22_812, name: "Lines in the file" },
+  { left: 22_422, name: "Without posts", gone: "390 were not videos: 389 community posts and one use of a Shorts tool" },
+  { left: 22_321, name: "Without ads", gone: "101 were ads. What is left are your views" },
+];
+const [{ left: all }] = steps;
+---
+
+<figure>
+  <ol>
+    {steps.map(({ left, name, gone }) => (
+      <li>
+        <div class="head"><b>{number(left)}</b><span>{name}</span></div>
+        <div class="bar" aria-hidden="true"><i style={`width: ${(left / all) * 100}%`}></i></div>
+        {gone && <small>{gone}</small>}
+      </li>
+    ))}
+  </ol>
+  <figcaption>Counted in November 2026, on an export set to Portuguese. In orange, what was taken out so far.</figcaption>
+</figure>
+
+<style>
+ol { margin: 0; padding: 0; list-style: none; }
+li { padding: 0 0 22px; }
+li:last-child { padding: 0; }
+.head { display: flex; align-items: baseline; gap: 14px; }
+b { font: 800 2.3rem/1.1 var(--font-display); letter-spacing: -.04em; }
+.head span { font-weight: 600; }
+.bar { height: 18px; margin: 8px 0 6px; border-radius: 6px; overflow: hidden; background: #ff9142; }
+i { display: block; height: 100%; box-shadow: 2px 0 0 var(--card-bg); background: #8fa3cc; }
+li:last-child i { background: var(--tube); }
+small { display: block; font-size: 1rem; line-height: 1.45; color: var(--muted); }
+</style>

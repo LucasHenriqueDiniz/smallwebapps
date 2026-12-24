@@ -1,793 +1,358 @@
 ---
+import { ArrowRight, Github, MessageSquarePlus, Undo2, Upload } from "lucide-react";
+import ToolTile from "@/components/apps/ToolTile.astro";
 import MainLayout from "@/components/layout/MainLayout.astro";
 import AdSlot from "@/components/site/AdSlot.astro";
-import ToolCard from "@/components/apps/ToolCard.astro";
-import FeaturedCard from "@/components/apps/FeaturedCard.astro";
+import { FileObject } from "@/components/site/FileObject";
 import { appMap } from "@/data/apps";
-import { listedGuides } from "@/data/guides";
-import { featuredSlugs, heroGuideSlug, heroQuickSlugs, popularSlugs } from "@/data/home";
-import { listedApps, listedCategories, listedInCategory } from "@/data/listed";
+import { homeGuideSlugs } from "@/data/home";
+import { TOOL_NAV_ORDER, navGuides } from "@/data/listed";
+import { toolLook } from "@/data/tool-looks";
 import { siteConfig } from "@/lib/site";
-import { categoryPath } from "@/lib/urls";
 
-const POPULAR_TOOL_LIMIT = 12;
-
-/**
- * One card per listed category, so a category with nothing listed has no card.
- * Developer Tools and Data Tools went that way on 2026-10-18; see data/listed.ts.
- */
-const categoryCardMeta: Record<string, { label: string; description: string; color: string; featured: string; icon: string }> = {
-  "PDF Tools": {
-    label: "PDF Tools",
-    description: "Solve Your PDF Problems",
-    color: "cat-purple",
-    featured: "pdf-ocr",
-    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>`,
-  },
-  "Image / Inspection": {
-    label: "Image Tools",
-    description: "Solve Your Image Problems",
-    color: "cat-orange",
-    featured: "image-to-text",
-    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>`,
-  },
-  "YouTube / Data": {
-    label: "YouTube History",
-    description: "Read Your Takeout Export",
-    color: "cat-red",
-    featured: "tubetrace",
-    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polygon points="23,7 16,12 23,17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
-  },
+/** What a tool hands back, said to someone holding the file. */
+const outcome: Record<string, string> = {
+  tubetrace: "Turn it into a rewind of your year, card by card",
+  "image-to-text": "Copy the words out of the picture",
+  "exif-viewer": "See the camera, the date and the place inside it",
+  "pdf-ocr": "Get the text of a scanned PDF",
+  "searchable-pdf": "Get the same PDF back, with text you can search",
 };
 
-const categories = listedCategories.map((category) => {
-  const meta = categoryCardMeta[category];
-  return {
-    ...meta,
-    count: `${listedInCategory(category).length} ${listedInCategory(category).length === 1 ? 'tool' : 'tools'}`,
-    href: categoryPath(category),
-    featuredTool: appMap[meta.featured].name,
-  };
-});
-
-const stats = [
-  { value: `${listedApps.length}`, label: "Online Tools" },
-  { value: "100%", label: "Browser-Based" },
-  { value: "Local", label: "Client-Side" },
-  { value: "Free", label: "No Accounts" },
-];
-
-const toolColors: Record<string, string> = {
-  "YouTube / Data":    "#dc2626",
-  "Image / Inspection":"#9333ea",
-  "PDF Tools":         "#7c3aed",
-};
-
-const toolIcons: Record<string, string> = {
-  "YouTube / Data": `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><polygon points="23,7 16,12 23,17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
-  "Image / Inspection": `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>`,
-  "PDF Tools": `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>`,
-};
-
-const bySlug = (slugs: string[]) => slugs.map((slug) => appMap[slug]);
-
-const popularTools = bySlug(popularSlugs).slice(0, POPULAR_TOOL_LIMIT);
-const heroQuickTools = bySlug(heroQuickSlugs);
-const heroGuide = listedGuides.find((guide) => guide.slug === heroGuideSlug);
-
-const featuredLook: Record<string, { accent: string; badge: string; icon: string }> = {
-  "PDF Tools": { accent: "#7c3aed", badge: "PDF", icon: categoryCardMeta["PDF Tools"].icon },
-  "Image / Inspection": { accent: "#ea580c", badge: "Image", icon: categoryCardMeta["Image / Inspection"].icon },
-  "YouTube / Data": { accent: "#16a34a", badge: "YouTube", icon: categoryCardMeta["YouTube / Data"].icon },
-};
-
-const featured = bySlug(featuredSlugs).map((app) => ({
-  title: app.name,
-  desc: app.shortDescription,
-  href: app.appUrl,
-  ...featuredLook[app.category],
-}));
-
-const tabLabel: Record<string, string> = {
-  "PDF Tools": "PDF",
-  "Image / Inspection": "Image",
-  "YouTube / Data": "YouTube Analysis",
-};
+const tools = TOOL_NAV_ORDER.map((slug) => ({ ...appMap[slug], look: toolLook(appMap[slug]) }));
+const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => guide.slug === slug) ?? []);
 ---
 
-<MainLayout title={siteConfig.title} description={siteConfig.description} canonicalPath="/">
-
-<!-- ═══════════════ HERO ═══════════════ -->
-<section class="hero">
-  <div class="hero-bg" aria-hidden="true">
-    <div class="hero-glow hero-glow-blue"></div>
-    <div class="hero-glow hero-glow-orange"></div>
-    <div class="hero-dots"></div>
-  </div>
-  <div class="hero-content">
-    <!-- Eyebrow -->
-    <div class="hero-eyebrow">
-      <span class="hero-eyebrow-dot"></span>
-      All tools run in your browser
-    </div>
-
-    <h1 class="hero-title">
-      File tools that <span class="hero-highlight">never upload</span> your files
-    </h1>
-
-    <p class="hero-sub">PDF, image and YouTube-history tools that run entirely in your browser. No uploads, no accounts.</p>
-
-    <!-- Search bar -->
-    <div class="hero-search-wrap">
-      <div class="hero-search" onclick="document.getElementById('hero-search-input').focus()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hero-search-icon"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input type="text" aria-label="Search tools" placeholder="Search tools — try &quot;pdf&quot;, &quot;image&quot;, &quot;youtube&quot;…" id="hero-search-input" />
-        <button class="search-btn" id="hero-search-btn">Search</button>
+<MainLayout title={siteConfig.title} description={siteConfig.description} canonicalPath="/" headerTone="sky">
+  <section class="desk" id="desk">
+    <div class="wrap desk-grid">
+      <div class="copy" data-empty>
+        <h1>File tools that <span class="sticker">never upload</span> your files</h1>
+        <p class="lead">PDF, image and YouTube-history tools that run entirely in your browser. No uploads, no accounts.</p>
+        <div class="actions">
+          <label class="btn pick">
+            <input type="file" id="file" class="sr-only" />
+            <Upload size={21} aria-hidden="true" />Choose a file
+          </label>
+          <span class="or">or drop one anywhere on this page</span>
+        </div>
       </div>
-      <!-- Quick links -->
-      <div class="hero-quick">
-        <span class="hero-quick-label">Popular:</span>
-        {heroQuickTools.map((tool) => (
-          <a href={tool.appUrl} class="hero-quick-link">{tool.name}</a>
-        ))}
+
+      <div class="copy" data-full hidden>
+        <h2 id="question" tabindex="-1"></h2>
+        <ul class="options" id="options">
+          {tools.map(({ slug, name, appUrl, look: { tone, icon: Icon } }) => (
+            <li data-tool={slug} hidden>
+              <a href={appUrl} class={`tone-${tone}`}>
+                <span class="icon-tile"><Icon size={23} aria-hidden="true" /></span>
+                <span><strong>{outcome[slug]}</strong><small>{name}</small></span>
+                <ArrowRight size={21} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="back" id="back"><Undo2 size={19} aria-hidden="true" />Take it back</button>
       </div>
-      {heroGuide && (
-        <div class="hero-quick">
-          <span class="hero-quick-label">Guide:</span>
-          <a href={`/guides/${heroGuide.slug}/`} class="hero-quick-link">{heroGuide.title}</a>
-        </div>
-      )}
-    </div>
-  </div>
 
-  <!-- Category cards -->
-  <div class="category-cards">
-    {categories.map((cat, i) => (
-      <a href={cat.href} class={`cat-card ${cat.color}`} style={`animation-delay: ${i * 0.07}s`}>
-        <div class="cat-top">
-          <div class="cat-header">
-            <div class="cat-icon">
-              <Fragment set:html={cat.icon} />
-            </div>
-            <span class="cat-badge">{cat.count}</span>
-          </div>
-          <div class="cat-info">
-            <h3>{cat.label}</h3>
-            <p>{cat.description}</p>
-          </div>
-        </div>
-        <div class="cat-arrow-row">
-          <div class="cat-arrow">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </div>
-        </div>
-        <div class="cat-featured">
-          <span class="cat-featured-label">Featured:</span>
-          <span class="cat-featured-name">{cat.featuredTool}</span>
-        </div>
-      </a>
-    ))}
-  </div>
-
-  <!-- Stats bar -->
-  <div class="stats-bar">
-    {stats.map((s, i) => (
-      <>
-        <div class="stat">
-          <span class="stat-num">{s.value}</span>
-          <span class="stat-label">{s.label}</span>
-        </div>
-        {i < stats.length - 1 && <div class="stat-divider"></div>}
-      </>
-    ))}
-  </div>
-</section>
-
-<!-- ═══════════════ POPULAR TOOLS ═══════════════ -->
-<section class="popular">
-  <div class="popular-inner">
-    <div data-reveal>
-      <span class="section-eyebrow">Toolbox</span>
-      <h2 class="section-title-clone">Browse the tools</h2>
-      <p class="section-sub-clone">All free, browser-based, no sign-up required</p>
-    </div>
-
-    <div class="tabs" data-reveal>
-      <button class="tab-btn active" data-tab="All">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
-        All
-      </button>
-      {listedCategories.map((category) => (
-        <button class="tab-btn" data-tab={category}>{tabLabel[category] ?? category}</button>
-      ))}
-    </div>
-
-    <div class="tools-grid" id="tools-grid" data-reveal data-reveal-stagger>
-      {popularTools.map(tool => (
-        <ToolCard
-          name={tool.name}
-          category={tool.category}
-          shortDescription={tool.shortDescription}
-          appUrl={tool.appUrl}
-          color={toolColors[tool.category] ?? '#1a73e8'}
-          icon={toolIcons[tool.category]}
-        />
-      ))}
-    </div>
-
-    <div class="all-tools-wrap">
-      <a href="/apps/" class="all-tools-btn">All Tools →</a>
-    </div>
-  </div>
-</section>
-
-<!-- Between two listing sections, outside any tool workflow. -->
-<AdSlot placement="listing" />
-
-<!-- ═══════════════ FEATURED TOOLS ═══════════════ -->
-<section class="featured">
-  <div class="featured-inner">
-    <div class="featured-header" data-reveal>
-      <div>
-        <span class="section-eyebrow" style="text-align:left">Featured</span>
-        <h2 class="section-title-clone" style="text-align:left">Four tools to start with</h2>
-        <p class="section-sub-sm">No sign-up. Open the tool and start immediately.</p>
+      <div class="table" data-empty>
+        <button type="button" class="paper paper-takeout" data-sample="takeout"><FileObject kind="takeout" /><span>takeout.zip</span></button>
+        <button type="button" class="paper paper-photo" data-sample="photo"><FileObject kind="photo" /><span>photo.jpg</span></button>
+        <button type="button" class="paper paper-scan" data-sample="scan"><FileObject kind="scan" /><span>scan.pdf</span></button>
+        <p>No file at hand? Pick up one of these.</p>
       </div>
-      <a href="/apps/" class="see-all-btn">See all tools →</a>
-    </div>
 
-    <div class="featured-cards" data-reveal data-reveal-stagger>
-      {featured.map(item => (
-        <FeaturedCard
-          title={item.title}
-          desc={item.desc}
-          href={item.href}
-          accent={item.accent}
-          badge={item.badge}
-          icon={item.icon}
-        />
-      ))}
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════ CTA ═══════════════ -->
-<section class="cta-section">
-  <!-- background decoration -->
-  <div class="cta-bg" aria-hidden="true">
-    <div class="cta-blob cta-blob-1"></div>
-    <div class="cta-blob cta-blob-2"></div>
-    <div class="cta-grid"></div>
-  </div>
-
-  <div class="cta-inner">
-    <!-- Left: copy -->
-    <div class="cta-copy" data-reveal>
-      <div class="cta-eyebrow">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        Privacy first, always
+      <div class="table" data-full hidden>
+        <div class="landed" id="landed">
+          <div data-kind="takeout" hidden><FileObject kind="takeout" /></div>
+          <div data-kind="pdf" hidden><FileObject kind="scan" /></div>
+          <div data-kind="image" hidden><img id="preview" alt="" /></div>
+          <p><strong id="file-name"></strong><span id="file-facts"></span><span>Still on your device. Nothing was sent.</span></p>
+        </div>
       </div>
-      <h2 class="cta-title">Your files never<br/>leave your device.</h2>
-      <p class="cta-desc">Every tool runs entirely in your browser. No server receives your data, no account is required, and there are no rate limits.</p>
-      <div class="cta-actions">
-        <a href="/apps/" class="cta-primary">
-          Browse all tools
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </div>
+
+    <nav class="dock" aria-label="Tools">
+      {tools.map(({ slug, appUrl, look: { tone, icon: Icon, short } }) => (
+        <a href={appUrl} class={`tone-${tone}`} data-tool={slug}>
+          <span class="dock-icon"><Icon size={25} aria-hidden="true" /></span>
+          {short}
         </a>
-        <a href="/guides/" class="cta-secondary">Read our guides</a>
-      </div>
-    </div>
+      ))}
+    </nav>
+  </section>
 
-    <!-- Right: feature cards -->
-    <div class="cta-cards" data-reveal data-reveal-stagger>
-      <div class="cta-card">
-        <div class="cta-card-icon" style="background:#1e40af20">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        </div>
-        <div>
-          <strong>Private by design</strong>
-          <p>Tools work inside your browser. Your files and text are never sent to a server.</p>
-        </div>
-      </div>
-      <div class="cta-card">
-        <div class="cta-card-icon" style="background:#065f4620">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
-        </div>
-        <div>
-          <strong>Instant results</strong>
-          <p>No upload queue. No waiting. Open a tool and start immediately.</p>
-        </div>
-      </div>
-      <div class="cta-card">
-        <div class="cta-card-icon" style="background:#78350f20">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
-        </div>
-        <div>
-          <strong>Free forever</strong>
-          <p>No paywalls, no premium tiers. Every tool is free with no hidden limits.</p>
-        </div>
-      </div>
-      <div class="cta-card">
-        <div class="cta-card-icon" style="background:#4c1d9520">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
-        </div>
-        <div>
-          <strong>Open source</strong>
-          <p>Every tool's code is public on GitHub, so the no-upload claim can be checked rather than trusted.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+  <section class="wrap tools" aria-labelledby="tools-title">
+    <h2 class="block-title" id="tools-title">What each one gives you back</h2>
+    <ul>
+      {tools.map((tool) => <li><ToolTile tool={tool} /></li>)}
+      <li>
+        <a href="/contact/#asking-for-a-tool" class="ask">
+          <span aria-hidden="true"><MessageSquarePlus size={54} /></span>
+          <h3>Something missing?</h3>
+          <p>Say which file you have and what you need out of it. That is how the next tool gets picked.</p>
+        </a>
+      </li>
+    </ul>
+  </section>
 
+  <!-- Between two reading sections, away from every control. -->
+  <AdSlot placement="listing" />
+
+  <section class="wrap check" id="check">
+    <div>
+      <h2 class="block-title">Your files never leave your device. Check it.</h2>
+      <p>Every tool runs entirely in your browser. No server receives your data, no account is required, and every tool is free.</p>
+      <a class="btn" href="https://github.com/LucasHenriqueDiniz/smallwebapps" rel="noopener noreferrer" target="_blank"><Github size={20} aria-hidden="true" />Read the code</a>
+    </div>
+    <ol>
+      <li>Open your browser's developer tools (F12 on most computers) and go to the Network tab.</li>
+      <li>Drop a file into any tool here and let it finish.</li>
+      <li>Look for a request that carries your file. You will see the page's own: fonts, scripts, pictures, a visit count. You will not find that one.</li>
+      <li>Then switch off the Wi-Fi and try again. The YouTube and EXIF tools keep working.</li>
+    </ol>
+  </section>
+
+  <section class="wrap guides" aria-labelledby="guides-title">
+    <h2 id="guides-title">From the guides</h2>
+    <ul>{homeGuides.map((guide) => <li><a href={`/guides/${guide.slug}/`}>{guide.navLabel}</a></li>)}</ul>
+    <a class="all" href="/guides/">All {navGuides.length} guides <ArrowRight size={18} aria-hidden="true" /></a>
+  </section>
 </MainLayout>
 
 <script>
-  // Hero search
-  const heroInput = document.getElementById('hero-search-input') as HTMLInputElement | null;
-  const heroBtn   = document.getElementById('hero-search-btn');
-  function doSearch() {
-    const q = heroInput?.value.trim();
-    if (q) window.location.href = `/apps/?q=${encodeURIComponent(q)}`;
-  }
-  heroBtn?.addEventListener('click', doSearch);
-  heroInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
+  import { kindOf, readableSize, toolsForKind, type FileKind } from "@/lib/file-kind";
+  import { dropForgotten, HANDOFF_HASH, leaveFile } from "@/lib/handoff";
 
-  // ── Scroll reveal — animation-based, so it never fights hover transitions ──
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduced && 'IntersectionObserver' in window) {
-    document.documentElement.classList.add('js-reveal');
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const el = entry.target as HTMLElement;
-        if (el.hasAttribute('data-reveal-stagger')) {
-          Array.from(el.children).forEach((child, i) => {
-            (child as HTMLElement).style.setProperty('--d', `${Math.min(i * 60, 540)}ms`);
-          });
-        }
-        el.classList.add('revealed');
-        io.unobserve(el);
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+  type Held = { file: File; kind: FileKind | null; example: boolean };
+
+  const SAMPLES: Record<string, { path: string; name: string; type: string }> = {
+    scan: { path: "/samples/scan.pdf", name: "scan.pdf", type: "application/pdf" },
+    photo: { path: "/samples/photo.jpg", name: "photo.jpg", type: "image/jpeg" },
+  };
+
+  const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const desk = byId("desk");
+  const preview = byId<HTMLImageElement>("preview");
+  const facts = byId("file-facts");
+  let held: Held | null = null;
+
+  const each = (selector: string, run: (element: HTMLElement) => void) =>
+    desk.querySelectorAll<HTMLElement>(selector).forEach(run);
+
+  function showPreview(file: File, kind: FileKind | null) {
+    URL.revokeObjectURL(preview.src);
+    preview.removeAttribute("src");
+    if (kind !== "image") return;
+    preview.onload = () => { facts.textContent += `, ${preview.naturalWidth} × ${preview.naturalHeight}`; };
+    // A format this browser cannot draw, HEIC on most: the tools may still read it.
+    preview.onerror = () => preview.removeAttribute("src");
+    preview.src = URL.createObjectURL(file);
   }
 
-  // Tab filter
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const tab = (btn as HTMLElement).dataset.tab ?? 'All';
-      document.querySelectorAll('.tool-card').forEach(card => {
-        const cat = (card as HTMLElement).dataset.category ?? '';
-        (card as HTMLElement).style.display = (tab === 'All' || cat === tab) ? '' : 'none';
-      });
+  function hold(next: Held | null) {
+    held = next;
+    const fits = next?.kind ? toolsForKind[next.kind] : [];
+    each("[data-empty]", (element) => { element.hidden = next !== null; });
+    each("[data-full]", (element) => { element.hidden = next === null; });
+    each("#options [data-tool]", (element) => { element.hidden = !fits.includes(element.dataset.tool ?? ""); });
+    each(".dock [data-tool]", (element) => {
+      element.classList.toggle("fits", fits.includes(element.dataset.tool ?? ""));
+      element.classList.toggle("rests", next !== null && !fits.includes(element.dataset.tool ?? ""));
     });
+    if (!next) return;
+
+    each("#landed [data-kind]", (element) => { element.hidden = element.dataset.kind !== next.kind; });
+    byId("question").textContent = next.kind
+      ? `What do you want from ${next.file.name}?`
+      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image or a Google Takeout file.`;
+    byId("file-name").textContent = next.file.name;
+    facts.textContent = next.example && next.kind === "takeout" ? "An invented history, six years long" : readableSize(next.file.size);
+    showPreview(next.file, next.kind);
+    byId("landed").getAnimations({ subtree: true }).forEach((animation) => { animation.cancel(); animation.play(); });
+    byId("question").focus({ preventScroll: true });
+    if (desk.getBoundingClientRect().top < 0) desk.scrollIntoView();
+  }
+
+  const receive = (file: File | undefined) => file && hold({ file, kind: kindOf(file), example: false });
+
+  async function pickUp(sample: string) {
+    if (sample === "takeout") return hold({ file: new File([], "takeout.zip"), kind: "takeout", example: true });
+    const { path, name, type } = SAMPLES[sample];
+    const response = await fetch(path);
+    if (response.ok) hold({ file: new File([await response.blob()], name, { type }), kind: kindOf({ name, type }), example: true });
+  }
+
+  /** The tool page picks the file up from this browser; see lib/handoff.ts. */
+  async function openWith(link: HTMLAnchorElement) {
+    if (!held) return;
+    if (held.example && held.kind === "takeout") {
+      window.location.assign(`${link.pathname}#example`);
+      return;
+    }
+    const kept = await leaveFile(held.file);
+    window.location.assign(kept ? `${link.pathname}${HANDOFF_HASH}` : link.pathname);
+  }
+
+  byId<HTMLInputElement>("file").addEventListener("change", (event) => {
+    const input = event.target as HTMLInputElement;
+    receive(input.files?.[0]);
+    input.value = "";
+  });
+  byId("back").addEventListener("click", () => {
+    hold(null);
+    // The button is gone with the file, and the keyboard would start over from the top.
+    byId("file").focus({ preventScroll: true });
+  });
+  each("[data-sample]", (element) => element.addEventListener("click", () => void pickUp(element.dataset.sample ?? "")));
+  each("#options a, .dock a", (element) =>
+    element.addEventListener("click", (event) => {
+      const link = element as HTMLAnchorElement;
+      const tool = link.closest<HTMLElement>("[data-tool]")?.dataset.tool ?? "";
+      const newTab = event.metaKey || event.ctrlKey || event.shiftKey;
+      if (newTab || !held?.kind || !toolsForKind[held.kind].includes(tool)) return;
+      event.preventDefault();
+      void openWith(link);
+    }),
+  );
+
+  void dropForgotten();
+
+  // The whole page takes a drop, so a near miss does not make the browser open the file.
+  const carriesFile = (event: DragEvent) => event.dataTransfer?.types.includes("Files") ?? false;
+  document.addEventListener("dragover", (event) => {
+    if (!carriesFile(event)) return;
+    event.preventDefault();
+    desk.classList.add("over");
+  });
+  document.addEventListener("dragleave", (event) => {
+    if (!event.relatedTarget) desk.classList.remove("over");
+  });
+  document.addEventListener("drop", (event) => {
+    if (!carriesFile(event)) return;
+    event.preventDefault();
+    desk.classList.remove("over");
+    receive(event.dataTransfer?.files[0]);
   });
 </script>
 
-<style is:global>
-/* ── Scroll reveal (gated on .js-reveal so no-JS users always see content) ── */
-html.js-reveal [data-reveal]:not(.revealed):not([data-reveal-stagger]) { opacity: 0; }
-html.js-reveal [data-reveal].revealed:not([data-reveal-stagger]) {
-  animation: revealUp .6s cubic-bezier(.22,1,.36,1) backwards;
-}
-html.js-reveal [data-reveal-stagger]:not(.revealed) > * { opacity: 0; }
-html.js-reveal [data-reveal-stagger].revealed > * {
-  animation: revealUp .55s cubic-bezier(.22,1,.36,1) backwards;
-  animation-delay: var(--d, 0ms);
-}
-@keyframes revealUp {
-  from { opacity: 0; transform: translateY(20px); }
-}
-</style>
-
 <style>
-*, *::before, *::after { box-sizing: border-box; }
+/* ── The desk ── */
+.desk { position: relative; padding: clamp(20px, 5vh, 56px) 0 0; background: var(--sky); transition: background .2s; }
+.desk.over { background: var(--sky-deep); }
+.desk-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 40px; align-items: center; min-height: 430px; }
+.desk h1 { margin: 0; font: 800 clamp(2.7rem, 5.9vw, 5.1rem)/.98 var(--font-display); letter-spacing: -.045em; }
+.lead { margin-top: 24px; max-width: 34ch; font-size: 1.25rem; color: var(--nav-text); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 28px; }
+.pick { min-height: 58px; padding: 0 28px; border-radius: 17px; font-size: 1.12rem; }
+.pick:has(:focus-visible) { outline: 3px solid var(--text); outline-offset: 3px; }
+.or { color: var(--nav-text); }
 
-/* ─ shared ─ */
-.section-title-clone {
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem); font-weight: 800; text-align: center;
-  margin-bottom: 8px; color: var(--text); letter-spacing: -0.02em;
-}
-.section-sub-clone { text-align: center; color: var(--muted); margin-bottom: 36px; font-size: 0.95rem; }
-.section-eyebrow {
-  display: block; text-align: center;
-  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em;
-  text-transform: uppercase; color: var(--accent);
-  margin-bottom: 10px;
-}
+/* ── Three files lying about ── */
+.table { position: relative; height: 410px; }
+.table > p { position: absolute; right: 0; bottom: -14px; margin: 0; color: var(--nav-text); }
+.paper { position: absolute; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; transition: transform .3s cubic-bezier(.2,1.4,.4,1); animation: land .6s cubic-bezier(.2,1.2,.4,1) backwards; }
+.paper :global(.file-object), .landed :global(.file-object) { filter: drop-shadow(0 1px 1px rgba(16,31,69,.18)) drop-shadow(0 16px 16px rgba(16,31,69,.24)); }
+.paper span { position: absolute; left: 50%; bottom: -13px; transform: translateX(-50%); padding: 5px 13px; border-radius: 10px; background: var(--ink); color: #fff; font: 600 .95rem/1.3 var(--font-body); white-space: nowrap; }
+.paper-scan { width: 214px; left: 3%; top: 8px; transform: rotate(-7deg); animation-delay: .16s; }
+.paper-photo { width: 286px; left: 27%; bottom: 34px; transform: rotate(-2deg); z-index: 1; animation-delay: .08s; }
+.paper-takeout { width: 204px; right: 0; top: 6px; transform: rotate(7deg); }
+.paper:hover, .paper:focus-visible { z-index: 2; }
+.paper-scan:hover { transform: rotate(-3deg) translateY(-14px); }
+.paper-photo:hover { transform: rotate(1deg) translateY(-14px); }
+.paper-takeout:hover { transform: rotate(3deg) translateY(-14px); }
+@keyframes land { from { opacity: 0; transform: translateY(-46px) rotate(9deg) scale(1.08); } }
 
-/* ══ HERO ══ */
-.hero {
-  position: relative; overflow: hidden;
-  background: linear-gradient(160deg, var(--hero-bg-start) 0%, var(--hero-bg-end) 100%);
-  padding-bottom: 0; font-family: 'Inter', sans-serif;
-}
-.hero-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-.hero-glow {
-  position: absolute; border-radius: 50%;
-  filter: blur(90px);
-}
-.hero-glow-blue   { width: 560px; height: 560px; background: #1a73e8; top: -260px; left: 4%;  opacity: .16; }
-.hero-glow-orange { width: 440px; height: 440px; background: #f97316; top: -180px; right: 2%; opacity: .12; }
-.hero-dots {
-  position: absolute; inset: 0;
-  background-image: radial-gradient(color-mix(in srgb, var(--text) 9%, transparent) 1.2px, transparent 1.2px);
-  background-size: 26px 26px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 28%, black 25%, transparent 72%);
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 28%, black 25%, transparent 72%);
-}
+/* ── A file in hand ── */
+.copy h2 { margin: 0; font: 800 clamp(1.9rem, 3.7vw, 3rem)/1.05 var(--font-display); letter-spacing: -.035em; overflow-wrap: anywhere; outline: 0; }
+.options { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 10px; max-width: 560px; }
+.options a { display: flex; align-items: center; gap: 16px; padding: 14px 20px 14px 14px; border-radius: 20px; background: var(--card-bg); text-decoration: none; transition: transform .15s; }
+.options a:hover { transform: translateX(6px); }
+.options a > :global(svg) { margin-left: auto; flex: none; color: var(--tone); }
+.options .icon-tile { width: 54px; height: 54px; border-radius: 16px; background: var(--tone); color: var(--card-bg); }
+.options strong { display: block; font-size: 1.12rem; font-weight: 600; line-height: 1.3; }
+.options small { color: var(--muted); font-size: .95rem; }
+.back { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; margin-top: 12px; padding: 0 14px 0 4px; border: 0; background: none; color: var(--nav-text); font: 600 1rem var(--font-body); cursor: pointer; }
+.back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.landed { display: grid; justify-items: center; align-content: center; gap: 22px; height: 100%; }
+.landed > div { width: min(260px, 62%); transform: rotate(-3deg); animation: land .55s cubic-bezier(.2,1.2,.4,1) backwards; }
+.landed img { display: block; width: 100%; max-height: 270px; object-fit: cover; border: 10px solid #fff; border-radius: 4px; background: #fff; box-shadow: var(--paper-shadow); }
+.landed img:not([src]) { visibility: hidden; height: 60px; }
+.landed p { margin: 0; text-align: center; color: var(--nav-text); }
+.landed p > * { display: block; }
+.landed strong { color: var(--text); overflow-wrap: anywhere; }
 
-.hero-content {
-  position: relative; z-index: 1;
-  text-align: center; padding: 64px 24px 44px;
-  animation: heroFadeIn 0.7s ease both;
-  display: flex; flex-direction: column; align-items: center; gap: 20px;
-}
-@keyframes heroFadeIn {
-  from { opacity: 0; transform: translateY(18px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
+/* ── The tool bar: every tool, and the ones that fit light up ── */
+.dock { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: min(760px, 100% - 32px); margin: 44px auto 0; padding: 9px; border-radius: 28px; background: var(--ink); transform: translateY(50%); }
+:global([data-theme="dark"]) .dock { box-shadow: 0 0 0 1px var(--border); }
+.dock a { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px 10px; border-radius: 20px; color: #fff; font-weight: 600; font-size: .98rem; line-height: 1.2; text-align: center; text-decoration: none; transition: background .15s, opacity .2s; }
+.dock a:hover { background: rgba(180,196,230,.18); }
+.dock a:focus-visible { outline-color: #8db8ff; outline-offset: -3px; border-radius: 20px; }
+.dock-icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 17px; background: var(--dock-tone); color: #fff; transition: transform .3s cubic-bezier(.2,1.6,.4,1); }
+.dock .tone-tube { --dock-tone: #cf2a45; }
+.dock .tone-image { --dock-tone: #b9510c; }
+.dock .tone-pdf { --dock-tone: #7048d8; }
+.dock a:hover .dock-icon { transform: translateY(-4px); }
+.dock .rests { opacity: .38; }
+.dock .fits { background: rgba(180,196,230,.2); }
+.dock .fits .dock-icon { animation: pop .45s cubic-bezier(.2,1.6,.4,1) .12s backwards; }
+@keyframes pop { from { transform: scale(.7); } 60% { transform: scale(1.12); } }
 
-/* Eyebrow */
-/* --blue on its own 10% tint is 3.9:1 (3.7:1 on the dark hero), under AA for
-   text this size. --blue-dark gives 6.1:1 in light; dark mode takes the light
-   blue the shared stylesheet already uses for blue text there (7.3:1). */
-.hero-eyebrow {
-  display: inline-flex; align-items: center; gap: 7px;
-  background: rgba(26,115,232,.1); color: var(--blue-dark);
-  border: 1px solid rgba(26,115,232,.18);
-  padding: 5px 14px; border-radius: 20px;
-  font-size: .75rem; font-weight: 600; letter-spacing: .02em;
-}
-:global([data-theme="dark"]) .hero-eyebrow { color: #7ab0f5; }
-.hero-eyebrow-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 2px rgba(34,197,94,.25);
-  animation: pulse 2s ease infinite;
-}
-@keyframes pulse {
-  0%,100% { box-shadow: 0 0 0 2px rgba(34,197,94,.25); }
-  50%      { box-shadow: 0 0 0 5px rgba(34,197,94,.1); }
-}
+/* ── The tools, all the same size, for five of them or fifteen ── */
+.tools { margin-top: 138px; }
+.tools ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 28px; margin: 28px 0 0; padding: 0; list-style: none; }
+.ask { display: block; text-decoration: none; }
+.ask > span { display: grid; place-items: center; height: 236px; border: 2px dashed var(--input-border); border-radius: 24px; color: var(--link); }
+.ask h3 { margin: 18px 0 4px; font: 700 1.32rem/1.2 var(--font-display); letter-spacing: -.02em; }
+.ask p { margin: 0; max-width: 44ch; color: var(--muted); }
+.ask:hover > span { background: var(--sky); border-color: transparent; }
+.ask:hover h3 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 
-.hero-title {
-  font-family: var(--font-display);
-  font-size: clamp(2.2rem, 4.6vw, 3.6rem); font-weight: 800;
-  color: var(--text); line-height: 1.18; margin-bottom: 18px;
-  letter-spacing: -0.02em;
-}
+/* ── Check it ── */
+.check { scroll-margin-top: 16px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px 72px; margin-top: 104px; padding: 56px; border-radius: 32px; background: var(--sky); }
+.check p { margin: 16px 0 26px; }
+.check ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.check li { position: relative; padding: 0 0 22px 56px; counter-increment: step; }
+.check li:last-child { padding-bottom: 0; }
+.check li::before { content: counter(step); position: absolute; left: 0; top: -7px; font: 800 2.3rem/1 var(--font-display); letter-spacing: -.04em; color: var(--link); }
 
-/* ─ Headline highlight ─ */
-.hero-highlight {
-  display: inline-block;
-  background: linear-gradient(135deg, #ff7a3d 0%, #f97316 100%);
-  color: white;
-  padding: 0.06em 0.45em 0.1em;
-  border-radius: 0.28em;
-  vertical-align: baseline;
-  box-shadow: 0 12px 30px -10px rgba(249,115,22,0.55);
-  position: relative;
-  white-space: nowrap;
-  transform: rotate(-1.5deg);
-}
-.hero-sub { color: var(--muted); font-size: 1rem; margin: 0; }
+/* ── Guides ── */
+.guides { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 30px; margin-top: 64px; }
+.guides h2 { margin: 0; font: 700 1.15rem/1.3 var(--font-display); letter-spacing: -.02em; }
+.guides ul { display: contents; list-style: none; }
+.guides a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-weight: 500; color: var(--link); text-decoration: none; }
+.guides a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.guides .all { margin-left: auto; font-weight: 600; }
 
-/* Search wrap */
-.hero-search-wrap { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 12px; }
-
-.hero-search {
-  display: flex; align-items: center; gap: 0;
-  background: var(--nav-bg); border: 2px solid var(--border); border-radius: 50px;
-  padding: 7px 7px 7px 20px;
-  box-shadow: 0 4px 24px rgba(26,115,232,0.1), 0 1px 4px rgba(0,0,0,0.06);
-  transition: box-shadow 0.2s, border-color 0.2s;
-  cursor: text;
+@media (max-width: 1000px) {
+  .tools ul { grid-template-columns: 1fr 1fr; }
 }
-.hero-search:focus-within {
-  border-color: var(--blue);
-  box-shadow: 0 8px 32px rgba(26,115,232,0.18), 0 0 0 4px rgba(26,115,232,0.07);
+@media (max-width: 860px) {
+  .desk { padding-top: 14px; }
+  .desk-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; min-height: 0; }
+  .desk h1 { font-size: clamp(2.7rem, 13vw, 4.2rem); }
+  .lead { margin-top: 16px; font-size: 1.1rem; }
+  .actions { margin-top: 20px; }
+  .pick { width: 100%; }
+  .or { display: none; }
+  .table { height: auto; }
+  .table[data-empty] { display: grid; grid-template-columns: .95fr 1.3fr 1fr; gap: 14px; align-items: end; }
+  .paper-photo { order: 1; }
+  .paper-takeout { order: 2; }
+  .table > p { position: static; order: -1; grid-column: 1 / -1; }
+  .paper { position: relative; inset: auto; width: auto; }
+  .paper span { font-size: .84rem; padding: 4px 9px; }
+  .landed { height: auto; gap: 16px; }
+  .landed > div { width: 150px; }
+  .dock { width: calc(100% - 20px); margin-top: 34px; padding: 6px; gap: 0; border-radius: 24px; }
+  .dock a { padding: 9px 2px 8px; font-size: .84rem; }
+  .dock-icon { width: 48px; height: 48px; border-radius: 15px; }
+  .tools { margin-top: 104px; }
+  .check { margin-top: 72px; }
+  .guides { flex-direction: column; align-items: flex-start; gap: 0; margin-top: 48px; }
+  .guides .all { margin-left: 0; }
+  .check { grid-template-columns: minmax(0, 1fr); padding: 34px 24px; margin-inline: auto; }
 }
-.hero-search-icon { flex-shrink: 0; color: var(--muted); opacity: .4; }
-.hero-search input {
-  flex: 1; border: none; outline: none;
-  font-size: .95rem; font-family: 'Inter', sans-serif; color: var(--text);
-  background: transparent; min-width: 0; padding: 6px 10px;
-}
-.hero-search input::placeholder { color: var(--muted); opacity: .45; }
-.search-btn {
-  background: var(--blue); color: white;
-  padding: 11px 26px; border-radius: 40px;
-  font-size: .88rem; font-weight: 600; flex-shrink: 0;
-  border: none; cursor: pointer; font-family: 'Inter', sans-serif;
-  transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
-  box-shadow: 0 2px 8px rgba(26,115,232,0.3); white-space: nowrap;
-}
-.search-btn:hover  { background: var(--blue-dark); box-shadow: 0 4px 14px rgba(26,115,232,0.4); }
-.search-btn:active { transform: scale(0.96); }
-
-/* Quick links */
-.hero-quick {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
-}
-/* No extra opacity: --muted at 65% was 3.0 to 3.3:1, under AA; plain --muted
-   is 7.5:1 in light and 6.3:1 in dark. */
-.hero-quick-label { font-size: .73rem; color: var(--muted); }
-.hero-quick-link {
-  font-size: .73rem; font-weight: 600; color: var(--muted);
-  background: var(--nav-bg); border: 1px solid var(--border);
-  padding: 3px 11px; border-radius: 20px; text-decoration: none;
-  transition: color .15s, border-color .15s, background .15s;
-}
-.hero-quick-link:hover { color: var(--blue); border-color: var(--blue); background: var(--bg); }
-
-/* ─ Category cards ─ */
-.category-cards {
-  display: flex; gap: 14px;
-  max-width: 1280px; margin: 44px auto 0;
-  padding: 0 24px; overflow-x: auto; scrollbar-width: none;
-}
-.category-cards::-webkit-scrollbar { display: none; }
-
-.cat-card {
-  flex: 1; min-width: 210px;
-  border-radius: 20px; padding: 0;
-  background: var(--card-bg);
-  border: 1.5px solid var(--card-border);
-  color: var(--text); position: relative; overflow: hidden;
-  display: flex; flex-direction: column;
-  text-decoration: none;
-  transition: transform 0.25s cubic-bezier(.4,0,.2,1), box-shadow 0.25s, border-color 0.2s;
-  animation: cardSlideUp 0.5s ease both;
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-  box-shadow: var(--shadow);
-}
-@keyframes cardSlideUp {
-  from { opacity: 0; transform: translateY(22px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.cat-card:hover {
-  transform: translateY(-6px);
-  border-color: color-mix(in srgb, var(--cat) 55%, transparent);
-  box-shadow: 0 18px 40px -12px color-mix(in srgb, var(--cat) 35%, transparent);
-}
-.cat-card:active { transform: translateY(-2px) scale(0.97); transition: transform 0.08s; }
-
-.cat-purple { --cat: #7c3aed; }
-.cat-orange { --cat: #f97316; }
-.cat-red    { --cat: #e11d48; }
-.cat-blue   { --cat: #2563eb; }
-.cat-teal   { --cat: #0d9488; }
-
-/* Soft tint from the top, per category */
-.cat-card::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: radial-gradient(130% 90% at 50% 0%, color-mix(in srgb, var(--cat) 9%, transparent), transparent 55%);
-  pointer-events: none;
-}
-
-/* Top area */
-.cat-top {
-  padding: 20px 18px 16px;
-  display: flex; flex-direction: column; gap: 14px; flex: 1;
-}
-.cat-header { display: flex; align-items: flex-start; justify-content: space-between; }
-.cat-icon {
-  background: linear-gradient(140deg, color-mix(in srgb, var(--cat) 88%, white 12%), var(--cat));
-  width: 46px; height: 46px; border-radius: 14px;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--cat) 35%, transparent);
-}
-.cat-badge {
-  background: color-mix(in srgb, var(--cat) 11%, transparent);
-  color: var(--cat);
-  font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 20px;
-  letter-spacing: 0.02em;
-}
-.cat-info { margin-top: auto; }
-.cat-info h3 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; margin: 0 0 3px; letter-spacing: -0.2px; color: var(--text); }
-.cat-info p  { font-size: 0.78rem; color: var(--muted); margin: 0; }
-
-.cat-arrow-row {
-  display: flex; align-items: center; justify-content: flex-end;
-  padding: 0 18px 14px;
-}
-.cat-arrow {
-  width: 28px; height: 28px; border-radius: 50%;
-  background: color-mix(in srgb, var(--cat) 11%, transparent);
-  color: var(--cat);
-  display: flex; align-items: center; justify-content: center;
-  transition: background 0.2s, color 0.2s, transform 0.2s;
-}
-.cat-card:hover .cat-arrow { background: var(--cat); color: white; transform: translateX(3px); }
-
-/* Bottom strip */
-.cat-featured {
-  padding: 9px 18px; font-size: 0.73rem;
-  display: flex; align-items: center; gap: 6px;
-  border-top: 1px solid var(--card-border);
-  color: var(--muted);
-}
-.cat-featured-label { opacity: 0.8; }
-.cat-featured-name { font-weight: 700; color: var(--cat); }
-
-/* ─ Stats ─ */
-.stats-bar {
-  display: flex; justify-content: center; align-items: center;
-  background: var(--nav-bg); border-top: 1px solid var(--border);
-  margin-top: 44px; padding: 28px 24px; font-family: 'Inter', sans-serif;
-}
-.stat { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 48px; }
-.stat-num {
-  font-family: var(--font-display);
-  font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em;
-  color: var(--text);
-}
-.stat-label { font-size: 0.82rem; color: var(--muted); font-weight: 500; letter-spacing: 0.02em; }
-.stat-divider { width: 1px; height: 44px; background: var(--border); }
-
-/* ══ POPULAR TOOLS ══ */
-.popular { background: var(--bg); padding: 64px 24px; font-family: 'Inter', sans-serif; }
-.popular-inner { max-width: 1280px; margin: 0 auto; }
-
-.tabs {
-  display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
-  background: var(--nav-bg); border-radius: 40px; padding: 6px;
-  margin-bottom: 36px; box-shadow: var(--shadow);
-}
-.tab-btn {
-  display: flex; align-items: center; gap: 6px;
-  padding: 8px 20px; border-radius: 30px;
-  font-size: 0.85rem; font-weight: 500; color: var(--muted);
-  border: none; background: none; cursor: pointer; font-family: 'Inter', sans-serif;
-  transition: background 0.15s, color 0.15s, transform 0.1s;
-}
-.tab-btn:hover  { background: var(--bg); color: var(--text); }
-.tab-btn.active { background: var(--blue); color: white; box-shadow: 0 2px 8px rgba(26,115,232,0.3); }
-.tab-btn:active { transform: scale(0.95); }
-
-.tools-grid {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px; margin-bottom: 36px;
-}
-
-.all-tools-wrap { text-align: center; }
-.all-tools-btn {
-  display: inline-block; padding: 12px 40px;
-  border: 2px solid var(--blue); border-radius: 30px;
-  color: var(--blue); font-weight: 600; font-size: 0.9rem;
-  text-decoration: none; transition: background 0.15s, color 0.15s, transform 0.12s;
-}
-.all-tools-btn:hover  { background: var(--blue); color: white; }
-.all-tools-btn:active { transform: scale(0.97); }
-
-/* ══ FEATURED ══ */
-.featured { background: var(--nav-bg); padding: 64px 24px; font-family: 'Inter', sans-serif; }
-.featured-inner { max-width: 1280px; margin: 0 auto; }
-.featured-header {
-  display: flex; justify-content: space-between; align-items: flex-end;
-  margin-bottom: 36px; gap: 16px; flex-wrap: wrap;
-}
-.section-sub-sm { color: var(--muted); font-size: 0.88rem; line-height: 1.7; margin: 4px 0 0; }
-.see-all-btn {
-  white-space: nowrap; font-size: 0.88rem; font-weight: 600;
-  color: var(--blue); text-decoration: none;
-  transition: opacity 0.15s; flex-shrink: 0;
-}
-.see-all-btn:hover { opacity: 0.7; }
-
-.featured-cards {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
-}
-
-/* ══ CTA ══ */
-.cta-section {
-  position: relative; overflow: hidden;
-  background: #0f172a;
-  padding: 80px 24px; font-family: 'Inter', sans-serif;
-}
-.cta-bg { position: absolute; inset: 0; pointer-events: none; }
-.cta-blob {
-  position: absolute; border-radius: 50%;
-  filter: blur(80px); opacity: .25;
-}
-.cta-blob-1 { width: 400px; height: 400px; background: #1a73e8; top: -100px; left: -80px; }
-.cta-blob-2 { width: 320px; height: 320px; background: #7c3aed; bottom: -80px; right: -60px; }
-.cta-grid {
-  position: absolute; inset: 0;
-  background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
-  background-size: 60px 60px;
-}
-
-.cta-inner {
-  position: relative; z-index: 1;
-  max-width: 1280px; margin: 0 auto;
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: 64px; align-items: center;
-}
-
-/* Copy side */
-.cta-copy { display: flex; flex-direction: column; gap: 20px; }
-.cta-eyebrow {
-  display: inline-flex; align-items: center; gap: 7px;
-  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
-  color: rgba(255,255,255,.7); padding: 6px 14px; border-radius: 20px;
-  font-size: .78rem; font-weight: 600; width: fit-content;
-}
-.cta-title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 800;
-  color: white; line-height: 1.1; letter-spacing: -0.02em; margin: 0;
-}
-.cta-desc {
-  font-size: .95rem; color: rgba(255,255,255,.55); line-height: 1.75; margin: 0;
-  max-width: 420px;
-}
-.cta-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-/* orange-700, hover orange-800: white on orange-500 (#f97316) was 2.8:1, under
-   AA for text this size; orange-700 is 5.2:1 and orange-800 7.3:1. The glow
-   keeps the orange-500 tint. */
-.cta-primary {
-  display: inline-flex; align-items: center; gap: 8px;
-  background: #c2410c; color: white;
-  padding: 13px 28px; border-radius: 30px;
-  font-weight: 700; font-size: .9rem; text-decoration: none;
-  box-shadow: 0 4px 20px rgba(249,115,22,.45);
-  transition: background .15s, transform .12s, box-shadow .15s;
-}
-.cta-primary:hover  { background: #9a3412; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(249,115,22,.5); }
-.cta-primary:active { transform: scale(.97); }
-.cta-secondary {
-  color: rgba(255,255,255,.55); font-size: .88rem; font-weight: 500;
-  text-decoration: none; padding: 13px 0;
-  transition: color .15s;
-}
-.cta-secondary:hover { color: white; }
-
-/* Cards side */
-.cta-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.cta-card {
-  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
-  border-radius: 16px; padding: 18px 20px;
-  display: flex; align-items: flex-start; gap: 14px;
-  transition: background .15s, border-color .15s;
-}
-.cta-card:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.18); }
-.cta-card-icon {
-  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-}
-.cta-card strong { display: block; font-size: .85rem; font-weight: 700; color: white; margin-bottom: 5px; }
-.cta-card p      { font-size: .76rem; color: rgba(255,255,255,.5); line-height: 1.55; margin: 0; }
-
-@media (max-width: 900px) {
-  .cta-inner { grid-template-columns: 1fr; gap: 40px; }
-  .cta-desc  { max-width: 100%; }
-}
-@media (max-width: 540px) {
-  .cta-cards { grid-template-columns: 1fr; }
-}
-
-/* ─ Responsive ─ */
-@media (max-width: 900px) {
-  .tools-grid    { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .featured-cards{ grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 768px) {
-  .stats-bar  { flex-wrap: wrap; gap: 16px; }
-  .stat       { padding: 0 16px; }
-  .stat-divider { display: none; }
-  .cta-stats  { flex-wrap: wrap; gap: 24px; }
-  .cta-stat   { border-right: none; }
-}
-@media (max-width: 540px) {
-  .tools-grid     { grid-template-columns: minmax(0, 1fr); }
-  .featured-cards { grid-template-columns: 1fr; }
+@media (max-width: 620px) {
+  .tools ul { grid-template-columns: minmax(0, 1fr); gap: 34px; }
 }
 </style>

@@ -1,0 +1,24 @@
+---
+/** A tool as it stands in a grid with the others: what it gives back, its name and one line. All the same size. */
+import type { AppDefinition } from "@smallwebapps/data";
+import ToolArt from "./ToolArt.astro";
+
+interface Props {
+  tool: Pick<AppDefinition, "slug" | "category" | "name" | "shortDescription" | "appUrl">;
+  heading?: "h2" | "h3";
+}
+const { tool, heading: Heading = "h3" } = Astro.props;
+---
+
+<a href={tool.appUrl} class="tile">
+  <ToolArt tool={tool} />
+  <Heading class="name">{tool.name}</Heading>
+  <p>{tool.shortDescription}</p>
+</a>
+
+<style>
+.tile { display: block; text-decoration: none; }
+.name { margin: 18px 0 4px; font: 700 1.32rem/1.2 var(--font-display); letter-spacing: -.02em; }
+p { margin: 0; max-width: 44ch; color: var(--muted); }
+.tile:hover .name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+</style>

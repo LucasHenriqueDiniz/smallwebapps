@@ -1,6 +1,12 @@
-import { useState, useCallback } from "react";
+import { useState } from "react";
+import { DropZone } from "@/components/tools/DropZone";
+import { ToolError } from "@/components/tools/OcrParts";
+import { useLanding } from "@/components/tools/trip/land";
+import { useTrip } from "@/components/tools/trip/use-trip";
+import { useHandedFile } from "@/lib/use-handed-file";
 import { formatExposure } from "./exposure";
 import { fileFacts } from "./file-facts";
+import { formatAltitude, toDms } from "./gps";
 import { isWebp, webpExif } from "./webp-exif";
 
 /** The decoded size, or null when the browser cannot decode the format. */
@@ -25,39 +31,42 @@ interface ExifSection {
   fields: { label: string; value: string }[];
 }
 
-function toDMS(decimal: number, isLat: boolean): string {
-  const abs = Math.abs(decimal);
-  const deg = Math.floor(abs);
-  const minFull = (abs - deg) * 60;
-  const min = Math.floor(minFull);
-  const sec = ((minFull - min) * 60).toFixed(1);
-  const dir = isLat ? (decimal >= 0 ? "N" : "S") : (decimal >= 0 ? "E" : "W");
-  return `${deg}° ${min}' ${sec}" ${dir}`;
-}
-
 export default function ExifViewerApp() {
   const [sections, setSections] = useState<ExifSection[]>([]);
   const [error, setError] = useState("");
-  const [isDragging, setIsDragging] = useState(false);
   const [fileName, setFileName] = useState("");
   const [copied, setCopied] = useState(false);
   const [noExif, setNoExif] = useState(false);
 
-  const processFile = useCallback(async (file: File) => {
+  const trip = useTrip();
+  const [isRead, setRead] = useState(false);
+  useLanding(isRead);
+
+  async function show(found: ExifSection[]) {
+    await trip.arrive();
+    setSections(found);
+    setRead(true);
+    trip.rest();
+  }
+
+  async function processFile(file: File) {
     setError("");
+    setRead(false);
     setSections([]);
     setNoExif(false);
     setFileName(file.name);
+    await trip.start(file.name, "Reading what the camera wrote");
+    const pixels = await decodePixels(file);
     // Every image has these, EXIF or not: a PNG screenshot still has a size,
     // a type and dimensions.
-    const fileSection: ExifSection = { title: "File", fields: fileFacts(file, await decodePixels(file)) };
+    const fileSection: ExifSection = { title: "File", fields: fileFacts(file, pixels) };
     try {
       const exifr = (await import("exifr")).default;
       const source = (await isWebp(file)) ? webpExif(new Uint8Array(await file.arrayBuffer())) : file;
       // Without ihdr: false a PNG's own header counts as data, and one with no EXIF is never told so.
       const data = source && await exifr.parse(source, { tiff: true, exif: true, gps: true, iptc: false, ihdr: false });
       if (!data || Object.keys(data).length === 0) {
-        setSections([fileSection]);
+        await show([fileSection]);
         setNoExif(true);
         return;
       }
@@ -90,18 +99,26 @@ export default function ExifViewerApp() {
 
       const gps: ExifSection = { title: "GPS", fields: [] };
       if (data.latitude !== undefined && data.longitude !== undefined) {
-        gps.fields.push({ label: "Latitude", value: `${data.latitude.toFixed(6)} (${toDMS(data.latitude, true)})` });
-        gps.fields.push({ label: "Longitude", value: `${data.longitude.toFixed(6)} (${toDMS(data.longitude, false)})` });
+        gps.fields.push({ label: "Latitude", value: `${data.latitude.toFixed(6)} (${toDms(data.latitude, "latitude")})` });
+        gps.fields.push({ label: "Longitude", value: `${data.longitude.toFixed(6)} (${toDms(data.longitude, "longitude")})` });
         gps.fields.push({ label: "Google Maps", value: `https://maps.google.com/?q=${data.latitude},${data.longitude}` });
       }
-      if (data.GPSAltitude) gps.fields.push({ label: "Altitude", value: `${data.GPSAltitude.toFixed(1)}m` });
+      if (data.GPSAltitude) gps.fields.push({ label: "Altitude", value: formatAltitude(data.GPSAltitude, data.GPSAltitudeRef) });
 
-      setSections([fileSection, camera, image, exposure, dates, gps].filter(s => s.fields.length > 0));
-    } catch (e) {
+      await show([fileSection, camera, image, exposure, dates, gps].filter(s => s.fields.length > 0));
+    } catch (reason) {
+      if (pixels) {
+        await show([fileSection]);
+        setError(reason instanceof Error ? reason.message : "Could not read EXIF data.");
+        return;
+      }
+      setError("This file could not be read as a photo. Try a JPEG, TIFF, PNG or WebP file.");
+      await trip.giveBack();
       setSections([fileSection]);
-      setError(e instanceof Error ? e.message : "Could not read EXIF data.");
     }
-  }, []);
+  }
+
+  useHandedFile(processFile);
 
   function copyAll() {
     const json = JSON.stringify(
@@ -116,60 +133,46 @@ export default function ExifViewerApp() {
 
   return (
     <>
-      <label
-        className={`block rounded-2xl border-2 border-dashed p-10 text-center transition cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 ${
-          isDragging ? "border-blue-400 bg-blue-50" : "border-slate-200 bg-white hover:border-slate-300"
-        }`}
-        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={(e) => { e.preventDefault(); setIsDragging(false); const f = e.dataTransfer.files[0]; if (f) processFile(f); }}
+      <DropZone
+        kind="photo"
+        title="Drop a photo here"
+        hint="See the camera, the date and, if the phone saved it, the place. JPEG and TIFF files carry the most."
+        accept="image/*"
+        onFile={processFile}
+        trip={trip}
+        file={isRead ? fileName : null}
       >
-        <input
-          type="file"
-          accept="image/*"
-          className="sr-only"
-          onChange={(e) => { const f = e.target.files?.[0]; if (f) processFile(f); e.target.value = ""; }}
-        />
-        <span className="block text-sm font-medium text-slate-700">Drop an image here or click to browse</span>
-        <span className="mt-1 block text-xs text-slate-400">JPEG and TIFF files have the richest EXIF data</span>
-      </label>
+        {sections.length > 0 && <button type="button" onClick={copyAll} className="btn btn-quiet">{copied ? "Copied" : "Copy all as JSON"}</button>}
+      </DropZone>
 
-      {error && <p className="text-sm font-medium text-red-600 rounded-2xl border border-red-200 bg-red-50 p-4">✗ {error}</p>}
+      {error && <ToolError>{error}</ToolError>}
       {noExif && (
-        <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+        <p className="m-0 rounded-2xl bg-white p-6 text-slate-600">
           No EXIF data in this file. Screenshots, and photos that passed through an app that strips
           metadata, usually carry none; the file details below still apply.
         </p>
       )}
 
       {sections.length > 0 && (
-        <>
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-slate-600">{fileName}</p>
-            <button onClick={copyAll} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
-              {copied ? "✓ Copied" : "Copy all as JSON"}
-            </button>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {sections.map((section) => (
-              <section key={section.title} className="rounded-2xl border border-slate-200 bg-white p-5">
-                <h3 className="mb-3 text-base font-semibold text-slate-950">{section.title}</h3>
-                <dl className="space-y-2">
-                  {section.fields.map(({ label, value }) => (
-                    <div key={label} className="flex justify-between gap-4 text-sm">
-                      <dt className="shrink-0 font-medium text-slate-500">{label}</dt>
-                      <dd className="text-right text-slate-800 break-all">
-                        {value.startsWith("https://maps") ? (
-                          <a href={value} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Open in Maps</a>
-                        ) : value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            ))}
-          </div>
-        </>
+        <div className="grid gap-4 md:grid-cols-2">
+          {sections.map((section) => (
+            <section key={section.title} data-result className="rounded-2xl bg-white p-6">
+              <h3 className="mb-3 mt-0 text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{section.title}</h3>
+              <dl className="space-y-2">
+                {section.fields.map(({ label, value }) => (
+                  <div key={label} className="flex justify-between gap-4">
+                    <dt className="shrink-0 text-slate-600">{label}</dt>
+                    <dd className="text-right text-slate-800 break-all">
+                      {value.startsWith("https://maps") ? (
+                        <a href={value} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Open in Maps</a>
+                      ) : value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </div>
       )}
     </>
   );

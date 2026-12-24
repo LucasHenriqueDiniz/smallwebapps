@@ -8,6 +8,7 @@ import JsonFormatterApp        from "@/tools/json-formatter/JsonFormatterApp";
 import CsvCleanerApp           from "@/tools/csv-cleaner/CsvCleanerApp";
 import AiImageCheckerApp       from "@/tools/ai-image-checker/AiImageCheckerApp";
 import YouTubeWatchHistoryAnalyzerApp from "@/tools/tubetrace/YouTubeWatchHistoryAnalyzerApp";
+import Peek from "@/tools/tubetrace/report/reel/Peek.astro";
 import PdfExtractTextApp       from "@/tools/pdf-extract-text/PdfExtractTextApp";
 import PdfToImageApp           from "@/tools/pdf-to-image/PdfToImageApp";
 import PdfSplitApp             from "@/tools/pdf-split/PdfSplitApp";
@@ -175,7 +176,7 @@ const ALL_SLUGS = [
   visit and rebuilt the island from scratch. client:only skips the build-time
   render; the page's own content, FAQ and limits stay static as before.
 */}
-{slug === "tubetrace"              && <YouTubeWatchHistoryAnalyzerApp client:load />}
+{slug === "tubetrace"              && <YouTubeWatchHistoryAnalyzerApp client:load><Peek slot="peek" /></YouTubeWatchHistoryAnalyzerApp>}
 {slug === "json-formatter"         && <JsonFormatterApp           client:load />}
 {slug === "ai-image-checker"       && <AiImageCheckerApp          client:load />}
 {slug === "csv-cleaner"            && <CsvCleanerApp              client:load />}
