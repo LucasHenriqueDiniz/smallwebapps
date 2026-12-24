@@ -22,9 +22,10 @@ It is optimized for, in order:
 3. fast browser-first tools;
 4. simple Cloudflare deployment.
 
-Search work currently goes to one cluster, YouTube Takeout. Most tools are served but kept out of the
-index and out of navigation, on purpose. No new PDF, image or creator-tool pages until the gate in
-`docs/plans/organic-traffic/slice-07-gate.md` says otherwise.
+Most tools are served but kept out of the index and out of navigation, on purpose. New tools are open since
+2026-12-24, by the owner's decision, and come out in waves: each one has a job of its own, and the next wave
+waits for him to look at the last. The list, in order, is `docs/plans/new-tools/README.md`. A size or a format
+of a tool that exists is still not a page of its own.
 
 Why things are the way they are: `docs/architecture/ARCHITECTURE.md` (`## Decisions`, newest first).
 Open work: `docs/plans/`.
@@ -35,8 +36,9 @@ Open work: `docs/plans/`.
   content; React islands own interactive tool surfaces only.
 - `packages/data/src` holds the shared product types (`AppDefinition`).
 - `apps/web/src/data/apps.ts` is the single import surface for tool metadata, so tools cannot each
-  invent their own shape. It is far over the `clean-code` size limit; splitting it behind the same
-  import is decided and pending in `docs/plans/app-catalog-size/slice-02-move-the-catalog.md`.
+  invent their own shape. It is far over the `clean-code` size limit. A new tool goes in a
+  file of its own, `data/catalog/{slug}.ts`; moving the old ones there is decided and pending in
+  `docs/plans/app-catalog-size/slice-02-move-the-catalog.md`.
 - `apps/web/src/data/indexing.ts` decides which tools are indexed, and the sitemap, navigation and ad
   loader all follow it. A tool is linked from navigation, related blocks and guides if and only if it
   is indexable, so anything that links or counts tools reads `listed.ts`, not `apps.ts`.
@@ -65,6 +67,8 @@ Open work: `docs/plans/`.
   16 pixels. After changing it, run `pnpm --dir apps/web run make:icons` and commit the icon files. On a
   page it is `components/site/Ant.tsx`, and what it does is a `data-ant` on an element around it
   (`styles/ant.css`). It goes where it has a job, listed in the architecture record, not on every page.
+- A tool that has somebody mark a picture or a page uses `components/tools/boxes/`: boxes in shares of the
+  page, moved with a mouse, a finger or the arrow keys.
 - A tool that takes a file calls `useTrip` (`components/tools/trip/`): `start`, `goTo` with the real share
   of the work, `arrive`, and `rest` together with the result, or `giveBack` with a message that says why.
   The parts of the result carry `data-result`, and `useLanding` brings them out of the anthill.

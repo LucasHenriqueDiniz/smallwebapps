@@ -117,6 +117,10 @@ import KeywordDensityCheckerApp from "@/tools/keyword-density-checker/KeywordDen
 import MetaTagsAnalyzerApp     from "@/tools/meta-tags-analyzer/MetaTagsAnalyzerApp";
 import OpenGraphCheckerApp     from "@/tools/open-graph-checker/OpenGraphCheckerApp";
 
+// One job each, each with its own file in data/catalog/
+import RemovePhotoMetadataApp  from "@/tools/remove-photo-metadata/RemovePhotoMetadataApp";
+import BlurPhotoApp            from "@/tools/blur-photo/BlurPhotoApp";
+
 interface Props {
   slug: string;
 }
@@ -164,6 +168,7 @@ const ALL_SLUGS = [
   "youtube-url-parser", "youtube-chapter-generator", "youtube-tag-extractor",
   "youtube-title-counter", "youtube-description-cleaner",
   "instagram-hashtag-extractor", "instagram-caption-formatter",
+  "remove-photo-metadata", "blur-photo",
 ];
 ---
 
@@ -313,6 +318,9 @@ const ALL_SLUGS = [
 {slug === "youtube-description-cleaner" && <SimpleUtilityApp tool="youtube-description-cleaner" client:load />}
 {slug === "instagram-hashtag-extractor" && <SimpleUtilityApp tool="instagram-hashtag-extractor" client:load />}
 {slug === "instagram-caption-formatter" && <SimpleUtilityApp tool="instagram-caption-formatter" client:load />}
+
+{slug === "remove-photo-metadata"  && <RemovePhotoMetadataApp     client:visible />}
+{slug === "blur-photo"             && <BlurPhotoApp               client:visible />}
 
 {!ALL_SLUGS.includes(slug) && (
   <div style="text-align:center;padding:48px 24px;color:var(--muted);font-family:'Inter',sans-serif">

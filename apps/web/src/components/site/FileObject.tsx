@@ -1,9 +1,9 @@
 /**
  * The files the site is about, drawn as things lying on a desk: a scanned page,
- * a printed photo, a photo with words in it and a Takeout archive. Decorative, so hidden from
+ * a printed photo, one with words in it, one of a person and a Takeout archive. Decorative, so hidden from
  * assistive technology; whatever holds one carries the words.
  */
-export type FileObjectKind = "scan" | "photo" | "sign" | "takeout";
+export type FileObjectKind = "scan" | "photo" | "sign" | "portrait" | "takeout";
 
 const TEXT_LINES = [118, 132, 96, 126, 110, 134, 70];
 const TAKEOUT_BARS = [14, 24, 18, 34, 28];
@@ -54,6 +54,22 @@ const Sign = () => (
   </svg>
 );
 
+const Portrait = () => (
+  <svg className="file-object" viewBox="0 0 210 170" aria-hidden="true">
+    <rect width="210" height="170" rx="4" fill="#fff" />
+    <rect x="10" y="10" width="190" height="136" fill="#8fd0c6" />
+    <path d="M10 10h60v136H10z" fill="#7bc0b6" />
+    <rect x="24" y="26" width="32" height="44" rx="3" fill="#fff4dc" /><path d="M30 60l8-14 7 9 5-6 2 11z" fill="#e0782f" />
+    <path d="M58 146c2-34 22-48 50-48s48 14 50 48z" fill="#c4501a" />
+    <path d="M96 84h24v20c-6 8-18 8-24 0z" fill="#d99a6c" />
+    <path d="M78 62c-4-34 14-46 32-46s34 14 29 48c-2 12-6 16-6 16H84s-5-8-6-18z" fill="#3b2418" />
+    <ellipse cx="108" cy="64" rx="22" ry="27" fill="#efb68b" />
+    <path d="M85 54c10-2 22-8 27-18 4 9 11 14 19 17 0-22-10-31-23-31S85 32 85 54z" fill="#3b2418" />
+    <circle cx="100" cy="64" r="2.6" fill="#101a33" /><circle cx="117" cy="64" r="2.6" fill="#101a33" />
+    <path d="M100 77c4 5 12 5 16 0" fill="none" stroke="#9c4a2c" strokeWidth="2.6" strokeLinecap="round" />
+  </svg>
+);
+
 const Takeout = () => (
   <svg className="file-object" viewBox="0 0 190 176" aria-hidden="true">
     <path d="M4 24a8 8 0 0 1 8-8h52l16 16h98a8 8 0 0 1 8 8v124a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8z" fill="#a01630" />
@@ -70,7 +86,7 @@ const Takeout = () => (
   </svg>
 );
 
-const drawings = { scan: Scan, photo: Photo, sign: Sign, takeout: Takeout };
+const drawings = { scan: Scan, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout };
 
 export function FileObject({ kind }: { kind: FileObjectKind }) {
   const Drawing = drawings[kind];

@@ -1,8 +1,9 @@
 ---
 import { Ant } from "./Ant";
 import { appMap } from "@/data/apps";
-import { TOOL_NAV_ORDER, navGuides } from "@/data/listed";
-import { toolLook } from "@/data/tool-looks";
+import { TOOL_NAV_ORDER, listedCategories, listedInCategory, navGuides } from "@/data/listed";
+import { categoryNames, toolLook } from "@/data/tool-looks";
+import { categoryPath } from "@/lib/urls";
 
 const tools = TOOL_NAV_ORDER.map((slug) => appMap[slug]);
 // Every page links every guide (see GUIDE_NAV). Folded, the YouTube ones do not make the site look like it is about YouTube.
@@ -22,11 +23,11 @@ const otherGuides = navGuides.filter(({ slug }) => !isYouTube(slug));
         <Ant size={48} />
         <span>Small Web Apps</span>
       </a>
-      <p>{tools.length} free browser-based tools for PDFs, images and YouTube watch history. No uploads, no accounts.</p>
+      <p>{tools.length} free tools that open your files in your browser. No uploads, no accounts.</p>
     </div>
     <nav class="footer-col" aria-label="Tools">
       <p><a href="/apps/">All tools</a></p>
-      {tools.map((app) => <a href={app.appUrl}>{app.name}</a>)}
+      {listedCategories.map((category) => <a href={categoryPath(category)}>{categoryNames[category] ?? category} <span>{listedInCategory(category).length}</span></a>)}
     </nav>
     <nav class="footer-col" aria-label="Guides">
       <p><a href="/guides/">Guides</a></p>
@@ -66,7 +67,8 @@ const otherGuides = navGuides.filter(({ slug }) => !isYouTube(slug));
 </script>
 
 <style>
-.footer-ants { position: absolute; bottom: 100%; display: flex; gap: 20px; margin-bottom: -3px; color: var(--text); }
+/* As many as fit in one row: the rest wrap under it, out of sight. */
+.footer-ants { position: absolute; bottom: 100%; right: 24px; left: max(24px, 50% - 616px); display: flex; flex-wrap: wrap; height: 46px; overflow: hidden; gap: 20px; margin-bottom: -3px; color: var(--text); }
 @media (prefers-reduced-motion: no-preference) {
   .footer-ants[data-ant] { animation: ants-in 2.4s linear; }
 }
@@ -81,7 +83,7 @@ const otherGuides = navGuides.filter(({ slug }) => !isYouTube(slug));
 .footer-col a, .footer-col button, .footer-col summary { padding: 6px 0; border: 0; background: none; color: inherit; font: 500 .95rem/1.35 var(--font-body); text-align: left; text-decoration: none; cursor: pointer; }
 .footer-col p a { padding: 0; font: inherit; }
 .footer-col details a { display: block; padding-left: 14px; border-left: 1px solid rgba(180,196,230,.3); }
-.footer-col summary span { margin-left: 4px; opacity: .8; }
+.footer-col :is(summary, a) span { margin-left: 4px; opacity: .8; }
 .footer-col a:hover, .footer-col button:hover, .footer-col summary:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 20px 28px; border-top: 1px solid rgba(180,196,230,.2); font-size: .9rem; }
 .footer :focus-visible { outline-color: #8db8ff; }

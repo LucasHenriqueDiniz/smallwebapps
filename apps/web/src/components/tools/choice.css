@@ -1,0 +1,9 @@
+.choice { margin: 0; padding: 0; border: 0; min-width: 0; }
+.choice legend { padding: 0; margin-bottom: 6px; font-size: .92rem; font-weight: 600; color: var(--muted); }
+.choice > div { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 16px; background: var(--input-bg); }
+.choice label { position: relative; flex: 1 1 auto; }
+.choice span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+.choice label:hover span { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.choice input:checked + span { background: var(--ink); color: #fff; }
+.choice input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+[data-theme="dark"] .choice input:checked + span { background: var(--blue); }

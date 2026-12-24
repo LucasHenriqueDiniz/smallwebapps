@@ -1,4 +1,4 @@
-import { Camera, ChartNoAxesColumn, FileSearch, FileText, History, Image, ScanText, Wrench } from "lucide-react";
+import { Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, History, Image, MapPinOff, ScanText, Wrench } from "lucide-react";
 
 /**
  * How a tool looks wherever it is named: its colour, its icon and a name short
@@ -18,6 +18,8 @@ const bySlug: Record<string, ToolLook> = {
   tubetrace: { tone: "tube", icon: History, short: "Watch History" },
   "image-to-text": { tone: "image", icon: ScanText, short: "Image to Text" },
   "exif-viewer": { tone: "image", icon: Camera, short: "EXIF Viewer" },
+  "remove-photo-metadata": { tone: "image", icon: MapPinOff, short: "Remove Metadata" },
+  "blur-photo": { tone: "image", icon: EyeOff, short: "Blur Photo" },
   "pdf-ocr": { tone: "pdf", icon: FileText, short: "PDF to Text" },
   "searchable-pdf": { tone: "pdf", icon: FileSearch, short: "Searchable PDF" },
 };

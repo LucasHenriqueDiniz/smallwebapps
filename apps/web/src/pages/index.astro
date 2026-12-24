@@ -14,6 +14,8 @@ import { siteConfig } from "@/lib/site";
 const outcome: Record<string, string> = {
   tubetrace: "Turn it into a rewind of your year, card by card",
   "image-to-text": "Copy the words out of the picture",
+  "remove-photo-metadata": "Take the place and the date out of it",
+  "blur-photo": "Hide a face, a plate or a name",
   "exif-viewer": "See the camera, the date and the place inside it",
   "pdf-ocr": "Get the text of a scanned PDF",
   "searchable-pdf": "Get the same PDF back, with text you can search",
@@ -28,7 +30,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     <div class="wrap desk-grid">
       <div class="copy" data-empty>
         <h1>File tools that <span class="sticker">never upload</span> your files</h1>
-        <p class="lead">PDF, image and YouTube-history tools that run entirely in your browser. No uploads, no accounts.</p>
+        <p class="lead">Drop a PDF, a photo or a YouTube export and pick what you want done. Your browser does the work. No account.</p>
         <div class="actions">
           <label class="btn pick">
             <input type="file" id="file" class="sr-only" />
@@ -71,14 +73,14 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
       </div>
     </div>
 
-    <nav class="dock" aria-label="Tools">
+    <nav class="dock" aria-label="Tools"><div class="dock-row" id="dock-row">
       {tools.map(({ slug, appUrl, look: { tone, icon: Icon, short } }) => (
         <a href={appUrl} class={`tone-${tone}`} data-tool={slug}>
           <span class="dock-icon"><Icon size={25} aria-hidden="true" /></span>
           {short}
         </a>
       ))}
-    </nav>
+    </div></nav>
   </section>
 
   <section class="wrap tools" aria-labelledby="tools-title">
@@ -149,6 +151,12 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     preview.src = URL.createObjectURL(file);
   }
 
+  /** Brings the first tool that fits into the row, or the row back to its start. */
+  function showInDock(tool: HTMLElement | null) {
+    const row = byId("dock-row");
+    row.scrollTo({ left: tool ? tool.offsetLeft - (row.clientWidth - tool.offsetWidth) / 2 : 0, behavior: "smooth" });
+  }
+
   function hold(next: Held | null) {
     held = next;
     const fits = next?.kind ? toolsForKind[next.kind] : [];
@@ -159,6 +167,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
       element.classList.toggle("fits", fits.includes(element.dataset.tool ?? ""));
       element.classList.toggle("rests", next !== null && !fits.includes(element.dataset.tool ?? ""));
     });
+    showInDock(next === null ? null : desk.querySelector<HTMLElement>(".dock .fits"));
     if (!next) return;
 
     each("#landed [data-kind]", (element) => { element.hidden = element.dataset.kind !== next.kind; });
@@ -241,7 +250,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
 .desk.over { background: var(--sky-deep); }
 .desk-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 40px; align-items: center; min-height: 430px; }
 .desk h1 { margin: 0; font: 800 clamp(2.7rem, 5.9vw, 5.1rem)/.98 var(--font-display); letter-spacing: -.045em; }
-.lead { margin-top: 24px; max-width: 34ch; font-size: 1.25rem; color: var(--nav-text); }
+.lead { margin-top: 24px; max-width: 38ch; font-size: 1.25rem; color: var(--nav-text); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 28px; }
 .pick { min-height: 58px; padding: 0 28px; border-radius: 17px; font-size: 1.12rem; }
 .pick:has(:focus-visible) { outline: 3px solid var(--text); outline-offset: 3px; }
@@ -282,7 +291,10 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
 .landed strong { color: var(--text); overflow-wrap: anywhere; }
 
 /* ── The tool bar: every tool, and the ones that fit light up ── */
-.dock { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: min(760px, 100% - 32px); margin: 44px auto 0; padding: 9px; border-radius: 28px; background: var(--ink); transform: translateY(50%); }
+/* One row whatever their number. What does not fit is a swipe away, and the last one shows cut, to say so. */
+.dock { position: relative; z-index: 3; width: fit-content; max-width: min(1232px, 100% - 32px); margin: 44px auto 0; border-radius: 28px; background: var(--ink); transform: translateY(50%); overflow: hidden; }
+.dock-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(88px, 1fr); gap: 4px; padding: 9px; overflow-x: auto; scroll-padding-inline: 40px; scrollbar-width: none; }
+.dock-row::-webkit-scrollbar { display: none; }
 :global([data-theme="dark"]) .dock { box-shadow: 0 0 0 1px var(--border); }
 .dock a { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px 10px; border-radius: 20px; color: #fff; font-weight: 600; font-size: .98rem; line-height: 1.2; text-align: center; text-decoration: none; transition: background .15s, opacity .2s; }
 .dock a:hover { background: rgba(180,196,230,.18); }
@@ -343,7 +355,8 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
   .paper span { font-size: .84rem; padding: 4px 9px; }
   .landed { height: auto; gap: 16px; }
   .landed > div { width: 150px; }
-  .dock { width: calc(100% - 20px); margin-top: 34px; padding: 6px; gap: 0; border-radius: 24px; }
+  .dock { max-width: calc(100% - 20px); margin-top: 34px; border-radius: 24px; }
+  .dock-row { grid-auto-columns: calc((100% - 12px) / 4.4); gap: 0; padding: 6px; }
   .dock a { padding: 9px 2px 8px; font-size: .84rem; }
   .dock-icon { width: 48px; height: 48px; border-radius: 15px; }
   .tools { margin-top: 104px; }
