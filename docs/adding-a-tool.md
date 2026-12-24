@@ -19,11 +19,16 @@ owner's call, and a wave waits for him to see the one before it.
 - A file that will not do gets `giveBack()` and an error that says why and what to use instead.
 - Put `data-result` on each part of the result and call `useLanding`.
 - `multiple` on `DropZone` takes many files at once, and `lib/zip-files.ts` hands many back.
+- `lib/zip-file.ts` lists a zip and cuts out one file at a time, whatever its size.
+- A PDF is shown with `components/tools/pdf/PdfPage.tsx`, asked for its password with `PasswordForm.tsx` beside it, and
+  opened or repaired by `lib/qpdf/`.
 - `useHandedFile` receives a file dropped on the home page. `lib/file-kind.ts` says which tools take which file.
 
 **3. Colour and drawing.**
 - `data/tool-looks.ts`: the colour of its kind of file, an icon and a short name for the bar. A new kind of
   file needs a new tone in `styles/global.css`, light and dark, and a drawing in `components/site/FileObject.tsx`.
+  The type checker then asks for the rest: `PAPERS` in `lib/logo.ts`, `SKIES` in `lib/og-image.ts` and `LOADS` in
+  `DropZone.tsx`. It does not ask for the bar on the home page, `.dock .tone-*` in `pages/index.astro`.
 - `components/apps/ToolArt.astro`: a drawing of what it hands back. `pages/index.astro`: its line in `outcome`.
 
 **4. Text and structured data, in `data/catalog/{slug}.ts`,** added at the end of `data/apps.ts`. Nobody writes the JSON-LD by hand; the page builds it from here.

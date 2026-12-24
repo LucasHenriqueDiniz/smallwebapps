@@ -28,6 +28,10 @@ one cluster to judge.
   scrolls, the menu has two columns, and the footer links kinds of file instead of every tool. Each tool stays
   one click from every page through the menu.
 - A new tool's text lives in `data/catalog/{slug}.ts`, the layout decided on 2026-09-05 for the whole catalog.
+- What wave 1 brought in, all of it fetched only when a file asks for it and all of it free to use here: qpdf in
+  WebAssembly (Apache-2.0) takes the password off a PDF, in a worker. `mediabunny` (MPL-2.0) reads and writes video
+  with the encoder the browser already has, so no ffmpeg of 30 MB. Three handwriting fonts (OFL) type a signature.
+- Two more families have a colour: chats and followers are green, video is blue-green.
 
 **What this rules out.** A second wave without the owner, and a tool that needs a server, a key or an account.
 
