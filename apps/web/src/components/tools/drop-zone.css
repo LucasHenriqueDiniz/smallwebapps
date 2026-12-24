@@ -24,7 +24,7 @@
 .drop-zone[data-trip] h2 { font-size: clamp(1.3rem, 2vw, 1.6rem); }
 .drop-zone-name { display: flex; gap: .6em; }
 .drop-zone-name span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.drop-zone-name span + span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.drop-zone-name span + span { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
 .drop-zone[data-trip] .drop-zone-progress { grid-column: 1 / -1; }
 /* The walk is the bar. The bar itself stays for whoever cannot see the walk. */
 .trip ~ .drop-zone-progress { position: absolute; width: 1px; height: 1px; opacity: 0; }
