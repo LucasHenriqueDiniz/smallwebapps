@@ -32,10 +32,11 @@ export const content: GuideContent = {
       list: [
         "The link stopped working. It is past its 7 days or its 5 downloads. Ask for a new export.",
         "YouTube is not on the list. On a work or school account the administrator decides what can be exported.",
-        "It has been two days. If the account is in Google's Advanced Protection Program, Google holds the file that long on purpose.",
+        "The email does not come. If the account is in Google's Advanced Protection Program, Google holds the file for two days on purpose.",
         "Part of the history is missing. Videos you watched with history turned off were never written down. [Pausing and deleting](/guides/pause-delete-youtube-history/) shows how to tell what happened.",
         "It is the wrong history. Another account was signed in. Switch and start again.",
-        "You only have a phone. The analyzer opens the .zip there too, if you left your uploads out of it.",
+        "You got several files. Google splits an export that is larger than the size you chose. Leave your uploads out and it fits in one.",
+        "You only have a phone. The analyzer opens the .zip there too, but a very large one can be too much for its memory.",
       ],
       sources: [TAKEOUT_HELP, { label: "YouTube Help, View, delete, or turn on or off watch history", href: "https://support.google.com/youtube/answer/95725?hl=en" }],
     },

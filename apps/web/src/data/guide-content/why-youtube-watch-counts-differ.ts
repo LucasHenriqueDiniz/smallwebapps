@@ -27,7 +27,7 @@ export const content: GuideContent = {
       heading: "How the analyzer here counts",
       body: [
         "It keeps an entry when its title begins with “Watched” or its link goes to a video, and then drops the ads. YouTube and YouTube Music count together, and a Short counts as much as a film.",
-        "Some views have no channel in the file: 328 in our export, all of videos that are still online. They stay in the total and out of the channel ranking, and a line under the ranking says how many there are. Other tools drop them, or put them all under an invented channel.",
+        "Some views have no channel in the file, and not only those of removed videos: our export had 328, for videos that are still online. They stay in the total and out of the channel ranking, and a line under the ranking says how many there are. Other tools drop them, or put them all under an invented channel.",
       ],
     },
     {

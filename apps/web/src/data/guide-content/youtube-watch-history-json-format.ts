@@ -23,7 +23,7 @@ export const content: GuideContent = {
       list: [
         "`header`: the product. “YouTube”, or “YouTube Music” for what was played there, 2,733 times.",
         "`title`: “Watched” 22,422 times, “Viewed” 389 times for community posts, and one “Used Shorts creation tools”. The verb was in English although the account was not. In HTML a no-break space follows it, so code that strips “Watched ” with an ordinary space finds nothing.",
-        "`titleUrl`: a video on youtube.com or music.youtube.com, or a `/post/` address. A removed video can have none.",
+        "`titleUrl`: a video on youtube.com or music.youtube.com, or a `/post/` address. A removed video can lose its link, although no entry in this export had.",
         "`subtitles`: the channel's name and address. It was missing on every ad, and on 328 views of videos that are still online, so a missing channel does not mean a removed video.",
         "`time`: an ISO 8601 timestamp in JSON, such as `2023-08-23T03:49:28.734Z`. In HTML it is a date in the account's language, such as `16 de nov. de 2026, 20:55:06 BRT`.",
         "`products`: “YouTube” on every entry, the YouTube Music ones included.",
@@ -54,7 +54,7 @@ export const content: GuideContent = {
     },
     {
       heading: "Finding the file in the .zip",
-      body: ["In another language the names are translated. Ours was `YouTube e YouTube Music/histórico/histórico-de-visualização.html`."],
+      body: ["It is in the YouTube folder, in `history`. In another language the names are translated. Ours was `YouTube e YouTube Music/histórico/histórico-de-visualização.html`."],
       figure: "inside-the-zip",
     },
   ],

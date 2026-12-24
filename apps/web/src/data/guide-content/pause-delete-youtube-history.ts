@@ -39,6 +39,7 @@ export const content: GuideContent = {
       body: [
         "Ask for the export first, open the file to see that it works, and only then delete. The export can take days, so do not leave it for the same evening.",
         "Takeout can also repeat the export by itself, every two months for a year: choose “Scheduled exports” in its second step. Deleting at Google does not reach the copies you downloaded.",
+        "Your subscriptions, playlists, likes, comments and uploads are kept apart from the history. They are still in the export after you clear it.",
       ],
       sources: [{ label: "Google Account Help, How to download your Google data", href: "https://support.google.com/accounts/answer/3024190?hl=en" }],
     },

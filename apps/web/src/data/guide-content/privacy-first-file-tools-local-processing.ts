@@ -20,6 +20,12 @@ export const content: GuideContent = {
       figure: "network-tab",
     },
     {
+      heading: "What happens to the file on your device",
+      body: [
+        "The browser lets the page read the file you chose and no other. The code works on it in the memory of the tab. Close the tab and that memory is gone.",
+      ],
+    },
+    {
       heading: "What still goes over the internet",
       body: [
         "A page that works on your device still loads its code, its fonts and often a visit counter or ads. Those requests give the other side your IP address and your browser. What matters is whether your file is in one of them.",

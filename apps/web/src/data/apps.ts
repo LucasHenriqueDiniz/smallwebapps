@@ -27,13 +27,14 @@ export const apps: AppDefinition[] = [
       { question: "Does this tool upload my watch history file?", answer: "No. To check, load the page, switch off your internet and drop the file. It still works." },
       { question: "Can I see a YouTube recap for 2024 or an earlier year?", answer: "Yes, for any year your file covers. Pick the year at the top and its nine cards change with it. YouTube deletes its own Recap when the year ends, so for an old year this file is what is left." },
       { question: "Do I need the JSON file or the HTML one?", answer: "Either works, and so does the .zip it came in. HTML is what Takeout sends unless you change it. Pick JSON if your account is in a language other than English or Portuguese: HTML writes the dates in that language, and a date this page cannot read is skipped. It tells you how many were." },
-      { question: "My export has several gigabytes. What do I do?", answer: "Archives over 300 MB are refused. What makes them that large is your own uploads. Unzip yours and drop the history file by itself, or export again with only the history ticked." },
+      { question: "My export has several gigabytes. What do I do?", answer: "Archives over 300 MB are refused. What makes one that large is usually your own uploads. Unzip yours and drop the history file by itself, or export again with only the history ticked." },
       { question: "Why is my total different from another tool's?", answer: "This page counts an entry when its title begins with “Watched” or its link goes to a video, and drops the ads. YouTube and YouTube Music count together. Takeout puts the community posts you opened in the same file, and a tool that counts every line gives you a higher number." },
     ],
     content: {
       limitations: [
         "There are no hours watched. The file says when you opened each video, not how long it played.",
-        "Videos you opened while signed out, or with your history paused, are not in the file.",
+        "It reads watch history and nothing else: no searches, no comments, and no connection to your account.",
+        "Videos you opened while signed out, or with your history paused, are not in the file. A removed video is, but without its title and its channel.",
         "Takeout has no pictures of channels. With covers on, a channel wears the cover of the video you opened most from it.",
       ],
       privacy:
@@ -4743,7 +4744,7 @@ export const apps: AppDefinition[] = [
     faq: [
       { question: "Will the PDF look different afterwards?", answer: "No. The scan is not touched, and the words over it are fully transparent. The file gets a little bigger." },
       { question: "Does this tool upload my PDF?", answer: "No. The pages are read and the new PDF is written inside your browser tab. The file is not sent anywhere." },
-      { question: "Why does it support fewer languages than PDF OCR?", answer: "The invisible words use a standard PDF font that only has Latin letters. For Russian, Japanese, Chinese, Polish or Turkish, PDF OCR on this site can give you the text." },
+      { question: "Why does it support fewer languages than PDF OCR?", answer: "The invisible words use a standard PDF font that only has the letters of Western European languages, and a word with any other letter is left out. For Russian, Japanese, Chinese, Polish or Turkish, PDF OCR on this site can give you the text." },
       { question: "Does it work on a PDF that already has selectable text?", answer: "It runs, but it adds a second copy of the words, and a search finds everything twice. If you can already select text in your PDF, you do not need this tool." },
     ],
     content: {
