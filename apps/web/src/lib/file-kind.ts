@@ -7,7 +7,7 @@ export type FileKind = "takeout" | "pdf" | "image";
 export const toolsForKind: Record<FileKind, string[]> = {
   takeout: ["tubetrace"],
   pdf: ["pdf-ocr", "searchable-pdf"],
-  image: ["image-to-text", "exif-viewer"],
+  image: ["remove-photo-metadata", "blur-photo", "image-to-text", "exif-viewer"],
 };
 
 const TAKEOUT = /\.(zip|tgz|tar\.gz|json|html?)$/i;

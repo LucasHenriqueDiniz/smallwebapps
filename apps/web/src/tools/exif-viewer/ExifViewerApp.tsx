@@ -7,7 +7,7 @@ import { useHandedFile } from "@/lib/use-handed-file";
 import { formatExposure } from "./exposure";
 import { fileFacts } from "./file-facts";
 import { formatAltitude, toDms } from "./gps";
-import { isWebp, webpExif } from "./webp-exif";
+import { isWebp, webpExif } from "@/lib/webp-exif";
 
 /** The decoded size, or null when the browser cannot decode the format. */
 function decodePixels(file: File): Promise<{ width: number; height: number } | null> {

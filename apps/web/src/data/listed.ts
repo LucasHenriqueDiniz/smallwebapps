@@ -39,7 +39,9 @@ export const listedCategories = CATEGORY_ORDER.filter((category) =>
  * looks like the main one (decided 2026-12-23). A listed tool missing here goes
  * last, in catalog order; `listed.test.ts` fails until it is placed.
  */
-export const TOOL_NAV_ORDER = ["image-to-text", "pdf-ocr", "tubetrace", "exif-viewer", "searchable-pdf"];
+export const TOOL_NAV_ORDER = [
+  "remove-photo-metadata", "tubetrace", "pdf-ocr", "blur-photo", "searchable-pdf", "image-to-text", "exif-viewer",
+];
 
 const navRank = (slug: string) => {
   const rank = TOOL_NAV_ORDER.indexOf(slug);

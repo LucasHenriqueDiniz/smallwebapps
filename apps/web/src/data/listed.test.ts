@@ -5,10 +5,10 @@ import { isIndexable } from "./indexing";
 import { TOOL_NAV_ORDER, listedApps, listedCategories, listedInCategory, navGuideSlugs, navGuides } from "./listed";
 
 describe("listed tools", () => {
-  test("are exactly the indexable tools: 28 on 2026-10-18, 5 since 2026-11-15", () => {
+  test("are exactly the indexable tools: 5 on 2026-11-15, and the first wave of new ones since 2026-12-24", () => {
     expect(listedApps.every((app) => isIndexable(app.slug))).toBe(true);
     expect(listedApps.map((app) => app.slug).sort()).toEqual([
-      "exif-viewer", "image-to-text", "pdf-ocr", "searchable-pdf", "tubetrace",
+      "blur-photo", "exif-viewer", "image-to-text", "pdf-ocr", "remove-photo-metadata", "searchable-pdf", "tubetrace",
     ]);
   });
 

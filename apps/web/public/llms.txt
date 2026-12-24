@@ -1,6 +1,6 @@
 # Small Web Apps
 
-> Free browser-based tools that run locally, with no account and no upload: a YouTube watch-history analyzer for Google Takeout exports (with a recap for any year), OCR for images and scanned PDFs, and a photo metadata viewer.
+> Free browser-based tools that run locally, with no account and no upload: a YouTube watch-history analyzer for Google Takeout exports (with a recap for any year), OCR for images and scanned PDFs, a photo metadata viewer and remover, and a tool that blurs part of a photo.
 
 ## Important URLs
 
@@ -17,7 +17,7 @@
 
 - YouTube data tools (Google Takeout watch history)
 - PDF tools (OCR, searchable PDF)
-- Image and inspection tools (OCR, EXIF and file metadata)
+- Image tools (OCR, viewing and removing metadata, blurring part of a photo)
 
 ## Usage Notes
 

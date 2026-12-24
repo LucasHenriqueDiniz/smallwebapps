@@ -10,6 +10,27 @@ explains.
 Newest first. A superseded decision stays, marked — knowing why an alternative lost is worth as
 much as knowing why the winner won.
 
+### 2026-12-24 — New tools are open again, in waves
+
+**Status.** Accepted, by the owner.
+
+**Context.** The site showed five tools. The owner called that ridiculous and asked for about a hundred useful,
+simple ones. The decision of 2026-11-15 had ruled out any new PDF, image or creator-tool page, to give Google
+one cluster to judge.
+
+**Decision.**
+- That ban is lifted. The list is `docs/plans/new-tools/README.md`: 108 tools in order of value.
+- They come out in waves. The first is eight tools, and the next waits for the owner to look at it. Another
+  site of his dropped out of Google after 52 pages in 4 days.
+- A tool needs a job of its own, has to run whole in the browser, and has to beat what the first results do
+  today. No page for a size or a format of a tool that exists. Those were doorway pages, retired on 2026-10-18.
+- The home page, the menu and the footer were built for five tools. The bar on the home page is now one row that
+  scrolls, the menu has two columns, and the footer links kinds of file instead of every tool. Each tool stays
+  one click from every page through the menu.
+- A new tool's text lives in `data/catalog/{slug}.ts`, the layout decided on 2026-09-05 for the whole catalog.
+
+**What this rules out.** A second wave without the owner, and a tool that needs a server, a key or an account.
+
 ### 2026-12-24 — The pages say only what helps
 
 **Status.** Accepted, by the owner.
@@ -116,7 +137,7 @@ is a December peak for past years and "not showing". Evidence:
   over days 14–42 decide whether to build more, hold, or stop adding pages. The same gate proposes
   the click count that triggers the AdSense review.
 
-**What this rules out.** Any new PDF, image or creator-tool page. Competing on head terms. Deleting
+**What this rules out.** Any new PDF, image or creator-tool page (lifted on 2026-12-24). Competing on head terms. Deleting
 the cut tools. Google calls deletion "a last resort", and `noindex` does the same job in Search
 while staying reversible one slug at a time. An "hours watched" figure, because Takeout records no
 durations. What would reopen the cut: Google indexing and showing a cut tool's page anyway (it stays

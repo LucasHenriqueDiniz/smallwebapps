@@ -3,7 +3,8 @@
 Every file a new tool touches, in the order that works. `image-to-text` is the example to copy: it uses
 everything below. Paths are inside `apps/web/src` unless they say otherwise.
 
-First, the go-ahead: `CLAUDE.md` holds back new PDF, image and creator-tool pages until the owner says so.
+First, the go-ahead: the tool is in the current wave of `docs/plans/new-tools/README.md`. Waves are the
+owner's call, and a wave waits for him to see the one before it.
 
 **1. The tool itself, in `tools/{slug}/`.**
 - `{Name}App.tsx` is the React island. The work that can be tested without a page goes in plain `.ts` files
@@ -17,6 +18,7 @@ First, the go-ahead: `CLAUDE.md` holds back new PDF, image and creator-tool page
   then `await arrive()`, and `rest()` in the same update that shows the result.
 - A file that will not do gets `giveBack()` and an error that says why and what to use instead.
 - Put `data-result` on each part of the result and call `useLanding`.
+- `multiple` on `DropZone` takes many files at once, and `lib/zip-files.ts` hands many back.
 - `useHandedFile` receives a file dropped on the home page. `lib/file-kind.ts` says which tools take which file.
 
 **3. Colour and drawing.**
@@ -24,7 +26,7 @@ First, the go-ahead: `CLAUDE.md` holds back new PDF, image and creator-tool page
   file needs a new tone in `styles/global.css`, light and dark, and a drawing in `components/site/FileObject.tsx`.
 - `components/apps/ToolArt.astro`: a drawing of what it hands back. `pages/index.astro`: its line in `outcome`.
 
-**4. Text and structured data, in `data/apps.ts`.** Nobody writes the JSON-LD by hand; the page builds it from here.
+**4. Text and structured data, in `data/catalog/{slug}.ts`,** added at the end of `data/apps.ts`. Nobody writes the JSON-LD by hand; the page builds it from here.
 - `longDescription` is the text under the title: two or three sentences. `features` shows only in the data.
 - `faq` is on the page and in the data: questions somebody would ask, three to five.
 - `content` has `howToUse`, `limitations` and `privacy`. Say each fact once. Leave `faqExpanded` out.

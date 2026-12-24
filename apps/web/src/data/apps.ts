@@ -1,4 +1,6 @@
 import type { AppDefinition } from "@smallwebapps/data";
+import { blurPhoto } from "./catalog/blur-photo";
+import { removePhotoMetadata } from "./catalog/remove-photo-metadata";
 
 export const apps: AppDefinition[] = [
   {
@@ -3939,7 +3941,7 @@ export const apps: AppDefinition[] = [
     mode: "embedded",
     layout: "intake",
     implemented: true,
-    shortDescription: "View EXIF metadata from images including camera info, GPS location, timestamps, and technical specifications. Extract all metadata locally without uploads.",
+    shortDescription: "See the camera, the date and the place a photo carries inside it.",
     longDescription:
       "A photo carries notes from the camera that took it: the model, the date and time, the exposure and, if the phone was allowed to save it, the place. Drop a photo to read them before you send it to somebody. It stays in your browser tab.",
     appUrl: "/apps/exif-viewer/",
@@ -3955,7 +3957,7 @@ export const apps: AppDefinition[] = [
     faq: [
       { question: "Does the place go along when I send a photo?", answer: "If you see a position here, it goes to whoever gets the original file: in an email attachment, a cloud link, or a picture sent “as a file”. The big social networks remove it when you upload." },
       { question: "Why does my image show no EXIF data?", answer: "Something removed it, or it was never there. Social networks and messaging apps usually strip it, and a screenshot has none. The size, type and dimensions of the file show up either way." },
-      { question: "Can I remove EXIF data with this tool?", answer: "No, it only shows it. Save the picture again with a program that leaves the metadata out, then open the new file here to check." },
+      { question: "Can I remove EXIF data with this tool?", answer: "No, it only shows it. Remove Photo Metadata, also on this site, takes it out without touching the picture." },
       { question: "What image formats support EXIF?", answer: "JPEG and TIFF files from cameras and phones usually have it. HEIC, PNG and WebP can carry it too, and the tool reads it from those as well." },
     ],
     content: {
@@ -7416,5 +7418,8 @@ const seoClusterApps: AppDefinition[] = [
 ];
 
 apps.push(...seoClusterApps);
+
+// A new tool has a file of its own; see docs/decisions/app-catalog-layout.md.
+apps.push(removePhotoMetadata, blurPhoto);
 
 export const appMap = Object.fromEntries(apps.map((app) => [app.slug, app]));

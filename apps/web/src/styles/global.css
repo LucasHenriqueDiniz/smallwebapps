@@ -156,8 +156,16 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .btn:hover { background: var(--blue-dark); }
 .btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: default; }
 .btn-quiet { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--input-border); }
 .btn-quiet:hover { background: var(--input-bg); }
+
+/* A range input the size of a thumb. */
+.slider { appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+.slider::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--tone-soft, var(--sky)); }
+.slider::-moz-range-track { height: 10px; border-radius: 5px; background: var(--tone-soft, var(--sky)); }
+.slider::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--blue); }
+.slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--blue); }
 
 /* The orange sticker: the promise in the home title, and the mark on anything invented. */
 .sticker {

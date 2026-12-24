@@ -7,14 +7,16 @@ import { useSamePlace } from "./trip/use-same-place";
 import type { Trip } from "./trip/use-trip";
 import "./drop-zone.css";
 
-const LOADS = { takeout: "tube", photo: "image", sign: "image", scan: "pdf" } as const;
+const LOADS = { takeout: "tube", photo: "image", sign: "image", portrait: "image", scan: "pdf" } as const;
 
 type Props = {
   kind: FileObjectKind;
   title: string;
   hint: string;
   accept: string;
-  onFile: (file: File) => void;
+  /** The first file, and every file that came with it when `multiple` is on. */
+  onFile: (file: File, all: File[]) => void;
+  multiple?: boolean;
   /** Where the file being read has got to. */
   trip: Trip;
   /** The file already read. The panel folds to one line, so the result is what shows. */
@@ -24,16 +26,17 @@ type Props = {
 };
 
 /** A button that opens the file picker. Choosing the same file twice counts twice. */
-export function FilePicker({ accept, onFile, children }: Pick<Props, "accept" | "onFile" | "children">) {
+export function FilePicker({ accept, onFile, multiple = false, children }: Pick<Props, "accept" | "onFile" | "multiple" | "children">) {
   return (
     <label className="btn file-picker">
       <input
         type="file"
         accept={accept}
+        multiple={multiple}
         className="sr-only"
         onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) onFile(file);
+          const files = [...(event.target.files ?? [])];
+          if (files.length > 0) onFile(files[0], files);
           event.target.value = "";
         }}
       />
@@ -43,7 +46,7 @@ export function FilePicker({ accept, onFile, children }: Pick<Props, "accept" | 
 }
 
 /** The panel every file tool opens with: the kind of file it takes, drawn, and a place to let one go. */
-export function DropZone({ kind, title, hint, accept, onFile, trip, file: held = null, children }: Props) {
+export function DropZone({ kind, title, hint, accept, onFile, multiple = false, trip, file: held = null, children }: Props) {
   const [over, setOver] = useState(false);
   const panel = useRef<HTMLElement>(null);
   const isBusy = trip.phase !== "rest";
@@ -66,8 +69,8 @@ export function DropZone({ kind, title, hint, accept, onFile, trip, file: held =
   function drop(event: DragEvent) {
     event.preventDefault();
     setOver(false);
-    const file = event.dataTransfer.files[0];
-    if (file && !isBusy) onFile(file);
+    const files = [...event.dataTransfer.files];
+    if (files.length > 0 && !isBusy) onFile(files[0], multiple ? files : files.slice(0, 1));
   }
   return (
     <section
@@ -99,7 +102,7 @@ export function DropZone({ kind, title, hint, accept, onFile, trip, file: held =
       {isShown && <button type="button" className="drop-zone-skip" onClick={trip.skip}>Skip</button>}
       {!isBusy && (
         <div className="drop-zone-actions">
-          <FilePicker accept={accept} onFile={onFile}><Upload size={20} aria-hidden="true" />{held ? "Choose another" : "Choose a file"}</FilePicker>
+          <FilePicker accept={accept} onFile={onFile} multiple={multiple}><Upload size={20} aria-hidden="true" />{held ? "Choose another" : multiple ? "Choose files" : "Choose a file"}</FilePicker>
           {children}
         </div>
       )}

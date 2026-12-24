@@ -93,11 +93,11 @@ const searchDataJson = JSON.stringify([...searchApps, ...searchGuides]).replace(
   <nav class="drawer-panel" aria-label="Mobile navigation">
     <button class="round-btn drawer-close" id="mobile-menu-close" aria-label="Close menu"><X size={22} aria-hidden="true" /></button>
     <ul>
-      {tools.map(({ name, appUrl, look: { tone, icon: Icon } }) => (
+      {tools.map(({ name, appUrl, look: { tone, icon: Icon, short } }) => (
         <li>
           <a href={appUrl} class={`tone-${tone}`}>
             <span class="icon-tile"><Icon size={21} aria-hidden="true" /></span>
-            {name}
+            {short ?? name}
           </a>
         </li>
       ))}
@@ -266,15 +266,15 @@ const searchDataJson = JSON.stringify([...searchApps, ...searchGuides]).replace(
 .nav-item.open .chevron { transform: rotate(180deg); }
 
 .menu {
-  position: absolute; top: 100%; left: 0; width: min(720px, 100vw - 290px);
-  display: grid; grid-template-columns: 1.45fr 1fr;
+  position: absolute; top: 100%; left: -120px; width: min(980px, 100vw - 170px);
+  display: grid; grid-template-columns: minmax(0, 1fr) 220px; max-height: calc(100vh - 90px); overflow-y: auto !important;
   background: var(--card-bg); border: 1px solid var(--border); border-radius: 22px; overflow: hidden;
   opacity: 0; visibility: hidden; transform: translateY(-6px);
   transition: opacity .16s, transform .16s, visibility .16s;
 }
 .nav-item.open .menu, .nav-item:focus-within .menu { opacity: 1; visibility: visible; transform: none; }
-.menu-tools { list-style: none; margin: 0; padding: 12px; }
-.menu-tools a { display: flex; align-items: center; gap: 14px; padding: 9px 10px; border-radius: 14px; text-decoration: none; }
+.menu-tools { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 2px; list-style: none; margin: 0; padding: 12px; }
+.menu-tools a { display: flex; align-items: center; gap: 12px; height: 100%; padding: 8px 10px; border-radius: 14px; text-decoration: none; }
 .menu-tools a:hover { background: var(--tone-soft); }
 .menu-tools strong { display: block; font-weight: 600; line-height: 1.3; }
 .menu-tools small { display: block; font-size: .84rem; line-height: 1.35; color: var(--muted); }
@@ -303,9 +303,9 @@ kbd { padding: 2px 8px; border-radius: 7px; background: var(--card-bg); font: 60
 .drawer-panel { position: absolute; inset: 0 0 auto; padding: 12px 16px 20px; border-radius: 0 0 26px 26px; background: var(--card-bg); transform: translateY(-102%); transition: transform .26s cubic-bezier(.2,.8,.2,1); max-height: 100dvh; overflow-y: auto; }
 .drawer.open .drawer-panel { transform: none; }
 .drawer-close { margin-left: auto; }
-.drawer-panel ul { list-style: none; margin: 0; padding: 0; }
-.drawer-panel li a { display: flex; align-items: center; gap: 14px; min-height: 60px; font-weight: 600; font-size: 1.05rem; text-decoration: none; }
-.drawer-more { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.drawer-panel ul { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; list-style: none; margin: 0; padding: 0; }
+.drawer-panel li a { display: flex; align-items: center; gap: 12px; min-height: 56px; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.drawer-more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .drawer-more a { display: grid; place-items: center; min-height: 48px; border-radius: 14px; background: var(--input-bg); font-weight: 600; text-decoration: none; }
 
 .search-overlay { position: fixed; inset: 0; z-index: 310; display: none; padding: 12vh 16px 16px; background: rgba(8,14,32,.55); }
