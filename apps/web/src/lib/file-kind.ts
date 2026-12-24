@@ -18,7 +18,7 @@ export const OPENS = {
   "remove-photo-metadata": [...PHOTO, ...HEIF],
   "exif-viewer": [...PHOTO, ...HEIF, "tif", "tiff"],
   "blur-photo": [...PHOTO, ...HEIF, "gif", "bmp"],
-  "image-to-text": [...PHOTO, "bmp"],
+  "image-to-text": [...PHOTO, "bmp", "gif"],
 };
 export type FileTool = keyof typeof OPENS;
 const FILE_TOOLS = Object.keys(OPENS) as FileTool[];

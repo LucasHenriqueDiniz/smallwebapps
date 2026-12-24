@@ -52,13 +52,13 @@ describe("toolsFor", () => {
 
   it("does not send a photo to a tool that cannot read its format", () => {
     expect(offered("scan.tiff")).toEqual(["exif-viewer"]);
-    expect(offered("cat.gif")).toEqual(["blur-photo"]);
+    expect(offered("cat.gif")).toEqual(["blur-photo", "image-to-text"]);
     expect(offered("IMG_0012.HEIC")).not.toContain("image-to-text");
   });
 
   it("goes by the name of an export, and offers a zip without one to all three", () => {
-    expect(["takeout-1.zip", "followers_1.htm", "WhatsApp Chat - Ana.zip"].map((name) => offered(name)))
-      .toEqual([["tubetrace"], ["instagram-unfollowers"], ["whatsapp-chat-viewer"]]);
+    expect(["takeout-1.zip", "followers_1.htm", "pending_follow_requests.json", "WhatsApp Chat - Ana.zip"].map((name) => offered(name)))
+      .toEqual([["tubetrace"], ["instagram-unfollowers"], ["instagram-unfollowers"], ["whatsapp-chat-viewer"]]);
     expect(offered("download (3).zip")).toEqual(["tubetrace", "instagram-unfollowers", "whatsapp-chat-viewer"]);
   });
 });

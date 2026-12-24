@@ -37,7 +37,7 @@ describe("readExport", () => {
 
   test("says which list is missing", async () => {
     expect(missing(await readExport([zip({ "messages/inbox.json": "[]" })]))).toContain("no follower list");
-    expect(missing(await readExport([new File([followers(["ana"])], "followers_1.json")]))).toContain("not the following one");
+    expect(missing(await readExport([new File([followers(["ana"])], "followers_1.json")]))).toContain("Now drop the file called following");
   });
 });
 

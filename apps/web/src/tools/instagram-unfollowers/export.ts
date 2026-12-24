@@ -70,9 +70,11 @@ export async function readExport(files: readonly File[]): Promise<Export> {
   return found;
 }
 
-/** What to say when the lists are not there. Empty when both are. */
-export function missing({ followers, following }: Export): string {
+/** What to ask for when a list is not there. Empty when both are. */
+export function missing({ followers, following, pending }: Export): string {
   if (followers && following) return "";
-  if (!followers && !following) return "There is no follower list in this file. Ask Instagram for the export again and pick Followers and following.";
-  return `This has your ${followers ? "followers" : "following"} list but not the ${followers ? "following" : "followers"} one. Drop the whole zip, or following.json together with every followers file: followers_1.json, followers_2.json and so on.`;
+  if (followers) return "Your followers are in. Now drop the file called following too, or the whole zip.";
+  if (following) return "The accounts you follow are in. Now drop every file whose name starts with followers, all at once, or the whole zip.";
+  if (pending) return "The requests nobody answered are in. Now drop the followers and following files too, or the whole zip.";
+  return "There is no follower list in this file. Ask Instagram for the export again and pick Followers and following.";
 }

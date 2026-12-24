@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { FlaskConical, History } from "lucide-react";
 import { DropZone, FilePicker } from "@/components/tools/DropZone";
 import { ToolError } from "@/components/tools/OcrParts";
@@ -32,6 +32,8 @@ export default function InstagramUnfollowersApp() {
   const [view, setView] = useState<View>("one-way");
   const [error, setError] = useState("");
   const [problem, setProblem] = useState("");
+  /** What came so far without both lists. The home page and some phones hand over one file at a time. */
+  const waiting = useRef<File[]>([]);
   const trip = useTrip();
   const isShown = now !== null && trip.phase === "rest";
   useLanding(isShown);
@@ -41,8 +43,11 @@ export default function InstagramUnfollowersApp() {
     setProblem("");
     await trip.start(files.length === 1 ? files[0].name : `${files.length} files`, "Looking for the follower lists");
     try {
-      const lists = await readExport(files);
+      const alone = await readExport(files);
+      const together = [...waiting.current.filter((old) => files.every(({ name }) => name !== old.name)), ...files];
+      const lists = missing(alone) ? await readExport(together) : alone;
       const gap = missing(lists);
+      waiting.current = gap ? together : [];
       if (gap) {
         setError(gap);
         return await trip.giveBack();

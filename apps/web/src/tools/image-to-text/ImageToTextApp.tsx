@@ -34,7 +34,7 @@ export default function ImageToTextApp() {
   async function processImage(file: File) {
     setError("");
     await trip.start(file.name);
-    if (!opens("image-to-text", file)) return turnDown("This page reads PNG, JPG, WebP and BMP pictures. Save this one as one of those and try again.");
+    if (!opens("image-to-text", file)) return turnDown("This page reads PNG, JPG, WebP, GIF and BMP pictures. Save this one as one of those and try again.");
     lastFile.current = file;
     setRead(false);
     setFileName(file.name);
