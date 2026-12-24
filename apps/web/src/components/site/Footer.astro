@@ -1,4 +1,5 @@
 ---
+import AntMark from "./AntMark.astro";
 import { appMap } from "@/data/apps";
 import { TOOL_NAV_ORDER, navGuides } from "@/data/listed";
 
@@ -13,7 +14,7 @@ const otherGuides = navGuides.filter(({ slug }) => !isYouTube(slug));
   <div class="wrap footer-top">
     <div class="footer-brand">
       <a href="/" class="footer-logo">
-        <img src="/favicon-96x96.png" alt="" width="40" height="40" loading="lazy" />
+        <AntMark size={48} />
         <span>Small Web Apps</span>
       </a>
       <p>{tools.length} free browser-based tools for PDFs, images and YouTube watch history. No uploads, no accounts.</p>
@@ -49,8 +50,7 @@ const otherGuides = navGuides.filter(({ slug }) => !isYouTube(slug));
 <style>
 .footer { margin-top: 96px; background: var(--footer-bg); color: var(--on-ink-muted); }
 .footer-top { display: grid; grid-template-columns: 1.3fr 1.1fr 1.1fr .7fr; gap: 40px; padding-block: 60px 44px; }
-.footer-logo { display: inline-flex; align-items: center; gap: 12px; color: #fff; font: 700 1.2rem/1 var(--font-display); letter-spacing: -.02em; text-decoration: none; }
-.footer-logo img { border-radius: 11px; }
+.footer-logo { display: inline-flex; align-items: center; gap: 12px; color: #fff; font: 700 1.3rem/1 var(--font-display); letter-spacing: -.03em; text-decoration: none; }
 .footer-brand p { margin: 18px 0 0; max-width: 30ch; }
 .footer-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .footer-col p { margin: 0 0 6px; font: 700 1rem/1.4 var(--font-display); color: #fff; }

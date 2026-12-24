@@ -1,0 +1,8 @@
+---
+/** The logo, in the colour of the text beside it. */
+import { antMark } from "@/lib/logo";
+
+const { size } = Astro.props as { size: number };
+---
+
+<svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" set:html={antMark("currentColor")} />

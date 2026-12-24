@@ -137,7 +137,8 @@ const breadcrumbSchema = {
   <link rel="icon" type="image/x-icon"   href="/favicon.ico" />
   <link rel="apple-touch-icon"           href="/apple-touch-icon.png" />
   <link rel="manifest"                   href="/site.webmanifest" />
-  <meta name="theme-color" content="#1a73e8" />
+  <meta name="theme-color" content="#f6f8fd" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c1326" media="(prefers-color-scheme: dark)" />
   <meta property="og:type"        content="website" />
   <meta property="og:title"       content={pageTitle} />
   <meta property="og:description" content={pageDesc} />
@@ -260,8 +261,9 @@ const breadcrumbSchema = {
 .tl-head { display: grid; grid-template-columns: auto 1fr; gap: 26px; margin-top: 14px; }
 .tl-icon { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 22px; background: var(--tone); color: var(--tone-soft); }
 .tl-head .lead { margin-top: 14px; max-width: 68ch; }
-.tl-local { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 14px 0 0; font-weight: 600; color: var(--tone); }
-.tl-local span { flex-basis: 100%; color: var(--muted); font-weight: 500; }
+.tl-local { position: relative; margin: 14px 0 0; padding-left: 25px; font-weight: 600; color: var(--tone); }
+.tl-local :global(svg) { position: absolute; left: 0; top: .28em; }
+.tl-local span { display: block; margin-top: 4px; color: var(--muted); font-weight: 500; }
 
 .tl-body { flex: 1; margin-top: -114px; padding-bottom: 24px; --tl-rail-w: 300px; }
 .tl-body-full { flex: 1; width: 100%; margin-top: -114px; padding-bottom: 24px; --tl-rail-w: 300px; }
