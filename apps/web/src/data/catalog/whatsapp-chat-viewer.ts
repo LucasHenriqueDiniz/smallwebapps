@@ -32,7 +32,7 @@ export const whatsappChatViewer: AppDefinition = {
     howToUse: [
       "On Android, open the chat, tap the three dots, More, Export chat. On an iPhone, open the chat, tap its name, Export chat.",
       "Include the media if you want the photos. Send the file to yourself or save it.",
-      "Drop the .zip or .txt here.",
+      "Drop the .zip or .txt here. If the photos came as loose files, pick them all together with the .txt.",
       "Search, or go to a day.",
       "To keep it, pick the days and press Print or save as PDF. In the print window, choose Save as PDF.",
     ],

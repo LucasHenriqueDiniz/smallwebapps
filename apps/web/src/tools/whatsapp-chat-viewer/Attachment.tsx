@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { FileDown, FileX2 } from "lucide-react";
 import { readableSize } from "@/lib/file-kind";
 import { saveFile } from "@/lib/save-file";
-import { mediaKind, type Media } from "./open-chat";
+import { asPicture, mediaKind, type Media } from "./open-chat";
 
 type Props = { name: string; media: Media | undefined };
 
@@ -21,7 +21,7 @@ export function Attachment({ name, media }: Props) {
       if (!entry.isIntersecting) return;
       watcher.disconnect();
       media.read().then((blob) => {
-        if (!isGone) setUrl((made = URL.createObjectURL(blob)));
+        if (!isGone) setUrl((made = URL.createObjectURL(kind === "image" ? asPicture(blob, name) : blob)));
       }, () => setFailed(true));
     });
     watcher.observe(place.current!);
@@ -30,7 +30,7 @@ export function Attachment({ name, media }: Props) {
       watcher.disconnect();
       if (made) URL.revokeObjectURL(made);
     };
-  }, [media, kind]);
+  }, [media, kind, name]);
 
   if (!media) return <p className="chat-file"><FileX2 size={20} aria-hidden="true" />{name}<small>Not in this export</small></p>;
 

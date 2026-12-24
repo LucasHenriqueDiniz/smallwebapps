@@ -1,29 +1,17 @@
 import { useMemo } from "react";
 import type { Message } from "./parse";
+import { find } from "./search";
 import { clock, shortDay } from "./when";
 
 const MOST_SHOWN = 100;
 /** Letters kept on each side of what was found. */
 const [BEFORE, AFTER] = [40, 120];
 
-/** Accents do not count: "voce" finds "você". Lengths stay the same, so a place in one is a place in the other. */
-const folded = (text: string) => Array.from(text, (letter) => {
-  const plain = letter.normalize("NFD").charAt(0).toLowerCase();
-  return plain.length === letter.length ? plain : letter;
-}).join("");
+type Props = { messages: readonly Message[]; /** The same messages, folded. */ texts: readonly string[]; search: string; onPick: (index: number) => void };
 
-type Props = { messages: readonly Message[]; search: string; onPick: (index: number) => void };
-
-export function SearchResults({ messages, search, onPick }: Props) {
-  const wanted = folded(search.trim());
-  const found = useMemo(() => {
-    const all: { index: number; at: number }[] = [];
-    messages.forEach(({ text }, index) => {
-      const at = folded(text).indexOf(wanted);
-      if (at >= 0) all.push({ index, at });
-    });
-    return all;
-  }, [messages, wanted]);
+export function SearchResults({ messages, texts, search, onPick }: Props) {
+  const found = useMemo(() => find(texts, search), [texts, search]);
+  const length = search.trim().length;
 
   return (
     <div className="chat-box">
@@ -37,7 +25,7 @@ export function SearchResults({ messages, search, onPick }: Props) {
             <li key={index}>
               <button type="button" onClick={() => onPick(index)}>
                 <span><strong>{from ?? "WhatsApp"}</strong> {shortDay(time)}, {clock(time)}</span>
-                <span dir="auto">{at > BEFORE && "…"}{text.slice(Math.max(0, at - BEFORE), at)}<mark>{text.slice(at, at + wanted.length)}</mark>{text.slice(at + wanted.length, at + wanted.length + AFTER)}</span>
+                <span dir="auto">{at > BEFORE && "…"}{text.slice(Math.max(0, at - BEFORE), at)}<mark>{text.slice(at, at + length)}</mark>{text.slice(at + length, at + length + AFTER)}</span>
               </button>
             </li>
           );

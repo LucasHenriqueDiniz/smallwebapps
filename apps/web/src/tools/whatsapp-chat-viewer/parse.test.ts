@@ -12,7 +12,10 @@ describe("parseChat", () => {
     ["Android in the Netherlands", "24-12-2026 21:41 - Ana: hi"],
     ["Android in Mexico", "24/12/26, 9:41 p. m. - Ana: hi"],
     ["Android in Sweden", "2026-12-24 21:41 - Ana: hi"],
-    ["Android in Egypt", "\u200f\u0662\u0664\u200f/\u0661\u0662\u200f/\u0662\u0660\u0662\u0666، 21:41 - Ana: hi".replace("،", ",")],
+    ["Android in Egypt", "\u200f\u0662\u0664\u200f/\u0661\u0662\u200f/\u0662\u0660\u0662\u0666، 21:41 - Ana: hi"],
+    ["Android in Saudi Arabia", "24\u200f/12\u200f/2026، 9:41 م - Ana: hi"],
+    ["an older Android in France", "24/12/2026 à 21:41 - Ana: hi"],
+    ["Android in Indonesia", "24/12/26 21.41 - Ana: hi"],
     ["an iPhone in the US", "[12/24/26, 9:41:00 PM] Ana: hi"],
     ["an iPhone in Brazil", "\u200e[24/12/2026, 21:41:00] Ana: hi"],
     ["an iPhone in Germany", "[24.12.26, 21:41:00] Ana: hi"],
@@ -41,6 +44,22 @@ describe("parseChat", () => {
     ].join("\n"));
     expect(messages.map(({ from }) => from)).toEqual([null, null, "+55 11 99999-0000", "Ana"]);
     expect(messages[3].text).toBe("");
+  });
+
+  test.each([
+    ["Meet at 10.30 (sharp)"], ["I paid 12.50 (cash)"], ["example.com (the old site)"], ["\u0661\u0662\u0663 ريال"],
+  ])("leaves %s as it was written", (text) => {
+    expect(parseChat(`24/12/2026 21:41 - Ana: ${text}`)[0]).toMatchObject({ from: "Ana", text, file: null });
+  });
+
+  test("a nickname in quotes is part of a name", () => {
+    expect(parseChat('24/12/2026 21:41 - João "Jota" Silva: hi')[0].from).toBe('João "Jota" Silva');
+    expect(parseChat("24/12/2026 21:41 - Ana hat den Betreff zu „Reise: 2026“ geändert.")[0].from).toBeNull();
+  });
+
+  test("a piece of an iPhone chat pasted into an Android one stays where it was pasted", () => {
+    const messages = parseChat("24/12/2026 21:41 - Ana: look\n[24/12/2026, 09:00:00] Bia: old\n24/12/2026 21:42 - Rui: ok");
+    expect(messages.map(({ from, text }) => [from, text])).toEqual([["Ana", "look\n[24/12/2026, 09:00:00] Bia: old"], ["Rui", "ok"]]);
   });
 
   test("does not take the name of a group on an iPhone for a person", () => {

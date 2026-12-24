@@ -7,7 +7,7 @@ import { useTrip } from "@/components/tools/trip/use-trip";
 import { useHandedFile } from "@/lib/use-handed-file";
 import { ZipError } from "@/lib/zip-file";
 import { AccountList } from "./AccountList";
-import { compare, looksCut, type View } from "./compare";
+import { compare, looksCut, newestIn, type View } from "./compare";
 import { missing, readExport, type Export } from "./export";
 import { sampleExport, sampleOlder } from "./sample";
 
@@ -23,7 +23,7 @@ const views: { view: View; title: string; about: string }[] = [
 ];
 
 const whyNot = (reason: unknown) =>
-  reason instanceof ZipError ? "This zip is incomplete. Download it from Instagram again." : "This file could not be read. Drop the zip from Instagram, or followers_1.json and following.json together.";
+  reason instanceof ZipError ? "This zip is incomplete. Download it from Instagram again." : "This file could not be read. Drop the zip from Instagram as it came.";
 
 export default function InstagramUnfollowersApp() {
   const [now, setNow] = useState<{ name: string; lists: Export } | null>(null);
@@ -66,6 +66,8 @@ export default function InstagramUnfollowersApp() {
     try {
       const lists = await readExport(files);
       if (!lists.followers) return setProblem("There is no followers list in that one.");
+      if (now && newestIn(lists) > newestIn(now.lists)) return setProblem("That export is newer than the one above. Drop that one at the top, and add the older one here.");
+      if (looksCut(lists)) setProblem("Every follow in that export is from one year, so it may be only part of your list, and Left you may be missing people.");
       setOlder(lists);
       setView("left");
     } catch (reason) {

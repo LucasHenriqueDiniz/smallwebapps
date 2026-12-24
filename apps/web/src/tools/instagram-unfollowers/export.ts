@@ -73,5 +73,5 @@ export async function readExport(files: readonly File[]): Promise<Export> {
 export function missing({ followers, following }: Export): string {
   if (followers && following) return "";
   if (!followers && !following) return "There is no follower list in this file. Ask Instagram for the export again and pick Followers and following.";
-  return `This has your ${followers ? "followers" : "following"} list but not the ${followers ? "following" : "followers"} one. Drop the whole zip, or followers_1.json and following.json together.`;
+  return `This has your ${followers ? "followers" : "following"} list but not the ${followers ? "following" : "followers"} one. Drop the whole zip, or following.json together with every followers file: followers_1.json, followers_2.json and so on.`;
 }

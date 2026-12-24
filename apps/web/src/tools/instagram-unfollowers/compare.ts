@@ -25,13 +25,18 @@ const YEAR = 366 * 86_400_000;
 
 /**
  * Instagram offers the last year first, and a list cut to that year shows
- * everybody who followed before it as a stranger. When no follow in the file is
- * older than a year, that is likely what happened.
+ * everybody who followed before it as a stranger. When every follow in the file is
+ * within a year of the last one, that is likely what happened.
  */
-export function looksCut({ followers = [], following = [] }: Export, now = Date.now()): boolean {
-  const dates = [...followers, ...following].flatMap(({ since }) => since ?? []);
-  return dates.length > 0 && dates.every((date) => date > now - YEAR);
+export function looksCut(lists: Export): boolean {
+  const newest = newestIn(lists);
+  return newest > 0 && everyDate(lists).every((date) => date > newest - YEAR);
 }
+
+const everyDate = ({ followers = [], following = [] }: Export) => [...followers, ...following].flatMap(({ since }) => since ?? []);
+
+/** About when the export was made. Zero when it has no dates. */
+export const newestIn = (lists: Export) => everyDate(lists).reduce((newest, date) => Math.max(newest, date), 0);
 
 export type Order = "new" | "old" | "name";
 

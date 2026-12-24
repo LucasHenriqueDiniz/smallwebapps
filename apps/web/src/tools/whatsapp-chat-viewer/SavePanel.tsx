@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { FileSpreadsheet, Printer } from "lucide-react";
-import { toCsv } from "@/lib/csv";
+import { asText, toCsv } from "@/lib/csv";
 import { saveFile } from "@/lib/save-file";
 import { mediaKind, type Chat } from "./open-chat";
 import { PrintedChat, type PrintJob } from "./PrintedChat";
@@ -21,6 +21,8 @@ export function SavePanel({ chat: { title, messages, media } }: { chat: Chat }) 
   const [withPhotos, setWithPhotos] = useState(true);
   const [job, setJob] = useState<PrintJob | null>(null);
   const [isPreparing, setPreparing] = useState(false);
+  /** Each print is a new one, even of the same days. */
+  const prints = useRef(0);
 
   const picked = useMemo(() => messages.filter(({ at }) => (!isDay(from) || dayValue(at) >= from) && (!isDay(to) || dayValue(at) <= to)), [messages, from, to]);
   const photos = useMemo(() => picked.filter(({ file }) => file && media.has(file) && mediaKind(file) === "image").length, [picked, media]);
@@ -28,6 +30,7 @@ export function SavePanel({ chat: { title, messages, media } }: { chat: Chat }) 
   const name = `WhatsApp chat, ${title}`;
 
   function print() {
+    prints.current++;
     setPreparing(true);
     setJob({ title: name, messages: picked, media, withPhotos });
   }
@@ -37,12 +40,16 @@ export function SavePanel({ chat: { title, messages, media } }: { chat: Chat }) 
     // The browser offers the title of the page as the name of the PDF.
     const title = document.title;
     document.title = name;
-    window.addEventListener("afterprint", () => { document.title = title; }, { once: true });
+    window.addEventListener("afterprint", () => {
+      document.title = title;
+      // While it is here, it is all this page prints.
+      setJob(null);
+    }, { once: true });
     window.print();
   }
 
   function saveCsv() {
-    const rows = picked.map(({ at, from: person, text, file }) => [dayValue(at), clock(at), person ?? "", text, file ?? ""]);
+    const rows = picked.map(({ at, from: person, text, file }) => [dayValue(at), clock(at), asText(person ?? ""), asText(text), asText(file ?? "")]);
     // Excel takes the file for old Western text unless this mark comes first, and breaks every accent.
     saveFile(new File(["\ufeff", toCsv([["date", "time", "from", "message", "file"], ...rows])], `${name}.csv`, { type: "text/csv;charset=utf-8" }));
   }
@@ -69,7 +76,7 @@ export function SavePanel({ chat: { title, messages, media } }: { chat: Chat }) 
         <button type="button" className="btn btn-quiet" disabled={picked.length === 0} onClick={saveCsv}><FileSpreadsheet size={19} aria-hidden="true" />Spreadsheet (CSV)</button>
       </div>
       <p>For a PDF, pick Save as PDF where the print window asks for a printer.</p>
-      {job && <PrintedChat job={job} onReady={openPrintWindow} />}
+      {job && <PrintedChat key={prints.current} job={job} onReady={openPrintWindow} />}
     </div>
   );
 }

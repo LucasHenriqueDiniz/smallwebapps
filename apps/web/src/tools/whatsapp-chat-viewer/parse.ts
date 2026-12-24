@@ -18,10 +18,12 @@ export type Message = {
 const MARKS = /[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
 
 const DATE = String.raw`(\d{1,4})\s?([./-])\s?(\d{1,2})\s?\2\s?(\d{1,4})\.?`;
-const TIME = String.raw`(上午|下午|午前|午後|오전|오후)?\s?(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s?([ap]\.?\s?m\.?)?`;
-const IPHONE = new RegExp(String.raw`^\[${DATE},?\s+${TIME}\]\s?(.*)$`, "is");
-const ANDROID = new RegExp(String.raw`^${DATE},?\s+${TIME}\s[-–]\s(.*)$`, "is");
-const AFTER_NOON = /^(p|下午|午後|오후)/i;
+/** A comma, the Arabic one, or a word: "24/12/2026 à 21:41". */
+const BETWEEN = String.raw`(?:\s?[,،]|\s+às?)?\s+`;
+const TIME = String.raw`(上午|下午|午前|午後|오전|오후)?\s?(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s?([ap]\.?\s?m\.?|ص|م)?`;
+const IPHONE = new RegExp(String.raw`^\[${DATE}${BETWEEN}${TIME}\]\s?(.*)$`, "is");
+const ANDROID = new RegExp(String.raw`^${DATE}${BETWEEN}${TIME}\s[-–]\s(.*)$`, "is");
+const AFTER_NOON = /^(p|م|下午|午後|오후)/i;
 
 type Order = "day first" | "month first";
 type Draft = { date: [first: number, second: number, third: number]; hours: number; minutes: number; seconds: number; rest: string; isMarked: boolean };
@@ -44,7 +46,8 @@ function readStart(line: string, shape: RegExp): Draft | null {
     hours: half ? (Number(hours) % 12) + (isLate ? 12 : 0) : Number(hours),
     minutes: Number(minutes),
     seconds: Number(seconds),
-    rest,
+    // As it was written, with the digits of its own alphabet.
+    rest: clean.slice(clean.length - rest.length),
     isMarked: line.includes(": \u200e"),
   };
 }
@@ -71,7 +74,12 @@ function orderOf(drafts: readonly Draft[], usual: Order): Order {
 
 /** On an iPhone the file is in brackets with a word before it; on Android the word comes after. */
 const FILE_IPHONE = /^<[^<>:]+:\s?([^<>]+\.\w{2,5})>\s*/;
-const FILE_ANDROID = /^([^\n/\\]{1,200}\.\w{2,5}) \([^()\n]+\)(?:\n|$)/;
+/** Only endings that files have: people also write "example.com (the old site)" and "12.50 (cash)". */
+const FILE_ANDROID = /^([^\n/\\]{1,200}\.(?:jpe?g|png|webp|gif|heic|avif|mp4|mov|webm|3gp|opus|ogg|m4a|mp3|aac|amr|wav|pdf|docx?|xlsx?|pptx?|txt|csv|rtf|epub|vcf|ics|zip|rar|7z|apk|svg|psd|html?)) \([^()\n]+\)(?:\n|$)/i;
+
+const QUOTED = /"[^"]*"|“[^”]*”|„[^“”]*[“”]|«[^»]*»/g;
+/** 'Ana changed the name to "Trip' was cut in the middle of what somebody named. 'João "Jota" Silva' is a name. */
+const isCutInQuotes = (text: string) => /["“„«]/.test(text.replace(QUOTED, ""));
 
 function split(rest: string): Pick<Message, "from" | "text" | "file"> {
   const colon = rest.indexOf(": ");
@@ -79,7 +87,7 @@ function split(rest: string): Pick<Message, "from" | "text" | "file"> {
   const end = colon >= 0 ? colon : bare;
   const from = rest.slice(0, Math.max(0, end));
   // 'Ana changed the group name to "Trip: 2026"' has a colon and nobody speaking.
-  if (end <= 0 || /["“”«»\n]/.test(from)) return { from: null, text: rest, file: null };
+  if (end <= 0 || from.includes("\n") || isCutInQuotes(from)) return { from: null, text: rest, file: null };
   const text = rest.slice(end + 1).trim();
   const file = text.match(FILE_ANDROID) ?? text.match(FILE_IPHONE);
   if (file) return { from, file: file[1].trim(), text: text.slice(file[0].length).trim() };
@@ -90,8 +98,9 @@ function split(rest: string): Pick<Message, "from" | "text" | "file"> {
 }
 
 export function parseChat(chat: string, usual: Order = "day first"): Message[] {
-  const lines = chat.split(/\r\n|\n|\r/);
-  const shape = [IPHONE, ANDROID].find((one) => lines.slice(0, 50).some((line) => readStart(line, one)));
+  const lines = chat.normalize("NFC").split(/\r\n|\n|\r/);
+  // The first message decides. A later one can have a piece of another chat pasted in it.
+  const shape = lines.slice(0, 50).map((line) => [IPHONE, ANDROID].find((one) => readStart(line, one))).find(Boolean);
   if (!shape) return [];
   const drafts: Draft[] = [];
   for (const line of lines) {
