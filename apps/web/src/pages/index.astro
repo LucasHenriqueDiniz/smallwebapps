@@ -198,7 +198,11 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     receive(input.files?.[0]);
     input.value = "";
   });
-  byId("back").addEventListener("click", () => hold(null));
+  byId("back").addEventListener("click", () => {
+    hold(null);
+    // The button is gone with the file, and the keyboard would start over from the top.
+    byId("file").focus({ preventScroll: true });
+  });
   each("[data-sample]", (element) => element.addEventListener("click", () => void pickUp(element.dataset.sample ?? "")));
   each("#options a, .dock a", (element) =>
     element.addEventListener("click", (event) => {

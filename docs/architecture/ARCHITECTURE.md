@@ -10,10 +10,10 @@ explains.
 Newest first. A superseded decision stays, marked — knowing why an alternative lost is worth as
 much as knowing why the winner won.
 
-### 2026-12-23 — One look for the site: files on a desk, and the home page takes the file (proposed)
+### 2026-12-23 — One look for the site: files on a desk, and the home page takes the file
 
-**Status.** Proposed, in PR #75. It binds when the owner approves the look and the PR merges, not
-before 2026-12-30: the Search reading of the recap guide runs until then.
+**Status.** Accepted. The owner approved the look and had PR #75 published on 2026-12-24, which closed the
+Search reading of `docs/plans/organic-traffic/slice-07-gate.md` three days early.
 
 **Context.** The owner called the guides ugly, the home page generic, and the watch history page short
 of things worth looking at. Two directions were drawn; he asked for a mix of both.
