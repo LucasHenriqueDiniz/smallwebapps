@@ -25,7 +25,7 @@ function scoreHistoryCandidate(path: string, preview: string): number {
   let score = 0;
 
   if (fileName === "watch-history.json") score += 120;
-  if (fileName === "watch-history.html") score += 110;
+  if (/^watch-history\.html?$/.test(fileName)) score += 110;
   if (fileName === "myactivity.json") score += 80;
   if (lower.includes("youtube")) score += 30;
   if (lower.includes("history") || lower.includes("hist")) score += 20;

@@ -44,6 +44,9 @@ export function toCsv(rows: string[][], delimiter = ","): string {
     .join("\n");
 }
 
+/** For what other people wrote: a spreadsheet runs a cell that begins like this, and an apostrophe makes it text. */
+export const asText = (cell: string) => (/^[=+\-@\t\r]/.test(cell) ? `'${cell}` : cell);
+
 /** The comma, semicolon or tab that occurs most in the first line, quoted cells left out. */
 export function detectDelimiter(text: string): string {
   const unquoted = text.replace(/"[^"]*"/g, "");

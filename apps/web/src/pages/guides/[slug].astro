@@ -1,22 +1,24 @@
 ---
 import MainLayout from "@/components/layout/MainLayout.astro";
-import CTASection from "@/components/apps/CTASection.astro";
+import AnnotatedEntry from "@/components/guides/figures/AnnotatedEntry.astro";
+import CanAndCannot from "@/components/guides/figures/CanAndCannot.astro";
+import CountFunnel from "@/components/guides/figures/CountFunnel.astro";
+import EntryToCard from "@/components/guides/figures/EntryToCard.astro";
+import ExampleClock from "@/components/guides/figures/ExampleClock.astro";
+import HistoryGaps from "@/components/guides/figures/HistoryGaps.astro";
+import InsideTheZip from "@/components/guides/figures/InsideTheZip.astro";
+import NetworkTab from "@/components/guides/figures/NetworkTab.astro";
+import RecapWindow from "@/components/guides/figures/RecapWindow.astro";
+import TwoFormats from "@/components/guides/figures/TwoFormats.astro";
+import GuideCover from "@/components/guides/GuideCover.astro";
 import RelatedGuides from "@/components/guides/RelatedGuides.astro";
+import Contents from "@/components/layout/Contents.astro";
+import { guideContent } from "@/data/guide-content";
+import type { GuideFigure } from "@/data/guide-content/types";
 import { guides, isGuideIndexable, relatedGuides } from "@/data/guides";
 import { isIndexable } from "@/data/indexing";
-
-interface GuideSource {
-  label: string;
-  href: string;
-}
-
-interface GuideSection {
-  heading: string;
-  body: string[];
-  list?: string[];
-  /** The pages a section's claims about someone else's product come from. */
-  sources?: GuideSource[];
-}
+import { inlineMarkup, withoutMarkup } from "@/lib/inline-markup";
+import "@/styles/prose.css";
 
 export function getStaticPaths() {
   return guides.map((guide) => ({
@@ -39,609 +41,12 @@ const guideIsIndexable = isGuideIndexable(guide.slug);
 // A guide about no single tool sends its call to action to the tool index.
 const toolHref = guide.relatedToolSlug ? `/apps/${guide.relatedToolSlug}/` : "/apps/";
 
-const contentMap = {
-  "youtube-watch-history-json-format": {
-    intro:
-      "Google Takeout writes your YouTube watch history as one record per event: a JSON array in watch-history.json if you switch the format, an HTML page if you keep the default. Both carry the same fields. The field names below are Google's own, from its published schema for My Activity records. What each field holds comes from a real export we counted in November 2026: 22,812 entries from an account set to Portuguese, read field by field. Where that export had no example of something, this page says so instead of guessing.",
-    sections: [
-      {
-        heading: "The fields of an entry",
-        body: [
-          "Each entry is a flat object. Google's schema says the fields vary by service and action, so not every entry has every field. These are the ones a YouTube history entry carries, with what we found in each.",
-        ],
-        list: [
-          "header — the product: 'YouTube', or 'YouTube Music' for what you played there (2,733 of the 22,812 entries).",
-          "title — a verb, then the title. 'Watched' and the video title for a view (22,422 entries), 'Viewed' for a community post you opened (389), and one 'Used Shorts creation tools'. The verb was in English although the account was set to Portuguese. The HTML export follows it with a no-break space, so a parser that strips 'Watched ' with an ordinary space misses it.",
-          "titleUrl — the link in the title: https://www.youtube.com/watch?v=VIDEO_ID, music.youtube.com for YouTube Music, or a /post/ link for a community post. There is no separate video ID field.",
-          "subtitles — the channel, as a name and a URL. It is not always there: 328 views of videos that are still online had no channel, and neither did any ad.",
-          "time — when it happened. In JSON this is an ISO 8601 timestamp; the example in Google's schema is 2023-08-23T03:49:28.734Z, in UTC. In HTML it is a date in the account's language with a time-zone abbreviation, such as '16 de nov. de 2026, 20:55:06 BRT'.",
-          "products — 'YouTube' on every entry we counted, the YouTube Music ones included.",
-          "details — only on ads, reading 'From Google Ads': 103 entries. That is the marker to drop ads by, and Google's schema gives the same text as its YouTube example.",
-          "activityControls — the account setting that saved the entry. It read 'YouTube watch history' on all 22,812, community posts included, with 'Web & App Activity' added on the ads. It tells you which setting recorded something, not that a video was watched.",
-        ],
-        sources: [{ label: "Google for Developers, Data Portability API: My Activity schema reference", href: "https://developers.google.com/data-portability/schema-reference/my_activity" }],
-      },
-      {
-        heading: "Entries without a channel, and removed videos",
-        body: [
-          "A missing channel is more common than removed videos would explain. In the export we counted, 328 views kept a working video link and a title but had no channel attached, and every ad lacked one too.",
-          "A video taken down after you watched it can lose its link as well. The export we counted had no such entry, so we cannot show what one looks like. Our analyzer counts any entry that begins 'Watched', link or not. A view without a channel stays in the totals but is not counted as a channel: the top-channels list ranks only what is attributed, and a line under it says how many views have no channel.",
-        ],
-      },
-      {
-        heading: "What the export does not contain",
-        body: [
-          "The history is a log of events, not of engagement. Each entry is a verb, a title, a link, a channel, a time and the setting that saved it, and nothing more.",
-          "There is no watch duration and no video length, so how long you watched cannot be derived either. Any tool that shows 'total hours watched' from a Takeout export is multiplying your view count by an assumed average length. That is an estimate wearing the costume of a measurement, and it can be wrong by an order of magnitude if you watch a lot of Shorts or a lot of long-form video.",
-          "There is no device and no location on these entries. Comments, subscriptions and playlists come as separate CSV files in other folders of the same YouTube export, not in the history.",
-        ],
-      },
-      {
-        heading: "Reading timestamps correctly",
-        body: [
-          "The JSON time field carries its own zone, so there is one way to read it. The HTML date carries only an abbreviation such as BRT, in the account's language, so a parser has to know that language's month names and decide which zone the abbreviation means. That is not always possible: IST is India, Ireland and Israel.",
-          "Our analyzer reads English and Portuguese HTML dates as your browser's local time and ignores the label at the end, whether it says BST, CEST or GMT-03:00. That is right when the label is your browser's zone, as it was in the export we counted: BRT dates, read in a browser set to São Paulo time. A date in another language, or written only in numbers, may not be read; its entry is left out, and the analyzer says how many were. JSON avoids both problems.",
-          "With JSON, the analyzer places every view in your browser's time zone as it is today. With HTML, it keeps the clock time written in the file. Either way, viewing done during a month abroad lands at shifted hours.",
-        ],
-      },
-      {
-        heading: "Where the file sits in the archive",
-        body: [
-          "Inside the Takeout archive, the history is in the 'YouTube and YouTube Music' folder, in a 'history' subfolder, as watch-history.json if you chose JSON. The names follow the account's language: the Portuguese export we counted had 'YouTube e YouTube Music/histórico/histórico-de-visualização.html'.",
-          "You do not have to go looking for it. Our analyzer accepts the .zip or .tgz straight from Takeout and finds the history inside by its name and its contents. It found that Portuguese file inside a 41 MB archive, next to uploaded videos and CSV files. The archive is opened in your browser, so nothing is uploaded.",
-        ],
-      },
-      {
-        heading: "Getting a video ID out of titleUrl",
-        body: [
-          "There is no id field, so the video ID comes out of titleUrl. In the export we counted, all 22,422 watch links carried a single parameter, v, so splitting on 'v=' would have worked there.",
-          "Parse it as a URL anyway: new URL(entry.titleUrl).searchParams.get('v'). It costs nothing and keeps working if a link ever arrives with a second parameter, as links copied out of a playlist or the mobile app do. A distinct count on that ID is the number of different videos you saw, lower than the view count by every rewatch.",
-        ],
-      },
-      {
-        heading: "Sanity checks before you trust any analysis",
-        body: [
-          "Before reading conclusions off a chart, spend thirty seconds confirming the file is what you think it is.",
-          "Check the size. Watch history is text only: the HTML history we counted took 24 MB for 22,812 entries, about 1 KB each. A file of a few kilobytes means the export did not include your history. An archive of hundreds of megabytes means you exported far more than history, such as your uploaded videos.",
-          "Check the date range against your memory. If the earliest entry is far more recent than when you started using the account, something trimmed the start, often an auto-delete setting on your watch history.",
-          "Check the share without a channel. Some is normal: about 1.5% of views in the export we counted. If nearly every view is reported as having no channel, suspect the parsing before the data.",
-        ],
-      },
-      {
-        heading: "How a history file is recognised inside an archive",
-        body: [
-          "You can hand our analyzer the whole Takeout archive rather than hunting for the right file, because it scores every candidate it finds and takes the best one rather than trusting a fixed path. An account set to another language gets translated folder and file names, as the Portuguese export we counted did.",
-          "The scoring is weighted toward filename first: watch-history.json scores highest, watch-history.html slightly lower, and a combined MyActivity.json lower again but still eligible. Path hints add to the score when the route contains 'youtube', 'history', or 'takeout'.",
-          "Content is then checked as a tiebreak. A file whose opening bytes mention 'youtube watch history' gains a large bonus, and one containing 'watched ' or the content-cell class used by the HTML export gains a smaller one. The result is that a correctly named file in an unexpected folder still wins, and a plausible-looking file with the wrong contents loses.",
-        ],
-      },
-    ],
-  },
-  "why-youtube-watch-counts-differ": {
-    intro:
-      "Run the same Takeout export through two different watch-history analyzers and you will often get two different totals, sometimes differing by thousands. Neither tool is necessarily broken. The number depends entirely on what each one decides counts as a view, and that decision is rarely documented. This guide explains the filtering choices that produce the gap, so you can work out which number is answering your actual question.",
-    sections: [
-      {
-        heading: "The array length is not your view count",
-        body: [
-          "The laziest possible implementation reads the JSON file and reports its array length. That number is always the largest, and it is almost always wrong.",
-          "It is wrong because the array may contain entries that are not watch events at all, and because it treats degraded entries and real ones identically without saying so. If a tool gives you a suspiciously round, suspiciously large number instantly, this is usually why.",
-        ],
-      },
-      {
-        heading: "Combined exports mix in searches and other activity",
-        body: [
-          "If you exported all YouTube data rather than just history, or if you took a combined Google activity export, you may be holding a MyActivity.json rather than a clean watch-history.json. Those files interleave several activity types in one array: videos watched, searches performed, and other recorded actions, all as sibling objects.",
-          "Search entries look structurally similar to watch entries. They have a title, a time, and an activityControls array. The distinguishing detail is the title prefix: watch events begin with 'Watched ', searches begin with 'Searched for '.",
-          "Our analyzer keeps an entry when its title begins with 'Watched' or its link points at a YouTube video. Searches have neither, since their link goes to a results page, so they never reach the count. A tool that checks nothing will report your searches as videos. This is the single largest source of inflated counts.",
-          "Community posts are the quieter one. Takeout records every post you opened as 'Viewed' plus a link to the post, under the same 'YouTube watch history' setting as your videos. A tool that trusts that setting counts each post as a video watched. In one export we read in November 2026 they were 389 of 22,812 entries.",
-        ],
-      },
-      {
-        heading: "Removed videos: counted, but not attributable",
-        body: [
-          "Deleted and private videos remain in the export as entries reading 'Watched a video that has been removed', with no title, URL, or channel.",
-          "Tools disagree about what to do with them. Some drop them entirely, which lowers the total. Some count them but exclude them from channel rankings, which keeps the total honest while leaving a visible gap between your view count and the sum of your per-channel counts. Some silently attribute them to a placeholder channel, which makes the numbers add up at the cost of inventing a channel that does not exist.",
-          "We count them and keep them out of the channel list and the channel total. A line under the top channels, such as '30 views have no channel', gives their number. Do not work it out by subtraction: our main list shows only your eight most-watched channels, and a year's recap five, so their sum also falls short of the total by every view of the channels below. Nor is it only removed videos. In the export we read in November 2026, 328 views of videos still online had no channel either.",
-        ],
-      },
-      {
-        heading: "Rewatches, Shorts, and ads",
-        body: [
-          "Watching the same video three times produces three entries with three timestamps. That is correct behaviour for a log of events, but it means 'videos watched' and 'unique videos watched' are different questions with different answers, and tools do not always say which one they are showing you.",
-          "Shorts are recorded as ordinary watch events. Because they are seconds long and easy to scroll through by the dozen, a heavy Shorts habit can dominate a view count in a way that badly misrepresents time spent. This is another reason 'hours watched' estimates derived from view counts fall apart.",
-          "Ads are separated out. An entry whose details read 'From Google Ads' is dropped before anything is counted, in the totals and in every yearly recap. A tool that skips this check counts those ads as views. YouTube and YouTube Music views, on the other hand, are counted together.",
-        ],
-      },
-      {
-        heading: "Which number should you trust",
-        body: [
-          "Ask what you want to know. For 'how many times did I open a video', the filtered event count is right. For 'how many different videos have I seen', you want a distinct count on video ID, which will be substantially lower. For 'how much time did I spend', the honest answer is that this export cannot tell you.",
-          "The more useful test of any analyzer is whether it tells you which question it answered. A tool that states its filters can be checked. A tool that shows one big number and no methodology cannot, and the fact that its number is bigger is not evidence that it is better.",
-        ],
-      },
-      {
-        heading: "A worked example of where the numbers diverge",
-        body: [
-          "Picture an export whose array holds 12,000 objects. Four tools can legitimately report four different totals from it.",
-          "A tool reporting array length says 12,000. A tool that filters to genuine watch events — activityControls containing 'YouTube watch history' and a title beginning 'Watched ' — might say 9,400, having set aside 2,600 search entries that were riding along in a combined export. A tool that also discards degraded entries says 8,900, dropping 500 removed videos. A tool reporting distinct video IDs says 6,100, because rewatches collapse.",
-          "Every one of those four numbers is defensible. They answer different questions: how many records exist, how many views happened, how many views can be attributed, and how many different videos were seen. The problem is not that the numbers differ; it is that most tools present one of them as 'videos watched' without saying which.",
-        ],
-      },
-      {
-        heading: "Auditing a count yourself",
-        body: [
-          "You do not need to trust anyone's arithmetic. The raw file is text, and a couple of checks will tell you which question a tool answered.",
-          "Open the JSON in any editor with a search-count function and count occurrences of '\"Watched ' including the quote and the trailing space. That approximates the genuine watch events. Then count occurrences of 'has been removed' to get your degraded entries. If a tool's headline number matches the first figure, it filtered properly; if it is noticeably higher, it counted things that are not views.",
-          "For distinct videos, the honest answer needs deduplication on the extracted ID rather than a text search, which is where a tool earns its keep. But the two counts above are enough to tell whether a total is inflated.",
-        ],
-      },
-      {
-        heading: "Why the same account gives different totals over time",
-        body: [
-          "Two exports taken months apart will disagree even if no tool changed, and the direction of the change is informative.",
-          "The total normally grows as you keep watching. It shrinks at the tail if auto-delete is enabled, because activity older than your chosen window of 3, 18, or 36 months is being removed continuously. It shrinks in the middle if you cleared a range by hand. And it stops growing while watch history is paused, which produces a plateau rather than a gap at the edge.",
-          "So a falling total is not evidence of a broken export. It usually means one of Google's retention controls is doing exactly what it was set to do.",
-        ],
-      },
-    ],
-  },
-  "youtube-takeout-json-vs-html": {
-    intro:
-      "When you export YouTube history, Takeout gives you HTML unless you switch it to JSON. Both carry the same viewing events, but they write the timestamp very differently, and that one difference decides how far a time-based analysis can be trusted. If you only read one thing here: for the analyzer on this site either works when your account is in English or Portuguese. Choose JSON if it is in another language, or if you will process the file yourself.",
-    sections: [
-      {
-        heading: "What each format actually is",
-        body: [
-          "The JSON export is structured data. Every viewing event is an object with named fields, and the timestamp is an ISO 8601 string that carries its own UTC offset. There is exactly one way to read it, and every parser reads it the same way.",
-          "The HTML export is a rendered web page meant for a human to scroll. Entries live in elements with the class content-cell. Inside one of those, the word 'Watched ' is a bare text node sitting before the links, the first link is the video, a later link is the channel, and the date is whichever remaining text node happens to contain a four-digit year. Nothing is labelled; the structure has to be inferred from position.",
-        ],
-      },
-      {
-        heading: "The timestamp problem",
-        body: [
-          "Here is the part that catches people. In the HTML export, the date is written the way your Google account displays dates — in your account's language, with localised month names and a local timezone abbreviation.",
-          "So the same view might be written as 'Jan 5, 2026, 8:31:04 PM EST' for one account and '5 de jan. de 2026, 20:31:04 BRT' for another. A parser has to recognise the language before it can read the date, and there is no field telling it which language to expect.",
-          "Our HTML parser handles English dates on a 12-hour or 24-hour clock, with the month before or after the day, and the Portuguese 'DD de MMM de YYYY' form; we checked the Portuguese one on a real export of 22,812 entries in November 2026. It ignores the zone at the end, whatever it is, and reads the time as your browser's local time. It does not guess at the rest. A date it does not recognise, in another language or written only in numbers, where 05/01 could be May or January, leaves that entry out of every count, and the analyzer says how many it left out. If your account displays dates in German, Japanese, or Hindi and you exported HTML, export again as JSON.",
-          "The JSON export has none of this ambiguity, because ISO 8601 is not localised.",
-        ],
-      },
-      {
-        heading: "Fragility beyond dates",
-        body: [
-          "Positional parsing is brittle in other ways too. The HTML export's markup is a Google implementation detail, not a documented format, and it has changed before. A layout change that a human reader would not even notice — an extra link, a reordered element — can break a parser that depends on 'the second anchor is the channel'.",
-          "HTML is also heavier. Every entry is wrapped in markup and repeated class attributes: the HTML history we counted took 24 MB for 22,812 entries, about 1 KB each, for what is a verb, a title, two links and a date.",
-        ],
-      },
-      {
-        heading: "If you already have an HTML export",
-        body: [
-          "You do not necessarily have to redo the export. Our analyzer reads watch-history.html as well as watch-history.json, and will accept either from inside a .zip or .tgz archive without unpacking.",
-          "Check the results before trusting them. Look at the total and the date range and ask whether they match your memory. Our analyzer leaves out an entry whose date it cannot read and says how many it skipped; if it reports any, export again as JSON.",
-          "Re-exporting is not expensive if you ask for history only, since that is text rather than the uploaded videos that make Takeout archives large. Google says an export can take from a few minutes to a few days, and that most people get the link the same day.",
-        ],
-      },
-      {
-        heading: "Choosing at export time",
-        body: [
-          "In Takeout, click 'Deselect all', tick 'YouTube and YouTube Music', then click 'All YouTube data included' and keep only history. That single step is the difference between a download of text and an archive that includes every video you ever uploaded.",
-          "To get JSON, click 'Multiple formats' and change 'history' from HTML, the default, to JSON. Most people skip past it, and for the analyzer on this site that is fine in English or Portuguese. It matters when your account uses another language, or when you intend to process the file yourself.",
-        ],
-      },
-      {
-        heading: "Checking whether your HTML dates parsed at all",
-        body: [
-          "If you already loaded an HTML export into a tool, the failure can be quiet. Our analyzer leaves out any entry whose date it cannot read and shows how many it skipped. Other tools may drop entries without saying so, or fall back to some date instead, and then you get charts, and the charts are wrong.",
-          "Three symptoms give it away. A total far below what you expect means entries were dropped. A large share of views landing on a single day, usually today, means a tool fell back to the current date. An hour-of-day histogram that looks flat, with viewing spread evenly across 3am and 3pm alike, means the times are noise — real human viewing is never uniform across the clock.",
-          "If you see any of those, do not try to interpret the result. Re-export as JSON.",
-        ],
-      },
-      {
-        heading: "Why the size difference is not just cosmetic",
-        body: [
-          "The HTML export carries the same events wrapped in markup: a container per entry, inline styling, repeated class attributes, and link markup around every title and channel. That is where the 24 MB for 22,812 entries goes.",
-          "That matters because this analysis runs in your browser tab, on your device. A larger file means more memory to hold the parsed document and more work to walk it, and the gap is felt most on phones and older laptops — exactly the devices where a tab is most likely to be killed mid-analysis.",
-          "JSON is read by the browser's native JSON reader, which does less work than building a whole page and querying it. In our check the 24 MB HTML history, inside a 41 MB archive, still loaded in about a second on a laptop, so the difference shows on much larger histories and slower devices.",
-        ],
-      },
-      {
-        heading: "What to do if you cannot re-export",
-        body: [
-          "Occasionally re-exporting is not practical — you are working from an archive someone kept years ago, or from an account you no longer control.",
-          "In that case, load the HTML and see whether the analyzer reports skipped entries. With English or Portuguese dates that name the month, nothing is lost. With any other date, it leaves out the entries it cannot read and says how many, so the total, the top channels and every chart come out short by that number.",
-          "That is worth knowing generally: in this dataset every conclusion about when something happened rests on one field being read correctly, and in our analyzer so does whether an entry is counted at all.",
-        ],
-      },
-    ],
-  },
-  "what-your-youtube-history-reveals": {
-    intro:
-      "People hand their YouTube watch history to random web tools far more casually than they would hand over their browser history, even though the two are closely comparable. A timestamped log of everything you chose to watch is not a list of videos; it is a behavioural record. This guide sets out what can actually be inferred from the export — not to alarm, but because the answer is the reason our analyzer runs entirely in your browser.",
-    sections: [
-      {
-        heading: "Your schedule, in detail",
-        body: [
-          "The timestamps alone reconstruct a routine. Cluster views by hour of day and day of week and a shape appears almost immediately: when you wake, when you commute, when you stop working, when you go to bed, and which days break the pattern.",
-          "Extended gaps are as informative as the clusters. A week with no activity reads as travel, illness, or a holiday. A sudden shift in the evening peak reads as a new job or a new schedule. A run of 3am views reads as insomnia or shift work.",
-          "None of this is hidden or clever. It falls out of a histogram of a single field.",
-        ],
-      },
-      {
-        heading: "What the topics imply",
-        body: [
-          "Channel names and video titles carry more than interests. Watch histories routinely contain searches for symptoms before a diagnosis, tutorials for a skill someone is quietly learning for a career change, content in a language someone is studying, material tied to a religious practice, political commentary, and content associated with a specific life event — pregnancy, bereavement, addiction recovery, a breakup.",
-          "Several of those categories are treated as sensitive under privacy law precisely because inference from them is consequential. And inference here does not require sophistication: a run of twenty videos from one channel over two days is legible to anyone reading the list.",
-          "It is worth noting what the export does not settle. It records that a video was opened, not that it was watched, agreed with, or enjoyed. A history is evidence of attention, not endorsement — a distinction that matters if this data is ever read by someone inclined to judge it.",
-        ],
-      },
-      {
-        heading: "Why an upload is different from a download",
-        body: [
-          "A file on your disk has one copy under your control. The moment it is uploaded, that stops being true in ways that are hard to reverse.",
-          "The file may be retained after the page closes. It may sit in server logs or backups outside whatever the interface deletes. It may be readable by staff, by a future acquirer of the service, or by anyone who breaches it. And a privacy policy is a promise about intent, not a technical constraint — it can be amended, and it does not survive a bankruptcy sale or a subpoena.",
-          "Free tools have a particular version of this problem: the processing costs money and the tool charges nothing, so it is fair to ask what the business model is. Sometimes the answer is benign. Sometimes the data is the answer.",
-        ],
-      },
-      {
-        heading: "What local processing changes",
-        body: [
-          "Our analyzer parses the file in your browser tab using ordinary JavaScript. The file is read from your disk into memory, analysed, and discarded when you close or refresh the page. It is never transmitted, because there is no server behind this site to transmit it to — the whole site is static files.",
-          "You do not have to take that on faith, which is the point. Open your browser's developer tools, switch to the Network tab, and load your export. If a tool is uploading a file, a request carrying it appears there. This check works on any tool, including ours, and it is the only privacy claim that can be verified from outside.",
-          "A stronger version of the same test: disconnect from the network after the page loads, then run the analysis. Local processing keeps working.",
-        ],
-      },
-      {
-        heading: "Sensible handling either way",
-        body: [
-          "Treat the export like a password manager backup rather than a photo. Delete it from your downloads folder when you are finished, since the file will happily sit there for years otherwise. Be careful about screenshots of results, which often contain video titles you did not intend to share. And if you want to share findings, share the aggregate numbers, not the underlying file.",
-        ],
-      },
-      {
-        heading: "Who realistically ends up reading this file",
-        body: [
-          "The dramatic threat models are not usually the relevant ones. The export ends up exposed through ordinary carelessness far more often than through attack.",
-          "It sits in your Downloads folder indefinitely, which is a problem on any shared or work machine and on any laptop that gets sold or repaired. It gets swept into cloud sync if Downloads is synced, which quietly copies it somewhere with a different access model. It lands in automated backups that outlive the original. And on a work device it may sit within reach of endpoint management software and IT staff who have no interest in your viewing habits but do have access.",
-          "None of that requires anyone to be malicious. It requires only that the file still exists somewhere you stopped thinking about.",
-        ],
-      },
-      {
-        heading: "The export identifies you even with your name stripped",
-        body: [
-          "A common instinct is that the file is anonymous because it contains no name, email, or account ID. That intuition is wrong, and it is worth understanding why.",
-          "A viewing history is close to unique. The specific combination of channels someone follows, at the specific times they watch, is rarely shared by anyone else — and much of it maps to public information. Local news channels indicate a region. School or university content indicates an institution. A niche hobby channel with a small audience narrows the population sharply. Language and posting-time patterns narrow it further.",
-          "Research on de-anonymisation has repeatedly shown that a handful of behavioural data points is often enough to single out an individual within a large dataset. Treat the export as identifying, because in practice it is.",
-        ],
-      },
-      {
-        heading: "Sharing results without sharing yourself",
-        body: [
-          "Watch-history stats are fun to post, and the screenshots people share usually give away more than intended.",
-          "Aggregate numbers are safe: total views, views per year, the shape of your hour-of-day curve. Top-channel lists are much less so, because a small set of channels is close to a fingerprint and often reveals politics, health, religion, or sexuality by implication. Individual video titles are the most revealing of all, and they appear in screenshots more often than anywhere else.",
-          "Before posting a screenshot, read every visible title as though a future employer, a relative, or a stranger with a grudge were reading it, because in principle all three can. If that feels excessive, crop to the charts and leave the titles out.",
-        ],
-      },
-    ],
-  },
-  "pause-delete-youtube-history": {
-    intro:
-      "Pausing history, deleting it, and setting auto-delete are three different controls with three different effects, and all three eventually show up in your Takeout export as missing data. If you have ever analysed your own history and found a hole you could not explain, one of these is usually the reason. Here is what each control does and how it looks after the fact.",
-    sections: [
-      {
-        heading: "Pausing stops recording, going forward only",
-        body: [
-          "When watch history is turned off, YouTube Help states that videos you watch while history is off will not show up in your history. That is a forward-looking switch: it prevents new entries and leaves everything already recorded intact.",
-          "In a later export, a pause appears as a clean gap. There is no marker saying 'history was paused here' — the entries simply stop and later resume. That is genuinely ambiguous in your own data, because a two-week gap could equally be a holiday.",
-          "If you intend to analyse your viewing over time, it is worth noting when you paused, because your export will not remember for you.",
-        ],
-      },
-      {
-        heading: "Deleting removes entries and affects recommendations",
-        body: [
-          "Deletion is retroactive. You can remove individual videos or clear a selected time range, and deleted entries are gone from the record that Takeout exports.",
-          "Deletion also reaches beyond your own view of the data. YouTube Help is explicit that if you delete some or all of your watch history, YouTube will not base future video recommendations on that content. That is the intended effect for anyone deleting to reset their feed, and an unwanted side effect for anyone deleting purely for privacy who liked their recommendations.",
-          "Google also notes that when you lack recent history and have recommendations turned off, YouTube features such as homepage recommendations are removed rather than merely degraded.",
-        ],
-      },
-      {
-        heading: "Auto-delete runs on a schedule you set once",
-        body: [
-          "Auto-delete is the control most people forget they enabled. Google offers automatic deletion of activity older than 3 months, 18 months, or 36 months, configured from My Activity, and it then runs continuously without further prompting.",
-          "This produces the most confusing export of all: a history with a hard floor. If you set 18-month auto-delete two years ago and export today, your data appears to begin exactly 18 months ago, no matter how long you have used YouTube. People routinely read that as a broken export or a broken analyzer.",
-          "The test is simple. If your earliest entry sits suspiciously close to exactly 3, 18, or 36 months before the export date, auto-delete is trimming the tail, and no tool can recover what Google has already removed.",
-        ],
-        list: [
-          "3 months — the shortest retention window offered.",
-          "18 months — the middle option, and the one most commonly enabled by default flows.",
-          "36 months — the longest, and still a hard limit on any long-term analysis.",
-          "Off — activity is retained until you delete it yourself.",
-        ],
-      },
-      {
-        heading: "Reading gaps in your own export",
-        body: [
-          "Put together, a gap in your watch history has four plausible explanations, and the export cannot distinguish them for you: you did not watch anything, history was paused, you deleted that range, or auto-delete trimmed it.",
-          "A useful heuristic is the shape of the boundary. Auto-delete produces a sharp floor at a round age relative to today, and that floor moves forward every day. A manual deletion produces a gap with arbitrary edges, often aligned to calendar dates you chose in the interface. A pause produces a gap that ends when you remembered to switch it back on.",
-        ],
-      },
-      {
-        heading: "If you want a durable record",
-        body: [
-          "The one thing all three controls have in common is that they are irreversible from the outside. Once Google has deleted an entry, no export and no analyzer can bring it back.",
-          "If your history matters to you as a personal record, export it periodically and keep the archives, particularly before you enable auto-delete or clear a range. Takeout can be set to export on a recurring schedule for exactly this reason.",
-          "Then analyse the archive locally. The whole point of keeping your own copy is defeated if you hand it to a service whose retention policy you do not control any more than you controlled Google's.",
-        ],
-      },
-      {
-        heading: "Where each control actually lives",
-        body: [
-          "The three controls sit in two different places, which is part of why people lose track of what they switched on.",
-          "Pausing and auto-delete are Google Account settings, managed through My Activity rather than through YouTube itself. That is also where the auto-delete schedule is chosen, and it applies to the activity type rather than to a single device or session.",
-          "Deleting individual items or a date range can be done from My Activity as well, and clearing watch history is additionally offered inside YouTube's own settings. The same underlying record is affected either way.",
-          "Because pausing is an account-level setting rather than a per-device one, turning it off on your laptop also stops recording on your phone and your TV. People are frequently surprised by this when a later export shows nothing from any device.",
-        ],
-      },
-      {
-        heading: "Export before you delete, not after",
-        body: [
-          "This is the ordering mistake that cannot be undone. Takeout exports the record as it exists at the moment the archive is built, so anything already deleted is simply absent, and nothing recovers it.",
-          "If you are clearing history to reset your recommendations, or enabling auto-delete for privacy, request the export first and confirm the archive downloaded and opens correctly before you touch anything. A Takeout job can take a while to prepare and the download link does not stay available indefinitely, so leave yourself room rather than doing both in one sitting.",
-          "The same applies to auto-delete in a subtler way: because it runs continuously, every day you wait after enabling it is another day of history quietly leaving the window.",
-        ],
-      },
-      {
-        heading: "What deleting your history does not do",
-        body: [
-          "It is worth being precise about scope, because 'delete my history' is often heard as broader than it is.",
-          "Clearing watch history removes the record of what you watched. It does not remove your subscriptions, your playlists, your likes, your comments, or your uploads — those are separate records with separate controls, and they remain in a Takeout export after a full history wipe.",
-          "It also does not affect copies you already made. An archive you downloaded last year is yours and is unaffected by anything you delete at Google, which is precisely why keeping your own periodic exports is the only durable option if this record matters to you.",
-          "And it is not a privacy action against third parties who already received data. Deletion governs what Google holds and what it feeds into your recommendations going forward; it cannot reach anywhere the data has already gone.",
-        ],
-      },
-    ],
-  },
-  "how-to-export-youtube-watch-history": {
-    intro:
-      "There is no download button for your watch history on youtube.com. The official route is Google Takeout, Google's export tool for every product on your account. The steps below were checked against takeout.google.com in English on 15 November 2026. Google renames buttons from time to time; if a label differs on your screen, look for the closest match, and tell us so we can fix this page.",
-    points: [
-      "Open takeout.google.com while signed in to the Google account you watch YouTube with. Takeout exports the account that is signed in, so check the avatar in the corner first. The page opens on step 1, \"Select data to include\", with every product ticked.",
-      "Click \"Deselect all\", then scroll to the end of the list and tick \"YouTube and YouTube Music\". The counter at the top should now read 1 of the total, for example \"1 of 65 selected\".",
-      "Optional: under YouTube and YouTube Music, click \"Multiple formats\". In the \"YouTube and YouTube Music options\" dialog, scroll down to \"history\" and change it from HTML, which is the default, to JSON. Click OK. Skip this if you only want the analyzer on this site: it reads the default HTML too.",
-      "If you only want your history, click \"All YouTube data included\" and untick everything else. A smaller export is ready sooner, since Google says the time depends on how much data the account holds.",
-      "Click \"Next step\". Step 2, \"Choose file type, frequency & destination\", decides how the archive reaches you. Keep a download link by email, a single export and the .zip file type, then create the export.",
-      "Wait for Google's email. Most people get it the same day, and Google says it can take anything from a few minutes to a few days.",
-      "Download the archive from the link in the email within about 7 days; Google allows 5 downloads per archive. You do not need to unpack it.",
-      "Open the YouTube Watch History Analyzer on this site and drop the .zip in as it came, or the history file inside it, under YouTube and YouTube Music/history/. Those names follow your account's language (in Portuguese: YouTube e YouTube Music/histórico/), and the analyzer finds the file inside the .zip whatever it is called. The file is read in your browser tab and never uploaded. Pick a year to see its recap.",
-    ],
-    sections: [
-      {
-        heading: "JSON or HTML",
-        body: [
-          "Takeout sets the history format to HTML unless you change it, and describes that option as separate HTML files for your watch and search history. For the analyzer on this site either works. We checked it in November 2026 on a real HTML export from an account set to Portuguese: 22,812 entries, and its yearly counts matched an independent count. Choose JSON if your account is in a language other than English or Portuguese, or if you want to process the file yourself: it is structured data, and its timestamps carry their own time zone, while HTML dates are written in your account's language. The guide on Takeout JSON versus HTML goes through the difference.",
-        ],
-      },
-      {
-        heading: "How long it takes, and how long it lasts",
-        body: [
-          "Google says an export can take from a few minutes to a few days, depending on how much data is in the account, and that most people get the link the same day.",
-          "The archive expires in about 7 days, and each archive can be downloaded 5 times. After that, request a new one. If the data is larger than the archive size you chose in step 2, Google splits it into several files.",
-        ],
-        sources: [{ label: "Google Account Help, How to download your Google data", href: "https://support.google.com/accounts/answer/3024190?hl=en" }],
-      },
-      {
-        heading: "When the export does not work",
-        body: [
-          "These are the cases that come up most, each with what to do:",
-        ],
-        list: [
-          "The link stopped working: the archive is past its 7 days or its 5 downloads. Request a new export.",
-          "A work or school account: Google Workspace administrators decide which products their users can export, so YouTube may be missing or blocked. Ask the administrator, or export from a personal account.",
-          "Advanced Protection Program: Google schedules the archive for two days after the request, on purpose.",
-          "The history is shorter than you expected: videos watched while watch history was turned off are not in your history, so they are not in the export either. Nothing can recover them.",
-          "The wrong history: you exported a different account. Sign in to the one you watch with and start again.",
-        ],
-        sources: [{ label: "Google Account Help, How to download your Google data", href: "https://support.google.com/accounts/answer/3024190?hl=en" }, { label: "YouTube Help, View, delete, or turn on or off watch history", href: "https://support.google.com/youtube/answer/95725?hl=en" }],
-      },
-      {
-        heading: "On a phone",
-        body: [
-          "You can request the export from any browser, but Google recommends downloading and viewing Takeout exports on a desktop computer rather than a mobile device. Do the download and the analysis there.",
-        ],
-        sources: [{ label: "Google Account Help, How to download your Google data", href: "https://support.google.com/accounts/answer/3024190?hl=en" }],
-      },
-    ],
-  },
-  "json-formatting-and-validation": {
-    intro:
-      "JSON is the lingua franca of modern APIs and data interchange. Whether you're debugging an API response, preparing configuration files, or integrating third-party data sources, knowing how to format and validate JSON quickly can save hours of troubleshooting. The good news: you can do all of this in your browser without any tools, files, or server uploads. This guide covers the basics of JSON formatting, common syntax errors, when to minify vs. pretty-print, and how to inspect JSON structure efficiently.\n\nMost JSON errors are small and mechanical — a missing comma, an extra brace, a stray trailing comma copied from a JavaScript object literal (which allows trailing commas, unlike strict JSON). The challenge is rarely understanding the rule; it's finding exactly where in a 4,000-character API response the rule was broken. A formatter that pretty-prints the structure and points to the exact failing character turns a five-minute manual scan into a two-second fix.",
-    points: [
-      "Understand JSON syntax and why strict formatting matters—trailing commas, unquoted keys, and single quotes are all syntax errors that break parsing. Learn to spot these quickly by formatting your JSON first; a parser error will pinpoint the exact line and character rather than leaving you to scan by eye.",
-      "Know when to format for readability (development, debugging, documentation) vs. minify for size (API payloads, embedded data). Minified JSON is valid JSON, but unreadable without tooling. Format during development; minify for production, since removing whitespace and newlines can shrink a payload by 15-30% with zero effect on parsing.",
-      "Use the JSON formatter to inspect structure at a glance—count array elements, see the data types, and understand nesting without writing code. This is especially useful when working with unfamiliar API responses or deeply nested objects, where scrolling through a single unbroken line of text makes it nearly impossible to tell where one object ends and the next begins.",
-      "Avoid common mistakes: copying JSON from HTML, browser consoles, or logs that include extra characters. Paste the raw JSON, not the container. If the formatter rejects it, check for escaped quotes, extra newlines, or comments (not valid in strict JSON, even though many config-file dialects like JSON5 or JSONC allow them).",
-      "Distinguish JSON parsing errors from JSON schema mismatches. A formatter tells you whether the text is syntactically valid JSON at all; it does not tell you whether the data matches the shape your code expects (missing fields, wrong types). For that second class of problem, a JSON Schema Generator or manual type-checking in code is the right next step.",
-      "Watch for number precision issues when working with IDs. JSON numbers are parsed as IEEE 754 doubles in JavaScript, so very large integers (common in Twitter/Discord/Snowflake-style IDs) can silently lose precision. If an ID looks slightly different after formatting, the source API likely sends it as a string, not a number — check the original response.",
-      "Handle nested and escaped JSON carefully. APIs sometimes return a JSON string containing another JSON string as one of its field values (common in webhook payloads and logging systems). A single formatting pass will show the outer structure correctly but leave the inner JSON as an unreadable escaped string — you may need to format that field's value a second time on its own.",
-      "Link to related tools like JWT Decoder, Base64 Encoder, and Regex Tester for workflows where JSON is just one step. Many real-world tasks involve transforming JSON between formats, encoding payloads, or validating patterns within data — a JWT, for example, is really just two Base64-encoded JSON objects joined by a signature.",
-      "Keep an eye on encoding when pasting JSON copied from terminals or log viewers: smart quotes introduced by some text editors (curly “ ” instead of straight \") are one of the most common invisible causes of a JSON parse failure, since they look identical to valid quotes at a glance but are different Unicode characters entirely.",
-      "Understand the difference between JSON and JavaScript object literals, since they look nearly identical but are not interchangeable: JavaScript object literals allow unquoted keys, single-quoted strings, trailing commas, and even functions as values. JSON requires double-quoted keys and strings, no trailing commas, and only supports plain data types (strings, numbers, booleans, null, objects, arrays) — pasting a JS object literal directly into a strict JSON parser will fail even though it looks valid at a glance.",
-      "Watch for date handling pitfalls: JSON has no native date type, so dates are almost always represented as ISO 8601 strings (\"2026-07-16T10:30:00Z\") or as Unix timestamps (a plain number). A formatter will not tell you which convention an API uses — check the API's documentation, since parsing a Unix timestamp as if it were milliseconds when it's actually seconds is a common bug that silently produces a date decades off.",
-      "Learn to read a formatter's error message precisely: most JSON parsers report the exact character position of the failure (e.g. \"Unexpected token } in JSON at position 482\"). Rather than scanning the whole document, jump directly to that character offset — most code editors and even browser dev tools let you jump to a specific character or line number, turning a multi-minute hunt into a five-second fix.",
-      "Consider JSON's role in configuration files versus data interchange: package.json, tsconfig.json, and similar config files are strict JSON and don't support comments — despite many developers wanting to add explanatory comments to them. If you need commented configuration, look for a JSON5, JSONC, or YAML-based alternative rather than fighting strict JSON's syntax.",
-      "Learn to sanity-check array versus object confusion at the top level: a JSON response can validly start with either { (a single object) or [ (an array of items), and code that expects one shape will throw a confusing runtime error if handed the other. A formatter immediately shows you which top-level shape you're dealing with before you write a single line of parsing code.",
-      "Treat a JSON formatter as a first debugging step, not the only one, when an API integration fails: confirming the payload is syntactically valid JSON is necessary but not sufficient — the next steps (checking field names, types, and required-vs-optional fields against the API's actual documentation) usually need a schema comparison rather than another formatting pass.",
-      "Get in the habit of validating JSON immediately after any manual edit, not just after generating it from code: a single missed comma or unclosed bracket introduced while hand-editing a config file can silently break an entire application on next load, and running the file through a formatter takes a few seconds versus the much longer process of debugging a cryptic startup failure later.",
-      "Build a habit of formatting JSON before storing or committing it to version control, not just when debugging: consistently formatted JSON produces much cleaner diffs in git history, since a single-line minified blob makes even a one-field change look like the entire file was rewritten, while pretty-printed JSON isolates the actual change to one or two lines.",
-      "When working with very large JSON files (multiple megabytes), be aware that a browser-based formatter needs to hold the entire structure in memory to pretty-print it — extremely large payloads (tens of megabytes or more) may be slow or impractical to format in a browser tab and are better handled with a command-line tool designed for streaming large files."
-    ]
-  },
-  "csv-cleaning-before-import": {
-    intro:
-      "CSV (Comma-Separated Values) files are everywhere—spreadsheet exports, database dumps, data downloads—but they're rarely clean. Extra whitespace, blank rows, inconsistent delimiters, and encoding issues cause import failures and data corruption. This guide provides a practical checklist for cleaning CSV files before import, whether you're loading data into a database, spreadsheet application, or data analysis tool. By following these steps, you'll catch and fix issues early without losing data.\n\nThe frustrating part of CSV problems is that they're often invisible until the import already fails. A file can open perfectly in a text editor and still break a database import because of one row with an extra column, one cell with an unescaped comma, or an encoding mismatch that only shows up as garbled accented characters after the fact. Cleaning before import, rather than debugging after a failed import, saves the back-and-forth of reading cryptic error messages like \"expected 8 fields, got 9 on line 4231.\"",
-    points: [
-      "Start with a visual inspection: open the CSV in a text editor (not Excel) to see actual structure, line endings, and special characters. Look for extra spaces, trailing commas, quoted fields, and rows with missing columns. This step is faster than trial-and-error importing, and it avoids Excel silently reformatting dates, IDs, or leading zeros the moment you open the file.",
-      "Remove blank rows and trim whitespace from every cell. Blank rows cause import failures; leading/trailing spaces cause join and filter mismatches that are maddening to debug because two visually identical values (\"Active\" vs \"Active \") will fail an exact-match comparison. Use the CSV Cleaner to automate this—paste your data, copy the cleaned output, and verify the row count before importing.",
-      "Check column consistency: ensure every row has the same number of columns. If headers are misaligned, import tools will fail or shift data. Count the header columns, then spot-check a few data rows to confirm alignment — a single unescaped comma inside one field is the most common cause of a row silently gaining an extra column.",
-      "Handle quoted and special fields carefully: if your CSV contains commas within field values, those fields must be quoted (e.g., \"Smith, John\" not Smith, John). If your data uses non-standard delimiters (tabs, semicolons), standardize to commas or specify the delimiter to your import tool — many European-locale exports use semicolons by default because commas are the decimal separator there.",
-      "Verify encoding before import: if your CSV contains non-ASCII characters (accents, symbols, non-Latin scripts), ensure the file is UTF-8 encoded. Many tools expect UTF-8; ISO-8859-1 or other encodings cause character corruption. Most text editors allow you to set or convert encoding on save, and a UTF-8 file that opens with visibly broken accented characters is almost always a sign the source system exported in a different encoding.",
-      "Watch for a leading Byte Order Mark (BOM) on files exported from Excel or Windows tools. A BOM is an invisible sequence of bytes at the start of the file that some parsers choke on, causing the first column header to be misread with extra garbage characters prepended to it — stripping it is a common but easy-to-miss cleanup step.",
-      "Standardize date and number formats before import, not after. \"03/04/2026\" is ambiguous between March 4th and April 3rd depending on locale, and a spreadsheet export can silently mix formats if rows came from different regional settings. Pick one unambiguous format (ISO 8601, YYYY-MM-DD) and convert before the data reaches a system that will guess wrong.",
-      "Check for duplicate rows and duplicate header rows. It's common for concatenated exports (multiple CSV files merged into one) to accidentally repeat the header row in the middle of the data, which then gets imported as a literal data row unless caught during cleanup.",
-      "As a last check before import, open the cleaned file one more time in a plain text editor rather than a spreadsheet application, and scroll through the first, middle, and last sections. A spreadsheet application applies its own formatting and can mask underlying issues (a stray character, an unexpected delimiter) that are immediately visible as raw text — this final pass catches the rare problem that automated cleaning steps miss.",
-      "Do a final row-count sanity check: compare the number of data rows in the cleaned file against the source system's reported record count (if available). A mismatch, even a small one, usually means rows were merged, dropped, or split during cleaning and is worth investigating before trusting the import.",
-      "Watch for line-ending inconsistencies between operating systems: Windows uses CRLF (\\r\\n) line endings while macOS and Linux use LF (\\n) only. A CSV assembled from files exported on different systems can mix both, which is invisible in most viewers but can cause some strict parsers to misread row boundaries or leave a stray carriage-return character at the end of each value.",
-      "Be careful with leading zeros and large ID numbers: spreadsheet software often strips leading zeros from values it interprets as numbers (turning a ZIP code \"02134\" into \"2134\") and can silently convert long numeric IDs into scientific notation if the column isn't explicitly formatted as text before the data is entered or pasted. Re-check ID and code columns specifically after any spreadsheet round-trip.",
-      "Decide early whether empty values should be truly empty, or represented as a specific marker like NULL or N/A, and be consistent throughout the file. Mixing an empty string, the literal text \"NULL\", and a blank cell for the same missing-value concept across different rows creates inconsistent results when the data is later filtered or aggregated.",
-      "If a column is meant to hold a fixed set of categories (a status field, a country code), spot-check for near-duplicate values caused by inconsistent capitalization or trailing whitespace — \"Active\", \"active\", and \"Active \" are three different strings to most systems even though they mean the same thing to a person reading the file.",
-      "Confirm the header row matches what the destination system expects before import, not after: many import tools map columns by header name rather than position, so a renamed or reordered header (\"email\" vs \"Email Address\") can cause data to be silently ignored or mapped to the wrong field rather than producing an obvious error.",
-      "When cleaning data exported from a legacy or internal system, watch for placeholder values used as stand-ins for missing data — strings like \"N/A\", \"-\", \"999999\", or \"1900-01-01\" are sometimes used instead of a genuinely empty field, and importing them literally can corrupt downstream calculations (an average, a date range) unless they're recognized and converted to true nulls first.",
-      "Keep a cleaning log for anything beyond a trivial fix, especially with financial or regulated data: note how many rows were removed, which columns were trimmed, and what placeholder values were converted to null. If a downstream stakeholder later asks why the imported row count doesn't match the source system exactly, this log turns an awkward investigation into a two-minute explanation.",
-      "Test the cleaned file with a small sample import before committing to the full dataset when the destination system is unfamiliar or the file is very large — importing the first 20-50 rows first surfaces structural issues (wrong delimiter, misaligned columns, unexpected encoding) quickly, before you've waited through a lengthy full-file import only to have it fail near the end."
-    ]
-  },
-  "browser-based-pdf-tools-safe-and-fast": {
-    intro:
-      "Processing PDFs on your computer usually means choosing between slow desktop software or uploading to a cloud service that stores your files. Browser-based PDF tools offer a third way: fast, secure, and ephemeral processing. This guide explains why local PDF tools are safer than cloud alternatives, how compression actually works, and when to use each approach. By the end, you'll understand the trade-offs and know how to optimize your PDF workflow.\n\nPDF-related tasks — merging, compressing, extracting text, rotating pages, adding a watermark — are also some of the most common documents people are nervous about uploading anywhere: contracts, ID scans, tax forms, medical paperwork. Understanding what \"local processing\" actually means technically (not just as a marketing claim) helps you judge which tool is actually safe for a sensitive file and which one just says so.",
-    points: [
-      "Understand the security difference: cloud PDF services store your file on their servers (even temporarily), where it's accessible to staff, auditable, and potentially subject to data retention policies you never read. Browser-based tools process the PDF entirely on your device—nothing leaves your computer. For sensitive documents (contracts, medical records, financial statements), this is a meaningful difference, not just a marketing phrase.",
-      "Know how PDF compression works: PDF compression reduces file size by downsampling embedded images, removing unused/duplicate fonts, and re-compressing internal streams. The trade-off is quality—heavily compressed PDFs may look blurry, especially scanned pages with photos or fine print. Use the PDF Compressor to test compression levels locally and see the size reduction before committing to a target.",
-      "Set realistic expectations for file sizes: a scanned document (300 DPI) is typically 2-5 MB per page before compression. A 100-page scanned document can be 200-500 MB and may not compress much further without losing readability, since most of that size is embedded page images rather than text. For email attachments (usually a 25 MB limit), aim to compress toward 10-20 MB for a 100-page document rather than trying to hit an unrealistically small target.",
-      "Choose the right tool for your task: use local tools for quick single-file operations (compression, page extraction, merging, rotation, watermarking). Reach for heavier desktop or cloud tools only if you need advanced features local browser tools don't support yet — OCR on scanned text, complex form filling, or batch processing across hundreds of non-sensitive files.",
-      "Verify your output before sending: after compression or processing, open the PDF in your browser or PDF reader to confirm text is readable, images are clear, and pages are in the right order. A 2 MB file that's unreadable is worse than a 10 MB original — always spot-check at least the first, last, and one middle page.",
-      "Understand what \"merge\" and \"split\" actually do to page order and bookmarks: merging multiple PDFs concatenates pages in the order you select the files, and most lightweight browser merge tools do not preserve internal bookmarks/table-of-contents links from the source files. If bookmark navigation matters, check the merged output before distributing it.",
-      "Know the limits of text extraction: a PDF Extract Text tool reads the text layer embedded in the file. If the PDF is a scanned image (a photo of a page, not real text), there is no text layer to extract, and the tool will return nothing useful — that scenario requires OCR, which is a different (and heavier) technology than plain text extraction.",
-      "Watch for password-protected or encrypted PDFs: browser-based tools generally cannot process a PDF that's encrypted at the file level without the password, since the file's internal structure is unreadable until decrypted. Remove the password using the document's original source (or a password-aware tool) before compressing or merging it.",
-      "Batch multiple small operations instead of one large one when possible: compressing a 50-page PDF once is faster and more predictable in a browser tab than trying to process it alongside four other large files simultaneously, since browser memory is shared across whatever else is open in that tab or window.",
-      "Know when rotation and watermarking are worth doing locally versus in the source document: rotating a handful of upside-down scanned pages or stamping a lightweight watermark are quick, low-risk operations well suited to a browser tool — but if you need precise watermark positioning tied to specific page content, editing the original source document (before it's exported to PDF) usually gives more control than adjusting an already-flattened PDF.",
-      "Understand that PDF/A and other archival PDF standards have additional constraints most lightweight browser tools don't specifically preserve — if a document needs to remain compliant with a specific archival or legal standard after processing, verify the output still meets that standard rather than assuming any PDF tool preserves it automatically.",
-      "Check file size limits before starting a large job: browser-based tools process files in the browser's available memory, so a very large PDF (several hundred megabytes, common for scanned books or design portfolios) may need to be split into smaller sections first, processed separately, and merged back together afterward rather than handled as one giant file.",
-      "Recognize that structural PDF optimization (removing redundant data, deduplicating fonts, cleaning up internal structure) and image re-encoding (actually lowering the resolution or quality of embedded photos) are two different techniques with very different results — structural optimization is safer and preserves quality but yields smaller size reductions; image re-encoding shrinks files more aggressively but visibly affects image quality.",
-      "Plan for accessibility when generating PDFs from scratch, not just when compressing existing ones: a properly tagged PDF (with a real text layer, heading structure, and alt text for images) works with screen readers and is searchable; a PDF that's just a stack of scanned page images is neither. If you're creating the source document yourself, exporting from a text-based editor rather than scanning preserves this from the start.",
-      "Remember that page count alone is a poor predictor of file size: a 5-page PDF full of high-resolution photos can easily be larger than a 200-page text-only report, since embedded images — not text — dominate PDF file size in the vast majority of real-world documents.",
-      "Keep a copy of the original PDF before any irreversible operation like merging, splitting, or heavy compression — even though browser tools don't modify the source file in place (they produce a new downloaded file), it's easy to lose track of which version is the untouched original once several processed copies accumulate in a downloads folder.",
-      "Understand that PDF forms (fillable fields, digital signatures) can be fragile under certain optimization operations: compressing or merging a PDF that contains interactive form fields sometimes flattens or breaks that interactivity depending on the tool. If the document needs to remain fillable, verify the form fields still work in the output before distributing it.",
-      "Factor processing time into your workflow expectations: browser-based PDF operations on a typical document (under 20 MB) usually complete in a few seconds, but very large or image-heavy files can take noticeably longer since the browser tab is doing the same work a desktop application would, using the device's own CPU rather than a remote server's dedicated hardware.",
-      "As a final habit worth building, name your output files distinctly from the source (\"contract-compressed.pdf\" rather than a generic \"download.pdf\") — once several processed variants of the same base document accumulate in a downloads folder, distinct naming is the difference between confidently attaching the right file to an email and having to reopen three near-identical PDFs to check which one actually hit your target size."
-    ]
-  },
-  "resize-compress-images-locally": {
-    intro:
-      "Image files are heavy. A smartphone photo is 3-5 MB; a screenshot is 1-2 MB. Before sharing via email, uploading to a cloud service, or embedding in a website, you need to optimize: resize to the right dimensions, choose the best format (JPG, PNG, WebP), and compress without losing visible quality. You can do all of this in your browser—no upload, no account, no external service. This guide walks you through format selection, quality trade-offs, and how to preserve or strip metadata safely.\n\nMost people over-solve this problem by either not compressing at all (leading to slow-loading web pages and bounced email attachments) or over-compressing everything to one aggressive setting regardless of content, which visibly ruins photos with fine detail or gradients. The right settings depend heavily on what the image actually contains and where it's going — a product photo for a fast-loading storefront has different requirements than a screenshot in a bug report.",
-    points: [
-      "Choose your format wisely: JPG is best for photographs and complex images with many colors—it compresses well and supports all devices. PNG is best for graphics, logos, and images with transparency—it's lossless but larger. WebP is the modern standard, offering the best compression for both photos and graphics, but older browsers may not support it. Start with JPG for photos; use PNG if you need transparency.",
-      "Understand quality and compression: JPG quality ranges from 1-100. Quality 75-85 is visually excellent and compresses heavily; quality 90+ looks perfect but files stay large. Test different quality levels locally with the Image Optimizer to find your sweet spot—usually 80 is the best balance between visible fidelity and file size for most photos.",
-      "Resize to the intended dimensions: if you're embedding a 6000x4000 original photo in a web article that displays at 800 pixels wide, resize to 1200-1600 pixels wide (1.5-2x the display size for crisp high-DPI displays). Resizing reduces file size by 50-80% compared to just compressing the original at full resolution, since fewer pixels means less data regardless of compression quality.",
-      "Handle metadata and EXIF safely: photos from phones and cameras contain metadata (GPS location, camera settings, timestamps, sometimes a thumbnail). If privacy matters — sharing a photo publicly, posting to a forum, sending to someone you don't fully trust — strip metadata before sharing. If you need attribution or color profile information for archival purposes, preserve it. The Image Metadata tool lets you inspect and understand what's embedded before deciding either way.",
-      "Test on devices before finalizing: a heavily compressed JPG might look fine on your desktop but pixelated on a phone, or vice versa, depending on how each device's display renders compression artifacts. Save your optimized image and test on the devices where it will actually be viewed — quality expectations differ meaningfully between email, a web gallery, and print.",
-      "Know when PNG compression won't help much: PNG is already lossless, so a PNG Compressor mostly optimizes the internal encoding (palette reduction, filter selection) rather than discarding image data. A PNG screenshot with large flat-color areas compresses very well; a PNG photograph with lots of gradients and noise barely shrinks at all — that's a strong signal it should be converted to JPG or WebP instead.",
-      "Consider WebP for the biggest wins when your audience supports it: WebP typically produces 25-35% smaller files than JPG at equivalent visual quality, and it supports transparency like PNG while staying much smaller. The main trade-off is that a handful of older tools, some email clients, and older Windows image viewers may not preview it correctly, so JPG/PNG are still the safer default for maximum compatibility.",
-      "Batch-process consistent sets of images (a product catalog, an album) using the same target dimensions and quality setting rather than eyeballing each one individually. Visual consistency across a set matters as much as any single image looking perfect, and a shared setting also makes file sizes predictable across the whole batch.",
-      "Avoid repeated re-compression: every time a JPG is re-saved with lossy compression, it loses a little more quality, even if the visible dimensions and settings look the same. Always compress from the original, highest-quality source file rather than compressing an already-compressed copy a second or third time.",
-      "Understand color profiles when images look different across devices: most photos are saved in the sRGB color space, which is the safe default for the web. Photos exported from professional cameras or editing software in Adobe RGB or another wide-gamut profile can look oversaturated or washed out in browsers that don't manage color profiles correctly — converting to sRGB before web use avoids this inconsistency.",
-      "Know the difference between resizing and cropping: resizing scales the entire image down proportionally, keeping the full frame but reducing detail; cropping removes part of the frame to change the composition or aspect ratio without necessarily reducing resolution. Confusing the two is a common mistake when someone actually wants a square avatar (a crop) but instead just resizes a rectangular photo (which distorts or letterboxes it).",
-      "Consider image dimensions relative to their container, not just their absolute size: a 2000-pixel-wide image displayed in a 300-pixel-wide sidebar wastes almost all of its detail and bandwidth. Matching source dimensions to actual display size (with some margin for high-DPI screens) is usually a bigger size win than compression quality tweaks alone.",
-      "Preserve an original, uncompressed copy of source images before doing any lossy processing. Once a JPG has been compressed and the original discarded, there's no way to recover the lost detail — keep an untouched master copy (even if it's larger) so future edits or higher-quality needs don't require re-shooting or re-scanning.",
-      "Match compression strategy to how an image will actually be viewed: an image destined for a full-bleed hero banner needs more headroom for quality than one used as a small supporting thumbnail, since compression artifacts become far more visible the larger an image is displayed relative to its pixel dimensions.",
-      "Factor in animated formats separately: GIF and animated WebP behave very differently from static image compression — a GIF's file size scales with frame count and color palette rather than JPG-style quality settings, so shrinking an animated file usually means reducing frame count, dimensions, or color depth rather than adjusting a single quality slider.",
-      "Plan for high-DPI (Retina) displays deliberately rather than by accident: modern phone and laptop screens often render at 2x or 3x pixel density, so an image sized exactly to its display width can look soft on these screens. Exporting at 1.5-2x the intended display size and letting the browser or app scale down is the standard way to keep images crisp without needlessly bloating file size for standard-density screens.",
-      "Double-check orientation and rotation metadata before publishing: some cameras and phones save a photo in its native sensor orientation and store the correct display rotation in EXIF data rather than physically rotating the pixels. If metadata gets stripped by a tool that doesn't also apply the rotation first, the image can appear sideways or upside-down in viewers that don't read EXIF orientation.",
-      "Finish with a side-by-side comparison rather than trusting the file-size number alone: open the original and the compressed version at the same zoom level and glance at both for a few seconds before publishing anywhere. File size is an easy number to optimize for, but the actual goal is always an image that looks acceptable to the people who will see it — the number is a proxy, not the point."
-    ]
-  },
-  "privacy-first-file-tools-local-processing": {
-    intro:
-      "Every time you upload a file to process it—compress a PDF, clean CSV data, resize an image—you're trusting that service with your file. Cloud services say they delete files after processing, but you can't verify that, and terms of service often reserve the right to scan and analyze your data. Browser-based (client-side) file tools work differently: they process everything on your device and never send the file to a server. This guide explains the technical difference, what 'local processing' actually means, and how to verify that a tool respects your privacy.\n\nThis distinction matters most for exactly the files people worry about most: tax documents, ID scans, medical records, private photos, internal company spreadsheets. The good news is that you don't have to take a site's privacy claim on faith — the difference between a site that truly processes locally and one that just says it does is directly observable in your browser's own developer tools, and this guide shows you how to check it yourself.",
-    points: [
-      "Understand the technical difference: client-side tools run JavaScript in your browser that processes files using APIs like FileReader, Canvas, and Web Workers. The file is read into your browser's memory, processed locally, and the result is either displayed or downloaded—nothing is sent to a server. Server-side tools receive the file via HTTP, process it on a remote server, and send back the result. Client-side is faster and more private for a single file; server-side is more capable for heavy batch jobs but requires trusting the operator.",
-      "Know what stays on your device with browser-based tools: the file itself, all intermediate data, and the final output are all processed in your browser's memory. Memory is cleared when you close the tab or refresh the page. This means no log files, no temporary storage, no record of what you processed—even if someone breached the server (which never received your file in the first place).",
-      "Verify privacy claims yourself rather than trusting a badge or a sentence in the footer: read the privacy policy to see if the site makes any server calls (many do, even if they claim to be local). Check the browser's Network tab (in Chrome/Edge/Firefox DevTools, usually F12) while processing a file—if you see a POST or PUT request carrying the file's data to a remote domain, the site is uploading despite claiming otherwise. On Small Web Apps you will see the page load with its fonts and third-party scripts, a small visit count to Cloudflare, and, in the text-recognition tools, the recognition engine being downloaded. None of those requests carries your file.",
-      "Recognize the limitations of client-side processing: browser tools can't persist files permanently, can't integrate with external databases, and are limited by browser memory (typically 512 MB to a few gigabytes depending on the device and browser). Very large files (long videos, multi-gigabyte datasets) may be too big to process locally without the tab slowing down or crashing. For genuinely heavy batch processing across hundreds of files, a dedicated server-side pipeline is still the more practical choice.",
-      "Use local tools as the default, cloud tools as the exception: if a browser-based tool exists for your task, use it first. Save cloud or desktop tools for when you need features that local tools don't have yet (OCR, advanced batch automation), or when processing is genuinely too heavy for the browser. This simple rule keeps sensitive data private for the large majority of everyday file tasks.",
-      "Watch for the difference between 'local processing' and 'no analytics at all' — a tool can process your file entirely client-side while still using standard page-view analytics or ads that load third-party scripts. That's a different, lower-risk category than the file itself being uploaded; check a site's privacy policy for what it says specifically about file/tool inputs versus what it says about general site analytics.",
-      "Understand why 'delete after 24 hours' claims from cloud services aren't the same guarantee as never uploading at all: even a short retention window means the file existed on someone else's infrastructure, was potentially logged, backed up, or scanned during that window, and its deletion is something you have to trust rather than verify. Local-only tools remove that entire category of trust dependency.",
-      "Be extra cautious with tools that ask for file uploads plus an email address or account signup before processing — that combination usually signals a server-side pipeline built for lead generation as much as (or more than) the stated tool functionality, and it's worth checking the Network tab before entering any personal information.",
-      "Apply the same scrutiny to browser extensions and desktop apps that claim local processing, not just websites — an extension with broad permissions can still silently exfiltrate file contents over the network even without a visible upload button, so the same DevTools Network-tab check (or a firewall/traffic monitor for desktop apps) is worth doing for any tool handling sensitive files, not just web pages.",
-      "Understand that 'local processing' is about the file's contents, not about the page being entirely offline: a browser-based tool can still load its own JavaScript, fonts, and stylesheets from a server on page load (that's normal for any website) while still never transmitting your file's data. The distinction that matters for privacy is whether the file itself — the thing you selected or dropped in — ever leaves the browser tab.",
-      "Consider organizational and compliance requirements, not just personal preference: many companies have policies against uploading internal documents to unapproved third-party services, even briefly. Local-processing tools sidestep this category of risk entirely, since no data transmission occurs that would need to be logged, approved, or audited by an IT or compliance team.",
-      "Recognize that browser sandboxing adds a second layer of protection beyond the tool's own behavior: even if a local-processing tool had a bug, the browser's security sandbox limits what a web page's JavaScript can access on your device — it cannot read arbitrary files from your hard drive, only the specific file you explicitly selected or dropped into that page.",
-      "Keep a simple mental checklist for any new file tool you're unsure about: does it explain what happens to your file, does the Network tab show no request carrying your file while it works, does it avoid requiring an account or email before you can use it, and does it work if you disconnect from the internet after the page has loaded (a text-recognition tool may have to download its engine once first). A tool that passes all four is behaving the way it claims to.",
-      "Extend the same checklist to mobile browsers, not just desktop: the Network tab check is harder to run on a phone, but the same underlying question applies — does the tool need an internet connection to actually perform the operation, or only to load the page itself. Testing in airplane mode after the page has loaded is a rough mobile equivalent of checking the desktop Network tab.",
-      "Share this evaluation habit with less technical people in your life who handle sensitive files regularly — a parent scanning tax documents, a small-business owner processing customer PDFs. Most people have never been shown that this distinction is checkable, and a five-minute demonstration of the Network tab can change which tools they reach for by default going forward.",
-      "Ultimately, local processing is not a guarantee that a tool is trustworthy in every other respect — a site can process files locally and still have poor security practices elsewhere, misleading claims about its other features, or intrusive advertising. Treat 'does it upload my file' as one specific, verifiable question worth answering clearly, not as a substitute for exercising normal judgment about a website as a whole."
-    ]
-  },
-  "youtube-recap-past-years": {
-    intro:
-      "YouTube's Recap is a set of cards built from your watch history: your top channels, your interests, a viewer personality. It is also temporary. YouTube's own help page says Recaps are deleted for everyone after the end of the year, so there is no official Recap left to open for 2024, 2023 or any year before. The history behind them is a different matter. Google Takeout exports your whole watch history, one timestamped entry per video, back to the start of the account, unless you paused or deleted it. This guide covers what you can rebuild from that file for any year, what you cannot, and why YouTube may have shown you no Recap at all.",
-    sections: [
-      {
-        heading: "What YouTube's own Recap is, and how long it lasts",
-        body: [
-          "YouTube announced Recap on 2 December 2025, available that day in North America and rolling out to the rest of the world that week. It shows up to 12 cards on your top channels, your interests, how your viewing changed over the year, and the personality type YouTube assigns you, plus your top artists and songs.",
-          "It covers part of the year, not all of it. For 2025, YouTube's help page asked for enough eligible watch history from January through late October, so whatever you watched in November and December was not in it.",
-          "It is not kept. The same help page says a Recap cannot be refreshed or edited, that a deleted Recap cannot be seen again, and that Recaps are automatically deleted for everyone after the end of the year. YouTube's blog adds that the You tab shows it until the end of the year, and suggests downloading the cards you want to keep.",
-          "These are the rules YouTube published for the 2025 Recap. They may change for a later year, so check the help page before relying on any of them.",
-        ],
-        sources: [{ label: "YouTube Official Blog, Introducing YouTube Recap (2 Dec 2025)", href: "https://blog.youtube/news-and-events/youtube-recap-2025/" }, { label: "YouTube Help, Find & share your YouTube Recap", href: "https://support.google.com/youtube/answer/16723638?hl=en" }, { label: "YouTube Official Blog, How to find, share and save your YouTube Recap (3 Dec 2025)", href: "https://blog.youtube/news-and-events/how-to-find-share-and-save-your-youtube-recap/" }],
-      },
-      {
-        heading: "Why your Recap may not show",
-        body: [
-          "YouTube's help page and blog list the reasons an account gets no Recap:",
-        ],
-        list: [
-          "Not enough eligible watch history in the period it counts. History that was paused, or removed by auto-delete, does not count.",
-          "Age: under 13, or under the minimum age in your country.",
-          "Account type: supervised accounts and children's accounts are not eligible, and neither are delegate users on a Brand Account.",
-          "Not signed in, or signed in to an account other than the one that holds your personal watch history.",
-          "Location outside the regions where Recap is offered.",
-        ],
-        sources: [{ label: "YouTube Help, Find & share your YouTube Recap", href: "https://support.google.com/youtube/answer/16723638?hl=en" }, { label: "YouTube Official Blog, How to find, share and save your YouTube Recap (3 Dec 2025)", href: "https://blog.youtube/news-and-events/how-to-find-share-and-save-your-youtube-recap/" }],
-      },
-      {
-        heading: "Which of those a Takeout file can fix",
-        body: [
-          "Too little history in the January-to-October window, or most of your viewing late in the year: the export holds every recorded view, so a recap built from it covers the whole calendar year.",
-          "Wrong account: Takeout exports the history of the account you are signed in to, so sign in to the account you actually watch on before exporting.",
-          "Paused or auto-deleted history: nothing can rebuild it. A paused period was never recorded, and auto-delete removes entries from the account itself, so they are missing from the export too. The guide on pausing and deleting YouTube history shows how each case appears as a gap in the file.",
-          "Age, account type and region are rules about who YouTube shows a Recap to. Whether such an account can export its history is a separate question, and this guide does not answer it.",
-        ],
-      },
-      {
-        heading: "Rebuild a recap for any year",
-        body: [
-          "The steps below use the YouTube Watch History Analyzer on this site. It reads the export in your browser tab; the file is never uploaded.",
-        ],
-        list: [
-          "Go to takeout.google.com, choose Deselect all, then select only YouTube and YouTube Music. Under its options, set the history format to JSON if you can; the analyzer reads the HTML export too, but HTML writes dates in your account's language. The export how-to on this site walks through each screen.",
-          "When Google's email arrives, download the archive. You do not need to unpack it.",
-          "Open the analyzer and drop in the .zip, or the watch-history.json from inside it.",
-          "Pick a year. For each year in the file you get the number of videos watched, distinct channels, your top five channels, your most rewatched videos, your busiest month, weekday and hour, and the first video of that year.",
-        ],
-      },
-      {
-        heading: "What a Takeout recap can and cannot tell you",
-        body: [
-          "It can count. Views per year, which channels you returned to, which videos you replayed, and when in the day and week you watched, for every year the export covers.",
-          "It cannot tell you hours watched. Takeout records when each video was opened, not how long it played, so any hours figure built from it rests on an assumed average length. The analyzer shows counts and says so on the page.",
-          "It cannot reproduce YouTube's interest cards or personality types. YouTube does not publish how it assigns them, and the export carries no topic labels: each entry is a title, a channel, a link and a timestamp, plus a few bookkeeping fields.",
-          "The counts follow stated rules: ads are left out, YouTube and YouTube Music views are counted together, and removed videos still count as views, but not as a channel. The guide on why watch counts differ between tools explains each rule.",
-        ],
-      },
-      {
-        heading: "All-time numbers",
-        body: [
-          "The same file answers the all-time question in views: the analyzer's totals cover every year in the export at once, from the first entry to the last. It cannot answer it in hours, for the reason above. A tool that shows a lifetime hours figure from a Takeout export is estimating, not measuring.",
-        ],
-      },
-    ],
-  },
-};
+const content = guideContent[guide.slug];
+if (!content) throw new Error(`Guide without text: ${guide.slug}`);
 
-const content = contentMap[guide.slug as keyof typeof contentMap];
 const canonicalUrl = `https://smallwebapps.com/guides/${guide.slug}/`;
 const imageUrl = new URL(guide.image, "https://smallwebapps.com").toString();
-const points: string[] = (content as { points?: string[] })?.points ?? [];
-const sections: GuideSection[] = (content as { sections?: GuideSection[] })?.sections ?? [];
+const { intro, answer = [], points = [], sections = [] } = content;
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   year: "numeric", month: "long", day: "numeric", timeZone: "UTC"
 });
@@ -660,8 +65,8 @@ const howToSchema = points.length > 0 ? {
   step: points.map((point, idx) => ({
     "@type": "HowToStep",
     position: idx + 1,
-    name: point.split(".")[0],
-    text: point
+    name: withoutMarkup(point).split(/\.(?:\s|$)/)[0],
+    text: withoutMarkup(point)
   }))
 } : null;
 const siblingGuides = relatedGuides(guide.slug);
@@ -701,6 +106,21 @@ const structuredData = [
     ]
   }
 ];
+
+const figures: Record<GuideFigure, typeof RecapWindow> = {
+  "recap-window": RecapWindow,
+  "entry-to-card": EntryToCard,
+  "can-and-cannot": CanAndCannot,
+  "inside-the-zip": InsideTheZip,
+  "annotated-entry": AnnotatedEntry,
+  "two-formats": TwoFormats,
+  "count-funnel": CountFunnel,
+  "example-clock": ExampleClock,
+  "history-gaps": HistoryGaps,
+  "network-tab": NetworkTab,
+};
+const idFor = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const isAboutTubetrace = guide.relatedToolSlug === "tubetrace";
 ---
 
 <MainLayout
@@ -711,107 +131,109 @@ const structuredData = [
   image={guide.image}
   ogType="article"
   structuredData={structuredData}
+  headerTone="sky"
 >
-  <section class="section-shell pt-12">
-    <span class="eyebrow">{guide.category}</span>
-    <h1 class="mt-4 section-title">{guide.title}</h1>
-    <p class="mt-4 section-copy">{guide.description}</p>
-    <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
-      <span>Published <time datetime={guide.publishedDate}>{formatDate(guide.publishedDate)}</time></span>
-      <span>Updated <time datetime={guide.modifiedDate}>{formatDate(guide.modifiedDate)}</time></span>
-      <span>By Small Web Apps, maintained by <a href="/about/" class="underline">Lucas Diniz</a></span>
+  <header class="guide-head">
+    <div class="wrap">
+      <div>
+        <nav aria-label="Breadcrumb"><a href="/guides/">Guides</a></nav>
+        <h1 class="page-title">{guide.title}</h1>
+        <p class="lead">{guide.description}</p>
+        <p class="meta">
+          <span>Published <time datetime={guide.publishedDate}>{formatDate(guide.publishedDate)}</time></span>
+          <span>Updated <time datetime={guide.modifiedDate}>{formatDate(guide.modifiedDate)}</time></span>
+          <span>By Small Web Apps, maintained by <a class="prose-link" href="/about/">Lucas Diniz</a></span>
+        </p>
+      </div>
+      <GuideCover slug={guide.slug} />
     </div>
-  </section>
+  </header>
 
-  <section class="section-shell pt-10">
-    <div class="max-w-3xl">
-      <article class="card-surface rounded-[2rem] p-7 guide-article">
-        <p class="text-sm leading-7 text-slate-600 md:text-base">{content.intro}</p>
+  <div class="wrap reading">
+    <Contents title="In this guide" items={sections.map(({ heading }) => ({ id: idFor(heading), label: heading }))} />
 
-        {points.length > 0 && (
-          <ul class="mt-6 space-y-4 text-sm leading-7 text-slate-600 md:text-base">
-            {points.map((point) => <li>{point}</li>)}
-          </ul>
-        )}
+    <article class="prose guide-article">
+      <p class="intro" set:html={inlineMarkup(intro)} />
 
-        {sections.map((section) => (
-          <section class="guide-section">
-            <h2>{section.heading}</h2>
-            {section.body.map((para) => <p>{para}</p>)}
-            {section.list && section.list.length > 0 && (
-              <ul class="guide-list">
-                {section.list.map((item) => <li>{item}</li>)}
-              </ul>
-            )}
-            {section.sources && section.sources.length > 0 && (
-              <p class="guide-sources">
+      {answer.length > 0 && (
+        <div class="answer">
+          <strong>The short version</strong>
+          <ol>{answer.map((line) => <li set:html={inlineMarkup(line)} />)}</ol>
+        </div>
+      )}
+
+      {points.length > 0 && <ol class="steps">{points.map((point) => <li set:html={inlineMarkup(point)} />)}</ol>}
+
+      {sections.map(({ heading, body, steps, list, figure, sources }) => {
+        const Figure = figure && figures[figure];
+        return (
+          <section>
+            <h2 id={idFor(heading)}>{heading}</h2>
+            {body.map((para) => <p set:html={inlineMarkup(para)} />)}
+            {steps && <ol class="steps">{steps.map((step) => <li set:html={inlineMarkup(step)} />)}</ol>}
+            {list && <ul>{list.map((item) => <li set:html={inlineMarkup(item)} />)}</ul>}
+            {Figure && <Figure />}
+            {sources && (
+              <p class="sources">
                 Sources:{" "}
-                {section.sources.map((source, index) => (
+                {sources.map((source, index) => (
                   <Fragment>{index > 0 && "; "}<a href={source.href} rel="noopener noreferrer" target="_blank">{source.label}</a></Fragment>
                 ))}
               </p>
             )}
           </section>
-        ))}
-      </article>
+        );
+      })}
 
-      {siblingGuides.length > 0 && (
-        <RelatedGuides items={siblingGuides} title="Related guides" eyebrow="Keep reading" />
+      {toolIsListed && (
+        <div class="next">
+          <h2>{isAboutTubetrace ? "Got the file?" : "Try it with a file"}</h2>
+          <p>{isAboutTubetrace ? "Drop it in as it came. If you are still waiting for Google's email, the example shows what you will get." : "Every tool here works on the file in your browser tab."}</p>
+          <a class="btn" href={toolHref}>{guide.relatedToolLabel}</a>
+          {isAboutTubetrace && <a class="btn btn-quiet" href={`${toolHref}#example`}>See the example</a>}
+        </div>
       )}
-    </div>
-  </section>
+    </article>
+  </div>
 
-  {toolIsListed && (
-    <CTASection
-      title="Continue into the actual tool"
-      copy="Use the guide to understand the workflow, then move into the app page for local interaction."
-      primaryHref={toolHref}
-      primaryLabel={guide.relatedToolLabel}
-      secondaryHref="/guides/"
-      secondaryLabel="Back to guides"
-    />
-  )}
+  {siblingGuides.length > 0 && <div class="wrap siblings"><RelatedGuides items={siblingGuides} title="Related guides" /></div>}
 </MainLayout>
 
 <style>
-.guide-section { margin-top: 30px; }
-.guide-section h2 {
-  margin: 0 0 12px;
-  font-size: 1.15rem;
-  font-weight: 800;
-  line-height: 1.3;
-  color: var(--text);
-  letter-spacing: -.2px;
-}
-.guide-section p {
-  margin: 0 0 12px;
-  font-size: .95rem;
-  line-height: 1.8;
-  color: var(--muted);
-}
-.guide-section p:last-child { margin-bottom: 0; }
-.guide-section p.guide-sources {
-  margin-top: 14px;
-  font-size: .8rem;
-  line-height: 1.6;
-}
-.guide-sources a { color: inherit; text-decoration: underline; }
-.guide-list {
-  margin: 14px 0 0;
-  padding-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: .95rem;
-  line-height: 1.75;
-  color: var(--muted);
-}
-.guide-article code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: .85em;
-  background: rgba(26,115,232,.08);
-  padding: 1px 6px;
-  border-radius: 5px;
-  color: var(--blue);
+.guide-head { background: var(--sky); padding: 14px 0 56px; }
+.guide-head .wrap { display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px 64px; align-items: center; }
+.guide-head nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--link); text-decoration: none; }
+.guide-head nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.guide-head .lead { margin-top: 20px; color: var(--nav-text); }
+.meta { display: flex; flex-wrap: wrap; gap: 2px 22px; margin: 20px 0 0; color: var(--nav-text); font-size: .98rem; }
+.meta a { text-underline-offset: 3px; }
+
+.guide-article .answer { margin-block: 34px; }
+.answer ol { list-style: none; margin: 12px 0 0; padding: 0; counter-reset: line; }
+.answer li { position: relative; padding: 7px 0 7px 34px; font-weight: 500; line-height: 1.5; counter-increment: line; }
+.answer li::before { content: counter(line); position: absolute; left: 0; font: 800 1.35rem/1.3 var(--font-display); }
+
+.steps { list-style: none; margin: 26px 0 0; padding: 0; counter-reset: step; }
+.steps li { position: relative; min-height: 66px; padding: 0 0 24px 64px; counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: -3px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--sky); color: var(--link); font: 800 1.3rem/1 var(--font-display); }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 48px; bottom: 10px; width: 2px; background: var(--border); }
+.guide-article p.sources { margin: 22px 0 0; font-size: .98rem; line-height: 1.55; color: var(--muted); }
+.sources a { color: inherit !important; }
+.guide-article :global(figure) { margin: 32px 0; padding: 28px 30px; border-radius: 24px; background: var(--card-bg); }
+.guide-article :global(figcaption) { margin-top: 18px; font-size: 1rem; line-height: 1.5; color: var(--muted); }
+
+.next { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 72px; padding: 36px; border-radius: 28px; background: var(--tube-soft); }
+.next h2 { flex-basis: 100%; margin: 0; }
+.next p { flex-basis: 100%; margin: 0 0 8px; }
+.siblings { margin-top: 72px; }
+
+@media (max-width: 860px) {
+  .guide-head { padding-bottom: 30px; }
+  .guide-head .wrap { grid-template-columns: minmax(0, 1fr); }
+  .guide-head :global(.cover) { max-width: 320px; margin-inline: auto; }
+  .steps li { padding-left: 56px; }
+  .guide-article :global(figure) { margin-inline: -8px; padding: 22px 18px; }
+  .next { padding: 26px 22px; }
+  .next .btn { flex: 1 1 200px; }
 }
 </style>

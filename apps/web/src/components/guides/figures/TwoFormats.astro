@@ -1,0 +1,43 @@
+---
+/** The same invented view as each format writes it, with the date marked, since the date is the difference. */
+---
+
+<figure>
+  <div class="pair">
+    <div class="json">
+      <strong>JSON</strong>
+      <pre>&#123;
+  "title": "Watched Day 41: the sea",
+  "titleUrl": "https://www.youtu…",
+  "subtitles": [&#123; "name":
+    "Two Wheels, One Tent" &#125;],
+  "time": <mark>"2026-07-14T22:31:08Z"</mark>
+&#125;</pre>
+      <p>Every piece has a name. The date is the same in every language.</p>
+    </div>
+    <div class="html">
+      <strong>HTML</strong>
+      <div class="block">
+        Watched <u>Day 41: the sea</u><br />
+        <u>Two Wheels, One Tent</u><br />
+        <mark>14 de jul. de 2026, 19:31:08 BRT</mark>
+      </div>
+      <p>Made to be read by you. The date comes in the language of the account.</p>
+    </div>
+  </div>
+  <figcaption><span class="sticker">Example, invented</span> One view, from an account in Portuguese, in São Paulo time.</figcaption>
+</figure>
+
+<style>
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.pair > div { display: flex; flex-direction: column; min-width: 0; }
+strong { font: 800 1.5rem/1.2 var(--font-display); letter-spacing: -.02em; }
+pre, .block { flex: 1; margin: 12px 0; padding: 18px; border-radius: 14px; overflow-x: auto; }
+pre { background: #101f45; color: #fff; font: 500 .84rem/1.75 ui-monospace, Menlo, monospace; }
+.block { background: #fff; color: #101a33; box-shadow: inset 0 0 0 1.5px #c3cfe3; font: 400 1rem/1.75 Arial, sans-serif; }
+u { color: #155ac2; }
+mark { padding: 2px 5px; border-radius: 5px; background: #ff9142; color: #1d1206; }
+.prose p, p { margin: 0 !important; font-size: 1rem; line-height: 1.5; }
+.sticker { font: 700 .95rem/1.5 var(--font-body); padding: 1px 9px; margin-right: 6px; }
+@media (max-width: 640px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+</style>

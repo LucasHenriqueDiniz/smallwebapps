@@ -1,6 +1,6 @@
 {
   "name": "Small Web Apps",
-  "short_name": "SmallWebApps",
+  "short_name": "Small Web Apps",
   "description": "Free browser-based tools for PDFs, images and YouTube watch history. Files stay on your device.",
   "icons": [
     {
@@ -21,8 +21,8 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#1a73e8",
-  "background_color": "#ffffff",
+  "theme_color": "#f6f8fd",
+  "background_color": "#f6f8fd",
   "display": "standalone",
   "start_url": "/"
 }

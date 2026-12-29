@@ -1,0 +1,26 @@
+.follow-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.follow-tabs button { display: grid; gap: 2px; padding: 14px 18px; border: 0; border-radius: 18px; background: var(--tone-soft); color: var(--text); font: 600 1rem/1.25 var(--font-body); text-align: left; cursor: pointer; }
+.follow-tabs strong { font: 800 1.9rem/1 var(--font-display); letter-spacing: -.03em; }
+.follow-tabs button:hover { background: color-mix(in srgb, var(--tone) 20%, var(--tone-soft)); }
+.follow-tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+.account-search { position: relative; flex: 1 1 240px; }
+.account-search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.account-search input { width: 100%; height: 52px; padding: 0 16px 0 46px; border: 0; border-radius: 16px; background: var(--input-bg); color: var(--text); font: 500 1rem var(--font-body); }
+
+.accounts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.accounts a { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; column-gap: 14px; padding: 10px 14px 10px 10px; border-radius: 16px; background: var(--input-bg); color: var(--text); text-decoration: none; line-height: 1.3; }
+/* The mark for links that leave the site. Here every one does. */
+.accounts li a[target]::after { content: none; }
+.accounts span { grid-row: span 2; align-self: center; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tone-soft); color: var(--tone); font: 800 1.2rem var(--font-display); text-transform: uppercase; }
+.accounts strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.accounts strong:last-child { grid-row: span 2; }
+.accounts small { color: var(--muted); font-size: .95rem; }
+.accounts a:hover { background: var(--tone-soft); }
+/* Going down a long list, it helps to see where you have been. */
+.accounts a:visited strong { color: var(--muted); }
+
+@media (max-width: 560px) {
+  .follow-tabs { grid-template-columns: 1fr 1fr; }
+  .follow-tabs button { padding: 12px 14px; }
+}

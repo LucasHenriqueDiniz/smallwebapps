@@ -68,7 +68,7 @@ const COMMODITY = [
   "csp-generator", "robots-txt-generator", "sitemap-generator", "meta-tag-generator",
   "og-tag-generator", "open-graph-checker", "meta-tags-analyzer",
   // codes, colour pickers, social
-  "qr-code-generator", "qr-code-reader", "barcode-generator", "favicon-generator",
+  "qr-code-reader", "barcode-generator", "favicon-generator",
   "color-palette-extractor", "image-color-picker", "screen-color-picker", "svg-to-png",
   "instagram-caption-formatter", "instagram-hashtag-extractor",
 ];

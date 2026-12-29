@@ -1,0 +1,22 @@
+---
+/** The hours of the invented example in the year its viewer had a baby. */
+import { stampEntries } from "@/tools/tubetrace/recap";
+import { ClockGrid } from "@/tools/tubetrace/report/ClockSection";
+import { percent } from "@/tools/tubetrace/report/format";
+import { scopeOf } from "@/tools/tubetrace/report/scope";
+import { SAMPLE_TIME_ZONE, sampleHistory } from "@/tools/tubetrace/sample";
+import "@/tools/tubetrace/tubetrace.css";
+
+const YEAR = 2024;
+const { clock, stamped } = scopeOf(stampEntries(sampleHistory(), SAMPLE_TIME_ZONE), [YEAR], YEAR);
+---
+
+<figure class="tt tt-night">
+  <ClockGrid clock={clock} />
+  <figcaption><span class="sticker">Example, invented</span> A year in which {percent(clock.night, stamped.length)} of the videos were opened between midnight and 5 am. Brighter means more videos.</figcaption>
+</figure>
+
+<style>
+figure.tt-night { background: #101f45 !important; }
+figcaption { color: var(--muted); }
+</style>

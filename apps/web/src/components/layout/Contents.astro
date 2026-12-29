@@ -1,0 +1,55 @@
+---
+/** The parts of a long page, beside it where there is room and folded above it on a phone. */
+interface Props {
+  title: string;
+  items: { id: string; label: string }[];
+}
+const { title, items } = Astro.props;
+---
+
+<aside class="contents">
+  <details open>
+    <summary>{title}</summary>
+    <ol>{items.map(({ id, label }) => <li><a href={`#${id}`}>{label}</a></li>)}</ol>
+  </details>
+</aside>
+
+<script>
+  // Marks where the reader is, and folds the list on a phone.
+  const contents = document.querySelector<HTMLDetailsElement>(".contents details");
+  if (contents && window.matchMedia("(max-width: 1000px)").matches) contents.open = false;
+
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".contents a")];
+  const headings = links.flatMap((link) => document.getElementById(link.hash.slice(1)) ?? []);
+  const LINE = 160;
+  let waiting = false;
+  function mark() {
+    waiting = false;
+    const passed = headings.filter((heading) => heading.getBoundingClientRect().top < LINE).length;
+    links.forEach((link, i) => link.toggleAttribute("aria-current", i === passed - 1));
+  }
+  window.addEventListener("scroll", () => {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(mark);
+  }, { passive: true });
+  mark();
+</script>
+
+<style>
+details { position: sticky; top: 96px; max-height: calc(100vh - 120px); overflow-y: auto; scrollbar-width: thin; }
+summary { font: 700 1.1rem/1.4 var(--font-display); cursor: default; list-style: none; pointer-events: none; }
+summary::-webkit-details-marker { display: none; }
+ol { list-style: none; margin: 10px 0 0; padding: 0; }
+a { display: block; padding: 9px 0 9px 16px; border-left: 3px solid var(--border); line-height: 1.35; color: var(--muted); text-decoration: none; }
+a:hover { color: var(--text); }
+a[aria-current] { border-color: var(--sticker); color: var(--text); font-weight: 600; }
+@media (max-width: 1000px) {
+  details { position: static; max-height: none; padding: 4px 20px; border-radius: 18px; background: var(--card-bg); }
+  summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; pointer-events: auto; }
+  summary::after { content: "+"; font-size: 1.6rem; font-weight: 500; }
+  details[open] summary::after { content: "–"; }
+  ol { margin: 0 0 14px; }
+  a { display: flex; align-items: center; min-height: 44px; }
+}
+</style>

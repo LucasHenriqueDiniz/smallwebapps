@@ -8,6 +8,7 @@ import JsonFormatterApp        from "@/tools/json-formatter/JsonFormatterApp";
 import CsvCleanerApp           from "@/tools/csv-cleaner/CsvCleanerApp";
 import AiImageCheckerApp       from "@/tools/ai-image-checker/AiImageCheckerApp";
 import YouTubeWatchHistoryAnalyzerApp from "@/tools/tubetrace/YouTubeWatchHistoryAnalyzerApp";
+import Peek from "@/tools/tubetrace/report/reel/Peek.astro";
 import PdfExtractTextApp       from "@/tools/pdf-extract-text/PdfExtractTextApp";
 import PdfToImageApp           from "@/tools/pdf-to-image/PdfToImageApp";
 import PdfSplitApp             from "@/tools/pdf-split/PdfSplitApp";
@@ -116,6 +117,15 @@ import KeywordDensityCheckerApp from "@/tools/keyword-density-checker/KeywordDen
 import MetaTagsAnalyzerApp     from "@/tools/meta-tags-analyzer/MetaTagsAnalyzerApp";
 import OpenGraphCheckerApp     from "@/tools/open-graph-checker/OpenGraphCheckerApp";
 
+// One job each, each with its own file in data/catalog/
+import RemovePhotoMetadataApp  from "@/tools/remove-photo-metadata/RemovePhotoMetadataApp";
+import BlurPhotoApp            from "@/tools/blur-photo/BlurPhotoApp";
+import UnlockPdfApp            from "@/tools/unlock-pdf/UnlockPdfApp";
+import SignPdfApp              from "@/tools/sign-pdf/SignPdfApp";
+import InstagramUnfollowersApp from "@/tools/instagram-unfollowers/InstagramUnfollowersApp";
+import WhatsappChatViewerApp   from "@/tools/whatsapp-chat-viewer/WhatsappChatViewerApp";
+import CompressVideoApp        from "@/tools/compress-video/CompressVideoApp";
+
 interface Props {
   slug: string;
 }
@@ -163,6 +173,8 @@ const ALL_SLUGS = [
   "youtube-url-parser", "youtube-chapter-generator", "youtube-tag-extractor",
   "youtube-title-counter", "youtube-description-cleaner",
   "instagram-hashtag-extractor", "instagram-caption-formatter",
+  "remove-photo-metadata", "blur-photo", "unlock-pdf", "sign-pdf",
+  "instagram-unfollowers", "whatsapp-chat-viewer", "compress-video",
 ];
 ---
 
@@ -175,7 +187,7 @@ const ALL_SLUGS = [
   visit and rebuilt the island from scratch. client:only skips the build-time
   render; the page's own content, FAQ and limits stay static as before.
 */}
-{slug === "tubetrace"              && <YouTubeWatchHistoryAnalyzerApp client:load />}
+{slug === "tubetrace"              && <YouTubeWatchHistoryAnalyzerApp client:load><Peek slot="peek" /></YouTubeWatchHistoryAnalyzerApp>}
 {slug === "json-formatter"         && <JsonFormatterApp           client:load />}
 {slug === "ai-image-checker"       && <AiImageCheckerApp          client:load />}
 {slug === "csv-cleaner"            && <CsvCleanerApp              client:load />}
@@ -265,7 +277,7 @@ const ALL_SLUGS = [
 {slug === "morse-encoder"          && <MorseEncoderApp            client:load />}
 {slug === "number-formatter"       && <NumberFormatterApp         client:load />}
 {slug === "og-tag-generator"       && <OgTagGeneratorApp          client:load />}
-{slug === "qr-code-generator"      && <QrCodeGeneratorApp         client:load />}
+{slug === "qr-code-generator"      && <QrCodeGeneratorApp         client:visible />}
 {slug === "qr-code-reader"         && <QrCodeReaderApp            client:visible />}
 {slug === "screen-color-picker"    && <ScreenColorPickerApp       client:load />}
 {slug === "svg-to-png"             && <SvgToPngApp                client:visible />}
@@ -312,6 +324,14 @@ const ALL_SLUGS = [
 {slug === "youtube-description-cleaner" && <SimpleUtilityApp tool="youtube-description-cleaner" client:load />}
 {slug === "instagram-hashtag-extractor" && <SimpleUtilityApp tool="instagram-hashtag-extractor" client:load />}
 {slug === "instagram-caption-formatter" && <SimpleUtilityApp tool="instagram-caption-formatter" client:load />}
+
+{slug === "remove-photo-metadata"  && <RemovePhotoMetadataApp     client:visible />}
+{slug === "blur-photo"             && <BlurPhotoApp               client:visible />}
+{slug === "unlock-pdf"             && <UnlockPdfApp               client:visible />}
+{slug === "sign-pdf"               && <SignPdfApp                 client:visible />}
+{slug === "instagram-unfollowers"  && <InstagramUnfollowersApp    client:visible />}
+{slug === "whatsapp-chat-viewer"   && <WhatsappChatViewerApp      client:visible />}
+{slug === "compress-video"         && <CompressVideoApp           client:visible />}
 
 {!ALL_SLUGS.includes(slug) && (
   <div style="text-align:center;padding:48px 24px;color:var(--muted);font-family:'Inter',sans-serif">

@@ -29,3 +29,11 @@ export function undecodedImageMessage(pages: number[]): string {
       : `Images on pages ${new Intl.ListFormat("en").format(pages.map(String))} could not be decoded, so their content is missing.`;
   return `${problem} The scan itself may be fine. Reload the page and try again. If that does not help, print the PDF to a new file from another program and use that copy.`;
 }
+
+/** A file that cannot be a PDF tool's to work on, and why. */
+export const unusablePdf = {
+  damaged: "This PDF is damaged and could not be opened.",
+  foreign: "This PDF is locked with a certificate or by the shop that sold it, not with a password. It does not open here.",
+  "not-a-pdf": "This is not a PDF.",
+  unreadable: "This could not be read. If it is a folder, open it and choose the PDFs inside.",
+} as const;

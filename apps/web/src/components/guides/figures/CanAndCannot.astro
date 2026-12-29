@@ -1,0 +1,43 @@
+---
+import { Check, X } from "lucide-react";
+
+const answers: [question: string, inFile: string | null][] = [
+  ["How many videos did I open in 2024?", "Count the lines dated 2024"],
+  ["Which channel did I watch most in March?", "Each line names the channel"],
+  ["What time of day do I watch?", "Each line has the time"],
+  ["Which video did I play the most?", "The same link comes up again"],
+  ["How many hours did I watch?", null],
+  ["Did I watch it to the end?", null],
+  ["Was it on my phone or on the TV?", null],
+  ["What are my interests?", null],
+];
+---
+
+<figure>
+  <table>
+    <thead><tr><th scope="col">You want to know</th><th scope="col">Is it in the file?</th></tr></thead>
+    <tbody>
+      {answers.map(([question, inFile]) => (
+        <tr class={inFile ? "yes" : "no"}>
+          <th scope="row">{question}</th>
+          <td>{inFile ? <Check size={20} aria-hidden="true" /> : <X size={20} aria-hidden="true" />}<span><b>{inFile ? "Yes." : "No"}</b> {inFile}</span></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</figure>
+
+<style>
+table { width: 100%; border-collapse: collapse; font-size: 1.02rem; line-height: 1.4; }
+th, td { padding: 13px 16px 13px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+thead th { font-weight: 600; color: var(--muted); }
+tbody th { font-weight: 600; }
+tbody tr:last-child > * { border-bottom: 0; }
+td { display: flex; gap: 10px; }
+td :global(svg) { flex: none; margin-top: 1px; }
+.yes td :global(svg) { color: #18794e; }
+.no td :global(svg) { color: var(--tube); }
+:global([data-theme="dark"]) .yes td :global(svg) { color: #6fd6a3; }
+b { font-weight: 600; }
+@media (max-width: 640px) { tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--border); } th, td { padding: 0; border: 0; } thead { display: none; } tbody th { display: block; padding-bottom: 4px; } }
+</style>

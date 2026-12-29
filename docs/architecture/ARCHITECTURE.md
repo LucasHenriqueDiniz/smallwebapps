@@ -10,6 +10,103 @@ explains.
 Newest first. A superseded decision stays, marked — knowing why an alternative lost is worth as
 much as knowing why the winner won.
 
+### 2026-12-24 — New tools are open again, in waves
+
+**Status.** Accepted, by the owner.
+
+**Context.** The site showed five tools. The owner called that ridiculous and asked for about a hundred useful,
+simple ones. The decision of 2026-11-15 had ruled out any new PDF, image or creator-tool page, to give Google
+one cluster to judge.
+
+**Decision.**
+- That ban is lifted. The list is `docs/plans/new-tools/README.md`: 108 tools in order of value.
+- They come out in waves. The first is eight tools, and the next waits for the owner to look at it. Another
+  site of his dropped out of Google after 52 pages in 4 days.
+- A tool needs a job of its own, has to run whole in the browser, and has to beat what the first results do
+  today. No page for a size or a format of a tool that exists. Those were doorway pages, retired on 2026-10-18.
+- The home page, the menu and the footer were built for five tools. The bar on the home page is now one row that
+  scrolls, the menu has two columns, and the footer links kinds of file instead of every tool. Each tool stays
+  one click from every page through the menu.
+- A new tool's text lives in `data/catalog/{slug}.ts`, the layout decided on 2026-09-05 for the whole catalog.
+- What wave 1 brought in, all of it fetched only when a file asks for it and all of it free to use here: qpdf in
+  WebAssembly (Apache-2.0) takes the password off a PDF, in a worker. `mediabunny` (MPL-2.0) reads and writes video
+  with the encoder the browser already has, so no ffmpeg of 30 MB. Three handwriting fonts (OFL) type a signature.
+- Two more families have a colour: chats and followers are green, video is blue-green.
+
+**What this rules out.** A second wave without the owner, and a tool that needs a server, a key or an account.
+
+### 2026-12-24 — The pages say only what helps
+
+**Status.** Accepted, by the owner.
+
+**Context.** Most of the text was written to pass the AdSense review, which refused the site for low value.
+The verdict asks for real interest from visitors, and the site has none to show yet. The owner's reading is
+that the problem was never the length of the pages.
+
+**Decision.** A page keeps the steps, the limits, the privacy note and the questions somebody would ask, each
+said once. Use-case lists are gone from every tool, listed or not, and so is the field that held them. The
+listed tools also lost the sections on how the engine works. A guide keeps what answers its title. Addresses,
+titles, descriptions, headings (H1) and structured data types did not change, and neither did the sections
+that answer what people already search for: seeing the Recap of a past year, exporting the history and
+reading `watch-history.json`.
+
+**What this rules out.** A minimum number of words for a page, as a goal or as a check.
+
+### 2026-12-23 — One look for the site: files on a desk, and the home page takes the file
+
+**Status.** Accepted. The owner approved the look and had PR #75 published on 2026-12-24, which closed the
+Search reading of `docs/plans/organic-traffic/slice-07-gate.md` three days early.
+
+**Context.** The owner called the guides ugly, the home page generic, and the watch history page short
+of things worth looking at. Two directions were drawn; he asked for a mix of both.
+
+**Decision.**
+- The home page takes a file, names what the site can do with it and hands it to the tool. The file
+  waits in IndexedDB for at most two minutes (`lib/handoff.ts`), and the tool deletes it on pick-up.
+  A URL cannot carry it, and a server would break the promise in the title.
+- Each file type has a colour (`data/tool-looks.ts`): red for YouTube, orange for pictures, purple for
+  PDF. The orange sticker marks the promise in the home title and anything invented.
+- No tool is the favourite. The first draft put YouTube right under the top of the home page, and the
+  owner turned that down: it is one tool of a box that will grow. Every tool gets a tile of the same size in the home page and in `/apps/`
+  (`ToolTile`, `ToolArt`), in the order of `TOOL_NAV_ORDER`, where kinds of file alternate. The
+  YouTube guides stay one click from every page, folded in the footer, because the decision of
+  2026-11-15 on Search work stands: what changed is what a visitor sees first, not what is indexed.
+- TubeTrace opens on a rewind of the year: nine SVG posters of 1080 by 1350, the same drawing on the
+  page and in the saved file. The detailed report comes under it. Every number has a rule the page
+  states, and none needs data Takeout does not have, so there are still no hours watched.
+- For a visitor's own file, video covers come from `i.ytimg.com`, with no key, only after they ask
+  (`tubetrace/covers.ts`), because asking tells YouTube what they watched. A channel wears the cover of
+  its most opened video. The real picture of a channel takes a Google key or a server of ours, which
+  would see who the visitor watches. That was refused.
+- An opened example loads its pictures by itself, video covers and channel pictures both: it is the same
+  for every visitor, so it tells YouTube nothing about them. They are asked for near the screen, without
+  cookies or referrer, from the address YouTube serves them at, and never copied here.
+- The tool's page opens on the example, a year at a time (`tubetrace/report/reel/`). There the pictures
+  wait for a yes to the cookie banner (`lib/consent.ts`), and our drawings show until then and after a
+  no: nobody's IP address goes to YouTube for having opened the page.
+- The example is a made-up viewer opening real videos, from a fixed seed (`tubetrace/sample.ts`), run
+  through the same code as a real file and labelled on every screen. The first one had invented
+  channels too, and the owner turned it down: nobody recognised what the cards were counting. The
+  channels (`sample-videos.ts`) are known around the world, suit any age and stay away from politics
+  and public rows. The page says they have nothing to do with the site, keeps no copy of their pictures, and
+  names none of them on the home page. A real person's history was not an option.
+- The logo is an ant carrying a file (`lib/logo.ts`), chosen among four. One drawing serves the header,
+  the icon files and the share cards, and a second one, with fewer legs and a larger page, serves the
+  16 pixels of a tab, where the first turned to noise.
+- The ant is also the mascot, drawn in parts that move (`antRig`, `styles/ant.css`), and it shows only
+  where it has a job. It waits beside the file on a tool's panel, carries the file in and brings the
+  result out, stands by a finished job, looks around on the 404 and in a search that finds nothing, and
+  walks into the footer, one ant for each tool. The home page and the pages of text get no other.
+- A file going in is one animation for the five tools (`components/tools/trip/`), and the ant's walk is
+  the progress bar: where it stands is the share of the work that is done. It never holds the work up
+  by more than the second it needs to be seen, a press or Esc skips it, and whoever asks for less
+  motion gets a plain bar. A file that will not do is carried back, and the page says why.
+- Guide text moved to `data/guide-content/`, one file per guide, away from the template that draws it.
+
+**What this rules out.** Tool windows drawn as desktop windows, category menus in the header, and a
+second search box in the home page. Also a request to YouTube about a visitor's own file before they
+press the button, before they open the example or accept the banner, or from a page that is not the tool's.
+
 ### 2026-11-15 — Search work goes to the YouTube Takeout cluster, and the index narrows to it (proposed)
 
 **Status.** Proposed. The owner chose **option A** on 2026-11-15. It binds when the plan merges.
@@ -44,7 +141,7 @@ is a December peak for past years and "not showing". Evidence:
   over days 14–42 decide whether to build more, hold, or stop adding pages. The same gate proposes
   the click count that triggers the AdSense review.
 
-**What this rules out.** Any new PDF, image or creator-tool page. Competing on head terms. Deleting
+**What this rules out.** Any new PDF, image or creator-tool page (lifted on 2026-12-24). Competing on head terms. Deleting
 the cut tools. Google calls deletion "a last resort", and `noindex` does the same job in Search
 while staying reversible one slug at a time. An "hours watched" figure, because Takeout records no
 durations. What would reopen the cut: Google indexing and showing a cut tool's page anyway (it stays

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AD_MARKER, UNKNOWN_CHANNEL, parseJsonHistory, titleWithoutLink } from "@/tools/tubetrace/history";
+import { AD_MARKER, UNKNOWN_CHANNEL, htmlPieces, readItems, takeoutItems, titleWithoutLink } from "@/tools/tubetrace/history";
 
 const watch = (over: Record<string, unknown> = {}) => ({
   header: "YouTube",
@@ -12,10 +12,10 @@ const watch = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const read = (items: unknown[]) => parseJsonHistory(JSON.stringify(items));
+const read = (items: unknown[]) => readItems(takeoutItems(JSON.stringify(items)));
 const parse = (items: unknown[]) => read(items).entries;
 
-describe("parseJsonHistory", () => {
+describe("the JSON export", () => {
   it("reads a watch event into title, channel, link and time", () => {
     expect(parse([watch()])).toEqual([
       {
@@ -85,5 +85,21 @@ describe("titleWithoutLink", () => {
     const date = "5 Jul 2026, 20:31:04 BST";
     expect(titleWithoutLink(`Watched a video that has been removed${date}`, date)).toBe("a video that has been removed");
     expect(titleWithoutLink("Watched\u00a0a video from 2019", "")).toBe("a video from 2019");
+  });
+});
+
+describe("htmlPieces", () => {
+  const entry = (n: number) => `<div class="outer-cell mdl-cell"><div class="content-cell">Watched ${n}</div></div>`;
+
+  it("cuts between entries and loses nothing", () => {
+    const html = `<html><body>${Array.from({ length: 450 }, (_, n) => entry(n)).join("")}</body></html>`;
+    const pieces = htmlPieces(html);
+    expect(pieces.join("")).toBe(html);
+    expect(pieces).toHaveLength(4);
+    for (const piece of pieces.slice(1)) expect(piece.startsWith('<div class="outer-cell')).toBe(true);
+  });
+
+  it("gives back whole a page built some other way", () => {
+    expect(htmlPieces('<div class="content-cell">Watched a video</div>')).toEqual(['<div class="content-cell">Watched a video</div>']);
   });
 });

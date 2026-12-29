@@ -7,8 +7,8 @@
         <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
       <p>
-        We use cookies to serve ads.
-        See our <a href="/privacy/">Privacy Policy</a> for details.
+        Allow cookies for ads, and pictures from YouTube in our example?
+        The <a href="/privacy/">Privacy Policy</a> has the details.
         <span class="cb-current" id="cb-current" hidden></span>
       </p>
     </div>
@@ -21,14 +21,17 @@
 </div>
 
 <script>
+  import { CONSENT_EVENT } from "@/lib/consent";
+
   /**
    * Consent has to be as easy to withdraw as it was to give, so this banner is
    * reopenable: anything carrying `data-cookie-settings` (the footer link) puts
    * it back on screen, showing the choice currently stored and letting the
    * visitor change it or close without changing anything.
    *
-   * Deliberately still one choice rather than per-purpose toggles. There is
-   * exactly one purpose that needs consent on this site today — advertising.
+   * Deliberately still one choice rather than per-purpose toggles. Advertising
+   * is the one purpose on this site that sets cookies. The pictures of the
+   * YouTube tool's example wait for the same yes, and the text says so.
    * Cloudflare Web Analytics counts visits without storing anything on the
    * device, so an "analytics" switch would be a control that does nothing.
    * Splitting it is a change to make alongside a real consent-management
@@ -61,10 +64,16 @@
     });
     // What AdSense obeys. See ConsentMode.astro, which sets it on page load.
     ((window as any).adsbygoogle ??= []).pauseAdRequests = value === 'granted' ? 0 : 1;
+    document.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: value === 'granted' }));
   }
+
+  // What the keyboard goes back to when the banner was asked for.
+  let opener: HTMLElement | null = null;
 
   function hide() {
     banner.style.display = 'none';
+    opener?.focus();
+    opener = null;
   }
 
   function show() {
@@ -112,93 +121,53 @@
 
   // Delegated, so any page can offer the entry point without importing anything.
   document.addEventListener('click', (event) => {
-    const trigger = (event.target as HTMLElement | null)?.closest('[data-cookie-settings]');
+    const trigger = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-cookie-settings]');
     if (!trigger) return;
     event.preventDefault();
     show();
+    opener = trigger;
+    banner.querySelector<HTMLElement>('button:not([hidden])')?.focus();
   });
 </script>
 
 <style>
 .cookie-banner {
   display: none; /* shown by JS when no consent stored */
-  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-  z-index: 9999;
-  width: calc(100% - 40px); max-width: 760px;
-  background: #1a1a2e;
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 16px;
-  padding: 16px 20px;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.35);
-  font-family: 'Inter', sans-serif;
-  animation: slideUp 0.3s cubic-bezier(.4,0,.2,1) both;
+  position: fixed; bottom: 16px; inset-inline: 16px; margin-inline: auto;
+  z-index: 250;
+  max-width: 720px;
+  padding: 14px 14px 14px 20px; border-radius: 20px;
+  background: var(--card-bg); color: var(--text);
+  box-shadow: 0 0 0 1px var(--border), var(--paper-shadow);
+  animation: slide-up .3s cubic-bezier(.2,.8,.2,1) both;
 }
-/* Light mode: use a white banner */
-:root:not([data-theme="dark"]) .cookie-banner {
-  background: #ffffff;
-  border: 1px solid #e4edf8;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.14);
-}
-:root:not([data-theme="dark"]) .cb-text { color: #475569; }
-:root:not([data-theme="dark"]) .cb-text svg { color: #1a73e8; }
-:root:not([data-theme="dark"]) .cb-text a { color: #1a73e8; }
-:root:not([data-theme="dark"]) .cb-decline {
-  color: #64748b; border-color: #e0e7ef; background: transparent;
-}
-:root:not([data-theme="dark"]) .cb-decline:hover { background: #f1f5fb; }
-@keyframes slideUp {
-  from { opacity: 0; transform: translateX(-50%) translateY(16px); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
-
-.cb-inner {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; flex-wrap: wrap;
-}
-
-.cb-text {
-  display: flex; align-items: center; gap: 10px;
-  color: rgba(255,255,255,0.8); font-size: 0.84rem; line-height: 1.5; flex: 1;
-}
-.cb-text svg { flex-shrink: 0; color: #60a5fa; }
-.cb-text p   { margin: 0; }
-.cb-text a   { color: #60a5fa; text-decoration: underline; text-underline-offset: 2px; }
-.cb-text a:hover { color: #93c5fd; }
-
+@keyframes slide-up { from { opacity: 0; transform: translateY(16px); } }
+.cb-inner { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
+.cb-text { display: flex; align-items: center; gap: 12px; flex: 1 1 260px; font-size: .95rem; line-height: 1.45; }
+.cb-text svg { flex: none; color: var(--muted); }
+.cb-text p { margin: 0; }
+.cb-text a { text-underline-offset: 3px; }
 /* A plain `display: block` would beat the UA rule for [hidden]. */
-.cb-current:not([hidden]) { display: block; margin-top: 4px; font-weight: 600; opacity: .85; }
-
-.cb-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.cb-close {
-  background: transparent; border: none; cursor: pointer;
-  color: rgba(255,255,255,0.5); font-size: 1.25rem; line-height: 1;
-  padding: 4px 8px; border-radius: 8px;
+.cb-current:not([hidden]) { display: block; margin-top: 2px; color: var(--muted); }
+.cb-actions { display: flex; align-items: center; gap: 8px; }
+/* Same size and weight on both. */
+.cb-decline, .cb-accept { min-height: 44px; padding: 0 20px; border: 0; border-radius: 13px; font: 600 .95rem var(--font-body); cursor: pointer; }
+.cb-decline { background: var(--sky); color: var(--text); }
+.cb-decline:hover { background: var(--sky-deep); }
+.cb-accept { background: var(--blue); color: #fff; }
+.cb-accept:hover { background: var(--blue-dark); }
+.cb-close { width: 44px; height: 44px; border: 0; border-radius: 13px; background: none; color: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.cb-close:not([hidden]):hover { background: var(--input-bg); }
+/* In the corner, where it covers neither the tools bar of the home page nor a result. */
+@media (min-width: 1366px) {
+  .cookie-banner { inset-inline: 12px auto; width: 292px; padding: 18px; }
+  .cb-text svg { display: none; }
+  .cb-actions { flex: 1; }
+  .cb-decline, .cb-accept { flex: 1; padding: 0 12px; }
 }
-.cb-close:hover { color: white; }
-:root:not([data-theme="dark"]) .cb-close { color: #94a3b8; }
-:root:not([data-theme="dark"]) .cb-close:hover { color: #0f172a; }
-.cb-decline {
-  background: transparent; color: rgba(255,255,255,0.55);
-  border: 1px solid rgba(255,255,255,0.2);
-  padding: 8px 18px; border-radius: 20px;
-  font-size: 0.82rem; font-weight: 500; cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  transition: border-color 0.15s, color 0.15s;
-}
-.cb-decline:hover { border-color: rgba(255,255,255,0.4); color: white; }
-.cb-accept {
-  background: #1a73e8; color: white;
-  border: none; padding: 8px 20px; border-radius: 20px;
-  font-size: 0.82rem; font-weight: 600; cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  box-shadow: 0 2px 8px rgba(26,115,232,0.4);
-  transition: background 0.15s, transform 0.1s;
-}
-.cb-accept:hover  { background: #1557b0; }
-.cb-accept:active { transform: scale(0.97); }
-
 @media (max-width: 540px) {
-  .cb-inner { flex-direction: column; align-items: stretch; }
-  .cb-actions { justify-content: flex-end; }
+  .cookie-banner { bottom: 10px; inset-inline: 10px; padding: 14px; }
+  .cb-actions { flex: 1; }
+  .cb-decline, .cb-accept { flex: 1; }
 }
 </style>

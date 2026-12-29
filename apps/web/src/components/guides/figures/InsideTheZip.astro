@@ -1,0 +1,34 @@
+---
+/** Where the watch history sits in a Takeout archive. The names are the ones an account in English gets. */
+import { FileArchive, FileText, Folder } from "lucide-react";
+
+const rows = [
+  { depth: 0, icon: FileArchive, name: "takeout-20261116….zip" },
+  { depth: 1, icon: Folder, name: "Takeout" },
+  { depth: 2, icon: Folder, name: "YouTube and YouTube Music" },
+  { depth: 3, icon: Folder, name: "history" },
+  { depth: 4, icon: FileText, name: "watch-history.html", note: "or .json. This is the one", found: true },
+  { depth: 3, icon: Folder, name: "videos", note: "your uploads, if you left them ticked" },
+  { depth: 3, icon: Folder, name: "comments, playlists, subscriptions", note: "CSV files" },
+];
+---
+
+<figure>
+  <ul class="tree">
+    {rows.map(({ depth, icon: Icon, name, note, found }) => (
+      <li style={`--depth: ${depth}`} class:list={{ found }}><Icon size={21} aria-hidden="true" /><span><b>{name}</b>{note && <small>{note}</small>}</span></li>
+    ))}
+  </ul>
+</figure>
+
+<style>
+.tree { margin: 0; padding: 0; list-style: none; }
+.tree li { display: flex; align-items: center; gap: 12px; margin-left: calc(var(--depth) * clamp(12px, 4vw, 30px)); padding: 9px 14px; border: 0; border-radius: 13px; line-height: 1.35; }
+.tree :global(svg) { flex: none; color: var(--muted); }
+b { font-weight: 600; overflow-wrap: anywhere; }
+small { display: inline-block; margin-left: 12px; font-size: .95rem; color: var(--muted); }
+.tree .found { background: var(--tube); color: #fff; }
+:global([data-theme="dark"]) .tree .found { background: #c51f3a; }
+.found small, .found :global(svg) { color: inherit; }
+@media (max-width: 640px) { small { display: block; margin: 0; } .tree li { padding-inline: 10px; } }
+</style>

@@ -1,0 +1,24 @@
+.qr-panel, .qr-result { display: grid; gap: 20px; align-content: start; padding: clamp(16px, 3vw, 28px); border-radius: var(--radius-panel); background: var(--card-bg); }
+.qr-panel { container-type: inline-size; }
+@container (max-width: 520px) { .qr-kinds .choice > div { display: grid; grid-template-columns: 1fr 1fr; } }
+.qr-fields { display: grid; gap: 14px; }
+.qr-fields.is-card { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.qr-fields.is-card > :first-child { grid-column: 1 / -1; }
+.qr-fields > label:not(.qr-check) { display: grid; gap: 6px; font-size: .98rem; font-weight: 600; }
+.qr-fields :is(input:not([type="checkbox"]), textarea) { width: 100%; min-height: 52px; padding: 13px 16px; border: 0; border-radius: 15px; background: var(--input-bg); color: var(--text); font: 500 1.05rem/1.4 var(--font-body); }
+.qr-fields ::placeholder { color: var(--muted); }
+.qr-fields p { margin: -6px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.qr-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; }
+.qr-check input { width: 22px; height: 22px; accent-color: var(--tone); }
+.qr-look { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 20px; }
+.qr-color { display: grid; gap: 6px; font-size: .92rem; font-weight: 600; color: var(--muted); }
+.qr-color input { width: 72px; height: 52px; padding: 5px; border: 0; border-radius: 16px; background: var(--input-bg); cursor: pointer; }
+.qr-color input::-webkit-color-swatch-wrapper { padding: 0; }
+.qr-color input::-webkit-color-swatch { border: 1px solid var(--input-border); border-radius: 11px; }
+
+.qr-picture { position: relative; display: grid; place-items: center; padding: 24px; border-radius: 20px; background: var(--tone-soft); }
+.qr-picture img { display: block; width: min(100%, 280px); aspect-ratio: 1; border-radius: 14px; }
+.qr-picture[data-example] img { opacity: .28; }
+.qr-picture p { position: absolute; margin: 0; padding: 8px 20px; border-radius: 14px; background: var(--ink); color: #fff; font: 700 1.2rem var(--font-display); }
+.qr-verdict { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 60px; }
+.qr-verdict p { margin: 0; font-weight: 500; }

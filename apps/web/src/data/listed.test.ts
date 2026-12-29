@@ -1,20 +1,20 @@
 import { describe, expect, test } from "vitest";
-import { appMap } from "./apps";
 import { listedGuides } from "./guides";
-import { featuredSlugs, heroGuideSlug, heroQuickSlugs, popularSlugs } from "./home";
+import { homeGuideSlugs } from "./home";
 import { isIndexable } from "./indexing";
 import { TOOL_NAV_ORDER, listedApps, listedCategories, listedInCategory, navGuideSlugs, navGuides } from "./listed";
 
 describe("listed tools", () => {
-  test("are exactly the indexable tools: 28 on 2026-10-18, 5 since 2026-11-15", () => {
+  test("are exactly the indexable tools: 5 on 2026-11-15, and the first wave of new ones since 2026-12-24", () => {
     expect(listedApps.every((app) => isIndexable(app.slug))).toBe(true);
     expect(listedApps.map((app) => app.slug).sort()).toEqual([
-      "exif-viewer", "image-to-text", "pdf-ocr", "searchable-pdf", "tubetrace",
+      "blur-photo", "compress-video", "exif-viewer", "image-to-text", "instagram-unfollowers", "pdf-ocr", "qr-code-generator", "remove-photo-metadata", "searchable-pdf", "sign-pdf", "tubetrace", "unlock-pdf",
+      "whatsapp-chat-viewer",
     ]);
   });
 
   test("leave out every category that has nothing indexable", () => {
-    expect(listedCategories).toEqual(["PDF Tools", "Image / Inspection", "YouTube / Data"]);
+    expect(listedCategories).toEqual(["PDF Tools", "Image / Inspection", "YouTube / Data", "Social / Data", "Video Tools"]);
   });
 
   test("group back into the same set by category", () => {
@@ -23,35 +23,17 @@ describe("listed tools", () => {
   });
 });
 
-describe("home page picks", () => {
-  test.each([
-    ["hero quick links", heroQuickSlugs],
-    ["featured cards", featuredSlugs],
-    ["popular grid", popularSlugs],
-  ])("%s name only listed tools", (_, slugs) => {
-    for (const slug of slugs) {
-      expect(appMap[slug], `${slug} is not in the catalog`).toBeDefined();
-      expect(isIndexable(slug), `${slug} is not listed`).toBe(true);
-    }
-  });
-});
-
 describe("navigation order", () => {
   test("places every listed tool, and names no unlisted one", () => {
     expect([...TOOL_NAV_ORDER].sort()).toEqual(listedApps.map((app) => app.slug).sort());
   });
 
-  test("puts TubeTrace first in its category", () => {
-    expect(listedInCategory("YouTube / Data")[0]?.slug).toBe("tubetrace");
-  });
-
-  test("footer guides are exactly the listed guides, the recap guide first", () => {
+  test("footer guides are exactly the listed guides", () => {
     expect([...navGuideSlugs].sort()).toEqual(listedGuides.map((guide) => guide.slug).sort());
     expect(navGuides).toHaveLength(listedGuides.length);
-    expect(navGuides[0].slug).toBe("youtube-recap-past-years");
   });
 
-  test("the hero guide is a listed guide", () => {
-    expect(listedGuides.map((guide) => guide.slug)).toContain(heroGuideSlug);
+  test("the home page names only listed guides", () => {
+    expect(listedGuides.map((guide) => guide.slug)).toEqual(expect.arrayContaining(homeGuideSlugs));
   });
 });

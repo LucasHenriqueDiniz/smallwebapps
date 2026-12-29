@@ -1,0 +1,75 @@
+---
+/** The picture at the top of a guide and beside its name in a list. Drawn, one per guide, decorative. */
+import { Lock } from "lucide-react";
+import { FileObject } from "@/components/site/FileObject";
+
+interface Props { slug: string }
+const { slug } = Astro.props;
+
+const GAP = { from: 23, to: 31 };
+const squares = Array.from({ length: 56 }, (_, i) => (i >= GAP.from && i <= GAP.to ? 0 : 1 + ((i * 7 + (i % 5) * 3) % 4)));
+const curve = [6, 4, 3, 2, 2, 3, 8, 14, 10, 7, 8, 12, 20, 15, 12, 13, 17, 26, 38, 52, 66, 78, 60, 30];
+---
+
+<div class="cover" aria-hidden="true">
+  {slug === "youtube-recap-past-years" && (
+    <div class="years"><b>2023</b><b>2025</b><b>2024</b></div>
+  )}
+  {slug === "how-to-export-youtube-watch-history" && (
+    <div class="export"><span>1 of 65 selected</span><FileObject kind="takeout" /></div>
+  )}
+  {slug === "youtube-watch-history-json-format" && (
+    <pre>&#123;
+  <i>"title"</i>: "Watched …",
+  <i>"titleUrl"</i>: "…",
+  <i>"subtitles"</i>: […],
+  <i>"time"</i>: "2023-08-23"
+&#125;</pre>
+  )}
+  {slug === "youtube-takeout-json-vs-html" && (
+    <div class="formats"><b>.json</b><b>.html</b></div>
+  )}
+  {slug === "why-youtube-watch-counts-differ" && (
+    <div class="counts"><s>22,812</s><b>22,422</b></div>
+  )}
+  {slug === "what-your-youtube-history-reveals" && (
+    <div class="curve">{curve.map((value) => <i style={`height:${value}%`}></i>)}<span>midnight</span></div>
+  )}
+  {slug === "pause-delete-youtube-history" && (
+    <div class="squares">{squares.map((shade) => <i data-shade={shade}></i>)}</div>
+  )}
+  {slug === "privacy-first-file-tools-local-processing" && (
+    <div class="kept"><FileObject kind="scan" /><span><Lock size={34} /></span></div>
+  )}
+</div>
+
+<style>
+.cover { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; container-type: inline-size; overflow: hidden; border-radius: inherit; }
+.cover b { font: 800 19cqw/1 var(--font-display); letter-spacing: -.05em; }
+.years b { position: absolute; display: grid; place-items: center; width: 52cqw; height: 40cqw; border-radius: 4cqw; color: #fff; box-shadow: var(--paper-shadow); }
+.years b:nth-child(1) { left: 6cqw; top: 8cqw; background: #101f45; transform: rotate(-9deg); }
+.years b:nth-child(2) { right: 6cqw; top: 6cqw; background: #1763d1; transform: rotate(8deg); }
+.years b:nth-child(3) { left: 24cqw; bottom: 7cqw; background: #c51f3a; transform: rotate(-2deg); }
+.export { width: 50cqw; transform: rotate(-4deg); }
+.export :global(.file-object) { filter: drop-shadow(0 12px 12px rgba(16,31,69,.28)); }
+.export span { position: absolute; z-index: 1; right: -16cqw; top: -7cqw; padding: 1.6cqw 3.4cqw; border-radius: 3cqw; background: #101f45; color: #fff; font: 600 5cqw/1.3 var(--font-body); white-space: nowrap; }
+pre { margin: 0; padding: 6cqw 7cqw; border-radius: 4cqw; background: #101f45; color: #fff; font: 500 5cqw/1.6 ui-monospace, Menlo, monospace; transform: rotate(-2deg); }
+pre i { font-style: normal; color: #ffb27a; }
+.formats b { position: absolute; display: grid; place-items: end start; width: 42cqw; height: 54cqw; padding: 4cqw; border-radius: 3cqw; font-size: 11cqw; background: #fff; color: #101a33; box-shadow: var(--paper-shadow); }
+.formats b:first-child { left: 10cqw; top: 9cqw; transform: rotate(-6deg); }
+.formats b:last-child { right: 10cqw; top: 13cqw; background: #101f45; color: #fff; transform: rotate(5deg); }
+.counts { display: grid; gap: 3cqw; text-align: center; font: 800 21cqw/1 var(--font-display); letter-spacing: -.05em; }
+.counts s { opacity: .4; text-decoration-thickness: 1.6cqw; }
+.counts b { font-size: inherit; color: var(--tube); }
+.curve { display: flex; align-items: flex-end; gap: 1cqw; width: 80cqw; height: 52cqw; }
+.curve i { flex: 1; border-radius: .8cqw .8cqw 0 0; background: var(--tube); }
+.curve span { position: absolute; right: 10cqw; bottom: 3.4cqw; font: 600 4.6cqw/1 var(--font-body); }
+.squares { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1.6cqw; width: 78cqw; }
+.squares i { aspect-ratio: 1; border-radius: 1.6cqw; background: #c51f3a; }
+.squares [data-shade="0"] { background: none; box-shadow: inset 0 0 0 .5cqw color-mix(in srgb, var(--text) 26%, transparent); }
+.squares [data-shade="1"] { opacity: .45; } .squares [data-shade="2"] { opacity: .65; } .squares [data-shade="3"] { opacity: .82; }
+.kept { position: relative; width: 40cqw; transform: rotate(-4deg); }
+.kept :global(.file-object) { filter: drop-shadow(0 12px 12px rgba(16,31,69,.28)); }
+.kept :global(.lucide) { width: 46%; height: 46%; }
+.kept span { position: absolute; right: -12cqw; bottom: 4cqw; display: grid; place-items: center; width: 24cqw; height: 24cqw; border-radius: 7cqw; background: #101f45; color: #fff; }
+</style>

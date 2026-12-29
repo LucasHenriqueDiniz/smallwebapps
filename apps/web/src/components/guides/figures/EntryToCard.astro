@@ -1,0 +1,49 @@
+---
+/** One entry of the example, as Takeout writes it, and three of the cards its year adds up to. */
+import { ArrowDown } from "lucide-react";
+import { byChannel } from "@/tools/tubetrace/channels";
+import { number } from "@/tools/tubetrace/report/format";
+import { stampEntries } from "@/tools/tubetrace/recap";
+import { ExamplePosters } from "@/tools/tubetrace/report/ExamplePosters";
+import { SAMPLE_TIME_ZONE, sampleHistory } from "@/tools/tubetrace/sample";
+
+const YEAR = 2024;
+const stamped = stampEntries(sampleHistory(), SAMPLE_TIME_ZONE).filter(({ local }) => local.year === YEAR);
+const [favourite] = byChannel(stamped);
+const { entry } = favourite.views[0];
+const lines: [string, string][] = [
+  ["title", `Watched ${entry.title}`],
+  ["titleUrl", entry.url ?? ""],
+  ["subtitles", entry.channel],
+  ["time", entry.time.toISOString()],
+];
+---
+
+<figure class="entry-to-card">
+  <div class="entry">
+    <p>One line of the file</p>
+    <dl>{lines.map(([key, value]) => <div><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+  </div>
+  <p class="times"><ArrowDown size={26} aria-hidden="true" /> and {number(stamped.length - 1)} more from {YEAR}</p>
+  <div class="cards"><ExamplePosters ids={["year", "top", "hour"]} year={YEAR} /></div>
+  <figcaption><span class="sticker">Example</span> The videos are real, the viewer is made up, and the channels have nothing to do with this site. <a href="/apps/tubetrace/#example">Open the whole example</a>.</figcaption>
+</figure>
+
+<style>
+.entry { padding: 22px 26px; border-radius: 18px; background: var(--ink); color: #fff; }
+.entry p { margin: 0 0 10px; color: var(--on-ink-muted); }
+.entry dl { margin: 0; font: 500 .98rem/1.55 ui-monospace, Menlo, monospace; }
+.entry dl div { display: grid; grid-template-columns: 104px 1fr; }
+.entry dt { color: #ffb27a; }
+.entry dd { margin: 0; overflow-wrap: anywhere; }
+.times { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0; font-weight: 600; }
+/* A thousand shapes each, so they are left for when they come near the screen; the size is the one they will have. */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; content-visibility: auto; contain-intrinsic-height: auto 257px; }
+.cards :global(.tt-sheet) { display: block; width: 100%; height: auto; border-radius: 16px; }
+.sticker { font: 700 .95rem/1.5 var(--font-body); padding: 1px 9px; margin-right: 6px; }
+@media (max-width: 640px) {
+  .entry { padding: 18px; } .entry dl div { grid-template-columns: 1fr; } .entry dd { margin-bottom: 6px; }
+  .cards { grid-template-columns: 1fr 1fr; contain-intrinsic-height: auto 640px; }
+  .cards :global(.tt-sheet:first-child) { grid-column: 1 / -1; }
+}
+</style>

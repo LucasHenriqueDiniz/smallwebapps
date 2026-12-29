@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { apps } from "@/data/apps";
-import { getCategoryColor } from "@/data/categoryColors";
+import { toolLook } from "@/data/tool-looks";
 import { ogImageResponse, renderOgImage } from "@/lib/og-image";
 
 export function getStaticPaths() {
@@ -9,10 +9,7 @@ export function getStaticPaths() {
 
 export const GET: APIRoute = async ({ props }) => {
   const { app } = props as { app: (typeof apps)[number] };
-  const png = await renderOgImage({
-    title: app.name,
-    footnote: `${app.category} · Free · Browser-based · No upload`,
-    accent: getCategoryColor(app.category),
-  });
+  const { tone } = toolLook(app);
+  const png = await renderOgImage({ title: app.name, footnote: "Free, in your browser, no upload.", tone, ants: [tone] });
   return ogImageResponse(png);
 };
