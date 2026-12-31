@@ -13,6 +13,7 @@ export const OPENS = {
   "whatsapp-chat-viewer": ["zip", "txt"],
   "compress-video": VIDEO,
   "trim-video": VIDEO,
+  "audio-cutter": ["mp3", "m4a", "aac", "wav", "ogg", "opus", "flac"],
   "sign-pdf": ["pdf"],
   "unlock-pdf": ["pdf"],
   "pdf-ocr": ["pdf"],
@@ -49,6 +50,16 @@ const BY_TYPE: Record<string, string> = {
   "video/webm": "webm",
   "video/x-matroska": "mkv",
   "video/3gpp": "3gp",
+  "audio/mpeg": "mp3",
+  "audio/mp4": "m4a",
+  "audio/x-m4a": "m4a",
+  "audio/aac": "aac",
+  "audio/wav": "wav",
+  "audio/x-wav": "wav",
+  "audio/ogg": "ogg",
+  "audio/opus": "opus",
+  "audio/flac": "flac",
+  "audio/x-flac": "flac",
 };
 const ENDINGS = [...new Set(Object.values(OPENS).flat())];
 
@@ -68,7 +79,7 @@ export function acceptOf(tool: FileTool): string {
   return [...OPENS[tool].map((ending) => ending.replace("tar.", "")).map((ending) => `.${ending}`), ...types].join();
 }
 
-export type FileKind = "takeout" | "followers" | "chat" | "archive" | "video" | "pdf" | "image";
+export type FileKind = "takeout" | "followers" | "chat" | "archive" | "video" | "audio" | "pdf" | "image";
 
 const FOLLOWERS = /^instagram.*\.zip$|^(followers|following|pending_follow_requests)(_\d+)?\.(json|html?)$/i;
 const CHAT = /whatsapp.*\.zip$|^_chat\.zip$/i;
@@ -79,6 +90,7 @@ export function kindOf(file: Named): FileKind | null {
   if (!ending) return null;
   if (OPENS["sign-pdf"].includes(ending)) return "pdf";
   if (OPENS["compress-video"].includes(ending)) return "video";
+  if (OPENS["audio-cutter"].includes(ending)) return "audio";
   if (FOLLOWERS.test(file.name)) return "followers";
   if (ending === "txt" || CHAT.test(file.name)) return "chat";
   if (ending === "zip") return /takeout/i.test(file.name) ? "takeout" : "archive";

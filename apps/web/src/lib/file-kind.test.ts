@@ -22,6 +22,11 @@ describe("kindOf", () => {
     expect(["IMG_0042.MOV", "clip.mp4", "screen.webm"].map((name) => kind(name))).toEqual(["video", "video", "video"]);
   });
 
+  it("knows a sound, a voice note of WhatsApp included", () => {
+    expect(["song.MP3", "Recording.m4a", "a.aac", "a.wav", "a.ogg", "WhatsApp Audio 2026.opus", "a.flac"].map((name) => kind(name))).toEqual(Array(7).fill("audio"));
+    expect([kind("voice", "audio/mpeg"), kind("memo", "audio/x-m4a")]).toEqual(["audio", "audio"]);
+  });
+
   it("falls back on the type for a file with no extension", () => {
     expect(kind("recording", "video/mp4")).toBe("video");
     expect(kind("scan", "application/pdf")).toBe("pdf");
@@ -29,7 +34,7 @@ describe("kindOf", () => {
   });
 
   it("knows nothing about other files", () => {
-    expect(["letter.docx", "song.mp3", "zip", "old.avi"].map((name) => kind(name))).toEqual([null, null, null, null]);
+    expect(["letter.docx", "song.wma", "zip", "old.avi"].map((name) => kind(name))).toEqual([null, null, null, null]);
     expect(kind("old.avi", "video/x-msvideo")).toBeNull();
   });
 });
@@ -56,8 +61,9 @@ describe("toolsFor", () => {
     expect(offered("IMG_0012.HEIC")).not.toContain("image-to-text");
   });
 
-  it("offers a video to both video tools", () => {
+  it("offers a video to both video tools and a sound to the cutter", () => {
     expect(offered("holiday.mov")).toEqual(["compress-video", "trim-video"]);
+    expect(offered("interview.mp3")).toEqual(["audio-cutter"]);
   });
 
   it("goes by the name of an export, and offers a zip without one to all three", () => {

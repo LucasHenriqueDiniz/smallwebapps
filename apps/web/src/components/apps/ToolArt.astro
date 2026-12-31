@@ -18,7 +18,7 @@ interface Props {
 const { tool } = Astro.props;
 const { slug } = tool;
 const { tone, icon: Icon } = toolLook(tool);
-const DRAWN = ["image-to-text", "exif-viewer", "pdf-ocr", "searchable-pdf", "tubetrace", "remove-photo-metadata", "blur-photo", "sign-pdf", "unlock-pdf", "instagram-unfollowers", "whatsapp-chat-viewer", "compress-video", "trim-video", "qr-code-generator"];
+const DRAWN = ["image-to-text", "exif-viewer", "pdf-ocr", "searchable-pdf", "tubetrace", "remove-photo-metadata", "blur-photo", "sign-pdf", "unlock-pdf", "instagram-unfollowers", "whatsapp-chat-viewer", "compress-video", "trim-video", "audio-cutter", "qr-code-generator"];
 /** A real code, drawn by the tool itself. It opens this site. */
 const code = slug === "qr-code-generator" ? await matrixOf(siteConfig.siteUrl, false) : null;
 /** The face on the portrait, in the squares the tool turns it into. */
@@ -48,6 +48,7 @@ const FACE = ["#3b2418", "#4a2c1c", "#3b2418", "#7a4c33", "#e3a87e", "#b27a57", 
   {slug === "whatsapp-chat-viewer" && <><FileObject kind="chat" /><p>“the other shoe”<span>15 Aug, 07:59</span></p></>}
   {slug === "compress-video" && <><FileObject kind="clip" /><p><s>148 MB</s><strong>9.4 MB</strong></p></>}
   {slug === "trim-video" && <><FileObject kind="clip" /><p><span class="span"><i /></span>0:12 to 0:34</p></>}
+  {slug === "audio-cutter" && <><FileObject kind="tape" /><p>interview-cut.mp3<span>0:30</span></p></>}
   {code && <><div class="qr" set:html={drawCode(code, { shape: "rounded", ink: "#101a33", paper: "#ffffff", hasLogo: false })} /><p>Table 12<span>Scan for the menu</span></p></>}
   {slug === "tubetrace" && <ExamplePosters ids={["hour", "crowd", "year"]} />}
   {!DRAWN.includes(slug) && <span class="art-icon"><Icon size={54} /></span>}
@@ -88,6 +89,9 @@ const FACE = ["#3b2418", "#4a2c1c", "#3b2418", "#7a4c33", "#e3a87e", "#b27a57", 
 .art-trim-video p { right: 18px; bottom: 18px; }
 .art-trim-video .span { display: block; width: 130px; height: 14px; margin-bottom: 8px; border-radius: 5px; background: #2a3858; }
 .art-trim-video .span i { display: block; width: 46%; height: 100%; margin-left: 24%; border-inline: 6px solid #fff; border-radius: 5px; background: var(--sticker); }
+.art-audio-cutter :global(.file-object) { width: 208px; left: 24px; top: 22px; transform: rotate(-4deg); }
+.art-audio-cutter p { right: 18px; bottom: 18px; }
+.art-audio-cutter p span { display: block; color: var(--on-ink-muted); font-weight: 500; }
 .qr { position: absolute; left: 50%; top: 22px; width: 188px; height: 188px; margin-left: -146px; border-radius: 16px; overflow: hidden; transform: rotate(-3deg); }
 .art-qr-code-generator p { right: 20px; bottom: 26px; font: 800 1.25rem/1.2 var(--font-display); }
 .art-qr-code-generator span { display: block; color: var(--on-ink-muted); font: 500 .98rem/1.35 var(--font-body); }
