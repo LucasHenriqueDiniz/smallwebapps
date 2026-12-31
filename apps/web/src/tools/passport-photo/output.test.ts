@@ -1,10 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { DOCUMENTS } from "./documents";
-import { outputFor, tooSmall } from "./output";
+import { outputFor, sheetDpi, tooSmall } from "./output";
+import { layoutSheet } from "./sheet";
 
 const frame = (height: number) => ({ cx: 0, cy: 0, width: height * 0.75, height, angle: 0 });
 const doc = (id: string) => DOCUMENTS.find((one) => one.id === id)!;
 const warning = (id: string, height: number) => tooSmall(doc(id), frame(height), outputFor(doc(id), frame(height)));
+
+describe("a print at 600 dpi", () => {
+  it("is what Germany gets, and what a photo is measured against", () => {
+    expect(outputFor(doc("de"), frame(2000))).toMatchObject({ width: 827, height: 1063, dpi: 600 });
+    expect(warning("de", 1000)).toContain("a print needs 600");
+    expect(warning("de", 1063)).toBeNull();
+  });
+
+  it("is kept on the JPG sheet only where a phone can draw it", () => {
+    const dpiOn = (paper: "4x6" | "a4" | "letter", dpi: number) => sheetDpi(layoutSheet(paper, doc("de")), dpi);
+    expect([dpiOn("4x6", 600), dpiOn("a4", 600), dpiOn("letter", 600)]).toEqual([600, 300, 300]);
+    expect([dpiOn("a4", 400), dpiOn("letter", 400), dpiOn("a4", 300)]).toEqual([400, 400, 300]);
+  });
+});
 
 describe("too few pixels", () => {
   it("says the dpi the photo really has", () => {

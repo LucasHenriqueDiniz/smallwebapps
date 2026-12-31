@@ -5,11 +5,13 @@ import { HEAD_SHARES, type PhotoDocument } from "./documents";
 import { leavesPhoto, type Frame, type Point } from "./geometry";
 import { outputFor, tooSmall } from "./output";
 import { Preview } from "./Preview";
-import { savePhoto, saveSheet } from "./save";
+import { savePhoto, saveProblem, saveSheet } from "./save";
 import { layoutSheet, type PaperName } from "./sheet";
 import { SheetPanel } from "./SheetPanel";
 
 type Props = { picture: ImageBitmap; doc: PhotoDocument; frame: Frame; top: Point; chin: Point; share: number; isMarked: boolean; onShare: (share: number) => void };
+
+const sizesTaken = ([least, most]: [number, number]) => (least ? `from ${least} to ${most} KB` : `up to ${most} KB`);
 
 const OFF_THE_PHOTO = "The frame reaches past the edge of your photo, so that part comes out white. Take the photo again with more room around your head.";
 
@@ -41,13 +43,13 @@ export function ResultStep({ picture, doc, frame, top, chin, share, isMarked, on
             <button type="button" className="btn" disabled={!isMarked || isBusy} onClick={() => void save(() => savePhoto(picture, frame, doc))}>
               <Download size={19} aria-hidden="true" />Download the photo
             </button>
-            <p className="m-0 text-slate-600">{output.width} × {output.height} pixels{output.dpi ? `, ${output.dpi} dpi` : ""}. Your face, the light and the background are left as they are.</p>
+            <p className="m-0 text-slate-600">{output.width} × {output.height} pixels{output.dpi ? `, ${output.dpi} dpi` : ""}{output.kilobytes && `, ${sizesTaken(output.kilobytes)}`}. Your face, the light and the background are left as they are.</p>
           </>
         )}
         {note && <p className="m-0 font-medium" role="status">{note}</p>}
       </div>
       {!doc.refused && doc.unit === "mm" && (
-        <SheetPanel {...{ picture, frame, shape, paper, sheet, isBusy }} canSave={isMarked} onPaper={setPaper} onSave={(kind) => void save(() => saveSheet(kind, picture, frame, doc, paper, sheet))} />
+        <SheetPanel {...{ picture, frame, shape, paper, sheet, isBusy, doc }} canSave={isMarked} onPaper={setPaper} onSave={(kind) => void save(() => saveSheet(kind, picture, frame, doc, paper, sheet))} />
       )}
     </>
   );
@@ -63,8 +65,8 @@ function useSaving(doc: PhotoDocument) {
     setNote("");
     try {
       setNote(await write());
-    } catch {
-      setNote("The file could not be written. Try again. If it fails again, use a smaller photo.");
+    } catch (reason) {
+      setNote(saveProblem(reason));
     }
     setBusy(false);
   }

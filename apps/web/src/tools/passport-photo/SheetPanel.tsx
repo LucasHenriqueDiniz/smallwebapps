@@ -2,11 +2,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
 import { Choice } from "@/components/tools/Choice";
+import type { PhotoDocument } from "./documents";
 import { drawCrop, drawSheet } from "./draw";
 import type { Frame } from "./geometry";
+import { PRINT_DPI, sheetDpi } from "./output";
 import { PAPERS, type PaperName, type Sheet } from "./sheet";
 
 type Props = {
+  doc: PhotoDocument;
   picture: ImageBitmap;
   frame: Frame;
   shape: number;
@@ -24,10 +27,12 @@ const THUMB = 240;
 
 const PAPER_CHOICES = (Object.keys(PAPERS) as PaperName[]).map((value) => ({ value, label: PAPERS[value].label }));
 
-export function SheetPanel({ picture, frame, shape, paper, sheet, isBusy, canSave, onPaper, onSave }: Props) {
+export function SheetPanel({ doc, picture, frame, shape, paper, sheet, isBusy, canSave, onPaper, onSave }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [copy] = useState(() => document.createElement("canvas"));
   const count = sheet.photos.length;
+  const wanted = doc.dpi ?? PRINT_DPI;
+  const written = sheetDpi(sheet, wanted);
 
   useEffect(() => {
     const request = requestAnimationFrame(() => {
@@ -49,7 +54,8 @@ export function SheetPanel({ picture, frame, shape, paper, sheet, isBusy, canSav
           <button type="button" className="btn" disabled={!canSave || isBusy || count === 0} onClick={() => onSave("pdf")}><Download size={19} aria-hidden="true" />Sheet as PDF</button>
           <button type="button" className="btn btn-quiet" disabled={!canSave || isBusy || count === 0} onClick={() => onSave("jpg")}><Download size={19} aria-hidden="true" />Sheet as JPG</button>
         </div>
-        <p className="m-0 text-slate-600">The PDF for your own printer. The JPG for a shop or a photo kiosk.</p>
+        <p className="m-0 text-slate-600">{doc.printNote ?? "The PDF for your own printer. The JPG for a shop or a photo kiosk."}</p>
+        {written < wanted && count > 0 && <p className="m-0 font-medium text-amber-800">On this paper the JPG is written at {written} dpi, not {wanted}: it is too large for more. For {wanted}, take the PDF or the 10 × 15 cm JPG.</p>}
       </div>
     </div>
   );

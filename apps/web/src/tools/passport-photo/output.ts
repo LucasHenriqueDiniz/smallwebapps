@@ -1,6 +1,7 @@
 /** How many pixels the finished photo has, and whether the one dropped has enough of them. */
 import type { PhotoDocument } from "./documents";
 import type { Frame } from "./geometry";
+import type { Sheet } from "./sheet";
 
 export type Output = { width: number; height: number; dpi?: number; kilobytes?: [number, number] };
 
@@ -18,6 +19,14 @@ export function outputFor(doc: PhotoDocument, frame: Frame): Output {
   const scale = Math.min(largest[1], Math.max(height, frame.height)) / height;
   const unit = Math.round((height * scale) / 4);
   return { width: unit * 3, height: unit * 4, kilobytes };
+}
+
+/** What Safari on an iPhone still draws. */
+const LARGEST_CANVAS = 16_777_216;
+
+/** The resolution of a sheet written as one picture: the document's own, or the usual one where that is too large to draw. */
+export function sheetDpi({ width, height }: Sheet, dpi: number): number {
+  return pixelsOf(width, dpi) * pixelsOf(height, dpi) <= LARGEST_CANVAS ? dpi : PRINT_DPI;
 }
 
 /** What to say when the crop has fewer pixels than the finished photo. */

@@ -1,5 +1,5 @@
 /**
- * What each government asks of the photo, read on its own page on 2026-12-31.
+ * What each government asks of the photo, checked against its own pages on 2026-12-31.
  * Nothing here is rounded to look tidier, and a country whose page nobody could
  * read is left out: "Other size" serves it.
  */
@@ -28,6 +28,8 @@ export type PhotoDocument = {
   rules: string[];
   /** Why a photo made here will be turned away. Nothing is handed back then. */
   refused?: string;
+  /** Where the print has to come from, when not any printer will do. */
+  printNote?: string;
   sources: string[];
 };
 
@@ -45,6 +47,19 @@ const NL = {
   sources: [NL_PAGE],
 } as const;
 
+const DE = {
+  country: "Germany",
+  unit: "mm",
+  width: 35,
+  height: 45,
+  size: "35 × 45 mm",
+  dpi: 600,
+  top: "skull",
+  background: "One colour, bright.",
+  rules: ["Face in the middle.", "Printed at 600 dpi or more, on good paper.", "Not for a German passport or ID card applied for in Germany: since 1 May 2025 those take only digital photos from an authorised studio or booth."],
+  sources: ["https://www.germany.info/resource/blob/929404/6e3eee9fd4d86e16aaefe0e92d809332/visa-photo-examples-data.pdf", "https://www.wiesbaden.de/en/vv/produkte/34/Information-Lichtbilder"],
+} as const;
+
 export const DOCUMENTS: PhotoDocument[] = [
   {
     id: "us", country: "United States", name: "Passport or visa", unit: "mm", width: 50.8, height: 50.8, size: "2 × 2 in (51 × 51 mm)", head: [25.4, 34.925],
@@ -55,26 +70,21 @@ export const DOCUMENTS: PhotoDocument[] = [
   {
     id: "au", country: "Australia", name: "Passport", unit: "mm", width: 35, height: 45, size: "35 × 45 mm", head: [32, 36],
     background: "Plain and light.",
-    rules: ["Less than 6 months old.", "No glasses, unless you need them for a medical reason.", "Have it printed on heavy glossy paper at a photo shop. Inkjet prints are not accepted."],
+    rules: ["Less than 6 months old.", "No glasses, unless you need them for a medical reason.", "Printed by dye sublimation on heavy glossy paper of at least 200 gsm. Inkjet prints are not accepted."],
+    printNote: "Take the JPG to a photo shop that prints by dye sublimation. An inkjet print, at home or elsewhere, is not accepted.",
     sources: ["https://www.passports.gov.au/PhotoGuidelines"],
   },
+  { ...DE, id: "de", name: "Visa, at a German mission abroad", head: [32, 36], rules: [...DE.rules], sources: [...DE.sources] },
+  { ...DE, id: "de-child", name: "Visa, child aged 9 or younger", head: [22, 36], rules: [...DE.rules], sources: [...DE.sources] },
   {
-    id: "de", country: "Germany", name: "Visa, at a German mission abroad", unit: "mm", width: 35, height: 45, size: "35 × 45 mm", head: [32, 36], top: "skull",
-    background: "One colour, bright.",
-    rules: ["Face in the middle.", "Not for a German passport or ID card applied for in Germany: since 1 May 2025 those take only digital photos from an authorised studio or booth."],
-    sources: ["https://www.germany.info/resource/blob/929404/6e3eee9fd4d86e16aaefe0e92d809332/visa-photo-examples-data.pdf", "https://www.wiesbaden.de/en/vv/produkte/34/Information-Lichtbilder"],
-  },
-  {
-    id: "in", country: "India", name: "Passport, online photo", unit: "px", width: 630, height: 810, size: "630 × 810 pixels", head: [648, 688.5], top: "hair",
+    id: "in", country: "India", name: "Passport, online photo", unit: "px", width: 630, height: 810, size: "630 × 810 pixels, up to 250 KB", head: [648, 688.5], top: "hair",
+    kilobytes: [0, 250],
     background: "White.",
-    rules: ["No glasses.", "Not altered by computer software."],
-    sources: ["https://embassy.passportindia.gov.in/pdf/Guidelines_for_ICAO_Compliant_Photographs_for_Passport_Applications.pdf"],
-  },
-  {
-    id: "ie", country: "Ireland", name: "Passport", unit: "mm", width: 35, height: 45, size: "35 × 45 mm, up to 38 × 50 mm", looseHead: 0.4,
-    background: "Plain.",
-    rules: ["They want the head down to mid chest, with space around the head.", "No selfies.", "Not digitally altered or edited."],
-    sources: ["https://www.ireland.ie/en/dfa/passports/photo-guidelines/"],
+    rules: ["At most 250 KB.", "No glasses.", "Not altered by computer software."],
+    sources: [
+      "https://mportal.passportindia.gov.in/pdf/Guidelines_for_ICAO_Compliant_Photographs_for_Passport_Applications.pdf",
+      "https://www.indembassybern.gov.in/page/notice-reg-icao-photo-requirements/",
+    ],
   },
   { ...NL, id: "nl", name: "Passport or ID card, age 11 and over", head: [26, 30], rules: [...NL.rules], sources: [...NL.sources] },
   { ...NL, id: "nl-child", name: "Passport or ID card, under 11", head: [19, 30], rules: [...NL.rules], sources: [...NL.sources] },
@@ -89,7 +99,7 @@ export const DOCUMENTS: PhotoDocument[] = [
     id: "ca", country: "Canada", name: "Passport", unit: "mm", width: 50, height: 70, size: "50 × 70 mm", head: [31, 36],
     background: "Plain white or light.",
     rules: [],
-    refused: "Canada does not accept photos made or cropped at home. It asks you to have them taken and printed by a commercial photographer or photo studio, who writes the studio's address and the date on the back.",
+    refused: "Canada does not accept a photo made here. It must be taken in person by a commercial photographer or photo studio, and cropping around the head and shoulders, editing software, filters and AI tools all count as altering it.",
     sources: ["https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-passports/photos.html"],
   },
   {
@@ -116,10 +126,15 @@ export const HEAD_SHARES = { least: 0.3, most: 0.85 };
 
 export type OtherSize = { width: number; height: number; unit: "mm" | "in" };
 
+/** The sides a photo can have, in millimetres, and what to say in each unit when one is outside them. */
+const [SHORTEST_SIDE, LONGEST_SIDE] = [15, 200];
+export const sizeHint = (unit: OtherSize["unit"]) =>
+  `Type a width and a height between ${unit === "mm" ? `${SHORTEST_SIDE} and ${LONGEST_SIDE} mm` : "0.6 and 7.8 inches"}.`;
+
 /** A size the visitor typed. Null when it is not one a photo can have. */
 export function otherDocument({ width, height, unit }: OtherSize): PhotoDocument | null {
   const [wide, high] = [width, height].map((side) => (unit === "in" ? side * 25.4 : side));
-  if (!(wide >= 15 && high >= 15 && wide <= 200 && high <= 200)) return null;
+  if (![wide, high].every((side) => side >= SHORTEST_SIDE && side <= LONGEST_SIDE)) return null;
   return { id: OTHER, country: "Other", name: "Other size", unit: "mm", width: wide, height: high, size: `${width} × ${height} ${unit}`, looseHead: OTHER_HEAD, background: "", rules: [], sources: [] };
 }
 

@@ -1,9 +1,10 @@
 /** The files handed back: the one photo, or a sheet of it. Each returns what to tell the visitor. */
+import { isLoadFailure, LOAD_FAILED } from "@/lib/load-failed";
 import { saveFile } from "@/lib/save-file";
 import { OTHER, type PhotoDocument } from "./documents";
 import { drawCrop, drawSheet, photoJpeg, printJpeg } from "./draw";
 import type { Frame } from "./geometry";
-import { outputFor, pixelsOf, PRINT_DPI } from "./output";
+import { outputFor, pixelsOf, PRINT_DPI, sheetDpi } from "./output";
 import type { PaperName, Sheet } from "./sheet";
 import { sheetPdf } from "./sheet-pdf";
 
@@ -13,6 +14,9 @@ const file = (bytes: Uint8Array, name: string, type: string) => {
 };
 
 const stem = (doc: PhotoDocument) => (doc.id === OTHER ? "photo" : `passport-photo-${doc.id}`);
+
+export const saveProblem = (reason: unknown) =>
+  isLoadFailure(reason) ? LOAD_FAILED : "The file could not be written. Try again. If it fails again, use a smaller photo.";
 
 export async function savePhoto(picture: ImageBitmap, frame: Frame, doc: PhotoDocument): Promise<string> {
   const output = outputFor(doc, frame);
@@ -24,7 +28,9 @@ export async function savePhoto(picture: ImageBitmap, frame: Frame, doc: PhotoDo
 }
 
 export async function saveSheet(kind: "pdf" | "jpg", picture: ImageBitmap, frame: Frame, doc: PhotoDocument, paper: PaperName, sheet: Sheet): Promise<string> {
-  const dpi = doc.dpi ?? PRINT_DPI;
+  const wanted = doc.dpi ?? PRINT_DPI;
+  // A PDF holds the one photo, so it keeps the resolution asked whatever the paper.
+  const dpi = kind === "pdf" ? wanted : sheetDpi(sheet, wanted);
   const name = `${stem(doc)}-sheet-${paper}`;
   const photo = Object.assign(document.createElement("canvas"), { width: pixelsOf(doc.width, dpi), height: pixelsOf(doc.height, dpi) });
   const whole = document.createElement("canvas");

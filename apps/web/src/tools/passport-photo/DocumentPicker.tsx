@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { DOCUMENTS, OTHER, type OtherSize, type PhotoDocument } from "./documents";
+import { DOCUMENTS, OTHER, sizeHint, type OtherSize, type PhotoDocument } from "./documents";
 
 type Props = {
   id: string;
@@ -30,7 +30,7 @@ export function DocumentPicker({ id, doc, other, onId, onOther }: Props) {
         {id === OTHER && <OtherFields other={other} onOther={onOther} />}
       </div>
       {doc && id !== OTHER && <Rules doc={doc} />}
-      {!doc && <p className="m-0 font-medium text-amber-800" role="status">Type a width and a height between 15 and 200 mm.</p>}
+      {!doc && <p className="m-0 font-medium text-amber-800" role="status">{sizeHint(other.unit)}</p>}
     </div>
   );
 }
@@ -73,7 +73,7 @@ function Rules({ doc }: { doc: PhotoDocument }) {
         {doc.sources.map((url) => (
           <a key={url} href={url} target="_blank" rel="noopener noreferrer">{new URL(url).hostname.replace(/^www\./, "")}<ExternalLink size={14} aria-hidden="true" /></a>
         ))}
-        <span>Read 31 December 2026. Rules change.</span>
+        <span>Checked 31 December 2026. Rules change.</span>
       </p>
     </div>
   );
