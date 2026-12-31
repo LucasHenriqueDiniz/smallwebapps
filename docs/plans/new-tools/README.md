@@ -8,7 +8,7 @@ that is ridiculous, there are some 100 useful ones". They go out in waves of up 
 | Wave | Tools | State |
 |---|---|---|
 | 1 | The first 8 of the table: two for data exports, two for PDF, two for photos, one for video and the QR code | **Out** since 2026-12-24 |
-| 2 | Ten chosen on 2026-12-24: `heic-to-jpg`, `passport-photo`, `trim-video`, `audio-cutter`, `redact-pdf`, `arrange-pdf-pages`, `photo-to-scan`, `vcf-to-csv`, `spotify-history`, `email-file-viewer` | **Going out** from 2026-12-31, two at a time, each pull request on its own |
+| 2 | Ten chosen on 2026-12-24: `heic-to-jpg`, `passport-photo`, `trim-video`, `audio-cutter`, `redact-pdf`, `arrange-pdf-pages`, `photo-to-scan`, `vcf-to-csv`, `spotify-history`, `email-file-viewer` | **Out** since 2026-12-31, in five pull requests that can each be taken back alone |
 
 **Who starts a wave.** Until 2026-12-24 each wave waited for the owner to look at the last. That day he asked for
 the rest to go out by itself, a wave a week ("let's take it slowly, make a schedule that does it alone"). Six done

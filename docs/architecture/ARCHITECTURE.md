@@ -24,8 +24,13 @@ Google after it published 52 pages in 4 days, so going alone needs something tha
 - Tools go out two at a time, each pair in a pull request of its own, so one can be taken back without the others.
 - Code of one model is reviewed by another, and defects that come back are kept in `docs/defeitos.md`.
 - What wave 2 brought in, fetched only when a file asks for it: libheif in WebAssembly (LGPL-3.0, its files served
-  unchanged, from a worker) opens HEIC where the browser cannot.
-- Two more families have a colour: sound is pink, and spreadsheets are lime.
+  unchanged, from a worker) opens HEIC where the browser cannot; postal-mime (MIT-0), msgreader (Apache-2.0) and
+  decompressrtf (BSD-2-Clause) open mail.
+- Three more families have a colour: sound is pink, spreadsheets are lime and mail is yellow.
+- A redacted PDF is a new file made of pictures of the pages, always. Keeping the text of the pages without a box was
+  built and taken out: two reviews found eight ways for the covered words to stay in the file.
+- A file dropped on the home page stays in the browser's storage until the visitor leaves the tool, because Safari
+  loses it when it is deleted sooner.
 
 **What this rules out.** A wave when the numbers cannot be read, and catching up on a week that stopped.
 
