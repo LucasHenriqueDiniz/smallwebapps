@@ -41,6 +41,9 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
   const start = useRef<Point | null>(null);
   const hasDrawn = useRef(false);
   const hasRemoved = useRef(false);
+  /** What pointed here last. A tablet has a finger and may have a mouse too, so the event says it and not the screen. */
+  const [isTouch, setTouch] = useState(true);
+  const notice = ({ pointerType }: PointerEvent) => setTouch(pointerType === "touch");
 
   // The box that had the focus is gone, and the keyboard would start over from the top of the page.
   useEffect(() => {
@@ -102,6 +105,9 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
       className="box-layer"
       tabIndex={-1}
       data-draws={onAdd ? "" : undefined}
+      data-touch={isTouch || undefined}
+      onPointerDownCapture={notice}
+      onPointerMoveCapture={notice}
       onPointerDown={(event) => { if (event.target === event.currentTarget) beginDrawing(event); }}
       onPointerMove={goOnDrawing}
       onPointerUp={endDrawing}
