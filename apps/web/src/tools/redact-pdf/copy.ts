@@ -3,6 +3,7 @@
  * at the old document comes along, and resources are cut down to what is used.
  */
 import { PDFArray, PDFDict, PDFHexString, PDFName, PDFNull, PDFRawStream, PDFRef, PDFString, type PDFContext, type PDFObject } from "pdf-lib";
+import { unseenWords } from "./content";
 import { decoded, glyphsOf, isType3, Unsafe, usedEntries } from "./resources";
 
 /** Extras a drawing does not need, any of which can repeat words of a covered page. */
@@ -17,7 +18,7 @@ export function copier(from: PDFContext, to: PDFContext, mentions: (text: string
 
   function copy(object: PDFObject): PDFObject {
     if (object instanceof PDFRef) return follow(object);
-    if (object instanceof PDFRawStream) return PDFRawStream.of(dict(object.dict, () => [decoded(object)]), object.contents);
+    if (object instanceof PDFRawStream) return stream(object);
     if (object instanceof PDFDict) return dict(object, isType3(object) ? () => glyphsOf(object).map(decoded) : undefined);
     if (object instanceof PDFArray) {
       const list = PDFArray.withContext(to);
@@ -26,6 +27,13 @@ export function copier(from: PDFContext, to: PDFContext, mentions: (text: string
     }
     if ((object instanceof PDFString || object instanceof PDFHexString) && mentions(object.decodeText())) throw new Unsafe();
     return object;
+  }
+
+  function stream(source: PDFRawStream) {
+    const isPicture = source.dict.lookup(PDFName.of("Subtype")) === PDFName.of("Image");
+    // Instructions of any depth, and the glyphs of a drawn font, can say in words what a covered page said.
+    if (!isPicture && unseenWords(decoded(source)).some(mentions)) throw new Unsafe("hidden");
+    return PDFRawStream.of(dict(source.dict, () => [decoded(source)]), source.contents);
   }
 
   function follow(ref: PDFRef): PDFObject {

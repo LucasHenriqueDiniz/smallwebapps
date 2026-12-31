@@ -1,7 +1,7 @@
 /** Opens the finished file and looks, before anybody is given it. */
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 
-export type Ops = { paintImageXObject: number; showText: number };
+import type { Ops } from "./seen";
 
 export class CheckFailed extends Error {}
 

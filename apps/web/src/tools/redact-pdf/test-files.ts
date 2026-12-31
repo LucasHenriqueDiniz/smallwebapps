@@ -54,6 +54,16 @@ export async function textOf(bytes: Uint8Array, page: number): Promise<string> {
 const hex = (bytes: Buffer) => [bytes.toString("hex"), bytes.toString("hex").toUpperCase()];
 const utf16 = (word: string) => Buffer.from(word, "utf16le").swap16();
 
+/** What pdf.js reads of every page with its boxes opened wide, so text left outside what shows is read too. */
+export async function readsAnywhere(bytes: Uint8Array): Promise<string> {
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  const wide = [-20000, -20000, 20000, 20000];
+  doc.getPages().forEach(({ node }) => ["MediaBox", "CropBox"].forEach((key) => node.set(PDFName.of(key), doc.context.obj(wide))));
+  const opened = await doc.save();
+  const pages = Array.from({ length: doc.getPageCount() }, (_, i) => textOf(opened, i + 1));
+  return (await Promise.all(pages)).join("\n");
+}
+
 /** Unpacks every stream first, then looks for the word as text, as hex, and in the two-byte letters of titles and field values. */
 export async function holds(bytes: Uint8Array, word: string): Promise<boolean> {
   const open = Buffer.from(await qpdf([new Blob([bytes as BlobPart])], ["--qdf", "--object-streams=disable", "--decode-level=generalized", INPUT(0), OUTPUT]));

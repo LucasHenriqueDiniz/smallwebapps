@@ -1,10 +1,12 @@
 /** The whole job, from the original and its boxes to a file that was looked at. */
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { INPUT, OUTPUT } from "@/lib/qpdf/run";
-import { checkResult, type Ops } from "./check";
+import { checkResult } from "./check";
 import { pagesOf, redactedName, type Mark } from "./marks";
 import { readWords } from "./read";
+import type { Expected } from "./draws";
 import type { Picture } from "./rebuild";
+import { showsAll, type Ops } from "./seen";
 import { elsewhere, mentioning } from "./words";
 
 export type Tools = {
@@ -27,6 +29,14 @@ export async function redact({ source, pdf, name, marks, isEveryPage }: Job, { q
   const built = await rebuild(clean, new Set(isEveryPage ? every : pagesOf(marks)), {
     draw: (page) => draw(page, marks.filter((mark) => mark.page === page)),
     mentions: mentioning(terms),
+    async isAllShown(number: number, expected: Expected) {
+      const page = await pdf.getPage(number);
+      try {
+        return await showsAll(page, ops, expected);
+      } finally {
+        page.cleanup();
+      }
+    },
     onPage,
   });
   const bytes = await qpdf([new Blob([built.bytes as BlobPart])], ["--object-streams=generate", "--remove-unreferenced-resources=yes", INPUT(0), OUTPUT]);

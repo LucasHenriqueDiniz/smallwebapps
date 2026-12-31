@@ -8,8 +8,8 @@ import type { Redacted } from "./redact";
 
 export type Scope = "boxed" | "all";
 
-const NOT_WRITTEN = "The copy could not be written. Try again with every page turned into a picture. If it fails again, print the PDF to a new file and redact that one.";
-const NOT_PASSED = "The copy did not pass the check, so it is not offered. Turn every page into a picture and try again.";
+const NOT_WRITTEN = "The copy could not be written. Try again. If it fails again, print the PDF to a new file and redact that one.";
+const NOT_PASSED = "The copy did not pass the check, so it is not offered. Print the PDF to a new file and redact that one.";
 
 async function make(opened: OpenDocument, marks: readonly Mark[], isEveryPage: boolean, onPage: (done: number, of: number) => void) {
   const [{ redact }, { drawPage }, { runQpdf }, { openPdf }, { OPS }] = await Promise.all([
@@ -29,7 +29,7 @@ async function whyNot(reason: unknown): Promise<string> {
 export function useRedaction(round: RefObject<number>) {
   const [marks, setMarks] = useState<Mark[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
-  const [scope, setScope] = useState<Scope>("boxed");
+  const [scope, setScope] = useState<Scope>("all");
   const [progress, setProgress] = useState<{ done: number; of: number } | null>(null);
   const [result, setResult] = useState<Redacted | null>(null);
   const [problem, setProblem] = useState("");
@@ -49,7 +49,7 @@ export function useRedaction(round: RefObject<number>) {
   function reset() {
     change(() => []);
     setSelected(null);
-    setScope("boxed");
+    setScope("all");
   }
 
   function add(page: number, place: Place) {

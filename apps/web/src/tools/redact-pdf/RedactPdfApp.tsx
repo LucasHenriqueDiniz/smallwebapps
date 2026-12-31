@@ -13,7 +13,7 @@ import { useDocument } from "./use-document";
 import { useRedaction } from "./use-redaction";
 import "./redact-pdf.css";
 
-const SCOPES = [{ value: "boxed", label: "Pages with a box" }, { value: "all", label: "Every page" }] as const;
+const SCOPES = [{ value: "all", label: "Every page" }, { value: "boxed", label: "Pages with a box" }] as const;
 
 export default function RedactPdfApp() {
   const reset = useRef(() => {});
@@ -50,7 +50,7 @@ export default function RedactPdfApp() {
           <div className="redact-scope rounded-2xl bg-white p-6">
             <Choice legend="Turn into pictures" value={redaction.scope} options={SCOPES} onChange={redaction.setScope} />
             <p className="m-0 text-slate-600">
-              {redaction.scope === "all" ? "Nothing of the original is left but how it looks. No text can be selected, and the file may be larger." : "A page with a box becomes a picture, so its words can no longer be selected or searched. The other pages keep their text."}
+              {redaction.scope === "all" ? "Nothing of the original is left but how it looks. No text can be selected, and the file may be larger." : "For when the other pages must stay selectable. A page keeps its text only if it shows everything it holds."}
               {opened.wasLocked && " Your copy will open without the password."}
               {opened.hasCertificate && " The certificate signature in this PDF does not carry over to the copy."}
             </p>

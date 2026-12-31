@@ -135,13 +135,13 @@ describe("a picture both pages use", () => {
     // One tall scan, cut over two pages: each places it so that only its own half shows.
     const before = two("q 612 0 0 1584 0 -792 cm /Im Do Q", "q 612 0 0 1584 0 0 cm /Im Do Q");
     const result = await redactBytes(before, [mark(1)]);
-    expect(result.forced).toEqual([{ page: 2, why: "shared" }]);
+    expect(result.forced).toEqual([{ page: 2, why: "hidden" }]);
     expect(await holds(result.bytes, "TALLSECRET")).toBe(false);
   });
 
   it("does not travel when a clip hides part of it", async () => {
     const before = two("q 612 0 0 792 0 0 cm /Im Do Q", "q 0 0 612 300 re W n 612 0 0 792 0 0 cm /Im Do Q");
-    expect((await redactBytes(before, [mark(1)])).forced).toEqual([{ page: 2, why: "shared" }]);
+    expect((await redactBytes(before, [mark(1)])).forced).toEqual([{ page: 2, why: "hidden" }]);
   });
 
   it("stays on a page that shows all of it, like a logo, and the page keeps its text", async () => {
@@ -163,7 +163,7 @@ describe("a picture both pages use", () => {
       FONT,
     ]);
     const result = await redactBytes(before, [mark(1)]);
-    expect(result.forced).toEqual([{ page: 2, why: "shared" }]);
+    expect(result.forced).toEqual([{ page: 2, why: "hidden" }]);
     expect(await holds(result.bytes, SECRET)).toBe(false);
   });
 });
@@ -305,7 +305,7 @@ describe("a kept page", () => {
       doc.getPage(1).node.addContentStream(doc.context.register(doc.context.flateStream(`/Span << /ActualText ${spoken} >> BDC EMC`)));
     });
     const result = await redactBytes(before, [mark(1)]);
-    expect(result.forced).toEqual([{ page: 2, why: "unsafe" }]);
+    expect(result.forced).toEqual([{ page: 2, why: "hidden" }]);
     expect(await holds(result.bytes, SECRET)).toBe(false);
   });
 

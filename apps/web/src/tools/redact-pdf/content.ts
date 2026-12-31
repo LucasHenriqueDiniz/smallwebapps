@@ -1,8 +1,10 @@
 /**
  * Reading the drawing instructions of a page, only as far as this tool needs:
- * which resources they name, where they draw them, and what text they carry
- * for screen readers.
+ * which resources they name, what they draw, and what words they carry that
+ * are not drawn.
  */
+import { PDFHexString, PDFString } from "pdf-lib";
+
 export type Operation = { op: string; args: (number | string)[] };
 
 /** One letter a byte. `TextDecoder("latin1")` is not that: it reads 32 of the bytes as other letters. */
@@ -57,6 +59,12 @@ export function* operations(bytes: Uint8Array): Generator<Operation> {
 }
 
 const SPOKEN = /\/(?:ActualText|Alt|E)[\s\0]*(\((?:\\[\s\S]|[^\\()]|\((?:\\[\s\S]|[^\\()])*\))*\)|<[0-9A-Fa-f\s]*>)/g;
+const COMMENT = /%([^\r\n]*)/g;
 
-/** The strings that say in words what is drawn, as written: `(...)` or `<...>`. */
-export const spokenIn = (bytes: Uint8Array): string[] => Array.from(latin1(bytes).matchAll(SPOKEN), ([, value]) => value);
+const said = (value: string) => (value.startsWith("(") ? PDFString.of(value.slice(1, -1)) : PDFHexString.of(value.slice(1, -1).replace(/\s/g, ""))).decodeText();
+
+/** Words that ride along without being drawn: the ones for screen readers, and comments. */
+export function unseenWords(bytes: Uint8Array): string[] {
+  const text = latin1(bytes);
+  return [...Array.from(text.matchAll(SPOKEN), ([, value]) => said(value)), ...Array.from(text.matchAll(COMMENT), ([, comment]) => comment)];
+}

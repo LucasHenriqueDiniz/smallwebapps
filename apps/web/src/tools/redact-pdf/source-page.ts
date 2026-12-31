@@ -1,7 +1,6 @@
 /** One page of the original, read into what the rest needs to judge and copy it. */
 import { PDFArray, PDFDict, PDFHexString, PDFName, PDFNumber, PDFRawStream, PDFString, type PDFPageLeaf } from "pdf-lib";
 import { decoded, dictIn } from "./resources";
-import { holds, overlap, type Rect } from "./shown";
 
 const name = PDFName.of;
 
@@ -26,20 +25,6 @@ export function contentOf(node: PDFPageLeaf): Uint8Array {
     at += part.length + 1;
   }
   return whole;
-}
-
-function rectOf(node: PDFPageLeaf, key: string): Rect | undefined {
-  const value = node.context.lookup(inherited(node, key));
-  if (!(value instanceof PDFArray) || value.size() !== 4) return undefined;
-  const [a, b, c, d] = value.asArray().map((one) => (node.context.lookup(one) as PDFNumber).asNumber());
-  return [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)];
-}
-
-/** What of the page can be seen, and whether that leaves some of it out. */
-export function boundsOf(node: PDFPageLeaf): { shown: Rect; isCropped: boolean } {
-  const media = rectOf(node, "MediaBox") ?? [0, 0, 612, 792];
-  const crop = rectOf(node, "CropBox") ?? media;
-  return { shown: overlap(media, crop), isCropped: !holds(crop, media) };
 }
 
 function annotationsOf(node: PDFPageLeaf): PDFDict[] {

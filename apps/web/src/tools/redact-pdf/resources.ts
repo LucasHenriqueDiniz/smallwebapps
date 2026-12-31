@@ -1,10 +1,10 @@
 /** What a piece of page takes from its resources, and nothing else of them. */
-import { decodePDFRawStream, PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream, PDFRef, type PDFContext, type PDFObject } from "pdf-lib";
-import { namesIn } from "./content";
+import { decodePDFRawStream, PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream, type PDFContext, type PDFObject } from "pdf-lib";
+import { namesIn, operations } from "./content";
 
 /** Something that cannot be taken apart safely. Its page becomes a picture. */
 export class Unsafe extends Error {
-  constructor(readonly why: "layers" | "unsafe" = "unsafe") {
+  constructor(readonly why: "layers" | "hidden" | "unsafe" = "unsafe") {
     super(why);
   }
 }
@@ -59,45 +59,34 @@ function borrowing(context: PDFContext, value: PDFObject | undefined): Uint8Arra
   return group ? borrowing(context, context.lookup(group)) : [];
 }
 
+/** The names these instructions draw something by, which mentioning a name elsewhere is not. */
+function drawnBy(bytes: Uint8Array, found: Set<string>) {
+  for (const { op, args } of operations(bytes)) {
+    const last = args[args.length - 1];
+    if ((op === "Do" || op === "scn" || op === "SCN") && typeof last === "string") found.add(last.slice(1));
+  }
+}
+
 export type Used = Map<string, Map<PDFName, PDFObject>>;
 
 export function usedEntries(resources: PDFDict, contents: readonly Uint8Array[]): Used {
   const used: Used = new Map(KINDS.map((kind) => [kind, new Map()]));
   const named = new Set<string>();
+  const drawn = new Set<string>();
   const waiting = [...contents];
   let next: Uint8Array | undefined;
   while ((next = waiting.pop())) {
     namesIn(next).forEach((one) => named.add(one));
+    drawnBy(next, drawn);
     for (const [kind, taken] of used) {
+      // A picture or a tile nobody draws would ride along unseen.
+      const wanted = kind === "XObject" || kind === "Pattern" ? drawn : named;
       for (const [key, value] of dictIn(resources, kind)?.entries() ?? []) {
-        if (taken.has(key) || !(named.has(key.decodeText()) || ALWAYS.has(key.decodeText()))) continue;
+        if (taken.has(key) || !(wanted.has(key.decodeText()) || ALWAYS.has(key.decodeText()))) continue;
         taken.set(key, value);
         waiting.push(...borrowing(resources.context, resources.context.lookup(value)));
       }
     }
   }
   return used;
-}
-
-/** Every picture, form and pattern these instructions can end up drawing. */
-export function reachable(resources: PDFDict, contents: readonly Uint8Array[], found = new Set<PDFRef>()): Set<PDFRef> {
-  const { context } = resources;
-  const visit = (ref: PDFObject | undefined) => {
-    if (!(ref instanceof PDFRef) || found.has(ref)) return;
-    found.add(ref);
-    const value = context.lookup(ref);
-    if (isDrawing(value)) into(dictIn(value.dict, "Resources"), () => [decoded(value)]);
-  };
-  const into = (own: PDFDict | undefined, read: () => Uint8Array[]) => {
-    if (own) reachable(own, read(), found);
-  };
-  for (const [kind, taken] of usedEntries(resources, contents)) {
-    for (const ref of taken.values()) {
-      const value = context.lookup(ref);
-      if (kind === "XObject" || kind === "Pattern") visit(ref);
-      else if (kind === "ExtGState") visit(maskOf(value));
-      else if (kind === "Font" && isType3(value)) into(dictIn(value, "Resources"), () => glyphsOf(value).map(decoded));
-    }
-  }
-  return found;
 }

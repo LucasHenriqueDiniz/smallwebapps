@@ -16,7 +16,7 @@ export function checked(covered: number, pictured: number, pages: number): strin
 const REASONS: Record<Why, [one: string, many: string]> = {
   annotations: ["it has form fields or comments", "they have form fields or comments"],
   layers: ["it has layers", "they have layers"],
-  shared: ["it uses a picture or a page part that a covered page uses", "they use pictures or page parts that covered pages use"],
+  hidden: ["it holds something it does not show", "they hold something they do not show"],
   unsafe: ["it could not be copied safely", "they could not be copied safely"],
 };
 
