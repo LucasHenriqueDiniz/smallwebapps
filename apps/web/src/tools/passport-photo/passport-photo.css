@@ -1,0 +1,49 @@
+.pp-pick { display: grid; gap: 18px; }
+.pp-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.pp-fields label { display: grid; gap: 6px; flex: 1 1 18rem; max-width: 34rem; font-weight: 600; }
+.pp-fields .pp-side { flex: 0 1 8rem; }
+.pp-fields select, .pp-fields input { width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--input-border); border-radius: 14px; background: var(--input-bg); color: var(--text); font: 600 1rem var(--font-body); }
+.pp-rules { display: grid; gap: 12px; padding: 18px; border-radius: 18px; background: var(--tone-soft); }
+.pp-rules dl { display: flex; flex-wrap: wrap; gap: 14px 34px; margin: 0; }
+.pp-rules dt { font-size: .9rem; font-weight: 600; color: var(--muted); }
+.pp-rules dd { margin: 0; font-weight: 600; font-size: 1.08rem; }
+.pp-rules ul { margin: 0; padding-left: 20px; list-style: disc; }
+.pp-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0; font-size: .9rem; color: var(--muted); }
+.pp-sources a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--link); font-weight: 600; }
+.pp-sources a::after { content: none !important; }
+.pp-refused { margin: 0; padding: 14px 18px; border-radius: 14px; background: var(--ink); color: #fff; font-weight: 600; }
+
+.pp-work h3 { margin: 0; font: 800 1.35rem/1.15 var(--font-display); letter-spacing: -.02em; }
+.pp-columns { display: grid; gap: 26px; }
+@media (min-width: 900px) { .pp-columns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+
+/* Room above and below, so a label of a line near the edge is still on the table. */
+.pp-table { padding: 46px 8px; border-radius: 18px; background: var(--tone-soft); overflow: hidden; }
+.pp-photo { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
+.pp-photo canvas { display: block; max-width: 100%; max-height: 70vh; height: auto; width: auto; border-radius: 8px; }
+.pp-line { position: absolute; width: max(44%, 190px); height: 44px; padding: 0; border: 0; background: none; transform: translate(-50%, -100%); cursor: move; touch-action: none; }
+.pp-line.is-chin { transform: translate(-50%, 0); }
+.pp-line::before { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; border-radius: 2px; background: var(--sticker); box-shadow: 0 0 0 1.5px rgba(16,26,51,.75); }
+.pp-line::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--sticker); box-shadow: 0 0 0 2px #101a33; }
+.pp-line.is-chin::before { bottom: auto; top: -2px; }
+.pp-line.is-chin::after { bottom: auto; top: -7px; }
+.pp-line span { position: absolute; right: 0; bottom: 10px; padding: 6px 12px; border-radius: 10px; background: #101a33; color: #fff; font: 600 .9rem/1.2 var(--font-body); white-space: nowrap; }
+.pp-line.is-chin span { bottom: auto; top: 10px; }
+.pp-line:not([data-set]) span { background: var(--sticker); color: var(--on-sticker); animation: pp-nudge 1.6s ease-in-out infinite; }
+.pp-line:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 8px; }
+@keyframes pp-nudge { 50% { transform: translateX(-7px); } }
+@media (prefers-reduced-motion: reduce) { .pp-line:not([data-set]) span { animation: none; } }
+
+.pp-slider { display: grid; gap: 2px; font-weight: 600; }
+.pp-slider output { margin-left: 8px; color: var(--muted); }
+
+.pp-preview { display: grid; justify-items: center; gap: 8px; margin: 0; padding: 20px; border-radius: 18px; background: var(--tone-soft); }
+.pp-preview > div { position: relative; width: min(100%, 320px); box-shadow: 0 10px 22px -8px rgba(16,31,69,.45); transform: rotate(-1deg); }
+.pp-preview canvas { display: block; width: 100%; height: 100%; }
+.pp-preview i { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--sticker); filter: drop-shadow(0 0 1px #101a33); }
+.pp-preview figcaption { font-weight: 600; }
+
+.pp-sheet { grid-column: 1 / -1; display: grid; gap: 20px; padding: 20px; border-radius: 18px; background: var(--tone-soft); }
+@media (min-width: 720px) { .pp-sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; } }
+.pp-paper { display: grid; place-items: center; }
+.pp-paper canvas { max-width: 100%; max-height: 380px; height: auto; width: auto; box-shadow: 0 10px 22px -8px rgba(16,31,69,.45); transform: rotate(1.5deg); }

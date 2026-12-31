@@ -1,4 +1,4 @@
-import { Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, History, Image, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
+import { Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, History, IdCard, Image, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
 
 /**
  * How a tool looks wherever it is named: its colour, its icon and a name short
@@ -22,6 +22,7 @@ const bySlug: Record<string, ToolLook> = {
   "exif-viewer": { tone: "image", icon: Camera, short: "EXIF Viewer" },
   "remove-photo-metadata": { tone: "image", icon: MapPinOff, short: "Remove Metadata" },
   "blur-photo": { tone: "image", icon: EyeOff, short: "Blur Photo" },
+  "passport-photo": { tone: "image", icon: IdCard, short: "Passport Photo" },
   "pdf-ocr": { tone: "pdf", icon: FileText, short: "PDF to Text" },
   "sign-pdf": { tone: "pdf", icon: Signature, short: "Sign PDF" },
   "unlock-pdf": { tone: "pdf", icon: LockKeyholeOpen, short: "Unlock PDF" },

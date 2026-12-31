@@ -1,5 +1,6 @@
 import type { AppDefinition } from "@smallwebapps/data";
 import { blurPhoto } from "./catalog/blur-photo";
+import { passportPhoto } from "./catalog/passport-photo";
 import { compressVideo } from "./catalog/compress-video";
 import { instagramUnfollowers } from "./catalog/instagram-unfollowers";
 import { qrCodeGenerator } from "./catalog/qr-code-generator";
@@ -7372,6 +7373,6 @@ const seoClusterApps: AppDefinition[] = [
 apps.push(...seoClusterApps);
 
 // A new tool has a file of its own; see docs/decisions/app-catalog-layout.md.
-apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf, instagramUnfollowers, whatsappChatViewer, compressVideo, qrCodeGenerator);
+apps.push(removePhotoMetadata, blurPhoto, passportPhoto, unlockPdf, signPdf, instagramUnfollowers, whatsappChatViewer, compressVideo, qrCodeGenerator);
 
 export const appMap = Object.fromEntries(apps.map((app) => [app.slug, app]));

@@ -56,6 +56,12 @@ describe("toolsFor", () => {
     expect(offered("IMG_0012.HEIC")).not.toContain("image-to-text");
   });
 
+  it("offers a portrait to the passport tool, and not a GIF or a TIFF", () => {
+    expect(offered("me.jpg")).toContain("passport-photo");
+    expect(offered("IMG_0012.HEIC")).toContain("passport-photo");
+    expect([...offered("cat.gif"), ...offered("scan.tiff")]).not.toContain("passport-photo");
+  });
+
   it("goes by the name of an export, and offers a zip without one to all three", () => {
     expect(["takeout-1.zip", "followers_1.htm", "pending_follow_requests.json", "WhatsApp Chat - Ana.zip"].map((name) => offered(name)))
       .toEqual([["tubetrace"], ["instagram-unfollowers"], ["instagram-unfollowers"], ["whatsapp-chat-viewer"]]);
