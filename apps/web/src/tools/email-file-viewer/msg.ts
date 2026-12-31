@@ -1,6 +1,6 @@
 /** .msg, one message as Outlook saves it to a folder (MS-OXMSG). */
 import type { FieldsData } from "@kenjiuno/msgreader";
-import { decodeText, labelOfCodepage } from "./codepage";
+import { ansiLabelOf, decodeText, labelOfCodepage } from "./codepage";
 import { readEml } from "./eml";
 import { headerLines, headerValue } from "./format";
 import { emptyMail, MailProblem, type Mail, type Part } from "./model";
@@ -31,7 +31,7 @@ async function open(bytes: Uint8Array): Promise<{ reader: Reader; data: FieldsDa
   try {
     const first = read("windows-1252");
     // Old 8-bit text is in the alphabet the message itself names, known only once read.
-    const label = labelOfCodepage(first.data.messageCodepage ?? first.data.internetCodepage);
+    const label = ansiLabelOf(first.data);
     return label === "windows-1252" ? first : read(label);
   } catch {
     throw new MailProblem(NOT_A_MESSAGE);
