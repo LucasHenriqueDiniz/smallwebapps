@@ -1,10 +1,10 @@
 /**
  * The files the site is about, drawn as things lying on a desk: a scanned page,
  * one with a lock on it, one waiting for a signature, a printed photo, one with
- * words in it, one of a person, a Takeout archive, a list of people, a chat, a video, a tape, an address card and an envelope.
+ * words in it, one of a person, a Takeout archive, a list of people, a chat, a video, a tape, an address card, an envelope and a record.
  * Decorative, so hidden from assistive technology; whatever holds one carries the words.
  */
-export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip" | "tape" | "card" | "envelope";
+export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip" | "tape" | "card" | "envelope" | "record";
 
 const TEXT_LINES = [118, 132, 96, 126, 110, 134, 70];
 const TAKEOUT_BARS = [14, 24, 18, 34, 28];
@@ -109,6 +109,18 @@ const Portrait = () => (
     <path d="M85 54c10-2 22-8 27-18 4 9 11 14 19 17 0-22-10-31-23-31S85 32 85 54z" fill="#3b2418" />
     <circle cx="100" cy="64" r="2.6" fill="#101a33" /><circle cx="117" cy="64" r="2.6" fill="#101a33" />
     <path d="M100 77c4 5 12 5 16 0" fill="none" stroke="#9c4a2c" strokeWidth="2.6" strokeLinecap="round" />
+  </svg>
+);
+
+const Disc = () => (
+  <svg className="file-object" viewBox="0 0 190 176" aria-hidden="true">
+    <circle cx="118" cy="88" r="70" fill="#151022" />
+    {[60, 50, 40].map((r) => <circle key={r} cx="118" cy="88" r={r} fill="none" stroke="#3a3050" strokeWidth="2.5" />)}
+    <circle cx="118" cy="88" r="24" fill="#ffc857" /><circle cx="118" cy="88" r="5" fill="#151022" />
+    <rect x="4" y="16" width="128" height="144" rx="10" fill="#a11970" />
+    <path d="M4 112c34-34 62 8 92-18 14-12 26-16 36-14v70a10 10 0 0 1-10 10H14a10 10 0 0 1-10-10z" fill="#e0559f" />
+    <circle cx="44" cy="58" r="20" fill="#ffc857" />
+    <rect x="20" y="136" width="70" height="9" rx="4" fill="#fff" />
   </svg>
 );
 
@@ -228,7 +240,7 @@ const Envelope = () => (
   </svg>
 );
 
-const drawings = { card: AddressCard, scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip, tape: Tape, envelope: Envelope };
+const drawings = { card: AddressCard, scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip, tape: Tape, envelope: Envelope, record: Disc };
 
 export function FileObject({ kind }: { kind: FileObjectKind }) {
   const Drawing = drawings[kind];

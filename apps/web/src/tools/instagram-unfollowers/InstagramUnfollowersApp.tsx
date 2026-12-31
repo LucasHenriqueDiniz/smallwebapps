@@ -81,7 +81,7 @@ export default function InstagramUnfollowersApp() {
     }
   }
 
-  useHandedFile((file) => void open([file]));
+  useHandedFile((_, all) => void open(all));
   const found = useMemo(() => (now ? compare(now.lists, older) : {}), [now, older]);
   const current = views.find((one) => one.view === view)!;
 

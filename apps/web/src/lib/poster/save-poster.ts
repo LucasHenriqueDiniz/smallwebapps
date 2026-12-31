@@ -2,17 +2,18 @@
  * Turns a poster on the page into a PNG, in the tab.
  *
  * An SVG drawn onto a canvas may not load anything, so what it needs goes in
- * first: the two fonts, and the covers already fetched for the screen.
+ * first: the two fonts, and any picture already fetched for the screen.
  */
 import { saveFile } from "@/lib/save-file";
-import { blobOf } from "../../covers";
-import { HEIGHT, WIDTH } from "./frame";
 
 const SVG = "http://www.w3.org/2000/svg";
 const FONT_FACE = /@font-face\s*{[^}]*}/g;
 const FONT_FILE = /url\((https:[^)]+)\)/;
 /** WebKit can report an SVG as loaded before the fonts and pictures written inside it are, so it is drawn twice. */
 const SECOND_COAT_MS = 150;
+
+/** The bytes of a picture the poster points at, when the page holds them. */
+type PictureBlob = (address: string) => Blob | null | undefined;
 
 function dataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -40,11 +41,12 @@ async function fontsFor(text: string): Promise<string> {
   return (await Promise.all(written)).join("\n");
 }
 
-async function selfContained(poster: SVGSVGElement): Promise<string> {
+async function selfContained(poster: SVGSVGElement, blobOf: PictureBlob): Promise<string> {
+  const { width, height } = poster.viewBox.baseVal;
   const copy = poster.cloneNode(true) as SVGSVGElement;
   copy.setAttribute("xmlns", SVG);
-  copy.setAttribute("width", String(WIDTH));
-  copy.setAttribute("height", String(HEIGHT));
+  copy.setAttribute("width", String(width));
+  copy.setAttribute("height", String(height));
   await Promise.all([...copy.querySelectorAll("image")].map(async (image) => {
     const blob = blobOf(image.getAttribute("href") ?? "");
     if (blob) image.setAttribute("href", await dataUrl(blob));
@@ -65,20 +67,21 @@ function load(source: string): Promise<HTMLImageElement> {
   });
 }
 
-async function toPng(poster: SVGSVGElement): Promise<Blob | null> {
-  const image = await load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(await selfContained(poster))}`);
-  const canvas = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
+async function toPng(poster: SVGSVGElement, blobOf: PictureBlob): Promise<Blob | null> {
+  const { width, height } = poster.viewBox.baseVal;
+  const image = await load(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(await selfContained(poster, blobOf))}`);
+  const canvas = Object.assign(document.createElement("canvas"), { width, height });
   const pen = canvas.getContext("2d");
   if (!pen) return null;
-  pen.drawImage(image, 0, 0, WIDTH, HEIGHT);
+  pen.drawImage(image, 0, 0, width, height);
   await new Promise((resolve) => setTimeout(resolve, SECOND_COAT_MS));
-  pen.drawImage(image, 0, 0, WIDTH, HEIGHT);
+  pen.drawImage(image, 0, 0, width, height);
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 
 /** The poster as a file, or null when this browser would not make it. */
-export async function posterFile(poster: SVGSVGElement, name: string): Promise<File | null> {
-  const blob = await toPng(poster).catch(() => null);
+export async function posterFile(poster: SVGSVGElement, name: string, blobOf: PictureBlob = () => undefined): Promise<File | null> {
+  const blob = await toPng(poster, blobOf).catch(() => null);
   return blob && new File([blob], `${name}.png`, { type: "image/png" });
 }
 

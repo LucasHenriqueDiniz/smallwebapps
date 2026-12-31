@@ -42,7 +42,7 @@ export default function EmailFileViewerApp() {
     trip.rest();
   }
 
-  useHandedFile((file) => void open([file]));
+  useHandedFile((_, all) => void open(all));
   const entries = opened?.entries ?? [];
   const current = entries[selected];
 

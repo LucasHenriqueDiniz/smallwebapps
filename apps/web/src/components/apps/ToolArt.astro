@@ -18,7 +18,7 @@ interface Props {
 const { tool } = Astro.props;
 const { slug } = tool;
 const { tone, icon: Icon } = toolLook(tool);
-const DRAWN = ["image-to-text", "exif-viewer", "pdf-ocr", "searchable-pdf", "tubetrace", "remove-photo-metadata", "blur-photo", "sign-pdf", "unlock-pdf", "instagram-unfollowers", "whatsapp-chat-viewer", "compress-video", "trim-video", "audio-cutter", "qr-code-generator", "heic-to-jpg", "vcf-to-csv", "email-file-viewer"];
+const DRAWN = ["image-to-text", "exif-viewer", "pdf-ocr", "searchable-pdf", "tubetrace", "remove-photo-metadata", "blur-photo", "passport-photo", "sign-pdf", "photo-to-scan", "unlock-pdf", "instagram-unfollowers", "whatsapp-chat-viewer", "compress-video", "trim-video", "audio-cutter", "spotify-history", "qr-code-generator", "heic-to-jpg", "vcf-to-csv", "email-file-viewer"];
 /** A real code, drawn by the tool itself. It opens this site. */
 const code = slug === "qr-code-generator" ? await matrixOf(siteConfig.siteUrl, false) : null;
 /** The face on the portrait, in the squares the tool turns it into. */
@@ -39,10 +39,39 @@ const FACE = ["#3b2418", "#4a2c1c", "#3b2418", "#7a4c33", "#e3a87e", "#b27a57", 
       <svg viewBox="0 0 3 4" preserveAspectRatio="none">{FACE.map((color, i) => <rect x={i % 3} y={Math.floor(i / 3)} width="1.02" height="1.02" fill={color} />)}</svg>
     </div>
   )}
+  {slug === "passport-photo" && (
+    <>
+      <svg class="copies" viewBox="0 0 168 116">
+        <rect width="168" height="116" rx="6" fill="#fff" />
+        {[0, 1].flatMap((row) => [0, 1, 2, 3].map((column) => (
+          <g transform={`translate(${8 + column * 39} ${8 + row * 51})`}>
+            <rect width="35" height="49" fill="#cfe0fb" />
+            <path d="M3 49c1-11 8-15 14.500-15S31 38 32 49z" fill="#1763d1" />
+            <ellipse cx="17.500" cy="22" rx="8.500" ry="10.500" fill="#d99a6c" />
+            <path d="M8 22c-2-17 21-17 19 0-2-7-5-8-9-10-2 5-6 8-10 10z" fill="#3b2418" />
+          </g>
+        )))}
+      </svg>
+      <p>35 × 45 mm<span>8 on one print</span></p>
+    </>
+  )}
   {slug === "sign-pdf" && (
     <>
       <FileObject kind="contract" />
       <svg class="autograph" viewBox="0 0 220 84"><path d="M10 58C34 22 44 6 50 12c8 9-16 58-26 60-9 2 8-28 32-34 12-3 8 22 18 20 9-2 8-20 17-19 8 1-1 19 9 18 10-2 10-20 20-19 9 1 0 20 11 19 12-2 26-36 34-46-4 20-14 44-6 47 10 4 30-22 51-20" /></svg>
+    </>
+  )}
+  {slug === "photo-to-scan" && (
+    <>
+      <svg class="askew" viewBox="0 0 120 130">
+        <rect width="120" height="130" rx="12" fill="#5a4636" />
+        <path d="M26 16l74 9-8 96-82-14z" fill="#d8cfbd" />
+        <path d="M34 34l50 6M32 48l52 6M30 62l36 4M28 82l52 7" stroke="#6b6455" stroke-width="4" stroke-linecap="round" fill="none" />
+        {[[26, 16], [100, 25], [92, 121], [10, 107]].map(([x, y]) => <circle cx={x} cy={y} r="5.5" fill="#ff9142" stroke="#fff" stroke-width="2" />)}
+      </svg>
+      <ArrowRight size={28} />
+      <FileObject kind="scan" />
+      <p>PDF, 3 pages</p>
     </>
   )}
   {slug === "unlock-pdf" && <><FileObject kind="scan" /><svg class="padlock" viewBox="-4 -6 72 92"><Padlock isOpen /></svg></>}
@@ -52,6 +81,7 @@ const FACE = ["#3b2418", "#4a2c1c", "#3b2418", "#7a4c33", "#e3a87e", "#b27a57", 
   {slug === "trim-video" && <><FileObject kind="clip" /><p><span class="span"><i /></span>0:12 to 0:34</p></>}
   {slug === "audio-cutter" && <><FileObject kind="tape" /><p>interview-cut.mp3<span>0:30</span></p></>}
   {slug === "email-file-viewer" && <><FileObject kind="envelope" /><p>Signed lease<span>2 attachments</span></p></>}
+  {slug === "spotify-history" && <><FileObject kind="record" /><p><strong>1,284</strong>hours in 2025</p></>}
   {code && <><div class="qr" set:html={drawCode(code, { shape: "rounded", ink: "#101a33", paper: "#ffffff", hasLogo: false })} /><p>Table 12<span>Scan for the menu</span></p></>}
   {slug === "tubetrace" && <ExamplePosters ids={["hour", "crowd", "year"]} />}
   {!DRAWN.includes(slug) && <span class="art-icon"><Icon size={54} /></span>}
@@ -76,6 +106,14 @@ const FACE = ["#3b2418", "#4a2c1c", "#3b2418", "#7a4c33", "#e3a87e", "#b27a57", 
 .art-searchable-pdf span { color: var(--on-ink-muted); font-weight: 500; }
 .art-sign-pdf :global(.file-object) { width: 178px; left: 50%; margin-left: -128px; top: 26px; transform: rotate(-3deg); }
 .autograph { position: absolute; right: 7%; bottom: 20px; width: 212px; padding: 12px 16px; border-radius: 16px; background: #fff; transform: rotate(3deg); fill: none; stroke: #183ea8; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.copies { position: absolute; left: 22px; top: 24px; width: 238px; border-radius: 8px; transform: rotate(-4deg); filter: drop-shadow(0 10px 10px rgba(16,31,69,.2)); transition: transform .35s cubic-bezier(.2,1.3,.4,1); }
+:global(a:hover) > .art .copies { transform: rotate(-1deg) translateY(-6px); }
+.art-passport-photo p { right: 18px; bottom: 16px; }
+.art-passport-photo span { display: block; color: var(--on-ink-muted); font-weight: 500; }
+.askew { position: absolute; left: 18px; top: 34px; width: 132px; transform: rotate(-6deg); filter: drop-shadow(0 10px 10px rgba(16,31,69,.2)); }
+.art-photo-to-scan > :global(svg.lucide) { position: absolute; left: 50%; top: 88px; margin-left: -10px; color: var(--tone); }
+.art-photo-to-scan :global(.file-object) { width: 128px; right: 22px; top: 30px; transform: rotate(3deg); }
+.art-photo-to-scan p { right: 14px; bottom: 16px; }
 .art-unlock-pdf :global(.file-object) { width: 166px; left: 50%; margin-left: -112px; top: 34px; transform: rotate(-4deg); }
 .padlock { position: absolute; left: 50%; bottom: 22px; width: 104px; margin-left: 12px; transform: rotate(6deg); }
 .art-instagram-unfollowers :global(.file-object) { width: 196px; left: 26px; top: 22px; transform: rotate(-3deg); }
@@ -105,6 +143,9 @@ const FACE = ["#3b2418", "#4a2c1c", "#3b2418", "#7a4c33", "#e3a87e", "#b27a57", 
 .art-audio-cutter :global(.file-object) { width: 208px; left: 24px; top: 22px; transform: rotate(-4deg); }
 .art-audio-cutter p { right: 18px; bottom: 18px; }
 .art-audio-cutter p span { display: block; color: var(--on-ink-muted); font-weight: 500; }
+.art-spotify-history :global(.file-object) { width: 204px; left: 22px; top: 24px; transform: rotate(-5deg); }
+.art-spotify-history p { right: 18px; bottom: 18px; text-align: right; }
+.art-spotify-history strong { display: block; font: 800 1.9rem/1 var(--font-display); }
 .qr { position: absolute; left: 50%; top: 22px; width: 188px; height: 188px; margin-left: -146px; border-radius: 16px; overflow: hidden; transform: rotate(-3deg); }
 .art-qr-code-generator p { right: 20px; bottom: 26px; font: 800 1.25rem/1.2 var(--font-display); }
 .art-qr-code-generator span { display: block; color: var(--on-ink-muted); font: 500 .98rem/1.35 var(--font-body); }

@@ -16,7 +16,9 @@ const outcome: Record<string, string> = {
   "image-to-text": "Copy the words out of the picture",
   "remove-photo-metadata": "Take the place and the date out of it",
   "blur-photo": "Hide a face, a plate or a name",
+  "passport-photo": "Make a passport photo of it",
   "sign-pdf": "Sign it and put the date",
+  "photo-to-scan": "Make a clean PDF of a sheet of paper",
   "unlock-pdf": "Take the password off",
   "instagram-unfollowers": "See who does not follow you back",
   "whatsapp-chat-viewer": "Read the chat, search it or print it",
@@ -24,6 +26,7 @@ const outcome: Record<string, string> = {
   "trim-video": "Cut the start and the end off",
   "audio-cutter": "Cut out the part you want",
   "email-file-viewer": "Read it and get the attachments out",
+  "spotify-history": "See what you played, every year",
   "qr-code-generator": "Make a code that never expires",
   "exif-viewer": "See the camera, the date and the place inside it",
   "heic-to-jpg": "Get a JPG that opens on any computer",
@@ -46,7 +49,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
         <p class="lead">Drop a PDF, a photo, a video, a song or a chat, and pick what you want done. Your browser does the work. No account.</p>
         <div class="actions">
           <label class="btn pick">
-            <input type="file" id="file" class="sr-only" />
+            <input type="file" id="file" class="sr-only" multiple />
             <Upload size={21} aria-hidden="true" />Choose a file
           </label>
           <span class="or">or drop one anywhere on this page</span>
@@ -84,6 +87,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
           <div data-kind="chat" hidden><FileObject kind="chat" /></div>
           <div data-kind="video" hidden><FileObject kind="clip" /></div>
           <div data-kind="audio" hidden><FileObject kind="tape" /></div>
+          <div data-kind="listening" hidden><FileObject kind="record" /></div>
           <div data-kind="contacts" hidden><FileObject kind="card" /></div>
           <div data-kind="email" hidden><FileObject kind="envelope" /></div>
           <div data-kind="pdf" hidden><FileObject kind="scan" /></div>
@@ -143,9 +147,9 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
 
 <script>
   import { kindOf, NEEDS_A_PREVIEW, readableSize, toolsFor, type FileKind } from "@/lib/file-kind";
-  import { dropForgotten, HANDOFF_HASH, leaveFile } from "@/lib/handoff";
+  import { dropForgotten, HANDOFF_HASH, leaveFiles } from "@/lib/handoff";
 
-  type Held = { file: File; kind: FileKind | null; tools: string[]; example: boolean };
+  type Held = { file: File; all: File[]; kind: FileKind | null; tools: string[]; example: boolean };
 
   const SAMPLES: Record<string, { path: string; name: string; type: string }> = {
     scan: { path: "/samples/scan.pdf", name: "scan.pdf", type: "application/pdf" },
@@ -165,7 +169,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     URL.revokeObjectURL(preview.src);
     preview.removeAttribute("src");
     if (kind !== "image") return;
-    preview.onload = () => { facts.textContent += `, ${preview.naturalWidth} × ${preview.naturalHeight}`; };
+    preview.onload = () => { if (held?.all.length === 1) facts.textContent += `, ${preview.naturalWidth} × ${preview.naturalHeight}`; };
     // A format this browser cannot draw, HEIC on most: the tools that read it by themselves still can.
     preview.onerror = () => {
       preview.removeAttribute("src");
@@ -191,9 +195,11 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     });
     showInDock(next === null ? null : desk.querySelector<HTMLElement>(".dock .fits"));
     if (next) byId("question").textContent = fits.length > 0
-      ? `What do you want from ${next.file.name}?`
-      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image, a video, a sound file, a WhatsApp chat, a contacts file, an email file, or an export from Google or Instagram.`;
+      ? `What do you want from ${nameOf(next.all)}?`
+      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image, a video, a sound file, a WhatsApp chat, a contacts file, an email file, or an export from Google, Instagram or Spotify.`;
   }
+
+  const nameOf = (all: File[]) => (all.length > 1 ? `these ${all.length} files` : all[0].name);
 
   function hold(next: Held | null) {
     offer(next);
@@ -202,16 +208,17 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     if (!next) return;
 
     each("#landed [data-kind]", (element) => { element.hidden = element.dataset.kind !== next.kind; });
-    byId("file-name").textContent = next.file.name;
-    facts.textContent = next.example && next.kind === "takeout" ? "An invented history, six years long" : readableSize(next.file.size);
+    byId("file-name").textContent = next.all.length > 1 ? `${next.file.name} and ${next.all.length - 1} more` : next.file.name;
+    facts.textContent = next.example && next.kind === "takeout" ? "An invented history, six years long" : readableSize(next.all.reduce((sum, file) => sum + file.size, 0));
     showPreview(next.file, next.kind);
     byId("landed").getAnimations({ subtree: true }).forEach((animation) => { animation.cancel(); animation.play(); });
     byId("question").focus({ preventScroll: true });
     if (desk.getBoundingClientRect().top < 0) desk.scrollIntoView();
   }
 
-  const heldOf = (file: File, example: boolean): Held => ({ file, kind: kindOf(file), tools: toolsFor(file), example });
-  const receive = (file: File | undefined) => file && hold(heldOf(file, false));
+  const heldOf = (file: File, example: boolean, all = [file]): Held => ({ file, all, kind: kindOf(file), tools: toolsFor(file), example });
+  // The first file says which tools are offered. All of them go; a tool that takes one opens the first.
+  const receive = (files: FileList | null | undefined) => files?.[0] && hold(heldOf(files[0], false, [...files]));
 
   async function pickUp(sample: string) {
     if (sample === "takeout") return hold(heldOf(new File([], "takeout.zip"), true));
@@ -227,13 +234,13 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
       window.location.assign(`${link.pathname}#example`);
       return;
     }
-    const kept = await leaveFile(held.file);
+    const kept = await leaveFiles(held.all);
     window.location.assign(kept ? `${link.pathname}${HANDOFF_HASH}` : link.pathname);
   }
 
   byId<HTMLInputElement>("file").addEventListener("change", (event) => {
     const input = event.target as HTMLInputElement;
-    receive(input.files?.[0]);
+    receive(input.files);
     input.value = "";
   });
   byId("back").addEventListener("click", () => {
@@ -269,7 +276,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     if (!carriesFile(event)) return;
     event.preventDefault();
     desk.classList.remove("over");
-    receive(event.dataTransfer?.files[0]);
+    receive(event.dataTransfer?.files);
   });
 </script>
 

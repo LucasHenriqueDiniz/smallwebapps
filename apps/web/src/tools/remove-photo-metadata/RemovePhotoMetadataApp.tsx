@@ -48,7 +48,7 @@ export default function RemovePhotoMetadataApp() {
   }
 
   const isBusy = trip.phase !== "rest";
-  useHandedFile((file) => void open([file]));
+  useHandedFile((_, all) => void open(all));
   useImagePaste((file) => { if (!isBusy) void open([file]); });
 
   const cleaned = photos.filter(isPhoto).map((photo) => photo.cleaned);
