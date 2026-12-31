@@ -22,22 +22,31 @@ function partOf(attachment: Attachment, i: number): Part {
 const contentTypeOf = (email: Email) => email.headers.find(({ key }) => key === "content-type")?.value ?? "";
 
 /** A mail without the end its own parts promise was cut on the way. */
-function isCutShort(bytes: Uint8Array, contentType: string): boolean {
-  const boundary = /^multipart\/[^;]+;[\s\S]*?boundary="?([^";\r\n]{1,200})/i.exec(contentType)?.[1].trimEnd();
-  return boundary !== undefined && !new TextDecoder("latin1").decode(bytes).includes(`--${boundary}--`);
-}
+const isCutShort = (bytes: Uint8Array, boundary: string) => boundary !== "" && !new TextDecoder("latin1").decode(bytes).includes(`--${boundary}--`);
+
+/**
+ * What postal-mime keeps of the parsing and does not put in its answer. The boundary
+ * is the one it split the mail by, so quotes, comments and other parameters are read
+ * once, by it. Empty for a mail that is not in parts.
+ */
+type Kept = {
+  textMap: Map<unknown, { html?: unknown; plain?: unknown }>;
+  root: { contentType: { multipart: string | false; parsed: { params: { boundary?: string } } } };
+};
 
 async function parse(bytes: Uint8Array) {
   const { default: PostalMime } = await import("postal-mime");
   const parser = new PostalMime({ forceRfc822Attachments: true });
   const email = await parser.parse(bytes);
+  const { textMap, root } = parser as unknown as Kept;
   // postal-mime writes a missing text or HTML body out of the other one. This says which was really sent.
-  const sent = [...(parser as unknown as { textMap: Map<unknown, { html?: unknown; plain?: unknown }> }).textMap.values()];
-  return { email, hasHtml: sent.some(({ html }) => html), hasText: sent.some(({ plain }) => plain) };
+  const sent = [...textMap.values()];
+  const boundary = root.contentType.multipart ? (root.contentType.parsed.params.boundary ?? "").trimEnd() : "";
+  return { email, boundary, hasHtml: sent.some(({ html }) => html), hasText: sent.some(({ plain }) => plain) };
 }
 
 export async function readEml(bytes: Uint8Array, depth = 0): Promise<Mail> {
-  const { email, hasHtml, hasText } = await parse(bytes).catch((reason: unknown) => {
+  const { email, boundary, hasHtml, hasText } = await parse(bytes).catch((reason: unknown) => {
     if (reason instanceof Error && /^EMAX/.test((reason as Error & { code?: string }).code ?? "")) {
       throw new MailProblem("This email is built in more layers than a mail program would make. It was not opened.");
     }
@@ -62,7 +71,7 @@ export async function readEml(bytes: Uint8Array, depth = 0): Promise<Mail> {
     text: hasText ? email.text ?? null : null,
     headers: email.headerLines.map(({ line }) => line),
     parts: attachments.map(partOf),
-    isCut: isCutShort(bytes, contentType),
+    isCut: isCutShort(bytes, boundary),
   };
   if (inside && isOpened) {
     const signed = await readEml(inside, depth + 1);

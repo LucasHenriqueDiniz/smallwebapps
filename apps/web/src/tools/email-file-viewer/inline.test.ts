@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dataAddress, splitParts } from "./inline";
+import { dataAddress, inliner, picturesOf, splitParts } from "./inline";
 import type { Part } from "./model";
 
 const part = (name: string, contentId?: string, type = "image/png"): Part => ({ name, type, size: 2, read: () => Uint8Array.from([1, 2]), contentId });
@@ -19,5 +19,37 @@ describe("pictures the body uses", () => {
 
   it("writes a picture as a data address", () => {
     expect(dataAddress(part("a.png"))).toBe("data:image/png;base64,AQI=");
+  });
+});
+
+describe("a picture the body names over and over", () => {
+  const address = "data:image/png;base64,AQI=";
+
+  it("is read and written out once", () => {
+    let reads = 0;
+    const twice: Part = { ...part("a.png", "<a>"), read: () => { reads++; return Uint8Array.from([1, 2]); } };
+    const pictures = inliner(picturesOf([twice]));
+    for (let n = 0; n < 1000; n++) expect(pictures.address("a")).toBe(address);
+    expect(reads).toBe(1);
+  });
+
+  it("stops being written into a body that would grow too long, and says which", () => {
+    const pictures = inliner(picturesOf([part("a.png", "<a>"), part("b.png", "<b>")]), address.length * 3);
+    expect([1, 2, 3, 4].map(() => pictures.address("a"))).toEqual([address, address, address, null]);
+    expect(pictures.address("b")).toBeNull();
+    expect([...pictures.left]).toEqual(["a", "b"]);
+    expect(pictures.address("nobody")).toBeNull();
+    expect(pictures.left.size).toBe(2);
+  });
+
+  it("is not even read when it could never fit", () => {
+    const huge: Part = { ...part("a.png", "<a>"), size: 90_000_000, read: () => { throw new Error("read"); } };
+    const pictures = inliner(picturesOf([huge]));
+    expect(pictures.address("a")).toBeNull();
+    expect([...pictures.left]).toEqual(["a"]);
+  });
+
+  it("is never a file that runs", () => {
+    expect(picturesOf([part("setup.exe", "<a>")]).size).toBe(0);
   });
 });

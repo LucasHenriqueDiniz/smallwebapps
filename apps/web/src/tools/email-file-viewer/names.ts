@@ -13,6 +13,27 @@ const WITHOUT_AN_ENDING = "application/octet-stream";
 export const extensionOf = (name: string) => /\.([a-z0-9]{1,8})$/i.exec(name)?.[1].toLowerCase() ?? "";
 export const typeOfName = (name: string) => TYPES[extensionOf(name)] ?? WITHOUT_AN_ENDING;
 
+/** Endings a computer runs, or installs from, when the file is opened. */
+const RUNNING = new Set(["exe", "scr", "com", "pif", "cpl", "bat", "cmd", "msi", "msp", "js", "jse", "vbs", "vbe", "wsf", "wsh", "ps1", "hta", "lnk", "jar", "reg", "iso", "img", "dmg", "pkg", "app", "apk", "docm", "xlsm", "pptm"]);
+/** The ending that makes this a file that runs, or nothing. */
+export const runsAs = (name: string) => (RUNNING.has(extensionOf(name)) ? extensionOf(name) : "");
+
+type Named = { name: string; type: string };
+
+/**
+ * What an attachment is. The sender declares what they like, and the ending of the
+ * name is what the computer will go by, so the declared type only counts when the
+ * ending says nothing (.dat is one that says nothing).
+ */
+export function kindOfPart({ name, type }: Named): string {
+  if (runsAs(name)) return WITHOUT_AN_ENDING;
+  if (/^winmail\.dat$/i.test(name)) return "application/ms-tnef";
+  const ending = extensionOf(name);
+  return (ending !== "dat" && TYPES[ending]) || type;
+}
+
+export const isPdf = (part: Named) => kindOfPart(part) === "application/pdf";
+
 // Folders, control characters, and the marks that write a name backwards to hide ".exe".
 const UNSAFE = /[\u0000-\u001f\u007f\\/:*?"<>|\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]+/g;
 
@@ -44,6 +65,6 @@ export function nameFor(type: string, number: number): string {
   return `attachment-${number}.${ending}`;
 }
 
+const MESSAGES = new Set(["message/rfc822", "application/vnd.ms-outlook", "application/ms-tnef", "application/vnd.ms-tnef"]);
 /** A message inside a message: it opens in the page. */
-export const isMessagePart = ({ name, type }: { name: string; type: string }) =>
-  type === "message/rfc822" || type === "application/ms-tnef" || type === "application/vnd.ms-tnef" || ["eml", "msg", "tnef"].includes(extensionOf(name)) || /^winmail\.dat$/i.test(name);
+export const isMessagePart = (part: Named) => MESSAGES.has(kindOfPart(part));

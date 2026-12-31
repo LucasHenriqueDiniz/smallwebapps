@@ -123,6 +123,22 @@ describe(".eml", () => {
 });
 
 describe("a cut .eml", () => {
+  const split = (parameters: string, boundary: string, end = `--${boundary}--`) =>
+    lines(`Content-Type: multipart/mixed; ${parameters}`, "", `--${boundary}`, "Content-Type: text/plain", "", "hello", end);
+
+  it.each([
+    ["a quoted semicolon", 'boundary="a;b"', "a;b"],
+    ["a comment after it", "boundary=REAL (generated)", "REAL"],
+    ["another name that ends the same", "x-boundary=zzz; boundary=REAL", "REAL"],
+    ["an escaped letter", 'boundary="ab\\c"', "abc"],
+    ["a boundary written in two pieces", 'boundary*0="abc"; boundary*1="def"', "abcdef"],
+    ["a space inside the quotes", 'boundary="b1 "', "b1"],
+  ])("reads %s as the mail program does", async (_, parameters, boundary) => {
+    const whole = await open(split(parameters, boundary));
+    expect([whole.text?.trim(), whole.isCut]).toEqual(["hello", false]);
+    expect((await open(split(parameters, boundary, ""))).isCut).toBe(true);
+  });
+
   const whole = BOTH;
   it("says that some of it is missing", async () => {
     expect((await open(whole)).isCut).toBeFalsy();

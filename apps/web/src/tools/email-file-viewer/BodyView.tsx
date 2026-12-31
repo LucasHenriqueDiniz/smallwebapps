@@ -4,7 +4,7 @@ import { Choice } from "@/components/tools/Choice";
 import { LOAD_FAILED } from "@/lib/load-failed";
 import { cleanHtml, type Cleaned } from "./clean";
 import { frameDocument } from "./frame";
-import { dataAddress, picturesOf, splitParts } from "./inline";
+import { inliner, picturesOf, splitParts } from "./inline";
 import type { Mail } from "./model";
 import { printMail } from "./print";
 import { TextBody } from "./TextBody";
@@ -23,19 +23,21 @@ export function BodyView({ mail, onShown }: Props) {
   const [view, setView] = useState<"html" | "text">(mail.html ? "html" : "text");
   const [hasWeb, setWeb] = useState(false);
   const [isTall, setTall] = useState(false);
-  const [cleaned, setCleaned] = useState<{ result: Cleaned; hasWeb: boolean } | null>(null);
+  const [cleaned, setCleaned] = useState<{ result: Cleaned; hasWeb: boolean; isLeftOut: boolean } | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!mail.html) return;
     let isGone = false;
-    const pictures = picturesOf(mail.parts);
-    const inline = (id: string) => {
-      const part = pictures.get(id);
-      return part ? dataAddress(part) : null;
-    };
-    cleanHtml(mail.html, inline, hasWeb).then(
-      (result) => { if (!isGone) { setCleaned({ result, hasWeb }); onShown(result.shown); } },
+    const pictures = inliner(picturesOf(mail.parts));
+    cleanHtml(mail.html, pictures.address, hasWeb).then(
+      (found) => {
+        if (isGone) return;
+        // One that some place had to do without stays in the list.
+        const result = { ...found, shown: new Set([...found.shown].filter((id) => !pictures.left.has(id))) };
+        setCleaned({ result, hasWeb, isLeftOut: pictures.left.size > 0 });
+        onShown(result.shown);
+      },
       // With no body drawn, every picture is listed.
       () => { if (!isGone) { setError(LOAD_FAILED); onShown(new Set()); } },
     );
@@ -71,6 +73,7 @@ export function BodyView({ mail, onShown }: Props) {
             </>}
         </div>
       )}
+      {shown && cleaned!.isLeftOut && <p role="status" className="mail-web">The pictures of this email are too large to all be shown in its body. Those left out are in the attachments.</p>}
       {error && <p role="alert" className="mail-problem">{error}</p>}
       {shown && (
         <iframe

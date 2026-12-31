@@ -11,6 +11,8 @@ const IN_HEADER = 109;
 const [STORAGE, STREAM, ROOT] = [1, 2, 5];
 /** Sector numbers from here up are marks, not places. */
 const LAST_SECTOR = 0xfffffffa;
+/** Streams shorter than this are cut in small sectors, inside the root's stream (MS-CFB). */
+const SHORT_STREAM = 4096;
 const NONE = 0xffffffff;
 
 type Box = { view: DataView; size: number; sectors: number };
@@ -30,30 +32,69 @@ function tableSectors(box: Box, count: number, difatStart: number, difatCount: n
   return sectors;
 }
 
-/** Every entry is reached once at most, and no stream is longer than the whole file. */
-function isSoundDirectory(box: Box, start: number, table: number[]): boolean {
-  const { view, size } = box;
-  const after = (sector: number) => {
-    const holder = table[Math.floor(sector / (size / 4))];
-    return holder !== undefined && isThere(box, holder) ? view.getUint32(offsetOf(box, holder) + (sector % (size / 4)) * 4, true) : NONE;
+/** Which sector follows one, as the sectors named in `holders` have it written. */
+function follower(box: Box, holders: number[]) {
+  const each = box.size / 4;
+  return (sector: number) => {
+    const holder = holders[Math.floor(sector / each)];
+    return holder !== undefined && isThere(box, holder) ? box.view.getUint32(offsetOf(box, holder) + (sector % each) * 4, true) : NONE;
   };
-  const seen = new Set<number>();
+}
+
+/** The sectors of a chain, from its first to its end. Null when one of them is taken already. */
+function claim(first: number, after: (sector: number) => number, taken: Set<number>): number[] | null {
+  const chain: number[] = [];
+  for (let sector = first; sector < LAST_SECTOR; sector = after(sector)) {
+    if (taken.has(sector)) return null;
+    taken.add(sector);
+    chain.push(sector);
+  }
+  return chain;
+}
+
+type Stream = { start: number; size: number; isRoot: boolean };
+
+/** Every entry is reached once at most, and no stream is longer than the whole file. Null when not. */
+function streamsOf(box: Box, start: number, after: (sector: number) => number): Stream[] | null {
+  const { view, size } = box;
+  const sectors = claim(start, after, new Set());
+  if (!sectors) return null;
   const linked = new Set<number>([0]);
-  for (let sector = start; isThere(box, sector); sector = after(sector)) {
-    if (seen.has(sector)) return false;
-    seen.add(sector);
+  const streams: Stream[] = [];
+  for (const sector of sectors.filter((each) => isThere(box, each))) {
     for (let at = offsetOf(box, sector); at < offsetOf(box, sector) + size; at += ENTRY_BYTES) {
       const type = view.getUint8(at + 66);
       if (type !== STORAGE && type !== STREAM && type !== ROOT) continue;
-      if (type !== STORAGE && view.getUint32(at + 120, true) > view.byteLength) return false;
       for (const link of [68, 72, 76].map((field) => view.getUint32(at + field, true))) {
         if (link === NONE) continue;
-        if (linked.has(link)) return false;
+        if (linked.has(link)) return null;
         linked.add(link);
       }
+      if (type === STORAGE) continue;
+      const length = view.getUint32(at + 120, true);
+      if (length > view.byteLength) return null;
+      if (length > 0) streams.push({ start: view.getUint32(at + 116, true), size: length, isRoot: type === ROOT });
     }
   }
-  return true;
+  return streams;
+}
+
+/**
+ * No two streams share a sector, and together they are no longer than the file. The
+ * library reads each one from the start, so shared bytes are read once for every
+ * entry that names them: a small file can ask for gigabytes that way.
+ */
+function isApart(box: Box, streams: Stream[], after: (sector: number) => number, afterShort: (sector: number) => number): boolean {
+  const taken = new Set<number>();
+  const takenShort = new Set<number>();
+  let total = 0;
+  for (const { start, size, isRoot } of streams) {
+    // The root's stream is the box the short ones live in, so it is not counted twice.
+    if (!isRoot) total += size;
+    const isShort = !isRoot && size < SHORT_STREAM;
+    if (!claim(start, isShort ? afterShort : after, isShort ? takenShort : taken)) return false;
+  }
+  return total <= box.view.byteLength;
 }
 
 export function isSoundContainer(bytes: Uint8Array): boolean {
@@ -65,6 +106,10 @@ export function isSoundContainer(bytes: Uint8Array): boolean {
   const box: Box = { view, size, sectors: Math.ceil(bytes.length / size) };
   const [tableCount, miniCount, difatCount] = [44, 64, 72].map((at) => view.getUint32(at, true));
   if (Math.max(tableCount, miniCount, difatCount) > box.sectors) return false;
-  const table = tableSectors(box, tableCount, view.getUint32(68, true), difatCount);
-  return isSoundDirectory(box, view.getUint32(48, true), table);
+  const after = follower(box, tableSectors(box, tableCount, view.getUint32(68, true), difatCount));
+  const streams = streamsOf(box, view.getUint32(48, true), after);
+  if (!streams) return false;
+  // The table of the short streams is itself a chain of ordinary sectors.
+  const shortTable = claim(view.getUint32(60, true), after, new Set());
+  return Boolean(shortTable) && isApart(box, streams, after, follower(box, shortTable!.slice(0, miniCount)));
 }

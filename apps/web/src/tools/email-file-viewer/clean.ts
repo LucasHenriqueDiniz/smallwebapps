@@ -21,12 +21,21 @@ const FORBIDDEN_TAGS = ["script", "noscript", "template", "form", "input", "butt
 const FORBIDDEN_ATTRIBUTES = ["action", "formaction", "ping", "srcdoc", "target", "autofocus", "contenteditable", "popover"];
 const SOURCES = ["src", "srcset", "background", "poster", "lowsrc", "dynsrc", "xlink:href", "href"];
 /** Written into the mail as something nobody sees. A stylesheet that hides it is not looked into. */
-function isHidden(element: Element): boolean {
-  for (let at: Element | null = element; at; at = at.parentElement) {
-    const { display, visibility } = (at as HTMLElement).style;
-    if (at.hasAttribute("hidden") || display === "none" || visibility === "hidden") return true;
+function isHidden(element: Element, known: Map<Element, boolean>): boolean {
+  let answer = known.get(element);
+  if (answer === undefined) {
+    const { display, visibility } = (element as HTMLElement).style;
+    answer = element.hasAttribute("hidden") || display === "none" || visibility === "hidden" || Boolean(element.parentElement && isHidden(element.parentElement, known));
+    known.set(element, answer);
   }
-  return false;
+  return answer;
+}
+
+/** Enough of a link's words to know it by. A link may hold the whole mail. */
+const LINK_WORDS = 200;
+function wordsOf(element: Element): string {
+  const words = (element.textContent ?? "").slice(0, LINK_WORDS * 4).replace(/\s+/g, " ").trim();
+  return words.length > LINK_WORDS ? `${words.slice(0, LINK_WORDS)}…` : words;
 }
 
 const HEIGHT = { least: 200, most: 620, lettersPerLine: 70, line: 24, picture: 160 };
@@ -41,13 +50,14 @@ export async function cleanHtml(html: string, inline: (id: string) => string | n
   let web = 0;
 
   const shown = new Set<string>();
+  const hidden = new Map<Element, boolean>();
 
   const picture = (value: string | null, element: Element): string | null => {
     const source = pictureSource(value);
     if (source.kind === "data") return source.url;
     if (source.kind === "cid") {
       const url = inline(source.id);
-      if (url && !isHidden(element)) shown.add(source.id);
+      if (url && !isHidden(element, hidden)) shown.add(source.id);
       return url;
     }
     if (source.kind === "none") return null;
@@ -70,7 +80,7 @@ export async function cleanHtml(html: string, inline: (id: string) => string | n
     element.removeAttribute("title");
     if (href) {
       Object.entries({ href, target: "_blank", rel: "noopener noreferrer", title: href }).forEach(([name, value]) => element.setAttribute(name, value));
-      links.push({ text: element.textContent?.replace(/\s+/g, " ").trim() ?? "", address: href });
+      links.push({ text: wordsOf(element), address: href });
     }
     if (src) {
       const url = picture(src, element);

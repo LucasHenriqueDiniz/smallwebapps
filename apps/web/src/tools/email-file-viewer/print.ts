@@ -7,6 +7,7 @@
 import { longDate, personText } from "./format";
 import { BASE, escapeHtml, policyOf, type Body } from "./frame";
 import type { Mail, Person } from "./model";
+import { paperText } from "./text";
 
 const PAPER = `@page { margin: 16mm; } body { margin: 0; background: #fff; color: #111; }
 header { margin: 0 0 14pt; padding: 0 0 10pt; border-bottom: 1px solid #999; font: 10.5pt/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
@@ -51,7 +52,7 @@ function bodyOf(page: Document, job: Job): Node[] {
   root.append(body);
   const styles = [sheet(BASE), sheet("body { padding: 0 !important; }")];
   if (!job.html) {
-    body.append(Object.assign(page.createElement("pre"), { textContent: job.text }));
+    body.append(Object.assign(page.createElement("pre"), { textContent: paperText(job.text) }));
     return [...styles, sheet(PLAIN), root];
   }
   const read = new DOMParser().parseFromString(`<head>${job.html.styles}</head>${job.html.body}`, "text/html");

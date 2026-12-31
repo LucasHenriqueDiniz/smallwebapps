@@ -139,6 +139,45 @@ describe(".msg with a document somebody signed", () => {
   });
 });
 
+/** Streams that claim the same bytes, which the library would read once each. */
+describe("a .msg whose streams overlap", () => {
+  const two = (subject: number, body: number) => buildMsg({ props: [note, [0x0037001f, "s".repeat(subject)], [0x1000001f, "b".repeat(body)]] });
+  /** Where the directory entry of the stream with this tag starts. */
+  const entryOf = (file: Uint8Array, tag: string) => {
+    const view = new DataView(file.buffer, file.byteOffset);
+    for (let at = (view.getUint32(0x30, true) + 1) * 512; at < file.length; at += 128) {
+      if (Buffer.from(file.subarray(at, at + 62)).toString("utf16le").startsWith(`__substg1.0_${tag}`)) return at;
+    }
+    throw new Error(`no stream ${tag}`);
+  };
+  const changed = (file: Uint8Array, change: (view: DataView, subject: number, body: number) => void) => {
+    change(new DataView(file.buffer, file.byteOffset), entryOf(file, "0037001F"), entryOf(file, "1000001F"));
+    return openMail(file, "a.msg");
+  };
+
+  it.each([["long", 5000], ["short", 100]])("turns down two %s streams that start at the same place", async (_, length) => {
+    await expect(changed(two(length, length), (view, subject, body) => view.setUint32(body + 116, view.getUint32(subject + 116, true), true))).rejects.toThrow("damaged");
+  });
+
+  it("turns down a short stream that starts inside another", async () => {
+    await expect(changed(two(200, 100), (view, subject, body) => view.setUint32(body + 116, view.getUint32(subject + 116, true) + 1, true))).rejects.toThrow("damaged");
+  });
+
+  it("turns down sizes that add up to more than the file", async () => {
+    const file = two(100, 100);
+    await expect(changed(file, (view, subject, body) => [subject, body].forEach((at) => view.setUint32(at + 120, Math.floor(file.length * 0.6), true)))).rejects.toThrow("damaged");
+  });
+
+  it("still opens a message with hundreds of attachments, long, short and empty", async () => {
+    const sizes = [0, 1, 64, 65, 4095, 4096, 5000];
+    const mail = await open({
+      props: [note, [0x0037001f, "Many"]],
+      attachments: Array.from({ length: 210 }, (_, i) => ({ props: [[0x3707001f, `${i}.bin`], [0x37010102, new Uint8Array(sizes[i % sizes.length]).fill(7)]] as Prop[] })),
+    });
+    expect(mail.parts.map((part) => part.read().length)).toEqual(Array.from({ length: 210 }, (_, i) => sizes[i % sizes.length]));
+  });
+});
+
 /** Header counts no real file has, which the library would loop on. */
 describe("a .msg that lies about itself", () => {
   const good = () => buildMsg({ props: [note, [0x0037001f, "x"]], attachments: [{ props: [[0x3707001f, "a.txt"], [0x37010102, bytes("abc")]] }] });

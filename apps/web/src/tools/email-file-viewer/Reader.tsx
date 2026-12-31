@@ -38,7 +38,7 @@ export function Reader({ mail: first }: { mail: Mail }) {
     else setProblem(`${part.name}: ${entry.problem}`);
   }
 
-  const attachments = !isSorting && parts.length > 0 && <Attachments key="parts" parts={parts} onOpen={(part) => void open(part)} />;
+  const attachments = !isSorting && parts.length > 0 && <Attachments key={`parts-${trail.length}`} parts={parts} onOpen={(part) => void open(part)} />;
 
   return (
     <article ref={top} data-result className="mail-sheet">

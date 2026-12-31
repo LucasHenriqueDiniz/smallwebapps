@@ -4,11 +4,11 @@ import { PdfPage } from "@/components/tools/pdf/PdfPage";
 import { openPdf } from "@/lib/open-pdf";
 import { pictureType } from "./inline";
 import type { Part } from "./model";
+import { isPdf } from "./names";
 
 const MOST_PAGES = 20;
 const A4 = 210 / 297;
 
-export const isPdf = ({ name, type }: Part) => type === "application/pdf" || /\.pdf$/i.test(name);
 export const canPreview = (part: Part) => Boolean(pictureType(part)) || isPdf(part);
 
 /** A look at a picture or a PDF before it is saved. */
