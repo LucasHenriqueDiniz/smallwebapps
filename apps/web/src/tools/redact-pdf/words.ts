@@ -79,11 +79,6 @@ export function termsOf(under: readonly (readonly Word[])[]): Term[] {
   return [...terms].map(([key, text]) => ({ flat: key, text }));
 }
 
-export const mentioning = (terms: readonly Term[]) => (text: string) => {
-  const searched = flat(text);
-  return terms.some((term) => searched.includes(term.flat));
-};
-
 /** Numbers first, then the longest: what most likely matters. A piece found where its whole is found is left out. */
 export function elsewhere(terms: readonly Term[], pages: readonly { page: number; text: string }[]): Found[] {
   const rank = ({ flat: text }: Term) => (/\d/.test(text) ? 1000 : 0) + text.length;

@@ -1,19 +1,20 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { ArrowRight, Download, ShieldCheck, TriangleAlert } from "lucide-react";
 import { readableSize } from "@/lib/file-kind";
 import { saveFile } from "@/lib/save-file";
 import type { Redacted } from "./redact";
-import { alsoPictured, checked, stillThere, unread } from "./report";
+import { checked, stillThere, unread } from "./report";
 
 /** The copy, what was looked at in it, and what is still in plain sight. */
 export function Outcome({ result, pages, onPage }: { result: Redacted; pages: number; onPage: (page: number) => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const { bytes, fileName, covered, pictured, forced, found, inName, blind } = result;
+  const { bytes, fileName, found, inName, blind } = result;
   const { shown, more } = stillThere(found);
   const save = () => saveFile(new File([bytes as BlobPart], fileName, { type: "application/pdf" }));
 
   // Asked for from far down the document, it would arrive out of sight.
-  useEffect(() => {
+  // Before the ant throws it out: measured in flight, it would seem to be somewhere else.
+  useLayoutEffect(() => {
     heading.current!.focus({ preventScroll: true });
     heading.current!.closest("section")!.scrollIntoView({ block: "nearest" });
   }, [result]);
@@ -23,8 +24,8 @@ export function Outcome({ result, pages, onPage }: { result: Redacted; pages: nu
       <div className="flex flex-wrap items-center gap-4">
         <span className="redact-seal"><ShieldCheck size={30} aria-hidden="true" /></span>
         <div className="min-w-0 flex-1 basis-64">
-          <h2 ref={heading} tabIndex={-1} className="m-0 text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{checked(covered.length, pictured.length, pages)}</h2>
-          <p className="m-0 break-words text-slate-600">{fileName}, {readableSize(bytes.length)}. Attached files, outline, title, author and filled forms of the original are not in it.</p>
+          <h2 ref={heading} tabIndex={-1} className="m-0 text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>{checked(pages)}</h2>
+          <p className="m-0 break-words text-slate-600">{fileName}, {readableSize(bytes.length)}. Only pictures of the pages: no links, attached files, title or author.</p>
         </div>
         <button type="button" className="btn" onClick={save}><Download size={19} aria-hidden="true" />Download</button>
       </div>
@@ -42,7 +43,6 @@ export function Outcome({ result, pages, onPage }: { result: Redacted; pages: nu
           {blind > 0 && <li><TriangleAlert size={20} aria-hidden="true" /><span>{unread(blind)}</span></li>}
         </ul>
       )}
-      {forced.length > 0 && <p className="m-0 text-slate-600">{alsoPictured(forced).join(" ")}</p>}
     </section>
   );
 }

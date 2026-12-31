@@ -12,7 +12,7 @@ function hint({ marks, selected }: Redaction, pages: number): string {
 
 /** Stays on the screen while the pages scroll under it. */
 export function MarkBar({ redaction, pages, onRedact }: Props) {
-  const { marks, selected, progress, everyPage, remove, removeEverywhere } = redaction;
+  const { marks, selected, isWriting, everyPage, remove, removeEverywhere } = redaction;
   const one: Mark | undefined = marks.find(({ id }) => id === selected);
   const isCopied = one !== undefined && hasCopies(marks, one);
   return (
@@ -27,10 +27,9 @@ export function MarkBar({ redaction, pages, onRedact }: Props) {
           <button type="button" onClick={() => (isCopied ? removeEverywhere(one) : remove(one.id))}><Trash2 size={17} aria-hidden="true" />{isCopied ? "Delete from every page" : "Delete"}</button>
         </div>
       )}
-      <button type="button" className="btn redact-go" disabled={marks.length === 0 || progress !== null} onClick={onRedact}>
-        <EyeOff size={19} aria-hidden="true" />{progress ? `Page ${Math.min(progress.done + 1, progress.of)} of ${progress.of}` : "Redact and check"}
+      <button type="button" className="btn redact-go" disabled={marks.length === 0 || isWriting} onClick={onRedact}>
+        <EyeOff size={19} aria-hidden="true" />Redact and check
       </button>
-      {progress && <progress value={progress.done} max={progress.of} aria-label="Making the copy" />}
     </div>
   );
 }

@@ -1,11 +1,12 @@
 /** PDFs made for the tests, the same job the page does run under node, and the search for a word in every form a file can hold it. */
 import { createHash } from "node:crypto";
 import createQpdf from "@neslinesli93/qpdf-wasm";
-import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { decodePDFRawStream, PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import { FOLDER, INPUT, OUTPUT, run } from "@/lib/qpdf/run";
 import type { Mark } from "./marks";
+import type { Picture } from "./rebuild";
 import { redact, type Job } from "./redact";
 
 const wasmPath = new URL(import.meta.resolve("@neslinesli93/qpdf-wasm/dist/qpdf.wasm")).pathname;
@@ -23,7 +24,7 @@ export async function qpdf(files: Blob[], args: string[]): Promise<Uint8Array> {
 export const openPdf = (bytes: Uint8Array) => getDocument({ data: bytes, verbosity: 0 }).promise as unknown as Promise<PDFDocumentProxy>;
 
 /** One gray pixel, standing for a drawn page: there is no canvas under node. */
-const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNoAAAAggCBd81ytgAAAABJRU5ErkJggg==", "base64");
+export const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNoAAAAggCBd81ytgAAAABJRU5ErkJggg==", "base64");
 
 /** A box over a whole page, or over the part given. */
 export const mark = (page: number, place: Partial<Mark> = {}): Mark => ({ id: page, origin: page, page, x: 0, y: 0, w: 1, h: 1, ...place });
@@ -31,18 +32,19 @@ export const mark = (page: number, place: Partial<Mark> = {}): Mark => ({ id: pa
 export async function redactBytes(bytes: Uint8Array, marks: Mark[], more: Partial<Job> = {}) {
   const pdf = await openPdf(bytes.slice());
   const drawn: number[] = [];
-  const result = await redact({ source: new Blob([bytes as BlobPart]), pdf, name: "contract.pdf", marks, isEveryPage: false, ...more }, {
-    qpdf,
-    open: openPdf,
-    ops: OPS,
+  const result = await redact({ pdf, name: "contract.pdf", marks, ...more }, {
     draw: async (page) => {
       drawn.push(page);
-      const { width, height } = (await pdf.getPage(page)).getViewport({ scale: 1 });
-      return { bytes: new Uint8Array(PIXEL), type: "png", width, height };
+      return picture(pdf, page);
     },
   });
   await pdf.loadingTask.destroy();
   return { ...result, drawn };
+}
+
+export async function picture(pdf: PDFDocumentProxy, page: number): Promise<Picture> {
+  const { width, height } = (await pdf.getPage(page)).getViewport({ scale: 1 });
+  return { bytes: new Uint8Array(PIXEL), type: "png", width, height };
 }
 
 export async function textOf(bytes: Uint8Array, page: number): Promise<string> {

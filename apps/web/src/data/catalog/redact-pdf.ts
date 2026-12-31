@@ -21,8 +21,8 @@ export const redactPdf: AppDefinition = {
     "Opens PDFs with a password",
   ],
   faq: [
-    { question: "Is the text removed, or only covered?", answer: "Removed. A page with a box is a picture in the copy, with the black painted into it, so there is nothing under the black. The copy is opened and checked before you get it." },
-    { question: "How can I check for myself?", answer: "Open the copy, search it for the word you covered, and try to select the text of a covered page." },
+    { question: "Is the text removed, or only covered?", answer: "Removed. The whole copy is pictures of your pages, with the black painted into them, so there is nothing under the black. The copy is opened and checked before you get it." },
+    { question: "How can I check for myself?", answer: "Open the copy and search it for the word you covered, or try to select some text. Neither finds anything." },
     { question: "Does it find every place a name appears?", answer: "No, you mark each one. It does tell you when a word under a box can still be read somewhere else, as long as the PDF has real text. It cannot read a scan without it, or words inside pictures." },
     { question: "Can the hidden words be brought back from the copy?", answer: "Not from the copy. Your original still has them, so send the file that ends in -redacted." },
   ],
@@ -35,9 +35,8 @@ export const redactPdf: AppDefinition = {
       "Download the copy. Your original does not change.",
     ],
     limitations: [
-      "Every page of the copy is a picture: its words cannot be selected or searched, and the file may grow.",
-      "Pages with a box keeps the text of the pages you did not mark. A page with form fields, comments or layers, or one that holds something it does not show, becomes a picture all the same.",
-      "The copy has no outline, links between pages, attached files, title or author.",
+      "The whole copy is pictures of your pages: no text can be selected or searched, and the file may grow.",
+      "Links, form fields, the outline and attached files do not come along, nor do the title and author.",
       "Only what is under a box is covered. The same name may be in the file name, on another page or inside a photo.",
       "The size of a box still shows roughly how long the hidden word was.",
       "A digital signature made with a certificate does not carry over.",
@@ -47,6 +46,6 @@ export const redactPdf: AppDefinition = {
   },
   seo: {
     title: "Redact a PDF So the Text Is Really Gone",
-    description: "Black out names, numbers and addresses in a PDF. The covered words are removed from the file, not just hidden, and the copy is checked. Nothing is uploaded.",
+    description: "Black out names and numbers in a PDF. The copy is pictures of your pages, so the covered words are gone from the file. Nothing is uploaded.",
   },
 };

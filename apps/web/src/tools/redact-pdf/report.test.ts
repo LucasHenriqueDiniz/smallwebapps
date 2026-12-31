@@ -1,20 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { alsoPictured, checked, stillThere, unread } from "./report";
+import { checked, stillThere, unread } from "./report";
 
 describe("what the page says", () => {
-  it("counts the covered pages, or says that all are pictures", () => {
-    expect([checked(1, 1, 4), checked(3, 4, 9), checked(2, 9, 9), checked(1, 2, 2)]).toEqual([
-      "Checked: the covered page has no text left in it.",
-      "Checked: the 3 covered pages have no text left in them.",
-      "Checked: all 9 pages are pictures now, with no text left in them.",
+  it("says that every page is a picture", () => {
+    expect([checked(1), checked(2), checked(9)]).toEqual([
+      "Checked: the page is a picture now, with no text left in it.",
       "Checked: both pages are pictures now, with no text left in them.",
-    ]);
-  });
-
-  it("says why a page without a box became a picture", () => {
-    expect(alsoPictured([{ page: 2, why: "annotations" }, { page: 5, why: "annotations" }, { page: 3, why: "layers" }])).toEqual([
-      "Pages 2 and 5 also became pictures, because they have form fields or comments.",
-      "Page 3 also became a picture, because it has layers.",
+      "Checked: all 9 pages are pictures now, with no text left in them.",
     ]);
   });
 
