@@ -56,6 +56,10 @@ describe("toolsFor", () => {
     expect(offered("IMG_0012.HEIC")).not.toContain("image-to-text");
   });
 
+  it("offers a video to both video tools", () => {
+    expect(offered("holiday.mov")).toEqual(["compress-video", "trim-video"]);
+  });
+
   it("goes by the name of an export, and offers a zip without one to all three", () => {
     expect(["takeout-1.zip", "followers_1.htm", "pending_follow_requests.json", "WhatsApp Chat - Ana.zip"].map((name) => offered(name)))
       .toEqual([["tubetrace"], ["instagram-unfollowers"], ["instagram-unfollowers"], ["whatsapp-chat-viewer"]]);

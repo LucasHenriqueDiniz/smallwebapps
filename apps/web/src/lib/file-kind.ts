@@ -5,12 +5,14 @@
 const PHOTO = ["jpg", "jpeg", "png", "webp"];
 const HEIF = ["heic", "heif", "avif"];
 const EXPORT = ["json", "html", "htm"];
+const VIDEO = ["mp4", "m4v", "mov", "webm", "mkv", "3gp"];
 
 export const OPENS = {
   tubetrace: ["zip", "tgz", "tar.gz", ...EXPORT],
   "instagram-unfollowers": ["zip", ...EXPORT],
   "whatsapp-chat-viewer": ["zip", "txt"],
-  "compress-video": ["mp4", "m4v", "mov", "webm", "mkv", "3gp"],
+  "compress-video": VIDEO,
+  "trim-video": VIDEO,
   "sign-pdf": ["pdf"],
   "unlock-pdf": ["pdf"],
   "pdf-ocr": ["pdf"],
