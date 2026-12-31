@@ -1,4 +1,4 @@
-import { AudioLines, BookUser, Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, Film, Headphones, History, Image, ImageDown, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
+import { AudioLines, BookUser, Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, Film, Headphones, History, IdCard, Image, ImageDown, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanLine, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
 
 /**
  * How a tool looks wherever it is named: its colour, its icon and a name short
@@ -26,7 +26,9 @@ const bySlug: Record<string, ToolLook> = {
   "heic-to-jpg": { tone: "image", icon: ImageDown, short: "HEIC to JPG" },
   "remove-photo-metadata": { tone: "image", icon: MapPinOff, short: "Remove Metadata" },
   "blur-photo": { tone: "image", icon: EyeOff, short: "Blur Photo" },
+  "passport-photo": { tone: "image", icon: IdCard, short: "Passport Photo" },
   "pdf-ocr": { tone: "pdf", icon: FileText, short: "PDF to Text" },
+  "photo-to-scan": { tone: "pdf", icon: ScanLine, short: "Photo to Scan" },
   "sign-pdf": { tone: "pdf", icon: Signature, short: "Sign PDF" },
   "unlock-pdf": { tone: "pdf", icon: LockKeyholeOpen, short: "Unlock PDF" },
   "instagram-unfollowers": { tone: "chat", icon: UserRoundX, short: "Unfollowers" },

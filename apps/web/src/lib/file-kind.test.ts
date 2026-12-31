@@ -84,6 +84,19 @@ describe("toolsFor", () => {
     expect(offered("IMG_0012.HEIC")).not.toContain("image-to-text");
   });
 
+  it("offers a portrait to the passport tool, and not a GIF or a TIFF", () => {
+    expect(offered("me.jpg")).toContain("passport-photo");
+    expect(offered("IMG_0012.HEIC")).toContain("passport-photo");
+    expect([...offered("cat.gif"), ...offered("scan.tiff")]).not.toContain("passport-photo");
+  });
+
+  it("offers a photo of a sheet to the scanning tool, and keeps PDFs away from it", () => {
+    expect(offered("letter.jpg")).toContain("photo-to-scan");
+    expect(offered("IMG_0012.HEIC")).toContain("photo-to-scan");
+    expect(offered("scan.pdf")).not.toContain("photo-to-scan");
+    expect(kind("letter.jpg")).toBe("image");
+  });
+
   it("offers a video to both video tools and a sound to the cutter", () => {
     expect(offered("holiday.mov")).toEqual(["compress-video", "trim-video"]);
     expect(offered("interview.mp3")).toEqual(["audio-cutter"]);
