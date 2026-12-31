@@ -7,6 +7,8 @@ type Props = {
   number: number;
   /** Width over height, before this page has been looked at. Most documents have one size of page. */
   shape: number;
+  /** `print` shows it as it would come out on paper. */
+  intent?: "display" | "print";
   /** What lies over the page. It gets the page's own shape. */
   children: (shape: number) => ReactNode;
 };
@@ -22,7 +24,7 @@ const LARGEST_AREA = 6_000_000;
  * One page of a PDF. It is drawn when it comes near the screen and let go when it
  * leaves, so a document of 500 pages takes the memory of three.
  */
-export function PdfPage({ pdf, number, shape: guess, children }: Props) {
+export function PdfPage({ pdf, number, shape: guess, intent = "display", children }: Props) {
   const sheet = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [isNear, setNear] = useState(false);
@@ -50,7 +52,7 @@ export function PdfPage({ pdf, number, shape: guess, children }: Props) {
       const width = Math.min(WIDEST, sheet.current!.clientWidth * window.devicePixelRatio, Math.sqrt((LARGEST_AREA * whole.width) / whole.height));
       const viewport = page.getViewport({ scale: width / whole.width });
       Object.assign(element, { width: Math.round(viewport.width), height: Math.round(viewport.height) });
-      task = page.render({ canvas: element, viewport });
+      task = page.render({ canvas: element, viewport, intent });
       await task.promise;
       page.cleanup();
     }
@@ -61,7 +63,7 @@ export function PdfPage({ pdf, number, shape: guess, children }: Props) {
       task?.cancel();
       Object.assign(element, { width: 0, height: 0 });
     };
-  }, [isNear, pdf, number]);
+  }, [isNear, pdf, number, intent]);
 
   return (
     <div ref={sheet} className="pdf-page" style={{ aspectRatio: shape }}>

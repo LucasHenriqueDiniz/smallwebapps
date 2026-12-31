@@ -21,6 +21,8 @@ export const OPENS = {
   "sign-pdf": ["pdf"],
   "photo-to-scan": [...PHOTO, ...HEIF],
   "unlock-pdf": ["pdf"],
+  "redact-pdf": ["pdf"],
+  "arrange-pdf-pages": ["pdf"],
   "pdf-ocr": ["pdf"],
   "searchable-pdf": ["pdf"],
   "remove-photo-metadata": [...PHOTO, ...HEIF],
