@@ -134,6 +134,7 @@ import AudioCutterApp          from "@/tools/audio-cutter/AudioCutterApp";
 import SpotifyHistoryApp       from "@/tools/spotify-history/SpotifyHistoryApp";
 import HeicToJpgApp            from "@/tools/heic-to-jpg/HeicToJpgApp";
 import VcfToCsvApp             from "@/tools/vcf-to-csv/VcfToCsvApp";
+import EmailFileViewerApp      from "@/tools/email-file-viewer/EmailFileViewerApp";
 
 interface Props {
   slug: string;
@@ -186,6 +187,7 @@ const ALL_SLUGS = [
   "instagram-unfollowers", "whatsapp-chat-viewer", "compress-video",
   "trim-video", "audio-cutter", "spotify-history",
   "heic-to-jpg", "vcf-to-csv",
+  "email-file-viewer",
 ];
 ---
 
@@ -352,6 +354,7 @@ const ALL_SLUGS = [
 {slug === "spotify-history"        && <SpotifyHistoryApp           client:visible />}
 {slug === "heic-to-jpg"            && <HeicToJpgApp               client:visible />}
 {slug === "vcf-to-csv"             && <VcfToCsvApp                client:visible />}
+{slug === "email-file-viewer"      && <EmailFileViewerApp         client:visible />}
 
 {!ALL_SLUGS.includes(slug) && (
   <div style="text-align:center;padding:48px 24px;color:var(--muted);font-family:'Inter',sans-serif">

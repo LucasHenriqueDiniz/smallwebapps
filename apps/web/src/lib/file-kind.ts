@@ -18,6 +18,7 @@ export const OPENS = {
   "trim-video": VIDEO,
   "audio-cutter": ["mp3", "m4a", "aac", "wav", "ogg", "opus", "flac", "webm", "weba", "mka"],
   "vcf-to-csv": ["vcf", "vcard"],
+  "email-file-viewer": ["eml", "msg", "tnef", "dat"],
   "sign-pdf": ["pdf"],
   "photo-to-scan": [...PHOTO, ...HEIF],
   "unlock-pdf": ["pdf"],
@@ -42,6 +43,10 @@ const BY_TYPE: Record<string, string> = {
   "application/pdf": "pdf",
   "text/vcard": "vcf",
   "text/x-vcard": "vcf",
+  "message/rfc822": "eml",
+  "application/vnd.ms-outlook": "msg",
+  "application/ms-tnef": "tnef",
+  "application/vnd.ms-tnef": "tnef",
   "application/zip": "zip",
   "application/x-zip-compressed": "zip",
   "application/json": "json",
@@ -91,7 +96,7 @@ export function acceptOf(tool: FileTool): string {
   return [...OPENS[tool].map((ending) => ending.replace("tar.", "")).map((ending) => `.${ending}`), ...types].join();
 }
 
-export type FileKind = "takeout" | "followers" | "listening" | "chat" | "contacts" | "archive" | "video" | "audio" | "pdf" | "image";
+export type FileKind = "takeout" | "followers" | "listening" | "chat" | "contacts" | "archive" | "video" | "audio" | "email" | "pdf" | "image";
 
 const FOLLOWERS = /^instagram.*\.zip$|^(followers|following|pending_follow_requests)(_\d+)?\.(json|html?)$/i;
 const CHAT = /whatsapp.*\.zip$|^_chat\.zip$/i;
@@ -105,6 +110,7 @@ export function kindOf(file: Named): FileKind | null {
   if (OPENS["compress-video"].includes(ending)) return "video";
   if (OPENS["audio-cutter"].includes(ending)) return "audio";
   if (OPENS["vcf-to-csv"].includes(ending)) return "contacts";
+  if (OPENS["email-file-viewer"].includes(ending)) return "email";
   if (FOLLOWERS.test(file.name)) return "followers";
   if (ending === "txt" || CHAT.test(file.name)) return "chat";
   if (LISTENING.test(file.name)) return "listening";

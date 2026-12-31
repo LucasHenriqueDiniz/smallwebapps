@@ -7,7 +7,7 @@ import { useSamePlace } from "./trip/use-same-place";
 import type { Trip } from "./trip/use-trip";
 import "./drop-zone.css";
 
-const LOADS = { takeout: "tube", photo: "image", sign: "image", portrait: "image", scan: "pdf", redacted: "pdf", pages: "pdf", locked: "pdf", contract: "pdf", people: "chat", chat: "chat", clip: "video", tape: "audio", card: "sheet", record: "audio" } as const;
+const LOADS = { takeout: "tube", photo: "image", sign: "image", portrait: "image", scan: "pdf", redacted: "pdf", pages: "pdf", locked: "pdf", contract: "pdf", people: "chat", chat: "chat", clip: "video", tape: "audio", card: "sheet", envelope: "mail", record: "audio" } as const;
 
 type Props = {
   kind: FileObjectKind;

@@ -1,11 +1,11 @@
-import { AudioLines, BookUser, Camera, ChartNoAxesColumn, Eraser, EyeOff, FileSearch, FileText, Film, Headphones, History, IdCard, Image, ImageDown, LayoutGrid, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanLine, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
+import { AudioLines, BookUser, Camera, ChartNoAxesColumn, Eraser, EyeOff, FileSearch, FileText, Film, Headphones, History, IdCard, Image, ImageDown, LayoutGrid, LockKeyholeOpen, MailOpen, MapPinOff, MessagesSquare, QrCode, ScanLine, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
 
 /**
  * How a tool looks wherever it is named: its colour, its icon and a name short
  * enough for the tool bar. The colour belongs to the kind of file a tool opens,
  * so a PDF tool is purple on the home page, in the menu and on its own page.
  */
-export type Tone = "tube" | "image" | "pdf" | "chat" | "video" | "audio" | "sheet" | "site";
+export type Tone = "tube" | "image" | "pdf" | "chat" | "video" | "audio" | "sheet" | "mail" | "site";
 export type ToolLook = { tone: Tone; icon: typeof Camera; short?: string };
 
 const byCategory: Record<string, ToolLook> = {
@@ -40,6 +40,7 @@ const bySlug: Record<string, ToolLook> = {
   "audio-cutter": { tone: "audio", icon: AudioLines, short: "Cut Audio" },
   "spotify-history": { tone: "audio", icon: Headphones, short: "Listening" },
   "vcf-to-csv": { tone: "sheet", icon: BookUser, short: "Contacts" },
+  "email-file-viewer": { tone: "mail", icon: MailOpen, short: "Email Files" },
   "qr-code-generator": { tone: "image", icon: QrCode, short: "QR Code" },
   "searchable-pdf": { tone: "pdf", icon: FileSearch, short: "Searchable PDF" },
 };

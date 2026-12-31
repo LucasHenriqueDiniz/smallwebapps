@@ -50,6 +50,14 @@ describe("kindOf", () => {
     expect(toolsFor({ name: "IMG_0012.HEIC", type: "" })[0]).toBe("heic-to-jpg");
   });
 
+  it("knows an email file, by name or by type", () => {
+    expect(["offer.EML", "Re_ lunch.msg", "winmail.dat", "part.tnef"].map((name) => kind(name))).toEqual(["email", "email", "email", "email"]);
+    expect(kind("attachment", "application/ms-tnef")).toBe("email");
+    expect(kind("message", "message/rfc822")).toBe("email");
+    expect(toolsFor({ name: "winmail.dat", type: "" })).toEqual(["email-file-viewer"]);
+    expect(kind("archive.pst")).toBeNull();
+  });
+
   it("falls back on the type for a file with no extension", () => {
     expect(kind("recording", "video/mp4")).toBe("video");
     expect(kind("scan", "application/pdf")).toBe("pdf");

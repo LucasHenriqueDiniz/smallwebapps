@@ -20,6 +20,7 @@ export const PAPERS = {
   video: { page: "#0d7489", fold: "#a5e3ef" },
   audio: { page: "#b01e7c", fold: "#ffc4e6" },
   sheet: { page: "#55780c", fold: "#d3ea95" },
+  mail: { page: "#8f6400", fold: "#ffe08a" },
 } satisfies Record<string, Paper>;
 
 const page = ({ page: fill, fold }: Paper) =>

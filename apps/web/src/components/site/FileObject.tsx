@@ -1,10 +1,10 @@
 /**
  * The files the site is about, drawn as things lying on a desk: a scanned page,
  * one with a lock on it, one waiting for a signature, a printed photo, one with
- * words in it, one with words blacked out, a few pages being put in order, one of a person, a Takeout archive, a list of people, a chat, a video, a tape, an address card and a record. Decorative, so hidden from
- * assistive technology; whatever holds one carries the words.
+ * words in it, one with words blacked out, a few pages being put in order, one of a person, a Takeout archive, a list of people, a chat, a video, a tape, an address card, an envelope and a record.
+ * Decorative, so hidden from assistive technology; whatever holds one carries the words.
  */
-export type FileObjectKind = "scan" | "redacted" | "pages" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip" | "tape" | "card" | "record";
+export type FileObjectKind = "scan" | "redacted" | "pages" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip" | "tape" | "card" | "envelope" | "record";
 
 const TEXT_LINES = [118, 132, 96, 126, 110, 134, 70];
 const TAKEOUT_BARS = [14, 24, 18, 34, 28];
@@ -259,7 +259,20 @@ const Tape = () => (
   </svg>
 );
 
-const drawings = { card: AddressCard, scan: Scan, redacted: Redacted, pages: Pages, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip, tape: Tape, record: Disc };
+/** An opened envelope with the letter half out and a clipped attachment. */
+const Envelope = () => (
+  <svg className="file-object" viewBox="0 0 210 170" aria-hidden="true">
+    <path d="M10 62L105 4l95 58z" fill="#c98f12" />
+    <rect x="30" y="26" width="150" height="110" rx="8" fill="#fff" />
+    <rect x="46" y="42" width="78" height="10" rx="3" fill="#101a33" />
+    <g fill="#b3bfd6"><rect x="46" y="62" width="114" height="6" rx="2" /><rect x="46" y="76" width="100" height="6" rx="2" /><rect x="46" y="90" width="108" height="6" rx="2" /></g>
+    <path d="M10 62l95 62 95-62v96a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10z" fill="#f0b429" />
+    <path d="M10 162l74-56M200 162l-74-56" fill="none" stroke="#c98f12" strokeWidth="4" strokeLinecap="round" />
+    <path d="M152 20v34a9 9 0 0 0 18 0V18a14 14 0 0 0-28 0v40" fill="none" stroke="#8c98b4" strokeWidth="5" strokeLinecap="round" />
+  </svg>
+);
+
+const drawings = { card: AddressCard, scan: Scan, redacted: Redacted, pages: Pages, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip, tape: Tape, envelope: Envelope, record: Disc };
 
 export function FileObject({ kind }: { kind: FileObjectKind }) {
   const Drawing = drawings[kind];

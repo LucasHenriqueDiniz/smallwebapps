@@ -1,7 +1,7 @@
 ---
 import ReadingPage from "@/components/layout/ReadingPage.astro";
 
-const lastUpdated = "24 December 2026";
+const lastUpdated = "31 December 2026";
 ---
 
 <ReadingPage
@@ -59,6 +59,13 @@ const lastUpdated = "24 December 2026";
     <li><strong>The example</strong> loads its video covers and channel pictures when you open it, as they come near your screen. The preview of it at the top of the tool's page loads them only if you have accepted the cookie banner, and shows our own drawings otherwise. The example is a made-up history, the same for every visitor, so those requests say nothing about what you watched.</li>
     <li><strong>Your own file</strong> loads no picture until you press “Show video covers”. The choice is kept for your next visits, until you press “Hide video covers”. While it is on, Google also learns which videos the covers on screen are for. The file itself is not sent.</li>
   </ul>
+  <p>
+    <a href="/apps/email-file-viewer/">Open MSG, EML and winmail.dat</a> shows an email without loading
+    the pictures it keeps on the web. If you press the button that loads them, your browser asks the
+    sender's servers for those pictures. They learn your IP address, your browser type and which picture
+    was asked for, and often that this copy of the email was opened. The choice lasts for that one email.
+    Your file is not sent.
+  </p>
   <p>
     If you drop one or more files on the home page, your browser keeps them in this site's storage on your
     device for the tool to read. They are deleted when you leave the tool's page. Files that are still there
@@ -235,6 +242,10 @@ const lastUpdated = "24 December 2026";
     If this policy changes materially — for example if a new service is added, or a tool begins
     sending data to a server — the "last updated" date at the top will change and the change will be
     described here. Continued use of the site after an update means you accept the revised policy.
+  </p>
+  <p>
+    <strong>31 December 2026:</strong> section 2 now describes the pictures the email tool loads when you
+    ask it to.
   </p>
   <p>
     <strong>24 December 2026:</strong> section 2 now describes the pictures the YouTube Watch History
