@@ -18,19 +18,21 @@ export const OPENS = {
   "audio-cutter": ["mp3", "m4a", "aac", "wav", "ogg", "opus", "flac", "webm", "weba", "mka"],
   "vcf-to-csv": ["vcf", "vcard"],
   "sign-pdf": ["pdf"],
+  "photo-to-scan": [...PHOTO, ...HEIF],
   "unlock-pdf": ["pdf"],
   "pdf-ocr": ["pdf"],
   "searchable-pdf": ["pdf"],
   "remove-photo-metadata": [...PHOTO, ...HEIF],
   "exif-viewer": [...PHOTO, ...HEIF, "tif", "tiff"],
   "blur-photo": [...PHOTO, ...HEIF, "gif", "bmp"],
+  "passport-photo": [...PHOTO, ...HEIF],
   "image-to-text": [...PHOTO, "bmp", "gif"],
 };
 export type FileTool = keyof typeof OPENS;
 const FILE_TOOLS = Object.keys(OPENS) as FileTool[];
 
 /** These open a picture with the browser's own reader, so a HEIC works in Safari and not in Chrome. */
-export const NEEDS_A_PREVIEW: readonly string[] = ["blur-photo"];
+export const NEEDS_A_PREVIEW: readonly string[] = ["blur-photo", "passport-photo", "photo-to-scan"];
 
 /** For a file whose name does not say. */
 const BY_TYPE: Record<string, string> = {

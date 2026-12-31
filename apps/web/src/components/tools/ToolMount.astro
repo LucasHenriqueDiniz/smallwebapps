@@ -120,8 +120,10 @@ import OpenGraphCheckerApp     from "@/tools/open-graph-checker/OpenGraphChecker
 // One job each, each with its own file in data/catalog/
 import RemovePhotoMetadataApp  from "@/tools/remove-photo-metadata/RemovePhotoMetadataApp";
 import BlurPhotoApp            from "@/tools/blur-photo/BlurPhotoApp";
+import PassportPhotoApp        from "@/tools/passport-photo/PassportPhotoApp";
 import UnlockPdfApp            from "@/tools/unlock-pdf/UnlockPdfApp";
 import SignPdfApp              from "@/tools/sign-pdf/SignPdfApp";
+import PhotoToScanApp          from "@/tools/photo-to-scan/PhotoToScanApp";
 import InstagramUnfollowersApp from "@/tools/instagram-unfollowers/InstagramUnfollowersApp";
 import WhatsappChatViewerApp   from "@/tools/whatsapp-chat-viewer/WhatsappChatViewerApp";
 import CompressVideoApp        from "@/tools/compress-video/CompressVideoApp";
@@ -177,7 +179,7 @@ const ALL_SLUGS = [
   "youtube-url-parser", "youtube-chapter-generator", "youtube-tag-extractor",
   "youtube-title-counter", "youtube-description-cleaner",
   "instagram-hashtag-extractor", "instagram-caption-formatter",
-  "remove-photo-metadata", "blur-photo", "unlock-pdf", "sign-pdf",
+  "remove-photo-metadata", "blur-photo", "passport-photo", "unlock-pdf", "sign-pdf", "photo-to-scan",
   "instagram-unfollowers", "whatsapp-chat-viewer", "compress-video",
   "trim-video", "audio-cutter",
   "heic-to-jpg", "vcf-to-csv",
@@ -333,8 +335,10 @@ const ALL_SLUGS = [
 
 {slug === "remove-photo-metadata"  && <RemovePhotoMetadataApp     client:visible />}
 {slug === "blur-photo"             && <BlurPhotoApp               client:visible />}
+{slug === "passport-photo"         && <PassportPhotoApp           client:visible />}
 {slug === "unlock-pdf"             && <UnlockPdfApp               client:visible />}
 {slug === "sign-pdf"               && <SignPdfApp                 client:visible />}
+{slug === "photo-to-scan"          && <PhotoToScanApp             client:visible />}
 {slug === "instagram-unfollowers"  && <InstagramUnfollowersApp    client:visible />}
 {slug === "whatsapp-chat-viewer"   && <WhatsappChatViewerApp      client:visible />}
 {slug === "compress-video"         && <CompressVideoApp           client:visible />}

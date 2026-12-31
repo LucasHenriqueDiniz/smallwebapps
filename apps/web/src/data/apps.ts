@@ -1,11 +1,13 @@
 import type { AppDefinition } from "@smallwebapps/data";
 import { blurPhoto } from "./catalog/blur-photo";
+import { passportPhoto } from "./catalog/passport-photo";
 import { compressVideo } from "./catalog/compress-video";
 import { trimVideo } from "./catalog/trim-video";
 import { audioCutter } from "./catalog/audio-cutter";
 import { instagramUnfollowers } from "./catalog/instagram-unfollowers";
 import { qrCodeGenerator } from "./catalog/qr-code-generator";
 import { signPdf } from "./catalog/sign-pdf";
+import { photoToScan } from "./catalog/photo-to-scan";
 import { unlockPdf } from "./catalog/unlock-pdf";
 import { whatsappChatViewer } from "./catalog/whatsapp-chat-viewer";
 import { removePhotoMetadata } from "./catalog/remove-photo-metadata";
@@ -7376,6 +7378,6 @@ const seoClusterApps: AppDefinition[] = [
 apps.push(...seoClusterApps);
 
 // A new tool has a file of its own; see docs/decisions/app-catalog-layout.md.
-apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf, instagramUnfollowers, whatsappChatViewer, compressVideo, trimVideo, audioCutter, qrCodeGenerator, heicToJpg, vcfToCsv);
+apps.push(removePhotoMetadata, blurPhoto, passportPhoto, unlockPdf, signPdf, photoToScan, instagramUnfollowers, whatsappChatViewer, compressVideo, trimVideo, audioCutter, qrCodeGenerator, heicToJpg, vcfToCsv);
 
 export const appMap = Object.fromEntries(apps.map((app) => [app.slug, app]));
