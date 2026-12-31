@@ -36,6 +36,7 @@ export async function readWords(pdf: PDFDocumentProxy, marks: readonly Mark[]) {
     const boxes = marks.filter((mark) => mark.page === number);
     const { under, rest: left } = split(words, boxes);
     const bare = under.filter((found) => found.length === 0).length;
+    // A scan with a field filled in over it is still a scan.
     if (printed.length === 0) blind += bare;
     else if (bare > 0) stray.push({ page: number, boxes: bare });
     // Only the page's own text: a field or a note has no place for each of its words.

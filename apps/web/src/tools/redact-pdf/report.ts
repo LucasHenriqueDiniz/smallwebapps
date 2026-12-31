@@ -2,8 +2,8 @@
 import type { CutPage, Found } from "./words";
 
 const MOST_SHOWN = 6;
-/** Of the words left half covered: how many pages get a line, and how many of a page's words are named. */
-const [MOST_PAGES, MOST_NAMED] = [3, 3];
+/** Of the words left half covered: how many pages get a line, how many after them are named, and how many words of a page. */
+const [MOST_PAGES, MORE_PAGES, MOST_NAMED] = [3, 3, 3];
 const list = new Intl.ListFormat("en");
 
 export const pagesSaid = (pages: readonly number[]) => `${pages.length === 1 ? "page" : "pages"} ${list.format(pages.map(String))}`;
@@ -25,10 +25,11 @@ function named(words: readonly string[]): string {
 }
 
 export function partly(cut: readonly CutPage[]) {
-  const more = cut.length - MOST_PAGES;
+  const others = cut.slice(MOST_PAGES).map(({ page }) => page);
+  const where = others.length > MORE_PAGES ? `${others.length} more pages` : pagesSaid(others);
   return {
     shown: cut.slice(0, MOST_PAGES).map(({ page, words }) => ({ text: `${named(words)} on page ${page} ${words.length === 1 ? "is" : "are"} only partly covered.`, page })),
-    rest: more > 0 ? `Words on ${more} more ${more === 1 ? "page" : "pages"} are only partly covered.` : "",
+    rest: others.length > 0 ? `Words on ${where} are only partly covered.` : "",
   };
 }
 

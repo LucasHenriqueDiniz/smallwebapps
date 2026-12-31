@@ -3,7 +3,7 @@
  * plain sight. pdf.js says where a run of text starts and how wide it is, not
  * where each letter falls, so the place of a word inside it is estimated.
  */
-import type { Place } from "@/components/tools/boxes/box";
+import { drawn, type Place } from "@/components/tools/boxes/box";
 
 export type TextRun = { str: string; transform: number[]; width: number; height: number };
 /** From the page's own units to the screen's, and the size of the page there. */
@@ -20,7 +20,7 @@ const SHORTEST = 4;
 /** These put no space between words, so a run of them is a whole sentence and a box over part of it cuts nothing. */
 const UNSPACED = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]/u;
 /** Points looked at on a word, along it and across it. */
-const [ALONG, ACROSS] = [12, 4];
+const [ALONG, ACROSS] = [20, 10];
 /** Less than the first is a box that reached into the line beside it. More than the second is covered: the place of a letter is only estimated. */
 const [TOUCHED, COVERED] = [0.25, 0.8];
 /** Below and above the line the letters are written on, in heights of the text. */
@@ -70,10 +70,13 @@ function shareUnder({ x, y, w, h }: Place, marks: readonly Place[]): number {
 }
 
 /** A word the boxes cover in part, so that some of it can still be read. */
-export function isCut({ text, box }: Word, marks: readonly Place[]): boolean {
+export function isCut({ text, box: { x, y, w, h } }: Word, marks: readonly Place[]): boolean {
   const plain = flat(trimmed(text));
   if ([...plain].length < SHORTEST || UNSPACED.test(plain)) return false;
-  const share = shareUnder(box, marks);
+  // The crop of a page can leave part of a word outside, where nobody reads it.
+  const seen = drawn({ x, y }, { x: x + w, y: y + h });
+  if (seen.w === 0 || seen.h === 0) return false;
+  const share = shareUnder(seen, marks);
   return share >= TOUCHED && share <= COVERED;
 }
 

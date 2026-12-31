@@ -28,11 +28,12 @@ describe("what the page says", () => {
     expect(said(5).text).toBe("“Invoice”, “Wolfgang”, “Zimmermann”, and 2 more words on page 1 are only partly covered.");
   });
 
-  it("shows three pages and counts the rest", () => {
-    const cut = (count: number) => Array.from({ length: count }, (_, i) => ({ page: i + 1, words: ["word"] }));
-    expect(partly(cut(3))).toMatchObject({ rest: "" });
-    expect([partly(cut(4)).shown.map(({ page }) => page), partly(cut(4)).rest]).toEqual([[1, 2, 3], "Words on 1 more page are only partly covered."]);
-    expect(partly(cut(5)).rest).toBe("Words on 2 more pages are only partly covered.");
+  it("shows three pages, names three more and counts the ones after that", () => {
+    const cut = (count: number) => partly(Array.from({ length: count }, (_, i) => ({ page: i + 1, words: ["word"] })));
+    expect([cut(3).shown.map(({ page }) => page), cut(3).rest]).toEqual([[1, 2, 3], ""]);
+    expect([cut(4).shown.length, cut(4).rest]).toEqual([3, "Words on page 4 are only partly covered."]);
+    expect(cut(6).rest).toBe("Words on pages 4, 5, and 6 are only partly covered.");
+    expect(cut(7).rest).toBe("Words on 4 more pages are only partly covered.");
   });
 
   it("says which page has boxes with no words under them", () => {
