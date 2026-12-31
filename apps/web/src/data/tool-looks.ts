@@ -1,4 +1,4 @@
-import { AudioLines, BookUser, Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, Film, History, Image, ImageDown, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
+import { AudioLines, BookUser, Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, Film, Headphones, History, Image, ImageDown, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
 
 /**
  * How a tool looks wherever it is named: its colour, its icon and a name short
@@ -15,6 +15,7 @@ const byCategory: Record<string, ToolLook> = {
   "Social / Data": { tone: "chat", icon: MessagesSquare },
   "Video Tools": { tone: "video", icon: Video },
   "Audio Tools": { tone: "audio", icon: AudioLines },
+  "Music / Data": { tone: "audio", icon: Headphones },
   "Data Tools": { tone: "sheet", icon: BookUser },
 };
 
@@ -33,6 +34,7 @@ const bySlug: Record<string, ToolLook> = {
   "compress-video": { tone: "video", icon: Video, short: "Compress Video" },
   "trim-video": { tone: "video", icon: Film, short: "Trim Video" },
   "audio-cutter": { tone: "audio", icon: AudioLines, short: "Cut Audio" },
+  "spotify-history": { tone: "audio", icon: Headphones, short: "Listening" },
   "vcf-to-csv": { tone: "sheet", icon: BookUser, short: "Contacts" },
   "qr-code-generator": { tone: "image", icon: QrCode, short: "QR Code" },
   "searchable-pdf": { tone: "pdf", icon: FileSearch, short: "Searchable PDF" },
@@ -52,4 +54,5 @@ export const categoryNames: Record<string, string> = {
   "Social / Data": "Social",
   "Video Tools": "Video",
   "Audio Tools": "Audio",
+  "Music / Data": "Music",
 };

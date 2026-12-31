@@ -23,6 +23,7 @@ const outcome: Record<string, string> = {
   "compress-video": "Make it fit in 10 MB, or any size",
   "trim-video": "Cut the start and the end off",
   "audio-cutter": "Cut out the part you want",
+  "spotify-history": "See what you played, every year",
   "qr-code-generator": "Make a code that never expires",
   "exif-viewer": "See the camera, the date and the place inside it",
   "heic-to-jpg": "Get a JPG that opens on any computer",
@@ -83,6 +84,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
           <div data-kind="chat" hidden><FileObject kind="chat" /></div>
           <div data-kind="video" hidden><FileObject kind="clip" /></div>
           <div data-kind="audio" hidden><FileObject kind="tape" /></div>
+          <div data-kind="listening" hidden><FileObject kind="record" /></div>
           <div data-kind="contacts" hidden><FileObject kind="card" /></div>
           <div data-kind="pdf" hidden><FileObject kind="scan" /></div>
           <div data-kind="image" hidden><img id="preview" alt="" /></div>

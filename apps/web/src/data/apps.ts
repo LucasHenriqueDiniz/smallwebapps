@@ -11,6 +11,7 @@ import { whatsappChatViewer } from "./catalog/whatsapp-chat-viewer";
 import { removePhotoMetadata } from "./catalog/remove-photo-metadata";
 import { heicToJpg } from "./catalog/heic-to-jpg";
 import { vcfToCsv } from "./catalog/vcf-to-csv";
+import { spotifyHistory } from "./catalog/spotify-history";
 
 export const apps: AppDefinition[] = [
   {
@@ -7376,6 +7377,6 @@ const seoClusterApps: AppDefinition[] = [
 apps.push(...seoClusterApps);
 
 // A new tool has a file of its own; see docs/decisions/app-catalog-layout.md.
-apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf, instagramUnfollowers, whatsappChatViewer, compressVideo, trimVideo, audioCutter, qrCodeGenerator, heicToJpg, vcfToCsv);
+apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf, instagramUnfollowers, whatsappChatViewer, compressVideo, trimVideo, audioCutter, qrCodeGenerator, heicToJpg, vcfToCsv, spotifyHistory);
 
 export const appMap = Object.fromEntries(apps.map((app) => [app.slug, app]));
