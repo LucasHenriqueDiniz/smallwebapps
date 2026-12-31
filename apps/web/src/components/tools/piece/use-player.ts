@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { follow } from "./follow";
 import type { Piece } from "./piece";
 
 export type Player = {
@@ -23,30 +24,7 @@ export function usePlayer(): Player {
 
   useEffect(() => {
     if (!media) return;
-    setTime(0);
-    setCanPlay(!media.error);
-    let frame = 0;
-    const follow = () => {
-      if (stopAt.current !== null && media.currentTime >= stopAt.current) {
-        media.pause();
-        media.currentTime = stopAt.current;
-        stopAt.current = null;
-      }
-      setTime(media.currentTime);
-      if (!media.paused) frame = requestAnimationFrame(follow);
-    };
-    const on: Record<string, () => void> = {
-      play: () => { setPlaying(true); frame = requestAnimationFrame(follow); },
-      pause: () => { setPlaying(false); stopAt.current = null; },
-      seeked: () => setTime(media.currentTime),
-      timeupdate: () => setTime(media.currentTime),
-      error: () => setCanPlay(false),
-    };
-    for (const [name, run] of Object.entries(on)) media.addEventListener(name, run);
-    return () => {
-      cancelAnimationFrame(frame);
-      for (const [name, run] of Object.entries(on)) media.removeEventListener(name, run);
-    };
+    return follow(media, stopAt, { time: setTime, playing: setPlaying, canPlay: setCanPlay });
   }, [media]);
 
   const seek = useCallback((seconds: number) => {

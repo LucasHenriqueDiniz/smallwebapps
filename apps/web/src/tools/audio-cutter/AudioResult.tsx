@@ -5,6 +5,9 @@ import { readableSize } from "@/lib/file-kind";
 import { saveFile } from "@/lib/save-file";
 import type { Cut } from "./cut-audio";
 
+/** Firefox writes the ending it knows for a type over ours, and for Opus that is .ogx. It leaves an unknown type alone. */
+const asDownload = (file: File) => (file.name.endsWith(".opus") ? new File([file], file.name, { type: "application/octet-stream" }) : file);
+
 export function AudioResult({ result: { file, seconds, url } }: { result: Cut & { url: string } }) {
   const panel = useRef<HTMLElement>(null);
   // It shows below the button that made it, which on a phone is off the screen.
@@ -21,7 +24,7 @@ export function AudioResult({ result: { file, seconds, url } }: { result: Cut & 
         <p>{formatTime(seconds, 2)} long, {readableSize(file.size)}</p>
       </div>
       <audio controls src={url} preload="metadata" aria-label="The piece you cut" />
-      <button type="button" className="btn" onClick={() => saveFile(file)}><Download size={19} aria-hidden="true" />Download</button>
+      <button type="button" className="btn" onClick={() => saveFile(asDownload(file))}><Download size={19} aria-hidden="true" />Download</button>
     </section>
   );
 }

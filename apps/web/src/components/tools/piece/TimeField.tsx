@@ -21,7 +21,6 @@ export function TimeField({ label, value, decimals, onValue }: Props) {
       {label}
       <input
         type="text"
-        inputMode="decimal"
         autoComplete="off"
         spellCheck={false}
         value={draft ?? formatTime(value, decimals)}

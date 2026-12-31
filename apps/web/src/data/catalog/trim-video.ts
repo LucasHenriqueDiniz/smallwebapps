@@ -29,7 +29,7 @@ export const trimVideo: AppDefinition = {
   ],
   content: {
     howToUse: [
-      "Drop a video. MP4, MOV, WebM, MKV and 3GP work.",
+      "Drop a video. MP4, MOV, WebM and MKV work, and 3GP when its picture is H.264.",
       "Drag the two handles, type the times, or play it and press Start here and End here.",
       "Press Play the piece to check it.",
       "Cut the video, play the result and download it.",
@@ -37,7 +37,7 @@ export const trimVideo: AppDefinition = {
     limitations: [
       "A copy can begin only at a whole picture, and can end a few frames after your mark.",
       "Subtitles are left out. So is a sound track in a format the page does not know, and it tells you when that happens.",
-      "A 3GP or M4V video comes out as MP4.",
+      "A 3GP or M4V video comes out as MP4. Many old phones filmed 3GP in H.263 or MPEG-4 Part 2, which this page cannot copy.",
       "Cutting on the exact frame needs a browser that can write video. Where yours cannot, that button is not offered.",
       "We cut a 1 GB video with it in Chrome on a computer. A phone has less room, so a file that large may fail there.",
     ],

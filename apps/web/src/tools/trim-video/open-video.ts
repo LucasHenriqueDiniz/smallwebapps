@@ -3,7 +3,7 @@ import type { EncodedPacketSink, InputVideoTrack } from "mediabunny";
 import { canWriteVideo } from "../compress-video/write-video";
 import { containerFor, type Container } from "./container";
 
-export type Trouble = "not-loaded" | "not-a-video" | "damaged" | "unreadable";
+export type Trouble = "not-loaded" | "not-a-video" | "old-picture" | "damaged" | "unreadable";
 export class VideoTrouble extends Error {
   constructor(readonly trouble: Trouble) {
     super(trouble);
@@ -14,6 +14,8 @@ export const load = () => import("mediabunny").catch(() => { throw new VideoTrou
 
 /** Frames looked at to know the rate of the rest. */
 const SAMPLED = 300;
+/** A key frame further than this before the mark is worth saying, however long one frame stays. */
+const WORTH_SAYING = 0.1;
 
 export function troubleOf(reason: unknown): Trouble {
   if (reason instanceof VideoTrouble) return reason.trouble;
@@ -24,7 +26,7 @@ export function troubleOf(reason: unknown): Trouble {
 
 export type Video = {
   seconds: number;
-  /** How long one frame stays. */
+  /** How long one frame stays, for telling whether a key frame is on the mark. */
   frame: number;
   container: Container;
   /** Whether this browser can write it again, which is what a cut on any frame takes. */
@@ -52,6 +54,8 @@ export async function openVideo(file: File): Promise<Video> {
     const container = containerFor(file.name, (await input.getFormat()).name);
     const video = await input.getPrimaryVideoTrack();
     if (!video || !container) throw new VideoTrouble("not-a-video");
+    // What a copy cannot take has to be said now, not after the marks were set.
+    if (!(await video.getCodec())) throw new VideoTrouble("old-picture");
     const seconds = await input.computeDuration();
     if (!(seconds > 0.1)) throw new VideoTrouble("damaged");
     const { averagePacketRate } = await video.computePacketStats(SAMPLED);
@@ -59,7 +63,7 @@ export async function openVideo(file: File): Promise<Video> {
     const canDecode = await video.canDecode().catch(() => false);
     return {
       seconds,
-      frame: 1 / Math.max(1, averagePacketRate),
+      frame: Math.min(WORTH_SAYING, 1 / averagePacketRate),
       container,
       canRecode: canDecode && canWriteVideo(),
       keyBefore: (mark) => keyTime(sink, mark),

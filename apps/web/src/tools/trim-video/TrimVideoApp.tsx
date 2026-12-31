@@ -38,7 +38,7 @@ export default function TrimVideoApp() {
 
   useEffect(() => () => { if (opened) { URL.revokeObjectURL(opened.url); opened.video.close(); } }, [opened]);
   useEffect(() => () => { if (result) URL.revokeObjectURL(result.url); }, [result]);
-  useEffect(() => () => stopper.current?.abort(), []);
+  useEffect(() => () => { round.current++; stopper.current?.abort(); }, []);
 
   async function open(file: File) {
     const mine = ++round.current;

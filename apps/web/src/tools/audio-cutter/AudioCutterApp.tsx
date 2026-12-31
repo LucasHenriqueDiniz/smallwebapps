@@ -110,7 +110,7 @@ export default function AudioCutterApp() {
           <PiecePicker seconds={opened.info.seconds} piece={piece} onPiece={mark} player={player} decimals={2} strip={(from, to, kept) => <Waveform peaks={opened.peaks} loudest={opened.loudest} from={from} to={to} piece={kept} />} />
           <div className="tune-save">
             <button type="button" className="btn" disabled={isWriting} onClick={() => void cut()}><Scissors size={19} aria-hidden="true" />{isWriting ? "Cutting" : "Cut this piece"}</button>
-            <p className="tune-note">{precisionNote(opened.info.codec)}</p>
+            <p className="tune-note">{precisionNote(opened.info.slack)}</p>
           </div>
         </section>
       )}

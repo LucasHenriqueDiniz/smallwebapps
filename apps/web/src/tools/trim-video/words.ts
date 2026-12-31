@@ -23,6 +23,7 @@ export function leftOutNote(leftOut: CutResult["leftOut"]): string {
 export const troubles: Record<Trouble | "other", string> = {
   "not-loaded": LOAD_FAILED,
   "not-a-video": "This is not a video this page can cut. It takes MP4, MOV, WebM, MKV and 3GP.",
+  "old-picture": "The picture in this video is in an old or unusual format this page cannot copy. Convert it to MP4 (H.264) first.",
   unreadable: "The browser could not reach this file. If it is in the cloud, download it first and choose it again.",
   damaged: "This video could not be read. It may be damaged or cut short. Copy it again from the phone or the camera.",
   other: "The piece could not be written. Close other tabs and try again, or mark a shorter piece.",

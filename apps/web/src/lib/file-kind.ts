@@ -13,7 +13,7 @@ export const OPENS = {
   "whatsapp-chat-viewer": ["zip", "txt"],
   "compress-video": VIDEO,
   "trim-video": VIDEO,
-  "audio-cutter": ["mp3", "m4a", "aac", "wav", "ogg", "opus", "flac"],
+  "audio-cutter": ["mp3", "m4a", "aac", "wav", "ogg", "opus", "flac", "webm", "weba", "mka"],
   "sign-pdf": ["pdf"],
   "unlock-pdf": ["pdf"],
   "pdf-ocr": ["pdf"],
@@ -60,6 +60,8 @@ const BY_TYPE: Record<string, string> = {
   "audio/opus": "opus",
   "audio/flac": "flac",
   "audio/x-flac": "flac",
+  "audio/webm": "weba",
+  "audio/x-matroska": "mka",
 };
 const ENDINGS = [...new Set(Object.values(OPENS).flat())];
 

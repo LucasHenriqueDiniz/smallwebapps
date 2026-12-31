@@ -1,5 +1,5 @@
 /** Writes the marked piece of a video: by copying what is there, or, on request, by writing the picture again. */
-import type { Conversion, OutputFormat } from "mediabunny";
+import type { Conversion, EncodedPacketSink, OutputFormat } from "mediabunny";
 import { blobWriter } from "@/lib/blob-writer";
 import type { Piece } from "@/components/tools/piece/piece";
 import { containerFor, TYPES, trimmedName, type Container } from "./container";
@@ -12,16 +12,31 @@ type Options = { isExact?: boolean; signal?: AbortSignal; onProgress?: (share: n
 const AT_THE_END = 0.05;
 /** More than the original had, so writing it again does not wear it down. H.264 needs more than HEVC did. */
 const HEADROOM = 1.5;
-/** Frames looked at to know how many there are in a second. */
-const SAMPLED = 300;
-/** A frame can be shown before one that is stored ahead of it, so this many are read past the mark. */
-const FRAMES_PAST = 4;
+/** No frame is stored further than this from its turn on the screen: H.264 and HEVC stop at 16. */
+const REORDER = 16;
 
 async function formatOf(container: Container): Promise<OutputFormat> {
   const m = await load();
   // The index goes at the end: putting it first would mean holding the whole file in memory.
   const formats = { mp4: () => new m.Mp4OutputFormat({ fastStart: false }), mov: () => new m.MovOutputFormat({ fastStart: false }), webm: () => new m.WebMOutputFormat(), mkv: () => new m.MkvOutputFormat() };
   return formats[container]();
+}
+
+/**
+ * Where a copy has to stop to hold every frame shown before the mark. A frame can be built on a later one,
+ * which is stored ahead of it, and the library stops at the first stored frame that is past the end.
+ */
+async function copyEnd(sink: EncodedPacketSink, mark: number): Promise<number> {
+  const from = (await sink.getKeyPacket(mark, { verifyKeyPackets: true })) ?? (await sink.getFirstPacket());
+  if (!from) return mark;
+  let [furthest, needed, past] = [from, from, 0];
+  for await (const packet of sink.packets(from, undefined, { metadataOnly: true })) {
+    if (packet.timestamp > furthest.timestamp) furthest = packet;
+    if (packet.timestamp < mark) [needed, past] = [furthest, 0];
+    else if (++past > REORDER) break;
+  }
+  // The last block of a WebM may not say how long it stays.
+  return needed.timestamp < mark ? mark : needed.timestamp + (needed.duration || 0.001);
 }
 
 /** Null when it was stopped. */
@@ -34,11 +49,9 @@ export async function cutVideo(file: File, piece: Piece, { isExact = false, sign
     if (!video || !container) throw new VideoTrouble("not-a-video");
     // A copy can only begin on a key frame. Asked for from that very frame, nothing has to be hidden from the player.
     const start = isExact ? piece.start : await keyTime(new EncodedPacketSink(video), piece.start);
-    // Only the first frames: counting them all reads the whole of a WebM or an MKV.
-    const { averagePacketRate } = await video.computePacketStats(SAMPLED);
     const seconds = await input.computeDuration();
     const isToTheEnd = piece.end >= seconds - AT_THE_END;
-    const end = isToTheEnd ? undefined : piece.end + (isExact ? 0 : FRAMES_PAST / Math.max(1, averagePacketRate));
+    const end = isToTheEnd ? undefined : isExact ? piece.end : await copyEnd(new EncodedPacketSink(video), piece.end);
 
     const written = blobWriter();
     const output = new Output({ format: await formatOf(container), target: new StreamTarget(written.writable, { chunked: true, chunkSize: 2 ** 22 }) });
