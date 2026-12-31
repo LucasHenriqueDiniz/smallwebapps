@@ -13,22 +13,25 @@ let worker: Worker | null = null;
 let lastId = 0;
 
 /** Ends the worker and turns down whatever it still owed. */
-export function stopScanner() {
+export function stopScanner(reason = new Error("The worker stopped")) {
   worker?.terminate();
   worker = null;
-  waiting.forEach(({ reject }) => reject(new Error("The worker stopped")));
+  waiting.forEach(({ reject }) => reject(reason));
   waiting.clear();
 }
 
 function start(): Worker {
   const helper = new Worker(new URL("./scan.worker.ts", import.meta.url), { type: "module" });
+  let hasAnswered = false;
   helper.onmessage = ({ data }) => {
+    hasAnswered = true;
     const asked = waiting.get(data.id);
     waiting.delete(data.id);
     if (data.failure) asked?.reject(new Error(data.failure));
     else asked?.resolve(data.result as never);
   };
-  helper.onerror = stopScanner;
+  // One that fails before it ever answered did not arrive; worded as `isLoadFailure` reads it.
+  helper.onerror = () => stopScanner(hasAnswered ? undefined : new TypeError("Failed to fetch the worker"));
   return helper;
 }
 

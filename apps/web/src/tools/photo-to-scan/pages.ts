@@ -50,11 +50,13 @@ function greyOf(picture: ImageBitmap) {
 export async function openPage(file: File, id: number): Promise<Page | null> {
   const picture = await openPicture(file);
   if (!picture) return null;
+  const small = shrunk(picture, VIEW_LONG / Math.max(picture.width, picture.height));
   try {
-    const view = await createImageBitmap(shrunk(picture, VIEW_LONG / Math.max(picture.width, picture.height)));
+    const view = await createImageBitmap(small);
     const { quad, isSure } = await findSheet(greyOf(picture));
     return { id, file, view, quad, isSure, turn: 0 };
   } finally {
+    small.width = 0;
     picture.close();
   }
 }

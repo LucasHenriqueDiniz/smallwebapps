@@ -1,11 +1,11 @@
-/** The three looks of a scanned page. */
+/** The looks of a scanned page. */
 import { paperLight, type Light } from "./paper-light";
 import type { Pixels } from "./warp";
 
-export type Look = "colour" | "grey" | "bw";
+export type Look = "colour" | "grey" | "bw" | "asis";
 
 /** Of the paper's own brightness: from here up is white, and from here down black. */
-const [WHITE, BLACK] = [0.88, 0.08];
+const [WHITE, BLACK] = [0.93, 0.08];
 
 /** Divides the light out, mixing the four cells around each pixel. */
 export function levelled(page: Pixels, light: Light = paperLight(page)): Pixels {
@@ -43,7 +43,7 @@ function greyed(page: Pixels): Pixels {
 }
 
 /** Ink where a pixel is darker than what is around it; a solid dark patch is ink too. */
-const [BELOW_AROUND, ALWAYS_INK, NEVER_INK] = [0.86, 110, 205];
+const [BELOW_AROUND, ALWAYS_INK, NEVER_INK] = [0.86, 110, 215];
 
 function thresholded(page: Pixels): Pixels {
   const { data, width, height } = page;
@@ -70,6 +70,7 @@ function thresholded(page: Pixels): Pixels {
 }
 
 export function cleaned(page: Pixels, look: Look): Pixels {
+  if (look === "asis") return page;
   const flat = levelled(page);
   if (look === "colour") return flat;
   return look === "grey" ? greyed(flat) : thresholded(greyed(flat));

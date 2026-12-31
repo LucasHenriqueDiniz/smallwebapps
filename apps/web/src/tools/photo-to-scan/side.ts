@@ -20,8 +20,11 @@ function along(a: Point, b: Point) {
   return { points, nx, ny };
 }
 
-/** From 0 to 1. Points off the photo are not counted, and a side almost all off it counts for nothing. */
-export function support(grey: Grey, a: Point, b: Point): number {
+/**
+ * From 0 to 1. Points off the photo are not counted, and a side almost all off it
+ * counts for nothing. With `either`, an edge counts whichever side of it is darker.
+ */
+export function support(grey: Grey, a: Point, b: Point, either = false): number {
   const { points, nx, ny } = along(a, b);
   let [seen, lighter] = [0, 0];
   for (const { x, y } of points) {
@@ -29,20 +32,32 @@ export function support(grey: Grey, a: Point, b: Point): number {
     const outside = read(grey, x - nx * OFFSET, y - ny * OFFSET);
     if (inside === null || outside === null) continue;
     seen++;
-    if (inside - outside > STEP_UP) lighter++;
+    if ((either ? Math.abs(inside - outside) : inside - outside) > STEP_UP) lighter++;
   }
   return seen < SAMPLES / 4 ? 0 : lighter / seen;
 }
 
+/** How far past a corner a side is followed, as a share of its length, and how near to it that starts. */
+const [PAST, CLEAR] = [0.18, 0.03];
+const MOSTLY = 0.8;
+
+/** Whether the edge a side lies on carries on beyond its corner, so that the corner is not where the sheet ends. */
+export function goesOn(grey: Grey, from: Point, corner: Point): boolean {
+  const beyond = (share: number) => ({ x: corner.x + (corner.x - from.x) * share, y: corner.y + (corner.y - from.y) * share });
+  return support(grey, beyond(CLEAR), beyond(CLEAR + PAST), true) >= MOSTLY;
+}
+
 /** The line through the sharpest change near each point of a side. */
-function fitted(grey: Grey, a: Point, b: Point): Line | null {
+function fitted(grey: Grey, a: Point, b: Point, either: boolean): Line | null {
   const { points, nx, ny } = along(a, b);
   const found = points.flatMap(({ x, y }) => {
     let best: (Point & { rise: number }) | null = null;
     for (let d = -SEARCH; d <= SEARCH; d++) {
       const [px, py] = [x + nx * d, y + ny * d];
       const [inside, outside] = [read(grey, px + nx, py + ny), read(grey, px - nx, py - ny)];
-      if (inside !== null && outside !== null && inside - outside > (best?.rise ?? STEP_UP / 3)) best = { x: px, y: py, rise: inside - outside };
+      if (inside === null || outside === null) continue;
+      const rise = either ? Math.abs(inside - outside) : inside - outside;
+      if (rise > (best?.rise ?? STEP_UP / 3)) best = { x: px, y: py, rise };
     }
     return best ? [best] : [];
   });
@@ -54,8 +69,8 @@ function fitted(grey: Grey, a: Point, b: Point): Line | null {
 }
 
 /** The same quad with each side moved onto the edge beside it. */
-export function refined(grey: Grey, quad: Quad): Quad {
-  const sides = quad.map((a, i) => fitted(grey, a, quad[(i + 1) % 4]));
+export function refined(grey: Grey, quad: Quad, either = false): Quad {
+  const sides = quad.map((a, i) => fitted(grey, a, quad[(i + 1) % 4], either));
   return quad.map((corner, i) => {
     const [before, after] = [sides[(i + 3) % 4], sides[i]];
     const better = before && after && crossing(before, after);

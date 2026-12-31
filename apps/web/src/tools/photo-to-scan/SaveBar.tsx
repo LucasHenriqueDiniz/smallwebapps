@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Download, Images } from "lucide-react";
 import { Choice } from "@/components/tools/Choice";
-import { LOAD_FAILED } from "@/lib/load-failed";
+import { isLoadFailure, LOAD_FAILED } from "@/lib/load-failed";
 import type { Look } from "./clean";
 import type { PaperChoice } from "./page-size";
 import type { Page } from "./pages";
@@ -10,7 +10,7 @@ import { savePdf, savePictures } from "./save";
 
 type Props = { pages: Page[]; look: Look; choice: PaperChoice; isBusy: boolean; onLook: (look: Look) => void; onChoice: (choice: PaperChoice) => void; onBusy: (isBusy: boolean) => void };
 
-const LOOKS = [{ value: "colour", label: "Colour" }, { value: "grey", label: "Grey" }, { value: "bw", label: "Black and white" }] as const;
+const LOOKS = [{ value: "colour", label: "Colour" }, { value: "grey", label: "Grey" }, { value: "bw", label: "Black and white" }, { value: "asis", label: "As it is" }] as const;
 const PAPERS = [{ value: "sheet", label: "Like the sheet" }, { value: "a4", label: "A4" }, { value: "letter", label: "Letter" }] as const;
 
 export function SaveBar({ pages, look, choice, isBusy, onLook, onChoice, onBusy }: Props) {
@@ -23,8 +23,7 @@ export function SaveBar({ pages, look, choice, isBusy, onLook, onChoice, onBusy 
       setStatus(`Saved as ${name}.`);
     } catch (reason) {
       // A library that never arrived is not the fault of the photos.
-      const isLoad = reason instanceof TypeError && /import|fetch/i.test(reason.message);
-      setStatus(isLoad ? LOAD_FAILED : "The file could not be written. Try again. If it fails again, delete some pages and do them in two files.");
+      setStatus(isLoadFailure(reason) ? LOAD_FAILED : "The file could not be written. Try again. If it fails again, delete some pages and do them in two files.");
     }
     onBusy(false);
   }

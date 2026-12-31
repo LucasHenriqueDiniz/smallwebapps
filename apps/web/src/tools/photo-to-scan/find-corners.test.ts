@@ -39,6 +39,15 @@ describe("finding the sheet", () => {
   });
 
   it.each([
+    ["a picture over its lower half", (y: number) => y > 250, 45],
+    ["a dark band across its top", (y: number) => y < 140, 40],
+  ])("does not settle for half a sheet with %s", (_, where, tone) => {
+    const { quad, isSure } = findCorners(picture({ table: () => 120, sheet, filled: { where, tone } }));
+    expect(off(quad, sheet)).toBeLessThan(5);
+    expect(isSure).toBe(false);
+  });
+
+  it.each([
     ["a plain table", () => 90],
     ["wood alone", (x: number, y: number) => boards[x] + 12 * Math.sin(y / 40)],
     ["a fade from corner to corner", (x: number, y: number) => 60 + (x + y) / 6],

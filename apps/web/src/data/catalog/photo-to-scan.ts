@@ -17,7 +17,7 @@ export const photoToScan: AppDefinition = {
   features: [
     "Finds the four corners of the sheet, and lets you move them",
     "Takes out shadows and uneven light",
-    "Colour, grey or black and white",
+    "Colour, grey, black and white, or the tones left as they are",
     "Many pages in one PDF, in the order you choose",
     "A4, Letter or the shape of the sheet, or the pages as pictures",
   ],
@@ -31,14 +31,15 @@ export const photoToScan: AppDefinition = {
     howToUse: [
       "Drop one photo, or all the pages at once.",
       "Check the corners of each page, and drag any that is off.",
-      "Choose colour, grey or black and white.",
+      "Choose Colour, Grey, Black and white or As it is.",
       "Put the pages in order and download the PDF.",
     ],
     limitations: [
       "It flattens a sheet seen at an angle. It cannot take out folds or the curve of an open book.",
       "It does not guess which way is up. Use Turn the page.",
-      "A deep shadow with a hard edge can leave a faint mark.",
-      "Black and white suits text. Photographs on the page turn rough.",
+      "A deep shadow with a sharp edge can stay in the scan as a grey patch.",
+      "Cleaning can take away something pale, such as a light grey box. As it is straightens the page and leaves its tones alone.",
+      "Black and white suits text. Light letters on a coloured band, faint pencil and photographs can come out badly or not at all: use Colour or As it is.",
       "The words cannot be searched or copied.",
     ],
     privacy: "The photos and the PDF stay on your device. Nothing is uploaded or saved.",

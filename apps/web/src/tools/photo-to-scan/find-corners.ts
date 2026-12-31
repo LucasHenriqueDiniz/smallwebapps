@@ -4,8 +4,8 @@
  * picture, and is large, is taken.
  */
 import { blurred, crossing, isFlat, linesOf, withoutPrint, type Grey, type Line } from "./edges";
-import { areaOf, insetQuad, isConvex, scaled, type Quad } from "./quad";
-import { refined, support } from "./side";
+import { areaOf, insetQuad, isConvex, scaled, type Point, type Quad } from "./quad";
+import { goesOn, refined, support } from "./side";
 
 export type Found = { quad: Quad; isSure: boolean };
 
@@ -50,6 +50,21 @@ function candidates(grey: Grey): Quad[] {
   return quads.filter((quad): quad is Quad => quad !== null && isLikely(quad, width, height));
 }
 
+/** How near two corners are to be the same one, as a share of the photo's width. */
+const SAME_CORNER = 0.03;
+
+/** Sides the sheet seems to go on past: both sides next to them run on beyond their corners. */
+const cutShort = (grey: Grey, quad: Quad) => [0, 1, 2, 3].filter((s) => goesOn(grey, quad[(s + 3) % 4], quad[s]) && goesOn(grey, quad[(s + 2) % 4], quad[(s + 1) % 4]));
+
+/** The largest shape that keeps the far corners of a side cut short and has an edge of either sign all round. */
+function larger(grey: Grey, quads: Quad[], quad: Quad, side: number): Quad | null {
+  const isSame = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y) <= SAME_CORNER * grey.width;
+  const far = [(side + 2) % 4, (side + 3) % 4];
+  const found = quads.filter((other) => far.every((i) => isSame(other[i], quad[i])) && areaOf(other) > areaOf(quad) * 1.1);
+  const bySize = found.sort((a, b) => areaOf(b) - areaOf(a));
+  return bySize.find((other) => other.every((a, i) => support(grey, a, other[(i + 1) % 4], true) >= SURE_SIDE)) ?? null;
+}
+
 /** A pixel in from the edge, so that no line of table is left along the side of the page. */
 function tucked(quad: Quad): Quad {
   const middle = quad.reduce((sum, { x, y }) => ({ x: sum.x + x / 4, y: sum.y + y / 4 }), { x: 0, y: 0 });
@@ -64,14 +79,18 @@ export function findCorners(picture: Grey): Found {
   const grey = blurred(picture, 1);
   const { width, height } = grey;
   let best: { quad: Quad; least: number; mean: number; total: number } | null = null;
-  for (const quad of candidates(blurred(withoutPrint(picture), 2))) {
+  const quads = candidates(blurred(withoutPrint(picture), 2));
+  for (const quad of quads) {
     const scored = score(grey, quad);
     if (scored.least >= WEAK_SIDE && scored.total > (best?.total ?? 0)) best = { quad, ...scored };
   }
   if (!best) return { quad: insetQuad(), isSure: false };
-  const exact = tucked(refined(grey, best.quad));
+  const short = cutShort(grey, best.quad);
+  const whole = short.reduce((quad, side) => larger(grey, quads, quad, side) ?? quad, best.quad);
+  // A larger shape need not be lighter than the table all round.
+  const exact = tucked(refined(grey, whole, whole !== best.quad));
   const isWhole = exact.every(({ x, y }) => x >= -1 && y >= -1 && x <= width && y <= height);
   const clamped = exact.map(({ x, y }) => ({ x: Math.min(1, Math.max(0, x / width)), y: Math.min(1, Math.max(0, y / height)) })) as Quad;
   if (!isConvex(scaled(clamped, width, height))) return { quad: insetQuad(), isSure: false };
-  return { quad: clamped, isSure: isWhole && best.least >= SURE_SIDE && best.mean >= SURE_MEAN };
+  return { quad: clamped, isSure: short.length === 0 && isWhole && best.least >= SURE_SIDE && best.mean >= SURE_MEAN };
 }

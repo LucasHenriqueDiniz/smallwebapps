@@ -2,7 +2,8 @@
  * How bright the bare paper is under every part of the page, so that the lamp and
  * the shadows can be divided out. The page is cut into small cells, each gives its
  * light tones, and print is bridged over. A large dark thing, such as a photo on
- * the sheet, is not paper: there a smooth surface fitted to the rest stands in.
+ * the sheet, is not paper, and neither is a thing of another colour than the
+ * paper: there a smooth surface fitted to the rest stands in.
  */
 import { solve } from "./solve";
 import type { Pixels } from "./warp";
@@ -16,6 +17,8 @@ const REACH = 2;
 /** Under this share of the smooth surface, a cell is taken for something on the paper; next to one, under the other. */
 const [NOT_PAPER, EDGE_OF_IT] = [0.78, 0.92];
 const FITS = 5;
+/** A shadow has the colour of the paper. Further off than this, as a share of all the light, is another colour. */
+const TINT = 0.022;
 
 function lightTones({ data, width, height }: Pixels, cell: number, columns: number, rows: number): Float32Array {
   const values = new Float32Array(columns * rows * 3);
@@ -51,11 +54,27 @@ function spread(values: Float32Array, columns: number, rows: number, pick: (...n
 const terms = (x: number, y: number) => [1, x, y, x * x, x * y, y * y];
 const brightness = (values: Float32Array, cellIndex: number) => (values[cellIndex * 3] + values[cellIndex * 3 + 1] + values[cellIndex * 3 + 2]) / 3;
 
+/** How much of a cell's light is red, green and blue, whatever its brightness. */
+function tintOf(values: Float32Array, cellIndex: number): number[] {
+  const tones = values.subarray(cellIndex * 3, cellIndex * 3 + 3);
+  const sum = tones[0] + tones[1] + tones[2] || 1;
+  return Array.from(tones, (tone) => tone / sum);
+}
+
+const apart = (one: number[], other: number[]) => Math.max(...one.map((share, i) => Math.abs(share - other[i])));
+
+/** The tint most of the page has, channel by channel. */
+function usualTint(values: Float32Array, count: number): number[] {
+  const tints = Array.from({ length: count }, (_, i) => tintOf(values, i));
+  return [0, 1, 2].map((channel) => tints.map((tint) => tint[channel]).sort()[count >> 1]);
+}
+
 /** A smooth surface through the cells that look like paper, one for each colour. */
 function surface(values: Float32Array, columns: number, rows: number): Float32Array {
   const count = columns * rows;
   const at = Array.from({ length: count }, (_, i) => terms((i % columns) / columns, Math.floor(i / columns) / rows));
-  let isPaper = new Array<boolean>(count).fill(true);
+  const usual = usualTint(values, count);
+  let isPaper = at.map((_, i) => apart(tintOf(values, i), usual) < 2 * TINT);
   const fit = new Float32Array(values.length);
   for (let round = 0; round < FITS; round++) {
     for (let channel = 0; channel < 3; channel++) {
@@ -63,12 +82,13 @@ function surface(values: Float32Array, columns: number, rows: number): Float32Ar
       const weights = solve(rowsOf);
       for (let i = 0; i < count; i++) fit[i * 3 + channel] = weights ? at[i].reduce((sum, term, k) => sum + term * weights[k], 0) : 255;
     }
-    isPaper = isPaper.map((_, i) => brightness(values, i) > brightness(fit, i) * (round < 2 ? NOT_PAPER : EDGE_OF_IT));
+    const [share, tint] = round < 2 ? [NOT_PAPER, 2 * TINT] : [EDGE_OF_IT, TINT];
+    isPaper = isPaper.map((_, i) => brightness(values, i) > brightness(fit, i) * share && apart(tintOf(values, i), tintOf(fit, i)) < tint);
   }
   return fit;
 }
 
-/** Cells that are something on the paper: clearly dark ones, and what hangs on to them. */
+/** Cells that are something on the paper: clearly dark ones, what hangs on to them, and coloured ones. */
 function onThePaper(values: Float32Array, fit: Float32Array, columns: number): boolean[] {
   const below = (i: number, share: number) => brightness(values, i) < brightness(fit, i) * share;
   const marked = Array.from({ length: values.length / 3 }, (_, i) => below(i, NOT_PAPER));
@@ -81,7 +101,7 @@ function onThePaper(values: Float32Array, fit: Float32Array, columns: number): b
       }
     }
   }
-  return marked;
+  return marked.map((isMarked, i) => isMarked || apart(tintOf(values, i), tintOf(fit, i)) > TINT);
 }
 
 export function paperLight(page: Pixels): Light {
