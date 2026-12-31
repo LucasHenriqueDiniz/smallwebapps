@@ -1,4 +1,4 @@
-import { Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, History, Image, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
+import { Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, History, Image, ImageDown, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
 
 /**
  * How a tool looks wherever it is named: its colour, its icon and a name short
@@ -20,6 +20,7 @@ const bySlug: Record<string, ToolLook> = {
   tubetrace: { tone: "tube", icon: History, short: "Watch History" },
   "image-to-text": { tone: "image", icon: ScanText, short: "Image to Text" },
   "exif-viewer": { tone: "image", icon: Camera, short: "EXIF Viewer" },
+  "heic-to-jpg": { tone: "image", icon: ImageDown, short: "HEIC to JPG" },
   "remove-photo-metadata": { tone: "image", icon: MapPinOff, short: "Remove Metadata" },
   "blur-photo": { tone: "image", icon: EyeOff, short: "Blur Photo" },
   "pdf-ocr": { tone: "pdf", icon: FileText, short: "PDF to Text" },

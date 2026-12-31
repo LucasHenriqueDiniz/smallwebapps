@@ -2,9 +2,9 @@
 
 const JPEG_QUALITY = 0.92;
 /** What Safari on an iPhone still draws. Past it, the canvas comes back empty and says nothing. */
-const SAFE_AREA = 16_777_216;
+export const SAFE_AREA = 16_777_216;
 
-export const NOT_A_PICTURE = "This browser cannot open this picture. If it is a HEIC from an iPhone, open this page in Safari, or save the photo as a JPG first.";
+export const NOT_A_PICTURE = "This browser cannot open this picture. If it is a HEIC from an iPhone, turn it into a JPG with the HEIC to JPG tool first.";
 
 /** Null when the browser cannot draw it. The photo comes turned the way it is meant to be seen. */
 export async function openPicture(file: File): Promise<ImageBitmap | null> {
@@ -15,12 +15,17 @@ export async function openPicture(file: File): Promise<ImageBitmap | null> {
   }
 }
 
-/** A canvas of the picture's shape, no larger than `area` pixels. */
-export function canvasFor({ width, height }: { width: number; height: number }, area = Infinity): HTMLCanvasElement {
+type Size = { width: number; height: number };
+
+/** The same shape in `area` pixels or fewer. Rounded down: one pixel over and an iPhone draws nothing. */
+export function sizeWithin({ width, height }: Size, area: number): Size {
   const scale = Math.min(1, Math.sqrt(area / (width * height)));
-  const canvas = document.createElement("canvas");
-  [canvas.width, canvas.height] = [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
-  return canvas;
+  return { width: Math.max(1, Math.floor(width * scale)), height: Math.max(1, Math.floor(height * scale)) };
+}
+
+/** A canvas of the picture's shape, no larger than `area` pixels. */
+export function canvasFor(picture: Size, area = Infinity): HTMLCanvasElement {
+  return Object.assign(document.createElement("canvas"), sizeWithin(picture, area));
 }
 
 /** A GIF can be see-through and a JPEG cannot, so it comes out as a PNG. */
@@ -29,7 +34,7 @@ const extensions: Record<string, string> = { "image/png": "png", "image/webp": "
 const toBlob = (canvas: HTMLCanvasElement, type: string) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, JPEG_QUALITY));
 
 /** A canvas this browser gave up on takes no drawing, and does not complain. A dot in its last corner tells. */
-function takesDrawing(canvas: HTMLCanvasElement): boolean {
+export function takesDrawing(canvas: HTMLCanvasElement): boolean {
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) return false;
   const [x, y] = [canvas.width - 1, canvas.height - 1];

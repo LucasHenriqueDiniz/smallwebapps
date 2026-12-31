@@ -23,11 +23,14 @@ const outcome: Record<string, string> = {
   "compress-video": "Make it fit in 10 MB, or any size",
   "qr-code-generator": "Make a code that never expires",
   "exif-viewer": "See the camera, the date and the place inside it",
+  "heic-to-jpg": "Get a JPG that opens on any computer",
   "pdf-ocr": "Get the text of a scanned PDF",
   "searchable-pdf": "Get the same PDF back, with text you can search",
 };
 
 const tools = TOOL_NAV_ORDER.map((slug) => ({ ...appMap[slug], look: toolLook(appMap[slug]) }));
+/** A HEIC does not open on most computers, so turning it into a JPG is offered before the rest. */
+const offers = [...tools].sort((a, b) => Number(b.slug === "heic-to-jpg") - Number(a.slug === "heic-to-jpg"));
 const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => guide.slug === slug) ?? []);
 ---
 
@@ -49,7 +52,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
       <div class="copy" data-full hidden>
         <h2 id="question" tabindex="-1"></h2>
         <ul class="options" id="options">
-          {tools.map(({ slug, name, appUrl, look: { tone, icon: Icon } }) => (
+          {offers.map(({ slug, name, appUrl, look: { tone, icon: Icon } }) => (
             <li data-tool={slug} hidden>
               <a href={appUrl} class={`tone-${tone}`}>
                 <span class="icon-tile"><Icon size={23} aria-hidden="true" /></span>

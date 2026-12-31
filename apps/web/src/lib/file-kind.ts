@@ -7,6 +7,8 @@ const HEIF = ["heic", "heif", "avif"];
 const EXPORT = ["json", "html", "htm"];
 
 export const OPENS = {
+  // First, so a HEIC is offered the way to open it before anything else.
+  "heic-to-jpg": ["heic", "heif"],
   tubetrace: ["zip", "tgz", "tar.gz", ...EXPORT],
   "instagram-unfollowers": ["zip", ...EXPORT],
   "whatsapp-chat-viewer": ["zip", "txt"],
