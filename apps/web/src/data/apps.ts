@@ -9,6 +9,8 @@ import { qrCodeGenerator } from "./catalog/qr-code-generator";
 import { signPdf } from "./catalog/sign-pdf";
 import { photoToScan } from "./catalog/photo-to-scan";
 import { unlockPdf } from "./catalog/unlock-pdf";
+import { redactPdf } from "./catalog/redact-pdf";
+import { arrangePdfPages } from "./catalog/arrange-pdf-pages";
 import { whatsappChatViewer } from "./catalog/whatsapp-chat-viewer";
 import { removePhotoMetadata } from "./catalog/remove-photo-metadata";
 import { heicToJpg } from "./catalog/heic-to-jpg";
@@ -7380,6 +7382,6 @@ const seoClusterApps: AppDefinition[] = [
 apps.push(...seoClusterApps);
 
 // A new tool has a file of its own; see docs/decisions/app-catalog-layout.md.
-apps.push(removePhotoMetadata, blurPhoto, passportPhoto, unlockPdf, signPdf, photoToScan, instagramUnfollowers, whatsappChatViewer, compressVideo, trimVideo, audioCutter, qrCodeGenerator, heicToJpg, vcfToCsv, emailFileViewer, spotifyHistory);
+apps.push(removePhotoMetadata, blurPhoto, passportPhoto, unlockPdf, signPdf, photoToScan, instagramUnfollowers, whatsappChatViewer, compressVideo, trimVideo, audioCutter, qrCodeGenerator, heicToJpg, vcfToCsv, emailFileViewer, redactPdf, arrangePdfPages, spotifyHistory);
 
 export const appMap = Object.fromEntries(apps.map((app) => [app.slug, app]));

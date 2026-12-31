@@ -42,7 +42,7 @@ export async function hasUndecodedImage(page: PDFPageProxy, operations: Operator
 }
 
 /** Draws one page on a new canvas and says whether any image on it is missing. */
-export async function renderPdfPage(pdf: PDFDocumentProxy, pageNumber: number, scale: number) {
+export async function renderPdfPage(pdf: PDFDocumentProxy, pageNumber: number, scale: number, intent: "display" | "print" = "display") {
   const page = await pdf.getPage(pageNumber);
   const viewport = page.getViewport({ scale });
   const canvas = document.createElement("canvas");
@@ -55,6 +55,7 @@ export async function renderPdfPage(pdf: PDFDocumentProxy, pageNumber: number, s
     canvas,
     canvasContext,
     viewport,
+    intent,
     // Filters nothing: it is how pdf.js hands over the operations of the page it is drawing.
     operationsFilter: (_index, operatorList) => {
       operations = operatorList;

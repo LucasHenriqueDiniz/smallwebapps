@@ -1,10 +1,10 @@
 /**
  * The files the site is about, drawn as things lying on a desk: a scanned page,
  * one with a lock on it, one waiting for a signature, a printed photo, one with
- * words in it, one of a person, a Takeout archive, a list of people, a chat, a video, a tape, an address card, an envelope and a record.
+ * words in it, one with words blacked out, a few pages being put in order, one of a person, a Takeout archive, a list of people, a chat, a video, a tape, an address card, an envelope and a record.
  * Decorative, so hidden from assistive technology; whatever holds one carries the words.
  */
-export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip" | "tape" | "card" | "envelope" | "record";
+export type FileObjectKind = "scan" | "redacted" | "pages" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip" | "tape" | "card" | "envelope" | "record";
 
 const TEXT_LINES = [118, 132, 96, 126, 110, 134, 70];
 const TAKEOUT_BARS = [14, 24, 18, 34, 28];
@@ -50,6 +50,38 @@ const Locked = () => (
     <Paper />
     {TEXT_LINES.map((width, i) => <rect key={i} x="20" y={68 + i * 13} width={width} height="5" rx="2" fill="#d9e2f3" />)}
     <g transform="translate(47 88) scale(1.2)"><Padlock /></g>
+  </svg>
+);
+
+/** A page with two of its lines blacked out, and the marker that did it. */
+const Redacted = () => (
+  <svg className="file-object" viewBox="0 0 170 216" aria-hidden="true">
+    <Paper />
+    {TEXT_LINES.map((width, i) => <rect key={i} x="20" y={68 + i * 14} width={width} height="5" rx="2" fill="#b3bfd6" />)}
+    <rect x="54" y="78" width="88" height="14" rx="3" fill="#101a33" />
+    <rect x="20" y="120" width="70" height="14" rx="3" fill="#101a33" />
+    <g transform="translate(92 127) rotate(38)">
+      <path d="M0 0l12-9v18z" fill="#101a33" />
+      <rect x="12" y="-11" width="14" height="22" fill="#c9d5ec" /><rect x="26" y="-13" width="56" height="26" rx="6" fill="#6a3fd0" />
+      <rect x="40" y="-13" width="10" height="26" fill="#cbb8ff" />
+    </g>
+  </svg>
+);
+
+const SHEETS: [x: number, y: number, turn: number, color: string][] = [[14, 30, -9, "#cbb8ff"], [52, 14, 0, "#a9d2ff"], [92, 40, 11, "#ffd34d"]];
+
+/** Three pages out of order, each with its number. */
+const Pages = () => (
+  <svg className="file-object" viewBox="0 0 170 216" aria-hidden="true">
+    {SHEETS.map(([x, y, turn, color], i) => (
+      <g key={color} transform={`translate(${x} ${y + i * 10}) rotate(${turn} 34 60)`}>
+        <rect width="68" height="140" rx="6" fill="#fff" stroke="#d9e2f3" strokeWidth="2" />
+        <rect x="9" y="11" width="50" height="42" rx="4" fill={color} />
+        {[68, 80, 92].map((line) => <rect key={line} x="9" y={line} width="50" height="5" rx="2" fill="#b3bfd6" />)}
+        <circle cx="34" cy="118" r="14" fill="#101a33" />
+        <text x="34" y="124" textAnchor="middle" fontFamily="'Bricolage Grotesque', sans-serif" fontWeight="800" fontSize="17" fill="#fff">{[3, 1, 2][i]}</text>
+      </g>
+    ))}
   </svg>
 );
 
@@ -240,7 +272,7 @@ const Envelope = () => (
   </svg>
 );
 
-const drawings = { card: AddressCard, scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip, tape: Tape, envelope: Envelope, record: Disc };
+const drawings = { card: AddressCard, scan: Scan, redacted: Redacted, pages: Pages, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip, tape: Tape, envelope: Envelope, record: Disc };
 
 export function FileObject({ kind }: { kind: FileObjectKind }) {
   const Drawing = drawings[kind];
