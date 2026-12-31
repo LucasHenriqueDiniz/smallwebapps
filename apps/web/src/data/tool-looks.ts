@@ -1,4 +1,4 @@
-import { Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, History, Image, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
+import { Camera, ChartNoAxesColumn, Eraser, EyeOff, FileSearch, FileText, History, Image, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
 
 /**
  * How a tool looks wherever it is named: its colour, its icon and a name short
@@ -25,6 +25,7 @@ const bySlug: Record<string, ToolLook> = {
   "pdf-ocr": { tone: "pdf", icon: FileText, short: "PDF to Text" },
   "sign-pdf": { tone: "pdf", icon: Signature, short: "Sign PDF" },
   "unlock-pdf": { tone: "pdf", icon: LockKeyholeOpen, short: "Unlock PDF" },
+  "redact-pdf": { tone: "pdf", icon: Eraser, short: "Redact PDF" },
   "instagram-unfollowers": { tone: "chat", icon: UserRoundX, short: "Unfollowers" },
   "whatsapp-chat-viewer": { tone: "chat", icon: MessagesSquare, short: "WhatsApp Chat" },
   "compress-video": { tone: "video", icon: Video, short: "Compress Video" },

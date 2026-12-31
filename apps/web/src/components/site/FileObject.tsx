@@ -1,10 +1,10 @@
 /**
  * The files the site is about, drawn as things lying on a desk: a scanned page,
  * one with a lock on it, one waiting for a signature, a printed photo, one with
- * words in it, one of a person, a Takeout archive, a list of people, a chat and a video. Decorative, so hidden from
+ * words in it, one with words blacked out, one of a person, a Takeout archive, a list of people, a chat and a video. Decorative, so hidden from
  * assistive technology; whatever holds one carries the words.
  */
-export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip";
+export type FileObjectKind = "scan" | "redacted" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip";
 
 const TEXT_LINES = [118, 132, 96, 126, 110, 134, 70];
 const TAKEOUT_BARS = [14, 24, 18, 34, 28];
@@ -50,6 +50,21 @@ const Locked = () => (
     <Paper />
     {TEXT_LINES.map((width, i) => <rect key={i} x="20" y={68 + i * 13} width={width} height="5" rx="2" fill="#d9e2f3" />)}
     <g transform="translate(47 88) scale(1.2)"><Padlock /></g>
+  </svg>
+);
+
+/** A page with two of its lines blacked out, and the marker that did it. */
+const Redacted = () => (
+  <svg className="file-object" viewBox="0 0 170 216" aria-hidden="true">
+    <Paper />
+    {TEXT_LINES.map((width, i) => <rect key={i} x="20" y={68 + i * 14} width={width} height="5" rx="2" fill="#b3bfd6" />)}
+    <rect x="54" y="78" width="88" height="14" rx="3" fill="#101a33" />
+    <rect x="20" y="120" width="70" height="14" rx="3" fill="#101a33" />
+    <g transform="translate(92 127) rotate(38)">
+      <path d="M0 0l12-9v18z" fill="#101a33" />
+      <rect x="12" y="-11" width="14" height="22" fill="#c9d5ec" /><rect x="26" y="-13" width="56" height="26" rx="6" fill="#6a3fd0" />
+      <rect x="40" y="-13" width="10" height="26" fill="#cbb8ff" />
+    </g>
   </svg>
 );
 
@@ -174,7 +189,7 @@ const Clip = () => (
   </svg>
 );
 
-const drawings = { scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip };
+const drawings = { scan: Scan, redacted: Redacted, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip };
 
 export function FileObject({ kind }: { kind: FileObjectKind }) {
   const Drawing = drawings[kind];

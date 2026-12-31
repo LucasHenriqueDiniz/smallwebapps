@@ -2,7 +2,7 @@
 
 const JPEG_QUALITY = 0.92;
 /** What Safari on an iPhone still draws. Past it, the canvas comes back empty and says nothing. */
-const SAFE_AREA = 16_777_216;
+export const SAFE_AREA = 16_777_216;
 
 export const NOT_A_PICTURE = "This browser cannot open this picture. If it is a HEIC from an iPhone, open this page in Safari, or save the photo as a JPG first.";
 

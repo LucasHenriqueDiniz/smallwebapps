@@ -8,7 +8,20 @@ let worker: Worker | null = null;
 let lastId = 0;
 
 /** Rejects when qpdf itself did not load. What is wrong with the file comes in the answer. */
-export function unlockPdf(file: Blob, password: string): Promise<Unlocked> {
+export const unlockPdf = (file: Blob, password: string) => ask({ file, password }) as Promise<Unlocked>;
+
+/** Runs a qpdf command on these files; see `run.ts` for their names. Rejects when it could not be done. */
+export async function runQpdf(files: Blob[], args: string[]): Promise<Uint8Array> {
+  const result = (await ask({ files, args })) as Uint8Array | null;
+  if (!result) throw new Error("qpdf could not do it");
+  return result;
+}
+
+type WithoutId<T> = T extends unknown ? Omit<T, "id"> : never;
+type Asked = WithoutId<Request>;
+type Answer = Extract<Reply, { result: unknown }>["result"];
+
+function ask(request: Asked): Promise<Answer> {
   const id = ++lastId;
   const helper = (worker ??= new Worker(new URL("./qpdf.worker.ts", import.meta.url), { type: "module" }));
   return new Promise((resolve, reject) => {
@@ -30,7 +43,7 @@ export function unlockPdf(file: Blob, password: string): Promise<Unlocked> {
     const onError = giveUp;
     helper.addEventListener("message", onReply);
     helper.addEventListener("error", onError);
-    helper.postMessage({ id, file, password } satisfies Request);
+    helper.postMessage({ id, ...request } satisfies Request);
   });
 }
 

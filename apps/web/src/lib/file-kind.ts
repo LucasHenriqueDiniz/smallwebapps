@@ -13,6 +13,7 @@ export const OPENS = {
   "compress-video": ["mp4", "m4v", "mov", "webm", "mkv", "3gp"],
   "sign-pdf": ["pdf"],
   "unlock-pdf": ["pdf"],
+  "redact-pdf": ["pdf"],
   "pdf-ocr": ["pdf"],
   "searchable-pdf": ["pdf"],
   "remove-photo-metadata": [...PHOTO, ...HEIF],
