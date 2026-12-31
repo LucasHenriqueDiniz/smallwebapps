@@ -18,6 +18,20 @@ describe("kindOf", () => {
     expect(kind("download (3).zip")).toBe("archive");
   });
 
+  it("knows what Spotify sends, zipped or loose", () => {
+    const names = ["my_spotify_data.zip", "Streaming_History_Audio_2015-2016_1.json", "Streaming_History_Video_2024.json", "StreamingHistory_music_0.json", "StreamingHistory0.json", "endsong_0.json"];
+    expect(names.map((name) => kind(name))).toEqual(Array(names.length).fill("listening"));
+    expect(toolsFor({ name: "my_spotify_data.zip", type: "application/zip" })).toEqual(["spotify-history"]);
+    expect([kind("watch-history.json"), kind("data.json")]).toEqual(["takeout", "takeout"]);
+    expect(toolsFor({ name: "download.zip", type: "" })).toContain("spotify-history");
+  });
+
+  it("lets a WhatsApp chat keep its name when Spotify is in it", () => {
+    const names = ["WhatsApp Chat - Spotify Family.zip", "Conversa do WhatsApp com Spotify.zip", "my_spotify_data (1).zip", "about spotify.zip"];
+    expect(names.map((name) => kind(name))).toEqual(["chat", "chat", "listening", "archive"]);
+    expect(toolsFor({ name: names[0], type: "" })).toEqual(["whatsapp-chat-viewer"]);
+  });
+
   it("knows a video", () => {
     expect(["IMG_0042.MOV", "clip.mp4", "screen.webm"].map((name) => kind(name))).toEqual(["video", "video", "video"]);
   });
@@ -88,10 +102,10 @@ describe("toolsFor", () => {
     expect(offered("interview.mp3")).toEqual(["audio-cutter"]);
   });
 
-  it("goes by the name of an export, and offers a zip without one to all three", () => {
+  it("goes by the name of an export, and offers a zip without one to all of them", () => {
     expect(["takeout-1.zip", "followers_1.htm", "pending_follow_requests.json", "WhatsApp Chat - Ana.zip"].map((name) => offered(name)))
       .toEqual([["tubetrace"], ["instagram-unfollowers"], ["instagram-unfollowers"], ["whatsapp-chat-viewer"]]);
-    expect(offered("download (3).zip")).toEqual(["tubetrace", "instagram-unfollowers", "whatsapp-chat-viewer"]);
+    expect(offered("download (3).zip")).toEqual(["tubetrace", "instagram-unfollowers", "whatsapp-chat-viewer", "spotify-history"]);
   });
 });
 

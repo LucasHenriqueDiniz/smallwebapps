@@ -2,7 +2,8 @@
 import { useState, type RefObject } from "react";
 import { Download, Share2 } from "lucide-react";
 import { saveFile } from "@/lib/save-file";
-import { canShare, posterFile, sharePoster } from "./save-poster";
+import { canShare, posterFile, sharePoster } from "@/lib/poster/save-poster";
+import { blobOf } from "../../covers";
 
 type Props = {
   box: RefObject<HTMLElement | null>;
@@ -21,7 +22,7 @@ function useDelivery({ box, file }: Props) {
     const poster = box.current?.querySelector<SVGSVGElement>(".tt-sheet");
     if (!poster || state === "busy") return;
     setState("busy");
-    const image = await posterFile(poster, file);
+    const image = await posterFile(poster, file, blobOf);
     setState(image ? "idle" : "failed");
     if (image) await hand(image);
   }

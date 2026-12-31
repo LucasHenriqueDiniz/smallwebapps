@@ -33,7 +33,7 @@ export default function VcfToCsvApp() {
     trip.rest();
   }
 
-  useHandedFile((file) => void open([file]));
+  useHandedFile((_, all) => void open(all));
 
   return (
     <>

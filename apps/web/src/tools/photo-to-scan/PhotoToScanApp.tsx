@@ -26,7 +26,7 @@ export default function PhotoToScanApp() {
   const [isBusy, setBusy] = useState(false);
   const isShown = pages.length > 0 && trip.phase === "rest";
   useLanding(isShown);
-  useHandedFile((file) => void open([file]));
+  useHandedFile((_, all) => void open(all));
 
   const page = pages.find((one) => one.id === selected);
   const number = page ? pages.indexOf(page) + 1 : 0;
