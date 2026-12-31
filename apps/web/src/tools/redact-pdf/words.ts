@@ -3,7 +3,7 @@
  * plain sight. pdf.js says where a run of text starts and how wide it is, not
  * where each letter falls, so the place of a word inside it is estimated.
  */
-import { drawn, type Place } from "@/components/tools/boxes/box";
+import { drawn, holds, type Place } from "@/components/tools/boxes/box";
 
 export type TextRun = { str: string; transform: number[]; width: number; height: number };
 /** From the page's own units to the screen's, and the size of the page there. */
@@ -19,8 +19,6 @@ export type CutPage = { page: number; words: string[] };
 const SHORTEST = 4;
 /** These put no space between words, so a run of them is a whole sentence and a box over part of it cuts nothing. */
 const UNSPACED = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]/u;
-/** Points looked at on a word, along it and across it. */
-const [ALONG, ACROSS] = [20, 10];
 /** Less than the first is a box that reached into the line beside it. More than the second is covered: the place of a letter is only estimated. */
 const [TOUCHED, COVERED] = [0.25, 0.8];
 /** Below and above the line the letters are written on, in heights of the text. */
@@ -61,12 +59,19 @@ function isUnder({ box, text }: Word, mark: Place): boolean {
   return mark.x < box.x + box.w - dx && mark.x + mark.w > box.x + dx && mark.y < box.y + box.h - dy && mark.y + mark.h > box.y + dy;
 }
 
-/** How much of a word the boxes cover together, from 0 to 1. */
+/** How much of a place the boxes cover together, from 0 to 1. Cut along their sides, each piece of it is covered whole or not at all. */
 function shareUnder({ x, y, w, h }: Place, marks: readonly Place[]): number {
-  const [columns, rows] = w >= h ? [ALONG, ACROSS] : [ACROSS, ALONG];
-  const points = Array.from({ length: columns * rows }, (_, i) => [x + (w * ((i % columns) + 0.5)) / columns, y + (h * (Math.floor(i / columns) + 0.5)) / rows]);
-  const under = points.filter(([px, py]) => marks.some((mark) => px >= mark.x && px <= mark.x + mark.w && py >= mark.y && py <= mark.y + mark.h));
-  return under.length / points.length;
+  const cuts = (from: number, to: number, sides: number[]) => [from, ...sides.filter((side) => side > from && side < to).sort((a, b) => a - b), to];
+  const columns = cuts(x, x + w, marks.flatMap((mark) => [mark.x, mark.x + mark.w]));
+  const rows = cuts(y, y + h, marks.flatMap((mark) => [mark.y, mark.y + mark.h]));
+  let covered = 0;
+  for (let i = 1; i < columns.length; i++) {
+    for (let j = 1; j < rows.length; j++) {
+      const middle = { x: (columns[i - 1] + columns[i]) / 2, y: (rows[j - 1] + rows[j]) / 2 };
+      if (marks.some((mark) => holds(mark, middle))) covered += (columns[i] - columns[i - 1]) * (rows[j] - rows[j - 1]);
+    }
+  }
+  return covered / (w * h);
 }
 
 /** A word the boxes cover in part, so that some of it can still be read. */
@@ -76,7 +81,8 @@ export function isCut({ text, box: { x, y, w, h } }: Word, marks: readonly Place
   // The crop of a page can leave part of a word outside, where nobody reads it.
   const seen = drawn({ x, y }, { x: x + w, y: y + h });
   if (seen.w === 0 || seen.h === 0) return false;
-  const share = shareUnder(seen, marks);
+  const near = marks.filter((mark) => mark.x < seen.x + seen.w && mark.x + mark.w > seen.x && mark.y < seen.y + seen.h && mark.y + mark.h > seen.y);
+  const share = shareUnder(seen, near);
   return share >= TOUCHED && share <= COVERED;
 }
 

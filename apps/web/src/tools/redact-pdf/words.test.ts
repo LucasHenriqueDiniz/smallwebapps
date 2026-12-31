@@ -55,6 +55,7 @@ describe("a word left half covered", () => {
     ["covered but for its last letter", [over(0, 0, 0.9, 1)], false],
     ["covered but for a bit more than a fifth of it", [over(0, 0, 0.795, 1)], true],
     ["touched along a fifth of its height", [over(0, -0.8, 1, 1)], false],
+    ["covered by two boxes with a strip of it between them", [over(0, 0.04, 1, 0.53), over(0, 0.74, 1, 0.22)], true],
     ["not covered at all", [], false],
   ])("is right for a word %s", (_, marks, cut) => {
     expect(isCut(word, marks)).toBe(cut);
