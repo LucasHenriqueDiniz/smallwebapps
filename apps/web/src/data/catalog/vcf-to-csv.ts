@@ -36,7 +36,7 @@ export const vcfToCsv: AppDefinition = {
       "Pictures of contacts are left out, and so are lines a table has no column for, such as social profiles. The page counts them.",
       "Duplicates are a guess from names, phones and emails. Look at them before you join.",
       "Outlook has a set number of columns, so a fourth email or a third home number goes to Notes there.",
-      "In the CSV files, a text that begins like a formula gets an apostrophe in front, so a spreadsheet does not run it.",
+      "In the CSV files, a text that begins like a formula gets an apostrophe in front, so a spreadsheet does not run it. A phone number is left as it is.",
     ],
     privacy: "Your contacts are read in this tab. They are never uploaded, and the page keeps nothing of them.",
   },

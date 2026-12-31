@@ -10,13 +10,13 @@ export const heicToJpg: AppDefinition = {
   implemented: true,
   shortDescription: "Turn iPhone photos that will not open into JPGs, one or a hundred at once.",
   longDescription:
-    "An iPhone saves photos as HEIC, and many Windows computers, older programs and upload forms will not take them. Drop yours here and get JPGs back, turned the right way up and in the colours the phone saw.",
+    "An iPhone saves photos as HEIC, and many Windows computers, older programs and upload forms will not take them. Drop yours here and get JPGs back, turned the right way up and with their colors right.",
   appUrl: "/apps/heic-to-jpg/",
   landingUrl: "/apps/heic-to-jpg/",
   tags: ["heic", "heif", "jpg", "iphone", "convert", "photo"],
   features: [
     "Converts HEIC and HEIF photos to JPG, many at once",
-    "Keeps the Display P3 colours of an iPhone photo",
+    "Reads the Display P3 colors of an iPhone photo, so they do not come out dull",
     "Keeps the date, the camera and the place, or leaves them out",
     "Downloads one photo or all of them in a zip",
   ],
@@ -34,6 +34,7 @@ export const heicToJpg: AppDefinition = {
     ],
     limitations: [
       "AVIF files are not converted.",
+      "A browser that cannot write Display P3, such as Firefox, saves the photo in sRGB, where the most vivid colors are a little softer.",
       "A burst or another file with several pictures gives the main one, and its row says how many others it holds.",
       "The extra brightness (HDR) and the depth that an iPhone stores beside a photo do not go into the JPG.",
       "An iPhone or iPad cannot write a JPG over 16 million pixels here, so a larger photo is made smaller and its row says so.",
@@ -42,6 +43,6 @@ export const heicToJpg: AppDefinition = {
   },
   seo: {
     title: "HEIC to JPG Converter for iPhone Photos",
-    description: "Turn HEIC photos into JPG, one or a hundred at once, with their colours, date and place. Nothing is uploaded and there is no limit on how many.",
+    description: "Turn HEIC photos into JPG, one or a hundred at once, with their colors, date and place. Nothing is uploaded and there is no limit on how many.",
   },
 };

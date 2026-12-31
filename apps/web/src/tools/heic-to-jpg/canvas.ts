@@ -25,6 +25,9 @@ async function paint(canvas: HTMLCanvasElement, context: CanvasRenderingContext2
   const isWhole = source.width === canvas.width && source.height === canvas.height;
   if (source instanceof ImageData && isWhole) return context.putImageData(source, 0, 0);
   const bitmap = source instanceof ImageData ? await createImageBitmap(source) : source;
+  // A JPG cannot be see-through: what nothing was painted on comes out black.
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   if (bitmap !== source) bitmap.close();
 }

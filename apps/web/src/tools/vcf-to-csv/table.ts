@@ -43,8 +43,28 @@ export function tableOf(contacts: readonly Contact[]): string[][] {
   return [columns.map(({ title }) => title), ...contacts.map((contact) => columns.map(({ cell }) => cell(contact)))];
 }
 
-/** A number with its country code begins with "+" and is no formula: there is nothing in it to run. */
-const PHONE = /^\+[\d\s().-]+$/;
+/** The columns of numbers, here and in the file for Outlook. */
+const PHONE_TITLE = /^(Phone \d+|(.+ )?(Phone|Fax)( 2)?|Pager)$/;
+/**
+ * A number often begins with "+". To do more than sums, a formula has to call
+ * something, or reach another sheet or program.
+ */
+const COULD_RUN = /^[=@\t\r]|^[+-].*([|!]|\p{L}[\p{L}\p{N}_.]*\s*\()/su;
 
-/** With the mark that makes Excel read the accents, and formulas written by strangers made into text. */
-export const csvText = (rows: string[][]) => `\ufeff${toCsv(rows.map((row) => row.map((cell) => (PHONE.test(cell) ? cell : asText(cell)))))}\n`;
+const numberText = (cell: string) => (COULD_RUN.test(cell) ? `'${cell}` : cell);
+
+/**
+ * Formulas written by strangers are made into text. A number is left as it is,
+ * also in the column where it stands for a name that was never typed.
+ */
+function defused(rows: string[][]): string[][] {
+  const [header = [], ...body] = rows;
+  const isPhone = header.map((title) => PHONE_TITLE.test(title));
+  return [header.map(asText), ...body.map((row) => {
+    const numbers = new Set(row.filter((_, i) => isPhone[i]));
+    return row.map((cell, i) => (isPhone[i] || numbers.has(cell) ? numberText(cell) : asText(cell)));
+  })];
+}
+
+/** With the mark that makes Excel read the accents. */
+export const csvText = (rows: string[][]) => `\ufeff${toCsv(defused(rows))}\n`;

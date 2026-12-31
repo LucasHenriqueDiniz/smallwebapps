@@ -1,5 +1,6 @@
 import { addressLine, type Contact } from "./contact";
-import { digitsOf, nameWords } from "./duplicates";
+import { nameWords } from "./duplicates";
+import { digitsOf } from "./phone";
 
 /** Words without accents, or a number typed in any way. */
 export function search(contacts: readonly Contact[], query: string): readonly Contact[] {

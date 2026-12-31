@@ -9,29 +9,22 @@
  * A shared number alone is never enough: families and companies share landlines.
  */
 import type { Contact } from "./contact";
+import { digitsOf, ENOUGH_DIGITS, samePhone } from "./phone";
 
-const ENOUGH_DIGITS = 8;
 /** Words that make a son another person than the father. */
 const GENERATIONS = /^(jr|junior|sr|senior|filho|neto|bisneto|sobrinho|ii|iii|iv)$/;
 
-/** The digits without the zeros that are dialled before them. */
-export const digitsOf = (phone: string) => phone.split(/ext\.?/i)[0].replace(/\D/g, "").replace(/^0+/, "");
-
-/** +55 11 98888-7777 and 011988887777 are one number: the shorter is the end of the longer. */
-export function samePhone(one: string, other: string): boolean {
-  const [shorter, longer] = [digitsOf(one), digitsOf(other)].sort((a, b) => a.length - b.length);
-  if (shorter.length < ENOUGH_DIGITS) return shorter !== "" && shorter === longer;
-  return longer.endsWith(shorter);
-}
-
 const emailOf = (email: string) => email.trim().toLowerCase();
 
+/** In these alphabets a mark over a letter is an accent. In Thai, Hindi or Japanese it is another word. */
+const ACCENTS = /([\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}])\p{M}+/gu;
+
 export const nameWords = (name: string) =>
-  name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  name.toLowerCase().normalize("NFD").replace(ACCENTS, "$1").normalize("NFC").split(/[\s\p{P}\p{Cc}]+/u).filter(Boolean);
 
 type Person = { words: string[]; phones: string[]; emails: string[]; birthday: string; generation: string };
 
-function personOf({ name, phones, emails, birthday }: Contact): Person {
+function personOf({ name, suffix, phones, emails, birthday }: Contact): Person {
   const words = name === "No name" ? [] : nameWords(name);
   // A contact known only by its number or address has no name to compare.
   const isNamed = !phones.some(({ value }) => value === name) && !emails.some(({ value }) => value === name);
@@ -40,7 +33,7 @@ function personOf({ name, phones, emails, birthday }: Contact): Person {
     phones: phones.map(({ value }) => value),
     emails: emails.map(({ value }) => emailOf(value)),
     birthday,
-    generation: words.filter((word) => GENERATIONS.test(word)).join(),
+    generation: [...new Set([...words, ...nameWords(suffix)].filter((word) => GENERATIONS.test(word)))].sort().join(),
   };
 }
 

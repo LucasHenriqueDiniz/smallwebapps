@@ -10,9 +10,11 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import exifr from "exifr";
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { heicToJpg } from "@/data/catalog/heic-to-jpg";
 import { asciiBytes, joinBytes } from "@/lib/bytes";
 import { heifExif, heifKind } from "@/lib/heif";
+import { writeJpg } from "./canvas";
 import { onWhite, p3ToSrgb } from "./colour";
 import { photoDecoder, type Libheif, type Pixels } from "./decode";
 import { fitsInJpeg, uprightTiff, withExif } from "./exif";
@@ -167,5 +169,39 @@ describe("what is saved", () => {
   it("is counted in the headline, with what failed", () => {
     expect(headline([photo])).toBe("1 JPG is ready");
     expect(headline([photo, photo, { original, problem: "no" }])).toBe("2 JPGs are ready, 1 file was not converted");
+  });
+});
+
+describe("the canvas", () => {
+  /** Writes down what is painted on it, and says it can hold sRGB only, as Firefox does. */
+  function fakeCanvas(painted: string[]) {
+    const context = {
+      fillStyle: "",
+      fillRect: (x: number, y: number, width: number, height: number) => void painted.push(`${context.fillStyle} ${x},${y},${width},${height}`),
+      drawImage: () => void painted.push("picture"),
+      getContextAttributes: () => ({ colorSpace: "srgb" }),
+      getImageData: () => ({ data: [0, 0, 0, 255] }),
+      clearRect: () => {},
+    };
+    return { width: 0, height: 0, getContext: () => context, toBlob: (done: (blob: Blob) => void) => done(new Blob()) };
+  }
+
+  // Safari opens a HEIC by itself, and a JPG made from a see-through picture is black where nothing was painted.
+  it("is white under a picture the browser opened, before it is drawn", async () => {
+    const painted: string[] = [];
+    vi.stubGlobal("document", { createElement: () => fakeCanvas(painted) });
+    vi.stubGlobal("ImageData", class {});
+    try {
+      await writeJpg({ width: 40, height: 30 } as ImageBitmap, false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(painted.slice(painted.indexOf("picture") - 1, painted.indexOf("picture") + 1)).toEqual(["#fff 0,0,40,30", "picture"]);
+  });
+});
+
+describe("what the page promises", () => {
+  it("does not say the Display P3 colors are kept, which Firefox cannot do", () => {
+    expect(JSON.stringify(heicToJpg)).not.toMatch(/keeps the display p3|colors the phone saw/i);
   });
 });

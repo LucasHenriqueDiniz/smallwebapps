@@ -36,13 +36,12 @@ function place(row: Row, columns: readonly string[], value: string): boolean {
 
 function placeAddress(row: Row, address: Address): boolean {
   const prefix = ADDRESS_PREFIXES[address.type] ?? "Other";
-  if (row.has(`${prefix} Street`) || row.has(`${prefix} City`) || row.has(`${prefix} Country/Region`)) return false;
-  const columns = {
+  const columns = Object.entries({
     Street: address.street, "Street 2": address.extended, City: address.city,
-    State: address.region, "Postal Code": address.zip, "Country/Region": address.country,
-  };
-  Object.entries(columns).forEach(([column, value]) => value && row.set(`${prefix} ${column}`, value));
-  if (address.poBox) row.set(`${prefix} Address PO Box`, address.poBox);
+    State: address.region, "Postal Code": address.zip, "Country/Region": address.country, "Address PO Box": address.poBox,
+  }).map(([column, value]) => [`${prefix} ${column}`, value] as const);
+  if (columns.some(([column]) => row.has(column))) return false;
+  columns.forEach(([column, value]) => value && row.set(column, value));
   return true;
 }
 

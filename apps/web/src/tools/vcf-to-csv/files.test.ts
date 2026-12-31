@@ -72,6 +72,24 @@ describe("the CSV file", () => {
   });
 });
 
+describe("a phone in a CSV", () => {
+  const numbers = ["+1-555-555-5555 ext. 12", "+55 11 98888-7777", "*144#", "+44 (0)20 7946 0958", "+1 555 555 5555,,12"];
+  const attacks = ['=HYPERLINK("https://bad.example","x")', "+cmd|' /C calc'!A0", "+HYPERLINK (1)", "-2+SUM(A1)", "@SUM(1)", "+Sheet2!A1"];
+  const contactWith = (value: string): Contact => ({ ...emptyContact(), name: value, phones: [{ value, type: "Mobile" }] });
+  const cellsOfPhones = (rows: string[][]) => {
+    const [header, ...body] = parseCsv(csvText(rows).slice(1), ",", false);
+    return body.map((row) => row.filter((_, i) => /^(Phone 1|Mobile Phone|Name|First Name)$/.test(header[i])));
+  };
+
+  it.each([["CSV", tableOf], ["Outlook CSV", outlookRows]])("stays as it is in the %s, also where it stands for the name", (_, rowsOf) => {
+    for (const [i, cells] of cellsOfPhones(rowsOf(numbers.map(contactWith))).entries()) expect(cells).toEqual([numbers[i], numbers[i]]);
+  });
+
+  it.each([["CSV", tableOf], ["Outlook CSV", outlookRows]])("is made into text in the %s when it could run", (_, rowsOf) => {
+    for (const [i, cells] of cellsOfPhones(rowsOf(attacks.map(contactWith))).entries()) expect(cells).toEqual([`'${attacks[i]}`, `'${attacks[i]}`]);
+  });
+});
+
 describe("the Outlook file", () => {
   const rowOf = (contact: Contact) => {
     const [header, row] = outlookRows([contact]);
@@ -90,6 +108,14 @@ describe("the Outlook file", () => {
       "E-mail Address": "ana@example.com", Birthday: "4/1/1990",
     });
     expect(rowOf(bob)).toEqual({ "First Name": "@bob", "Other Phone": "0012" });
+  });
+
+  it.each(["extended", "region", "zip", "poBox"] as const)("does not write over an address that is only a %s", (only) => {
+    const empty = { type: "Home", poBox: "", extended: "", street: "", city: "", region: "", zip: "", country: "" };
+    const contact: Contact = { ...emptyContact(), name: "Ana", addresses: [{ ...empty, [only]: "first one" }, { ...empty, [only]: "second one" }] };
+    const row = rowOf(contact);
+    expect(Object.values(row).join("\n")).toContain("first one");
+    expect(row.Notes).toBe("Home address: second one");
   });
 
   it("keeps in Notes what has no column left, so nothing is lost", () => {

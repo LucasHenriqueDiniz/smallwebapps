@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { emptyContact, type Contact } from "./contact";
-import { findDuplicates, samePhone } from "./duplicates";
+import { findDuplicates, nameWords } from "./duplicates";
 import { joinAll, joinContacts } from "./join";
+import { samePhone } from "./phone";
 
 type Given = { phones?: string[]; emails?: string[]; birthday?: string; company?: string; notes?: string };
 
@@ -16,13 +17,79 @@ describe("one number written two ways", () => {
   it("is one number", () => {
     expect(samePhone("+55 11 98888-7777", "011988887777")).toBe(true);
     expect(samePhone("+44 20 7946 0958", "020 7946 0958")).toBe(true);
-    expect(samePhone("(11) 98888-7777 ext. 4", "988887777")).toBe(true);
+    expect(samePhone("(11) 98888-7777 ext. 4", "988887777 x4")).toBe(true);
+    expect(samePhone("11 98888-7777 ramal 12", "(11) 98888-7777 extension 12")).toBe(true);
+    expect(samePhone("+44 (0)20 7946 0958", "020 7946 0958")).toBe(true);
+    expect(samePhone("\u202a+55 11 98888-7777\u202c", "011 98888\u20117777")).toBe(true);
+    expect(samePhone("*144#", "*144#")).toBe(true);
   });
 
   it("is not two numbers that only end alike in another area, or two short codes", () => {
     expect(samePhone("11 3333-4444", "21 3333-4444")).toBe(false);
     expect(samePhone("12345", "912345")).toBe(false);
     expect(samePhone("", "")).toBe(false);
+  });
+});
+
+describe("two numbers that dial two things", () => {
+  const apart = [
+    ["+1 555 555 5555 ext. 1", "+1 555 555 5555 ext. 2"],
+    ["+1 555 555 5555 ext. 1", "+1 555 555 5555"],
+    ["+1 555 555 5555 x12", "+1 555 555 5555 x13"],
+    ["11 3333-4444 ramal 12", "11 3333-4444 ramal 13"],
+    ["+1 555 555 5555,12", "+1 555 555 5555,13"],
+    ["+1 555 555 5555p12", "+1 555 555 5555"],
+    ["+1 555 555 5555;12", "+1 555 555 5555;13"],
+    ["*144#", "144"],
+    ["*144#", "#144#"],
+    ["*12*345#", "*123*45#"],
+    ["+55 11 98888-7777#", "+55 11 98888-7777"],
+    ["1-800-55-FLOWERS", "1-800-55-FLORIST"],
+    ["+1 234 567 8900", "+91 234 567 8900"],
+    ["0190 123", "190 123"],
+  ];
+
+  it.each(apart)("%s is not %s", (one, other) => {
+    expect(samePhone(one, other)).toBe(false);
+    expect(samePhone(other, one)).toBe(false);
+  });
+
+  it("are both kept when the cards are joined, also when one card holds both", () => {
+    const two = person("Ana", { phones: ["+1 555 555 5555 ext. 1", "+1 555 555 5555 ext. 2", "*144#", "144"] });
+    const joined = joinContacts([two, person("Ana", { phones: ["+1 555 555 5555"] })]);
+    expect(joined.phones.map(({ value }) => value)).toEqual(["+1 555 555 5555 ext. 1", "+1 555 555 5555 ext. 2", "*144#", "144", "+1 555 555 5555"]);
+  });
+});
+
+describe("names in other letters", () => {
+  const home = { phones: ["11 98888-7777"] };
+
+  it.each([["มานี", "มานะ"], ["किरण", "करण"], ["がっこう", "かっこう"], ["🌸", "🌺"], ["Ana 🌸", "Ana 🌺"]])("%s is not %s", (one, other) => {
+    expect(groups(person(one, home), person(other, home))).toEqual([]);
+  });
+
+  it("still go without the accents of Latin, Greek and Cyrillic letters", () => {
+    expect(nameWords("João Gonçalves")).toEqual(["joao", "goncalves"]);
+    expect(nameWords("Ελένη")).toEqual(["ελενη"]);
+    expect(nameWords("Алёна")).toEqual(["алена"]);
+    expect(nameWords("İlkay")).toEqual(["ilkay"]);
+    expect(nameWords("มานี ใจดี")).toEqual(["มานี", "ใจดี"]);
+  });
+
+  it("are written down whenever the one that goes was typed any other way", () => {
+    for (const other of ["Araujo, Joao", "Joao Araujo", "João  Araújo"]) {
+      expect(joinContacts([person("João Araújo", home), person(other, home)]).notes).toBe(`Also saved as ${other}`);
+    }
+    expect(joinContacts([person("João Araújo", home), person(" joão araújo ", home)]).notes).toBe("");
+    // The same letters written in the other of the two ways Unicode has.
+    expect(joinContacts([person("João", home), person("Joa\u0303o", home)]).notes).toBe("");
+  });
+});
+
+describe("a father and a son told apart only by the suffix of the card", () => {
+  it("are not one", () => {
+    const home = { phones: ["11 3333-4444"] };
+    expect(groups(person("José Silva", home), { ...person("José Silva", home), suffix: "Jr." })).toEqual([]);
   });
 });
 
@@ -102,5 +169,48 @@ describe("joining", () => {
     expect(joinAll(people, [[0, 2]]).map(({ name }) => name)).toEqual(["Ana Paula", "Bob", "Eve"]);
     expect(people).toHaveLength(4);
     expect(short.phones).toHaveLength(2);
+  });
+});
+
+/** A card with something of its own in every field. */
+const filled = (n: number): Contact => ({
+  name: `Name${n}`, prefix: `Prefix${n}`, first: `First${n}`, middle: `Middle${n}`, last: `Last${n}`, suffix: `Suffix${n}`,
+  nickname: `Nick${n}`, company: `Company${n}`, department: `Department${n}`, title: `Title${n}`,
+  phones: [{ value: `+1 555 000 000${n}`, type: `PhoneType${n}` }],
+  emails: [{ value: `mail${n}@example.com`, type: `EmailType${n}` }],
+  addresses: [{ type: `AddressType${n}`, poBox: `Box${n}`, extended: `Extended${n}`, street: `Street${n}`, city: `City${n}`, region: `Region${n}`, zip: `Zip${n}`, country: `Country${n}` }],
+  urls: [{ value: `https://example.com/${n}`, type: `UrlType${n}` }],
+  birthday: `199${n}-01-02`, notes: `Notes${n}`, categories: [`Category${n}`],
+});
+
+const valuesIn = (thing: unknown): string[] => (typeof thing === "string" ? [thing] : Object.values(thing as object).flatMap(valuesIn));
+
+describe("nothing is lost in joining", () => {
+  it("keeps every value of two cards filled in every field with different things", () => {
+    const [one, two] = [filled(1), filled(2)];
+    const everything = valuesIn(joinContacts([one, two])).join("\n");
+    for (const value of [...valuesIn(one), ...valuesIn(two)]) expect(everything).toContain(value);
+  });
+
+  it("fills the empty parts of a name from the other card when the rest agrees", () => {
+    const short = { ...person("Ana Lima"), first: "Ana", last: "Lima" };
+    const long = { ...short, prefix: "Dr.", middle: "Paula", suffix: "PhD" };
+    expect(joinContacts([short, long])).toMatchObject({ prefix: "Dr.", first: "Ana", middle: "Paula", last: "Lima", suffix: "PhD", notes: "" });
+  });
+
+  it("does not mix the parts of two names that disagree, and writes down what it did not take", () => {
+    const one = { ...person("Ana Paula"), first: "Ana Paula" };
+    const two = { ...person("Ana"), first: "Ana", middle: "Paula", last: "Lima" };
+    const joined = joinContacts([one, two]);
+    expect([joined.first, joined.middle, joined.last]).toEqual(["Ana Paula", "", ""]);
+    expect(joined.notes.split("\n")).toEqual(["Also first name: Ana", "Also middle name: Paula", "Also last name: Lima", "Also saved as Ana"]);
+  });
+
+  it("keeps two addresses whose lines read alike, and two pages that differ by a capital", () => {
+    const address = { type: "Home", poBox: "", extended: "", street: "", city: "", region: "", zip: "", country: "" };
+    const one = { ...person("Ana"), addresses: [{ ...address, zip: "12" }], urls: [{ value: "https://a.example/Ana", type: "" }], notes: "Gate B" };
+    const two = { ...person("Ana"), addresses: [{ ...address, poBox: "12" }], urls: [{ value: "https://a.example/ana", type: "" }], notes: "gate b" };
+    const joined = joinContacts([one, two]);
+    expect([joined.addresses.length, joined.urls.length, joined.notes]).toEqual([2, 2, "Gate B\ngate b"]);
   });
 });
