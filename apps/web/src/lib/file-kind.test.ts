@@ -62,6 +62,13 @@ describe("toolsFor", () => {
     expect([...offered("cat.gif"), ...offered("scan.tiff")]).not.toContain("passport-photo");
   });
 
+  it("offers a photo of a sheet to the scanning tool, and keeps PDFs away from it", () => {
+    expect(offered("letter.jpg")).toContain("photo-to-scan");
+    expect(offered("IMG_0012.HEIC")).toContain("photo-to-scan");
+    expect(offered("scan.pdf")).not.toContain("photo-to-scan");
+    expect(kind("letter.jpg")).toBe("image");
+  });
+
   it("goes by the name of an export, and offers a zip without one to all three", () => {
     expect(["takeout-1.zip", "followers_1.htm", "pending_follow_requests.json", "WhatsApp Chat - Ana.zip"].map((name) => offered(name)))
       .toEqual([["tubetrace"], ["instagram-unfollowers"], ["instagram-unfollowers"], ["whatsapp-chat-viewer"]]);

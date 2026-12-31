@@ -12,6 +12,7 @@ export const OPENS = {
   "whatsapp-chat-viewer": ["zip", "txt"],
   "compress-video": ["mp4", "m4v", "mov", "webm", "mkv", "3gp"],
   "sign-pdf": ["pdf"],
+  "photo-to-scan": [...PHOTO, ...HEIF],
   "unlock-pdf": ["pdf"],
   "pdf-ocr": ["pdf"],
   "searchable-pdf": ["pdf"],
@@ -25,7 +26,7 @@ export type FileTool = keyof typeof OPENS;
 const FILE_TOOLS = Object.keys(OPENS) as FileTool[];
 
 /** These open a picture with the browser's own reader, so a HEIC works in Safari and not in Chrome. */
-export const NEEDS_A_PREVIEW: readonly string[] = ["blur-photo", "passport-photo"];
+export const NEEDS_A_PREVIEW: readonly string[] = ["blur-photo", "passport-photo", "photo-to-scan"];
 
 /** For a file whose name does not say. */
 const BY_TYPE: Record<string, string> = {

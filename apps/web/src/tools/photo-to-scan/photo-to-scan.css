@@ -1,0 +1,36 @@
+.ps-work { display: grid; gap: 26px; }
+.ps-work h3 { margin: 0; font: 800 1.35rem/1.15 var(--font-display); letter-spacing: -.02em; }
+.ps-columns { display: grid; gap: 26px; }
+@media (min-width: 900px) { .ps-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.ps-ask { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--sticker); color: var(--on-sticker); font-weight: 700; }
+
+/* Room round the photo, so a corner on its edge can still be taken hold of. */
+.ps-table { padding: 24px; border-radius: 18px; background: var(--tone-soft); }
+.ps-photo { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
+.ps-photo > canvas:first-child { display: block; width: auto; height: auto; max-width: 100%; max-height: 70vh; }
+.ps-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ps-photo polygon { fill: rgba(112,72,216,.14); stroke: #7048d8; stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ps-corner { position: absolute; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; transform: translate(-50%, -50%); cursor: move; touch-action: none; }
+.ps-corner::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: 0 0 0 4px #7048d8, 0 0 0 6px #fff; }
+.ps-corner:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ps-magnifier { position: absolute; z-index: 3; width: 132px; height: 132px; border-radius: 50%; box-shadow: 0 0 0 4px #fff, 0 10px 24px rgba(16,31,69,.4); pointer-events: none; }
+
+.ps-result { display: grid; justify-items: center; padding: 24px; border-radius: 18px; background: var(--tone-soft); }
+.ps-result canvas { max-width: 100%; max-height: 70vh; height: auto; width: auto; background: #fff; box-shadow: 0 12px 28px -10px rgba(16,31,69,.5); }
+.ps-failed { font-weight: 600; }
+
+.ps-strip { display: flex; gap: 14px; margin: 0; padding: 16px; list-style: none; border-radius: 18px; background: var(--tone-soft); overflow-x: auto; }
+.ps-strip li { display: grid; justify-items: center; align-content: end; gap: 6px; flex: none; width: 160px; }
+.ps-thumb { display: grid; place-items: center; width: 100%; height: 170px; padding: 8px; border: 0; border-radius: 14px; background: none; cursor: pointer; }
+.ps-thumb[aria-pressed="true"] { background: var(--ink); }
+.ps-thumb canvas { max-width: 100%; max-height: 154px; height: auto; width: auto; background: #fff; box-shadow: 0 6px 14px -6px rgba(16,31,69,.5); }
+.ps-strip p { margin: 0; font-weight: 600; font-size: .92rem; text-align: center; }
+.ps-strip p span { display: block; color: var(--muted); font-weight: 500; }
+.ps-strip li > div { display: flex; gap: 4px; }
+.ps-strip li > div button { display: grid; place-items: center; width: 46px; height: 44px; border: 0; border-radius: 12px; background: var(--card-bg); color: var(--text); cursor: pointer; }
+.ps-strip li > div button:disabled { opacity: .35; cursor: default; }
+
+.ps-save { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 24px; }
+.ps-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.ps-save > p { flex-basis: 100%; }
+.ps-save a { font-weight: 600; color: var(--link); text-decoration: underline; }
