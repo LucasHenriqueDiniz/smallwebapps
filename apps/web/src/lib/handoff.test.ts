@@ -29,10 +29,21 @@ function storage() {
 
 afterEach(() => vi.unstubAllGlobals());
 
-test("carries every file dropped on the home page to the tool, once", async () => {
+test("carries every file dropped on the home page to the tool, and lets go of them when the page goes", async () => {
   vi.stubGlobal("indexedDB", storage());
+  const page = new EventTarget();
+  vi.stubGlobal("addEventListener", page.addEventListener.bind(page));
   const names = ["Streaming_History_Audio_2023_0.json", "Streaming_History_Audio_2024_1.json"];
   expect(await leaveFiles(names.map((name) => new File(["[]"], name)))).toBe(true);
   expect((await takeFiles()).map((file) => file.name)).toEqual(names);
-  expect(await takeFiles()).toEqual([]);
+  page.dispatchEvent(new Event("pagehide"));
+  await vi.waitFor(async () => expect(await takeFiles()).toEqual([]));
+});
+
+test("still holds them while the tool reads, since Safari loses a file whose entry is gone", async () => {
+  vi.stubGlobal("indexedDB", storage());
+  vi.stubGlobal("addEventListener", () => {});
+  await leaveFiles([new File(["[]"], "a.vcf")]);
+  await takeFiles();
+  expect(await takeFiles()).toHaveLength(1);
 });
