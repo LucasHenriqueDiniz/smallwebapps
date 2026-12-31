@@ -128,7 +128,7 @@ type PlacedProps<T extends Box> = Pick<Props<T>, "onSelect" | "onChange" | "onRe
   isSelected: boolean;
   label: string;
   pointAt: (event: { clientX: number; clientY: number }) => Point;
-  /** A tap beside the box, taken by the margin or the corner that lies over that spot. */
+  /** A tap beside the box, taken by its reach or by a corner. */
   onTapAt: (point: Point) => void;
   children?: ReactNode;
 };
@@ -139,8 +139,9 @@ function isOnDot(corner: Element, which: Corner, [x, y]: [number, number]): bool
 }
 
 function PlacedBox<T extends Box>({ box, isSelected, keepsShape, label, pointAt, onSelect, onChange, onRemove, onTapAt, children }: PlacedProps<T>) {
-  /** What is being dragged, and how it was when the drag began. */
-  const drag = useRef<{ from: Point; press: [number, number]; box: T; corner: Corner | null; isStill: boolean } | null>(null);
+  const body = useRef<HTMLDivElement>(null);
+  /** What is being dragged and by which pointer, and how it was when the drag began. */
+  const drag = useRef<{ pointer: number; from: Point; press: [number, number]; box: T; corner: Corner | null; isStill: boolean } | null>(null);
   /** Where a finger tapped around the box, for the click that follows. */
   const tapped = useRef<Point | null>(null);
 
@@ -152,16 +153,20 @@ function PlacedBox<T extends Box>({ box, isSelected, keepsShape, label, pointAt,
     if (event.button !== 0 || (isFinger && !isSelected)) return;
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { from: pointAt(event), press: [event.clientX, event.clientY], box, corner, isStill: isFinger };
+    drag.current = { pointer: event.pointerId, from: pointAt(event), press: [event.clientX, event.clientY], box, corner, isStill: isFinger };
     onSelect(box.id);
   }
 
+  /** Of two fingers on one box, the last to come down has it. The other would pull it from where that one is. */
+  const heldBy = ({ pointerId }: PointerEvent) => (drag.current?.pointer === pointerId ? drag.current : null);
+
   function pull(event: PointerEvent<HTMLElement>) {
-    if (!drag.current) return;
-    const { from, press, box: before, corner, isStill } = drag.current;
+    const held = heldBy(event);
+    if (!held) return;
+    const { from, press, box: before, corner, isStill } = held;
     // A finger shakes as it presses.
     if (isStill && Math.hypot(event.clientX - press[0], event.clientY - press[1]) < SHORTEST_DRAG) return;
-    drag.current.isStill = false;
+    held.isStill = false;
     const { x, y } = pointAt(event);
     onChange(corner ? resized(before, corner, x - from.x, y - from.y, keepsShape) : moved(before, x - from.x, y - from.y));
   }
@@ -169,10 +174,11 @@ function PlacedBox<T extends Box>({ box, isSelected, keepsShape, label, pointAt,
   const drop = () => { drag.current = null; };
 
   function release(event: PointerEvent<HTMLElement>) {
-    const held = drag.current;
+    const held = heldBy(event);
+    if (!held) return;
     drop();
     // The click that follows does not say in every browser what pressed.
-    if (event.pointerType === "mouse" || !held?.isStill || holds(held.box, held.from)) return;
+    if (event.pointerType === "mouse" || !held.isStill || holds(held.box, held.from)) return;
     // The dot of a corner is part of the box.
     if (held.corner && isOnDot(event.currentTarget, held.corner, held.press)) return;
     tapped.current = held.from;
@@ -185,10 +191,12 @@ function PlacedBox<T extends Box>({ box, isSelected, keepsShape, label, pointAt,
     return point;
   }
 
-  function onClickBody() {
+  /** On the box or beside it, where a finger still reaches it. */
+  function onClickBox() {
     const point = takeTap();
-    if (point) onTapAt(point);
-    else onSelect(box.id);
+    if (point) return onTapAt(point);
+    body.current!.focus({ preventScroll: true });
+    onSelect(box.id);
   }
 
   const handles = (corner: Corner | null) => ({ onPointerDown: (event: PointerEvent<HTMLElement>) => pick(event, corner), onPointerMove: pull, onPointerUp: release, onPointerCancel: drop });
@@ -209,7 +217,8 @@ function PlacedBox<T extends Box>({ box, isSelected, keepsShape, label, pointAt,
 
   return (
     <div className="box" style={asStyle(box)} data-selected={isSelected || undefined}>
-      <div className="box-body" role="button" tabIndex={0} aria-label={`${label}. Arrows move it, Shift and arrows change its size, Delete removes it.`} onFocus={() => onSelect(box.id)} onClick={onClickBody} onKeyDown={onKeyDown} {...handles(null)}>{children}</div>
+      <span className="box-reach" aria-hidden="true" onClick={onClickBox} {...handles(null)} />
+      <div ref={body} className="box-body" role="button" tabIndex={0} aria-label={`${label}. Arrows move it, Shift and arrows change its size, Delete removes it.`} onFocus={() => onSelect(box.id)} onClick={onClickBox} onKeyDown={onKeyDown} {...handles(null)}>{children}</div>
       {isSelected && (
         <>
           <span className="box-corner is-nw" aria-hidden="true" {...corners("nw")} />
