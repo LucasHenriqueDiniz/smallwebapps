@@ -2,8 +2,8 @@
 .pp-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .pp-fields label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; flex: 1 1 18rem; max-width: 34rem; font-weight: 600; }
 .pp-fields .pp-side { flex: 0 1 8rem; }
-/* A long country would make Safari widen the page to fit its name. */
-.pp-fields select { overflow: hidden; text-overflow: ellipsis; }
+/* Safari lets a long country name stick out of the field and widen the page, and ignores overflow here. */
+.pp-fields select { contain: paint; text-overflow: ellipsis; }
 .pp-fields select, .pp-fields input { width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--input-border); border-radius: 14px; background: var(--input-bg); color: var(--text); font: 600 1rem var(--font-body); }
 .pp-rules { display: grid; gap: 12px; padding: 18px; border-radius: 18px; background: var(--tone-soft); }
 .pp-rules dl { display: flex; flex-wrap: wrap; gap: 14px 34px; margin: 0; }
