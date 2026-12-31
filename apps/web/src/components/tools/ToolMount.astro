@@ -127,6 +127,10 @@ import SignPdfApp              from "@/tools/sign-pdf/SignPdfApp";
 import InstagramUnfollowersApp from "@/tools/instagram-unfollowers/InstagramUnfollowersApp";
 import WhatsappChatViewerApp   from "@/tools/whatsapp-chat-viewer/WhatsappChatViewerApp";
 import CompressVideoApp        from "@/tools/compress-video/CompressVideoApp";
+import TrimVideoApp            from "@/tools/trim-video/TrimVideoApp";
+import AudioCutterApp          from "@/tools/audio-cutter/AudioCutterApp";
+import HeicToJpgApp            from "@/tools/heic-to-jpg/HeicToJpgApp";
+import VcfToCsvApp             from "@/tools/vcf-to-csv/VcfToCsvApp";
 
 interface Props {
   slug: string;
@@ -177,6 +181,8 @@ const ALL_SLUGS = [
   "instagram-hashtag-extractor", "instagram-caption-formatter",
   "remove-photo-metadata", "blur-photo", "unlock-pdf", "sign-pdf", "redact-pdf", "arrange-pdf-pages",
   "instagram-unfollowers", "whatsapp-chat-viewer", "compress-video",
+  "trim-video", "audio-cutter",
+  "heic-to-jpg", "vcf-to-csv",
 ];
 ---
 
@@ -336,6 +342,10 @@ const ALL_SLUGS = [
 {slug === "instagram-unfollowers"  && <InstagramUnfollowersApp    client:visible />}
 {slug === "whatsapp-chat-viewer"   && <WhatsappChatViewerApp      client:visible />}
 {slug === "compress-video"         && <CompressVideoApp           client:visible />}
+{slug === "trim-video"             && <TrimVideoApp               client:visible />}
+{slug === "audio-cutter"           && <AudioCutterApp             client:visible />}
+{slug === "heic-to-jpg"            && <HeicToJpgApp               client:visible />}
+{slug === "vcf-to-csv"             && <VcfToCsvApp                client:visible />}
 
 {!ALL_SLUGS.includes(slug) && (
   <div style="text-align:center;padding:48px 24px;color:var(--muted);font-family:'Inter',sans-serif">

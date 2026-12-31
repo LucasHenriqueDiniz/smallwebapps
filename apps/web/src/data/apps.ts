@@ -1,6 +1,8 @@
 import type { AppDefinition } from "@smallwebapps/data";
 import { blurPhoto } from "./catalog/blur-photo";
 import { compressVideo } from "./catalog/compress-video";
+import { trimVideo } from "./catalog/trim-video";
+import { audioCutter } from "./catalog/audio-cutter";
 import { instagramUnfollowers } from "./catalog/instagram-unfollowers";
 import { qrCodeGenerator } from "./catalog/qr-code-generator";
 import { signPdf } from "./catalog/sign-pdf";
@@ -9,6 +11,8 @@ import { redactPdf } from "./catalog/redact-pdf";
 import { arrangePdfPages } from "./catalog/arrange-pdf-pages";
 import { whatsappChatViewer } from "./catalog/whatsapp-chat-viewer";
 import { removePhotoMetadata } from "./catalog/remove-photo-metadata";
+import { heicToJpg } from "./catalog/heic-to-jpg";
+import { vcfToCsv } from "./catalog/vcf-to-csv";
 
 export const apps: AppDefinition[] = [
   {
@@ -7374,6 +7378,6 @@ const seoClusterApps: AppDefinition[] = [
 apps.push(...seoClusterApps);
 
 // A new tool has a file of its own; see docs/decisions/app-catalog-layout.md.
-apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf, instagramUnfollowers, whatsappChatViewer, compressVideo, qrCodeGenerator, redactPdf, arrangePdfPages);
+apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf, instagramUnfollowers, whatsappChatViewer, compressVideo, trimVideo, audioCutter, qrCodeGenerator, heicToJpg, vcfToCsv, redactPdf, arrangePdfPages);
 
 export const appMap = Object.fromEntries(apps.map((app) => [app.slug, app]));

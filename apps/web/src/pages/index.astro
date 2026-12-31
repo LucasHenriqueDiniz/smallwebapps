@@ -23,13 +23,19 @@ const outcome: Record<string, string> = {
   "instagram-unfollowers": "See who does not follow you back",
   "whatsapp-chat-viewer": "Read the chat, search it or print it",
   "compress-video": "Make it fit in 10 MB, or any size",
+  "trim-video": "Cut the start and the end off",
+  "audio-cutter": "Cut out the part you want",
   "qr-code-generator": "Make a code that never expires",
   "exif-viewer": "See the camera, the date and the place inside it",
+  "heic-to-jpg": "Get a JPG that opens on any computer",
+  "vcf-to-csv": "See the contacts and save them for Excel",
   "pdf-ocr": "Get the text of a scanned PDF",
   "searchable-pdf": "Get the same PDF back, with text you can search",
 };
 
 const tools = TOOL_NAV_ORDER.map((slug) => ({ ...appMap[slug], look: toolLook(appMap[slug]) }));
+/** A HEIC does not open on most computers, so turning it into a JPG is offered before the rest. */
+const offers = [...tools].sort((a, b) => Number(b.slug === "heic-to-jpg") - Number(a.slug === "heic-to-jpg"));
 const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => guide.slug === slug) ?? []);
 ---
 
@@ -38,7 +44,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     <div class="wrap desk-grid">
       <div class="copy" data-empty>
         <h1>File tools that <span class="sticker">never upload</span> your files</h1>
-        <p class="lead">Drop a PDF, a photo, a video or a chat, and pick what you want done. Your browser does the work. No account.</p>
+        <p class="lead">Drop a PDF, a photo, a video, a song or a chat, and pick what you want done. Your browser does the work. No account.</p>
         <div class="actions">
           <label class="btn pick">
             <input type="file" id="file" class="sr-only" />
@@ -51,7 +57,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
       <div class="copy" data-full hidden>
         <h2 id="question" tabindex="-1"></h2>
         <ul class="options" id="options">
-          {tools.map(({ slug, name, appUrl, look: { tone, icon: Icon } }) => (
+          {offers.map(({ slug, name, appUrl, look: { tone, icon: Icon } }) => (
             <li data-tool={slug} hidden>
               <a href={appUrl} class={`tone-${tone}`}>
                 <span class="icon-tile"><Icon size={23} aria-hidden="true" /></span>
@@ -78,6 +84,8 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
           <div data-kind="followers" hidden><FileObject kind="people" /></div>
           <div data-kind="chat" hidden><FileObject kind="chat" /></div>
           <div data-kind="video" hidden><FileObject kind="clip" /></div>
+          <div data-kind="audio" hidden><FileObject kind="tape" /></div>
+          <div data-kind="contacts" hidden><FileObject kind="card" /></div>
           <div data-kind="pdf" hidden><FileObject kind="scan" /></div>
           <div data-kind="image" hidden><img id="preview" alt="" /></div>
           <p><strong id="file-name"></strong><span id="file-facts"></span><span>Still on your device. Nothing was sent.</span></p>
@@ -184,7 +192,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     showInDock(next === null ? null : desk.querySelector<HTMLElement>(".dock .fits"));
     if (next) byId("question").textContent = fits.length > 0
       ? `What do you want from ${next.file.name}?`
-      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image, a video, a WhatsApp chat, or an export from Google or Instagram.`;
+      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image, a video, a sound file, a WhatsApp chat, a contacts file, or an export from Google or Instagram.`;
   }
 
   function hold(next: Held | null) {
@@ -326,6 +334,8 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
 .dock .tone-pdf { --dock-tone: #7048d8; }
 .dock .tone-chat { --dock-tone: #1f7f42; }
 .dock .tone-video { --dock-tone: #0d7489; }
+.dock .tone-audio { --dock-tone: #b01e7c; }
+.dock .tone-sheet { --dock-tone: #55780c; }
 .dock a:hover .dock-icon { transform: translateY(-4px); }
 .dock .rests { opacity: .38; }
 .dock .fits { background: rgba(180,196,230,.2); }

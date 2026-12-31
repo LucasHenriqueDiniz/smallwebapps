@@ -1,0 +1,19 @@
+.trim-card { display: grid; gap: 20px; padding: clamp(14px, 2.5vw, 26px); border-radius: var(--radius-panel); background: var(--card-bg); }
+.trim-card > video, .trim-result > video { display: block; width: 100%; max-height: 46vh; border-radius: 18px; background: #070d1c; }
+.frame-strip { object-fit: cover; }
+.trim-save { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.trim-note { flex: 1 1 100%; margin: 0; padding: 14px 18px; border-radius: 16px; background: var(--tone-soft); font-weight: 600; }
+.trim-muted { margin: 0; color: var(--muted); }
+.trim-progress { flex: 1 1 200px; height: 12px; border: 0; border-radius: 6px; background: var(--tone-soft); overflow: hidden; appearance: none; }
+.trim-progress::-webkit-progress-bar { background: var(--tone-soft); }
+.trim-progress::-webkit-progress-value { background: var(--tone); }
+.trim-progress::-moz-progress-bar { background: var(--tone); }
+.trim-result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 22px; padding: clamp(14px, 2.5vw, 26px); border-radius: var(--radius-panel); background: var(--tone-soft); }
+.trim-result > div { display: grid; gap: 12px; justify-items: start; }
+.trim-result h2 { margin: 0; font: 800 clamp(1.4rem, 2.6vw, 2rem)/1.15 var(--font-display); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.trim-result p { margin: 0; }
+@media (max-width: 720px) {
+  .trim-save > .btn { width: 100%; }
+  .trim-result { grid-template-columns: minmax(0, 1fr); }
+  .trim-result > div > .btn { width: 100%; }
+}
