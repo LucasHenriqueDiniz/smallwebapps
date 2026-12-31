@@ -27,6 +27,15 @@ describe("kindOf", () => {
     expect([kind("voice", "audio/mpeg"), kind("memo", "audio/x-m4a")]).toEqual(["audio", "audio"]);
   });
 
+  it("knows a contacts file", () => {
+    expect([kind("Contacts.VCF"), kind("card.vcard"), kind("shared", "text/x-vcard")]).toEqual(["contacts", "contacts", "contacts"]);
+    expect(toolsFor({ name: "all.vcf", type: "" })).toEqual(["vcf-to-csv"]);
+  });
+
+  it("offers to turn a HEIC into a JPG before anything else", () => {
+    expect(toolsFor({ name: "IMG_0012.HEIC", type: "" })[0]).toBe("heic-to-jpg");
+  });
+
   it("falls back on the type for a file with no extension", () => {
     expect(kind("recording", "video/mp4")).toBe("video");
     expect(kind("scan", "application/pdf")).toBe("pdf");

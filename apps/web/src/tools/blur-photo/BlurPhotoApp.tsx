@@ -104,7 +104,12 @@ export default function BlurPhotoApp() {
         file={isShown ? opened.source.name : null}
       />
 
-      {error && <ToolError>{error}</ToolError>}
+      {error && (
+        <ToolError>
+          {error}
+          {error === NOT_A_PICTURE && <> <a className="underline" href="/apps/heic-to-jpg/">Open HEIC to JPG</a></>}
+        </ToolError>
+      )}
 
       {isShown && (
         <section data-result className="grid gap-5 rounded-2xl bg-white p-4 sm:p-6">

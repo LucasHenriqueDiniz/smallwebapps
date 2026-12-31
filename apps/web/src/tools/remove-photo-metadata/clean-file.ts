@@ -1,7 +1,7 @@
 import { holdsText } from "@/lib/find-bytes";
+import { heifExif } from "@/lib/heif";
 import { webpExif } from "@/lib/webp-exif";
 import { cleanPhoto, formatOf, type PhotoFormat } from "./clean";
-import { heifExif } from "./heif";
 import { notesIn, type Notes, type RawNotes } from "./notes";
 
 export type CleanedPhoto = {

@@ -19,6 +19,7 @@ export const PAPERS = {
   chat: { page: "#1f7f42", fold: "#a9e4bc" },
   video: { page: "#0d7489", fold: "#a5e3ef" },
   audio: { page: "#b01e7c", fold: "#ffc4e6" },
+  sheet: { page: "#55780c", fold: "#d3ea95" },
 } satisfies Record<string, Paper>;
 
 const page = ({ page: fill, fold }: Paper) =>
