@@ -34,7 +34,7 @@
   --link: #155ac2;
   --focus: #1763d1;
 
-  /* One colour per kind of file: PDF, image, YouTube, chats and followers, video. */
+  /* One colour per kind of file: PDF, image, YouTube, chats and followers, video, email. */
   --pdf: #6a3fd0;
   --pdf-soft: #e9e2fc;
   --image: #ad4a08;
@@ -45,6 +45,8 @@
   --chat-soft: #d8f3dc;
   --video: #0a6475;
   --video-soft: #cdeef5;
+  --mail: #7d5700;
+  --mail-soft: #fbeec2;
 
   --bg: #edf2fb;
   --shadow: 0 1px 2px rgba(16,31,69,.06);
@@ -100,6 +102,8 @@
   --chat-soft: #143320;
   --video: #6fd3e6;
   --video-soft: #0e3440;
+  --mail: #ffd266;
+  --mail-soft: #3d2f08;
 
   --bg: #121b33;
   --shadow: 0 1px 2px rgba(0,0,0,.3);
@@ -154,6 +158,7 @@ h1, h2, h3 { text-wrap: balance; }
 .tone-tube  { --tone: var(--tube);  --tone-soft: var(--tube-soft); }
 .tone-chat  { --tone: var(--chat);  --tone-soft: var(--chat-soft); }
 .tone-video { --tone: var(--video); --tone-soft: var(--video-soft); }
+.tone-mail  { --tone: var(--mail);  --tone-soft: var(--mail-soft); }
 .tone-site  { --tone: var(--link);  --tone-soft: var(--sky); }
 
 .btn {

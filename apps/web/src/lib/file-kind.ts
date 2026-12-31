@@ -11,6 +11,7 @@ export const OPENS = {
   "instagram-unfollowers": ["zip", ...EXPORT],
   "whatsapp-chat-viewer": ["zip", "txt"],
   "compress-video": ["mp4", "m4v", "mov", "webm", "mkv", "3gp"],
+  "email-file-viewer": ["eml", "msg", "tnef", "dat"],
   "sign-pdf": ["pdf"],
   "unlock-pdf": ["pdf"],
   "pdf-ocr": ["pdf"],
@@ -29,6 +30,10 @@ export const NEEDS_A_PREVIEW: readonly string[] = ["blur-photo"];
 /** For a file whose name does not say. */
 const BY_TYPE: Record<string, string> = {
   "application/pdf": "pdf",
+  "message/rfc822": "eml",
+  "application/vnd.ms-outlook": "msg",
+  "application/ms-tnef": "tnef",
+  "application/vnd.ms-tnef": "tnef",
   "application/zip": "zip",
   "application/x-zip-compressed": "zip",
   "application/json": "json",
@@ -66,7 +71,7 @@ export function acceptOf(tool: FileTool): string {
   return [...OPENS[tool].map((ending) => ending.replace("tar.", "")).map((ending) => `.${ending}`), ...types].join();
 }
 
-export type FileKind = "takeout" | "followers" | "chat" | "archive" | "video" | "pdf" | "image";
+export type FileKind = "takeout" | "followers" | "chat" | "archive" | "video" | "email" | "pdf" | "image";
 
 const FOLLOWERS = /^instagram.*\.zip$|^(followers|following|pending_follow_requests)(_\d+)?\.(json|html?)$/i;
 const CHAT = /whatsapp.*\.zip$|^_chat\.zip$/i;
@@ -77,6 +82,7 @@ export function kindOf(file: Named): FileKind | null {
   if (!ending) return null;
   if (OPENS["sign-pdf"].includes(ending)) return "pdf";
   if (OPENS["compress-video"].includes(ending)) return "video";
+  if (OPENS["email-file-viewer"].includes(ending)) return "email";
   if (FOLLOWERS.test(file.name)) return "followers";
   if (ending === "txt" || CHAT.test(file.name)) return "chat";
   if (ending === "zip") return /takeout/i.test(file.name) ? "takeout" : "archive";

@@ -18,6 +18,7 @@ export const PAPERS = {
   tube: { page: "#c51f3a", fold: "#ffb3bf" },
   chat: { page: "#1f7f42", fold: "#a9e4bc" },
   video: { page: "#0d7489", fold: "#a5e3ef" },
+  mail: { page: "#8f6400", fold: "#ffe08a" },
 } satisfies Record<string, Paper>;
 
 const page = ({ page: fill, fold }: Paper) =>

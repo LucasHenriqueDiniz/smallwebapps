@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
@@ -34,6 +35,9 @@ function sitemapHints(pathname) {
 }
 
 export default defineConfig({
+  // The MSG reader of the email tool asks for iconv-lite, which needs Node's Buffer.
+  // The browser knows the same alphabets already.
+  vite: { resolve: { alias: { "iconv-lite": fileURLToPath(new URL("./src/tools/email-file-viewer/iconv-shim.ts", import.meta.url)) } } },
   site: "https://smallwebapps.com",
   // Cloudflare Pages serves a `directory` build at the trailing-slash URL:
   // /about/index.html answers /about/ with 200 and 301s /about onto it. Pinning

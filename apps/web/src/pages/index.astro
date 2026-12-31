@@ -21,6 +21,7 @@ const outcome: Record<string, string> = {
   "instagram-unfollowers": "See who does not follow you back",
   "whatsapp-chat-viewer": "Read the chat, search it or print it",
   "compress-video": "Make it fit in 10 MB, or any size",
+  "email-file-viewer": "Read it and get the attachments out",
   "qr-code-generator": "Make a code that never expires",
   "exif-viewer": "See the camera, the date and the place inside it",
   "pdf-ocr": "Get the text of a scanned PDF",
@@ -76,6 +77,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
           <div data-kind="followers" hidden><FileObject kind="people" /></div>
           <div data-kind="chat" hidden><FileObject kind="chat" /></div>
           <div data-kind="video" hidden><FileObject kind="clip" /></div>
+          <div data-kind="email" hidden><FileObject kind="envelope" /></div>
           <div data-kind="pdf" hidden><FileObject kind="scan" /></div>
           <div data-kind="image" hidden><img id="preview" alt="" /></div>
           <p><strong id="file-name"></strong><span id="file-facts"></span><span>Still on your device. Nothing was sent.</span></p>
@@ -182,7 +184,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     showInDock(next === null ? null : desk.querySelector<HTMLElement>(".dock .fits"));
     if (next) byId("question").textContent = fits.length > 0
       ? `What do you want from ${next.file.name}?`
-      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image, a video, a WhatsApp chat, or an export from Google or Instagram.`;
+      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image, a video, a WhatsApp chat, an email file, or an export from Google or Instagram.`;
   }
 
   function hold(next: Held | null) {
@@ -324,6 +326,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
 .dock .tone-pdf { --dock-tone: #7048d8; }
 .dock .tone-chat { --dock-tone: #1f7f42; }
 .dock .tone-video { --dock-tone: #0d7489; }
+.dock .tone-mail { --dock-tone: #8f6400; }
 .dock a:hover .dock-icon { transform: translateY(-4px); }
 .dock .rests { opacity: .38; }
 .dock .fits { background: rgba(180,196,230,.2); }

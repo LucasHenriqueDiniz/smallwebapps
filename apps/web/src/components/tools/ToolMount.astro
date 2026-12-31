@@ -125,6 +125,7 @@ import SignPdfApp              from "@/tools/sign-pdf/SignPdfApp";
 import InstagramUnfollowersApp from "@/tools/instagram-unfollowers/InstagramUnfollowersApp";
 import WhatsappChatViewerApp   from "@/tools/whatsapp-chat-viewer/WhatsappChatViewerApp";
 import CompressVideoApp        from "@/tools/compress-video/CompressVideoApp";
+import EmailFileViewerApp      from "@/tools/email-file-viewer/EmailFileViewerApp";
 
 interface Props {
   slug: string;
@@ -175,6 +176,7 @@ const ALL_SLUGS = [
   "instagram-hashtag-extractor", "instagram-caption-formatter",
   "remove-photo-metadata", "blur-photo", "unlock-pdf", "sign-pdf",
   "instagram-unfollowers", "whatsapp-chat-viewer", "compress-video",
+  "email-file-viewer",
 ];
 ---
 
@@ -332,6 +334,7 @@ const ALL_SLUGS = [
 {slug === "instagram-unfollowers"  && <InstagramUnfollowersApp    client:visible />}
 {slug === "whatsapp-chat-viewer"   && <WhatsappChatViewerApp      client:visible />}
 {slug === "compress-video"         && <CompressVideoApp           client:visible />}
+{slug === "email-file-viewer"      && <EmailFileViewerApp         client:visible />}
 
 {!ALL_SLUGS.includes(slug) && (
   <div style="text-align:center;padding:48px 24px;color:var(--muted);font-family:'Inter',sans-serif">
