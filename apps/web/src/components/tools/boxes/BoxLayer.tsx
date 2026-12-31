@@ -70,11 +70,13 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     if (start.current) setDraft(drawn(start.current, pointAt(event)));
   }
 
-  function endDrawing() {
+  /** Ends where the button was let go. The draft on a slow screen is still a step behind, and would leave the last letters out. */
+  function endDrawing(event: PointerEvent<HTMLDivElement>) {
+    const place = start.current && drawn(start.current, pointAt(event));
     const { width, height } = layer.current!.getBoundingClientRect();
-    const sides = draft ? [draft.w * width, draft.h * height] : [0, 0];
+    const sides = place ? [place.w * width, place.h * height] : [0, 0];
     hasDrawn.current = Math.max(...sides) > SHORTEST_DRAG;
-    if (draft && Math.min(...sides) > SHORTEST_DRAG) onAdd?.(draft, { x: draft.x + draft.w / 2, y: draft.y + draft.h / 2 });
+    if (place && Math.min(...sides) > SHORTEST_DRAG) onAdd?.(place, { x: place.x + place.w / 2, y: place.y + place.h / 2 });
     forgetDrawing();
   }
 
