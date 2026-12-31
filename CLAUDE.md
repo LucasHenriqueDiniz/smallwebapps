@@ -23,9 +23,9 @@ It is optimized for, in order:
 4. simple Cloudflare deployment.
 
 Most tools are served but kept out of the index and out of navigation, on purpose. New tools are open since
-2026-12-24, by the owner's decision, and come out in waves: each one has a job of its own, and the next wave
-waits for him to look at the last. The list, in order, is `docs/plans/new-tools/README.md`. A size or a format
-of a tool that exists is still not a page of its own.
+2026-12-24, by the owner's decision, and come out in waves, one a week at most: each one has a job of its own. The list,
+in order, and what stops a wave are in `docs/plans/new-tools/README.md`. A size or a format of a tool that exists is
+still not a page of its own.
 
 Why things are the way they are: `docs/architecture/ARCHITECTURE.md` (`## Decisions`, newest first).
 Open work: `docs/plans/`.

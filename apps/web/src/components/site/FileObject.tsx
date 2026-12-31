@@ -1,10 +1,10 @@
 /**
  * The files the site is about, drawn as things lying on a desk: a scanned page,
  * one with a lock on it, one waiting for a signature, a printed photo, one with
- * words in it, one of a person, a Takeout archive, a list of people, a chat, a video and an address card. Decorative, so hidden from
+ * words in it, one of a person, a Takeout archive, a list of people, a chat, a video, a tape and an address card. Decorative, so hidden from
  * assistive technology; whatever holds one carries the words.
  */
-export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip" | "card";
+export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip" | "tape" | "card";
 
 const TEXT_LINES = [118, 132, 96, 126, 110, 134, 70];
 const TAKEOUT_BARS = [14, 24, 18, 34, 28];
@@ -189,7 +189,33 @@ const AddressCard = () => (
   </svg>
 );
 
-const drawings = { card: AddressCard, scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip };
+const LOUDNESS = [10, 18, 30, 22, 38, 26, 44, 34, 20, 40, 28, 46, 32, 18, 26, 36, 22, 12];
+const SPOKES = [0, 60, 120, 180, 240, 300];
+
+/** A cassette, with the sound of it written on the label. */
+const Tape = () => (
+  <svg className="file-object" viewBox="0 0 210 170" aria-hidden="true">
+    <rect width="210" height="170" rx="14" fill="#101a33" />
+    <rect x="12" y="12" width="186" height="120" rx="8" fill="#fff" />
+    <path d="M12 20a8 8 0 0 1 8-8h170a8 8 0 0 1 8 8v12H12z" fill="#b01e7c" />
+    <rect x="24" y="18" width="70" height="7" rx="2" fill="#ffc4e6" />
+    {LOUDNESS.map((height, i) => (
+      <rect key={i} x={26 + i * 9} y={62 - height / 2} width="5" height={height} rx="2.5" fill={i > 4 && i < 13 ? "#b01e7c" : "#f0c3df"} />
+    ))}
+    <rect x="34" y="92" width="142" height="32" rx="16" fill="#101a33" />
+    {[58, 152].map((x) => (
+      <g key={x}>
+        <circle cx={x} cy="108" r="12" fill="#fff" />
+        {SPOKES.map((turn) => <rect key={turn} x={x - 2} y="96" width="4" height="7" rx="1.5" fill="#101a33" transform={`rotate(${turn} ${x} 108)`} />)}
+      </g>
+    ))}
+    <rect x="82" y="100" width="46" height="16" rx="4" fill="#f0c3df" />
+    <path d="M48 170l10-30h94l10 30z" fill="#2a3858" />
+    <circle cx="76" cy="156" r="5" fill="#fff" /><circle cx="134" cy="156" r="5" fill="#fff" />
+  </svg>
+);
+
+const drawings = { card: AddressCard, scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip, tape: Tape };
 
 export function FileObject({ kind }: { kind: FileObjectKind }) {
   const Drawing = drawings[kind];
