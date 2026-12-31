@@ -28,7 +28,7 @@ in order, and what stops a wave are in `docs/plans/new-tools/README.md`. A size 
 still not a page of its own.
 
 Why things are the way they are: `docs/architecture/ARCHITECTURE.md` (`## Decisions`, newest first).
-Open work: `docs/plans/`.
+Open work: `docs/plans/`. Defects that came back, to read before planning: `docs/defeitos.md`.
 
 ## Architecture
 
