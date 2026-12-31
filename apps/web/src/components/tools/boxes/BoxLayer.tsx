@@ -50,8 +50,12 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
   const layer = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<Place | null>(null);
   const hold = useRef<Hold<T> | null>(null);
-  /** What was pressed, for the click that follows. A press that went somewhere has none: it drew a box, moved one, or let go of something else. */
-  const press = useRef<{ on: Element; at: Point; hasMoved: boolean } | null>(null);
+  /**
+   * What was pressed, and on which box, for the click that follows: by then a handle may be
+   * gone from the page. A press that went somewhere has no click: it drew a box, moved one,
+   * or let go of something else.
+   */
+  const press = useRef<{ pointer: number; on: Element; box?: T; at: Point; hasMoved: boolean } | null>(null);
   const hasRemoved = useRef(false);
 
   // The box that had the focus is gone, and the keyboard would start over from the top of the page.
@@ -95,7 +99,7 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     const box = boxOf(on);
     // Around the box in hand, a tap is for the page under it. Around another, it picks that one.
     const isForPage = box?.id === selected && on.matches(".box-reach:not(.is-ne)");
-    press.current = { on: isForPage ? layer.current! : on, at: from, hasMoved: false };
+    press.current = { pointer: event.pointerId, on, box: isForPage ? undefined : box, at: from, hasMoved: false };
     if (event.button !== 0) return;
     // A pen counts: the page scrolls under it too.
     const isFinger = event.pointerType !== "mouse";
@@ -114,13 +118,15 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     if (on.matches(".is-nw")) return "nw";
     // The upper corner is drawn half over the box, where a finger looks for it too.
     const { left, top } = on.closest(".box")!.getBoundingClientRect();
-    return pointerType !== "mouse" && Math.hypot(clientX - left, clientY - top) < FINGERTIP ? "nw" : undefined;
+    return pointerType === "touch" && Math.hypot(clientX - left, clientY - top) < FINGERTIP ? "nw" : undefined;
   }
 
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
     notice(event);
     const held = heldBy(event);
     if (!held) return;
+    // The handle left the page with the button down, and nothing said when the button came up.
+    if (event.pointerType !== "touch" && !event.buttons) return letGo(event);
     const { from, pressed, box, corner } = held;
     const { x, y } = pointAt(event);
     if (!box) {
@@ -135,8 +141,10 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
+    // The click that comes is of this pointer, and not of another one that pressed something since.
+    if (event.pointerId !== press.current?.pointer) wentSomewhere();
     // Of a finger that slipped, the browser knows whether it was a tap.
-    if (event.pointerType !== "touch" && partAt(event) !== press.current?.on) wentSomewhere();
+    else if (event.pointerType !== "touch" && partAt(event) !== press.current.on) wentSomewhere();
     const held = heldBy(event);
     if (held && !held.box) endDrawing(held.from, pointAt(event));
     letGo(event);
@@ -151,6 +159,14 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     if (Math.min(...sides) > SHORTEST_DRAG) onAdd?.(place, { x: place.x + place.w / 2, y: place.y + place.h / 2 });
   }
 
+  /** The browser took the gesture, to scroll with it. What it had begun to do to a box is undone. */
+  function onPointerCancel(event: PointerEvent) {
+    press.current = null;
+    const held = heldBy(event);
+    if (held?.box && !held.isStill) onChange(held.box);
+    letGo(event);
+  }
+
   function letGo(event: PointerEvent) {
     if (!heldBy(event)) return;
     hold.current = null;
@@ -161,22 +177,24 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
   function clicked(event: MouseEvent) {
     const pressed = event.detail > 0 ? press.current : null;
     press.current = null;
-    if (!pressed) return { on: partOf(event.target)!, at: pointAt(event) };
-    return pressed.hasMoved ? null : pressed;
+    if (pressed) return pressed.hasMoved ? null : pressed;
+    const on = partOf(event.target)!;
+    return { on, box: boxOf(on), at: pointAt(event) };
   }
 
   function onClick(event: MouseEvent) {
     const click = clicked(event);
     if (!click) return;
-    const { on, at } = click;
-    const box = boxOf(on);
+    const { on, box, at } = click;
+    // A phone may have sent the focus to the box next door, where Delete would remove it.
+    const focus = (place: HTMLElement | null) => place?.focus({ preventScroll: true });
     if (!box) {
+      focus(layer.current);
       if (onAdd) onAdd(around(at, tapSize.w, tapSize.h), at);
       else onSelect(null);
     } else if (on.matches(".box-remove, .is-ne")) remove(box.id);
     else {
-      // The focus may be on the box next door by now, sent there like the click.
-      on.closest(".box")!.querySelector<HTMLElement>(".box-body")!.focus({ preventScroll: true });
+      focus(layer.current!.querySelector(`[data-id="${box.id}"] .box-body`));
       onSelect(box.id);
     }
   }
@@ -190,7 +208,7 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={(event) => { press.current = null; letGo(event); }}
+      onPointerCancel={onPointerCancel}
       onClick={onClick}
     >
       {boxes.map((box, i) => (
