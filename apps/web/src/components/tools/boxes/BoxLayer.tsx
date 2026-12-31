@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { MoveDiagonal2, X } from "lucide-react";
-import { around, drawn, holds, moved, resized, topmost, type Box, type Corner, type Place, type Point } from "./box";
+import { around, drawn, moved, resized, type Box, type Corner, type Place, type Point } from "./box";
 import "./boxes.css";
 
 type Props<T extends Box> = {
@@ -26,8 +26,8 @@ type Props<T extends Box> = {
 const STEP = 0.005;
 /** In pixels on the screen. Less than this is a hand that shook, not a box. */
 const SHORTEST_DRAG = 4;
-/** In pixels, the radius of the dot drawn on each corner. */
-const DOT: Record<Corner, number> = { nw: 7, se: 13 };
+/** In pixels, how far from the middle of a handle a finger still takes it. */
+const FINGERTIP = 22;
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] };
 const asStyle = ({ x, y, w, h }: Place): CSSProperties => ({ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` });
 
@@ -91,13 +91,8 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     tapAt(pointAt(event));
   }
 
-  /** A box there is picked. Only bare page takes a new one. */
   function tapAt(point: Point) {
-    const under = topmost(boxes, point);
-    if (under) {
-      layer.current!.querySelectorAll<HTMLElement>(".box-body")[boxes.indexOf(under)].focus({ preventScroll: true });
-      onSelect(under.id);
-    } else if (onAdd) onAdd(around(point, tapSize.w, tapSize.h), point);
+    if (onAdd) onAdd(around(point, tapSize.w, tapSize.h), point);
     else onSelect(null);
   }
 
@@ -128,24 +123,19 @@ type PlacedProps<T extends Box> = Pick<Props<T>, "onSelect" | "onChange" | "onRe
   isSelected: boolean;
   label: string;
   pointAt: (event: { clientX: number; clientY: number }) => Point;
-  /** A tap beside the box, taken by its reach or by a corner. */
+  /** A tap on bare page that the reach of the box in hand took. */
   onTapAt: (point: Point) => void;
   children?: ReactNode;
 };
-
-function isOnDot(corner: Element, which: Corner, [x, y]: [number, number]): boolean {
-  const { left, top, width, height } = corner.getBoundingClientRect();
-  return Math.hypot(x - left - width / 2, y - top - height / 2) <= DOT[which];
-}
 
 function PlacedBox<T extends Box>({ box, isSelected, keepsShape, label, pointAt, onSelect, onChange, onRemove, onTapAt, children }: PlacedProps<T>) {
   const body = useRef<HTMLDivElement>(null);
   /** What is being dragged and by which pointer, and how it was when the drag began. */
   const drag = useRef<{ pointer: number; from: Point; press: [number, number]; box: T; corner: Corner | null; isStill: boolean } | null>(null);
-  /** Where a finger tapped around the box, for the click that follows. */
+  /** Where a finger tapped, for the click that follows: that one does not say in every browser what pressed. */
   const tapped = useRef<Point | null>(null);
 
-  function pick(event: PointerEvent<HTMLElement>, corner: Corner | null) {
+  function pick(event: PointerEvent<HTMLElement>, handle: Corner | null) {
     tapped.current = null;
     // A pen counts: the page scrolls under it too.
     const isFinger = event.pointerType !== "mouse";
@@ -153,6 +143,9 @@ function PlacedBox<T extends Box>({ box, isSelected, keepsShape, label, pointAt,
     if (event.button !== 0 || (isFinger && !isSelected)) return;
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
+    // The upper corner is drawn half over the box, where a finger looks for it too.
+    const { left, top } = body.current!.getBoundingClientRect();
+    const corner = handle ?? (isFinger && Math.hypot(event.clientX - left, event.clientY - top) < FINGERTIP ? "nw" : null);
     drag.current = { pointer: event.pointerId, from: pointAt(event), press: [event.clientX, event.clientY], box, corner, isStill: isFinger };
     onSelect(box.id);
   }
@@ -177,30 +170,18 @@ function PlacedBox<T extends Box>({ box, isSelected, keepsShape, label, pointAt,
     const held = heldBy(event);
     if (!held) return;
     drop();
-    // The click that follows does not say in every browser what pressed.
-    if (event.pointerType === "mouse" || !held.isStill || holds(held.box, held.from)) return;
-    // The dot of a corner is part of the box.
-    if (held.corner && isOnDot(event.currentTarget, held.corner, held.press)) return;
-    tapped.current = held.from;
+    tapped.current = held.isStill ? held.from : null;
   }
 
-  /** Each tap is for one click. A later one, from a screen reader, says nothing of where it was. */
-  function takeTap() {
-    const point = tapped.current;
-    tapped.current = null;
-    return point;
-  }
-
-  /** On the box or beside it, where a finger still reaches it. */
-  function onClickBox() {
-    const point = takeTap();
-    if (point) return onTapAt(point);
+  /** Around the box in hand a tap is for the page under it. Around another it picks that one. */
+  function onClickReach() {
+    if (tapped.current) return onTapAt(tapped.current);
     body.current!.focus({ preventScroll: true });
     onSelect(box.id);
   }
 
-  const handles = (corner: Corner | null) => ({ onPointerDown: (event: PointerEvent<HTMLElement>) => pick(event, corner), onPointerMove: pull, onPointerUp: release, onPointerCancel: drop });
-  const corners = (corner: Corner) => ({ ...handles(corner), onClick: () => { const point = takeTap(); if (point) onTapAt(point); } });
+  const handles = (handle: Corner | null) => ({ onPointerDown: (event: PointerEvent<HTMLElement>) => pick(event, handle), onPointerMove: pull, onPointerUp: release, onPointerCancel: drop });
+  const reach = (handle: Corner | null) => ({ "aria-hidden": true, onClick: onClickReach, ...handles(handle) });
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.key === "Delete" || event.key === "Backspace") {
@@ -217,13 +198,20 @@ function PlacedBox<T extends Box>({ box, isSelected, keepsShape, label, pointAt,
 
   return (
     <div className="box" style={asStyle(box)} data-selected={isSelected || undefined}>
-      <span className="box-reach" aria-hidden="true" onClick={onClickBox} {...handles(null)} />
-      <div ref={body} className="box-body" role="button" tabIndex={0} aria-label={`${label}. Arrows move it, Shift and arrows change its size, Delete removes it.`} onFocus={() => onSelect(box.id)} onClick={onClickBox} onKeyDown={onKeyDown} {...handles(null)}>{children}</div>
+      <span className="box-reach" {...reach(null)} />
       {isSelected && (
         <>
-          <span className="box-corner is-nw" aria-hidden="true" {...corners("nw")} />
-          <span className="box-corner is-se" aria-hidden="true" {...corners("se")}><MoveDiagonal2 size={14} /></span>
-          <button type="button" className="box-remove" aria-label={`Remove: ${label}`} onClick={(event) => { event.stopPropagation(); onRemove(box.id); }}><X size={16} aria-hidden="true" /></button>
+          <span className="box-reach is-nw" {...reach("nw")} />
+          <span className="box-reach is-se" {...reach("se")} />
+          <span className="box-reach is-ne" aria-hidden="true" onClick={() => onRemove(box.id)} />
+        </>
+      )}
+      <div ref={body} className="box-body" role="button" tabIndex={0} aria-label={`${label}. Arrows move it, Shift and arrows change its size, Delete removes it.`} onFocus={() => onSelect(box.id)} onClick={() => onSelect(box.id)} onKeyDown={onKeyDown} {...handles(null)}>{children}</div>
+      {isSelected && (
+        <>
+          <span className="box-corner is-nw" aria-hidden="true" {...handles("nw")} />
+          <span className="box-corner is-se" aria-hidden="true" {...handles("se")}><MoveDiagonal2 size={14} /></span>
+          <button type="button" className="box-remove" aria-label={`Remove: ${label}`} onClick={() => onRemove(box.id)}><X size={16} aria-hidden="true" /></button>
         </>
       )}
     </div>

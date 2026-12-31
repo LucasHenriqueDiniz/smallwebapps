@@ -1,34 +1,30 @@
-/* Boxes laid over a page. The handles stay the size of a fingertip whatever the box. */
+/* Boxes laid over a page. Each tool says how far its handles stand from a box (--away) and by how much a finger may miss it (--reach). */
 .box-layer { position: absolute; inset: 0; isolation: isolate; touch-action: pan-x pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
 .box-layer[data-draws] { cursor: crosshair; }
-.box { position: absolute; }
-/* By how much a finger may miss a thin box: each tool says it. It lies under every box, so a touch takes the one it sees. */
-.box-reach { position: absolute; inset: 0; z-index: -1; }
+.box { position: absolute; --away: 8px; --reach: 0px; }
 .box-body { position: relative; width: 100%; height: 100%; cursor: move; border-radius: 3px; }
-/* A finger scrolls over a box until it has been tapped, or scrolling would drag it off what it covers. */
-.box-reach, .box-body { touch-action: pan-x pan-y pinch-zoom; }
-.box[data-selected] :is(.box-reach, .box-body) { touch-action: none; }
 .box-body:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
-.box[data-selected] > :not(.box-reach) { z-index: 2; }
 .box[data-selected] .box-body, .box-draft { outline: 2px solid #1763d1; outline-offset: 0; box-shadow: 0 0 0 4px rgba(255,255,255,.75); }
 .box-draft { background: rgba(23,99,209,.18); }
-.box-corner, .box-remove { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; touch-action: none; }
-.box-corner::before, .box-remove::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: #1763d1; box-shadow: 0 0 0 2px #fff; }
-.box-corner > svg, .box-remove > svg { position: relative; }
-.box-corner.is-nw { left: -22px; top: -22px; cursor: nwse-resize; }
-.box-corner.is-nw::before { inset: 15px; }
-.box-corner.is-se { right: -30px; bottom: -30px; cursor: nwse-resize; }
-.box-remove { right: -30px; top: -30px; cursor: pointer; }
-.box-remove::before { background: #b3202f; }
-/* A mouse hits what it sees, and anything more lies over the next line of a letter. */
-@media (pointer: fine) {
-  .box-reach { display: none; }
-  .box-corner, .box-remove { width: 26px; height: 26px; }
-  .box-corner::before, .box-remove::before, .box-corner.is-nw::before { inset: 0; }
-  .box-corner.is-nw { width: 14px; height: 14px; left: -7px; top: -7px; }
-  .box-corner.is-se { right: -21px; bottom: -21px; }
-  .box-remove { right: -21px; top: -21px; }
-}
+.box-corner, .box-remove { position: absolute; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: #1763d1; box-shadow: 0 0 0 2px #fff; color: #fff; }
+.box-corner { cursor: nwse-resize; }
+.box-corner.is-nw { left: -7px; top: -7px; width: 14px; height: 14px; }
+.box-corner.is-se { right: -21px; bottom: calc(-13px - var(--away)); }
+.box-remove { right: -21px; top: calc(-13px - var(--away)); background: #b3202f; cursor: pointer; }
+.box-remove:focus-visible { border-radius: 50%; }
+
+/* What a finger still takes around a box and its handles. It lies under every box, so a touch takes the one it sees. A mouse hits what it sees. */
+.box-reach { position: absolute; inset: calc(0px - var(--reach)); z-index: -1; }
+.box-reach.is-nw, .box-reach.is-ne, .box-reach.is-se { inset: auto; width: 44px; height: 44px; border-radius: 50%; }
+.box-reach.is-nw { left: -22px; top: -22px; }
+.box-reach.is-ne { right: -30px; top: calc(-22px - var(--away)); }
+.box-reach.is-se { right: -30px; bottom: calc(-22px - var(--away)); }
+.box[data-selected] > :not(.box-reach) { z-index: 2; }
+@media (pointer: fine) { .box-reach { display: none; } }
+
+/* A finger scrolls over a box until it has been tapped, or scrolling would drag it off what it covers. */
+.box-reach, .box-body { touch-action: pan-x pan-y pinch-zoom; }
+.box[data-selected] > :not(.is-ne) { touch-action: none; }
 
 /* The picture or page under the boxes. */
 .sheet { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }

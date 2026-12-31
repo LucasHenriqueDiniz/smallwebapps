@@ -20,14 +20,8 @@
 .sign-pages > li > p { margin: 8px 0 0; text-align: center; font-weight: 500; color: var(--muted); }
 .sign-pages > li[data-taking] .box-layer { cursor: copy; }
 /* A date is thinner than a fingertip. */
-.sign .box-reach { inset: -12px; }
-.sign .box-body img { position: relative; display: block; width: 100%; height: 100%; pointer-events: none; }
-.sign .box-remove { top: -40px; }
-.sign .box-corner.is-se { bottom: -40px; }
-@media (pointer: fine) {
-  .sign .box-remove { top: -31px; }
-  .sign .box-corner.is-se { bottom: -31px; }
-}
+.sign .box { --away: 18px; --reach: 12px; }
+.sign .box-body img { display: block; width: 100%; height: 100%; pointer-events: none; }
 /* For a keyboard, which cannot point at the page. A mouse taps the page itself. */
 .sign-here { position: absolute; left: 50%; top: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 13px; transform: translateX(-50%); background: var(--ink); color: #fff; font: 600 1rem var(--font-body); white-space: nowrap; }
 .sign-here:not(:focus-visible) { opacity: 0; pointer-events: none; }

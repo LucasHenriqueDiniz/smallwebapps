@@ -17,13 +17,7 @@
 .redact .box-body { background: #000; }
 .redact .box[data-selected] .box-body { background: rgba(0,0,0,.74); }
 /* A line of small text is thinner than a fingertip. */
-.redact .box-reach { inset: -10px; }
-.redact .box-remove { top: -40px; }
-.redact .box-corner.is-se { bottom: -40px; }
-@media (pointer: fine) {
-  .redact .box-remove { top: -31px; }
-  .redact .box-corner.is-se { bottom: -31px; }
-}
+.redact .box { --away: 18px; --reach: 10px; }
 
 .redact-outcome { animation: redact-in .35s cubic-bezier(.2,1.3,.4,1) backwards; scroll-margin-block: 150px 20px; }
 .redact-outcome h2:focus { outline: 0; }

@@ -22,9 +22,6 @@ export function inside<T extends Place>(box: T): T {
 
 export const holds = ({ x, y, w, h }: Place, point: Point) => point.x >= x && point.x <= x + w && point.y >= y && point.y <= y + h;
 
-/** The box under a point. Where two cross, the last of the list lies on top. */
-export const topmost = <T extends Place>(boxes: readonly T[], point: Point) => [...boxes].reverse().find((box) => holds(box, point));
-
 /** From where the press began to where it is, in any direction, cut at the edge of the page. */
 export function drawn(from: Point, to: Point): Place {
   const [left, right] = [from.x, to.x].map((x) => between(x, 0, 1)).sort((a, b) => a - b);
