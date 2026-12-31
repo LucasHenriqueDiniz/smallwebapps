@@ -108,7 +108,9 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
       ? on.matches(".box-remove, .is-ne") || (isFinger && box.id !== selected)
       : !onAdd || event.pointerType === "touch";
     if (isLeftAlone) return;
-    on.setPointerCapture(event.pointerId);
+    // Not on the handle: that one leaves the page when another box is picked. The cursor would be the one of the layer.
+    layer.current!.setPointerCapture(event.pointerId);
+    layer.current!.style.cursor = getComputedStyle(on).cursor;
     hold.current = { pointer: event.pointerId, from, pressed: [event.clientX, event.clientY], box, corner: box && cornerAt(on, event), isStill: isFinger };
     if (box) onSelect(box.id);
   }
@@ -125,7 +127,7 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     notice(event);
     const held = heldBy(event);
     if (!held) return;
-    // The handle left the page with the button down, and nothing said when the button came up.
+    // The button came up under a menu, and nothing said so.
     if (event.pointerType !== "touch" && !event.buttons) return letGo(event);
     const { from, pressed, box, corner } = held;
     const { x, y } = pointAt(event);
@@ -137,7 +139,13 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     if (held.isStill && Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) < SHORTEST_DRAG) return;
     held.isStill = false;
     wentSomewhere();
-    onChange(corner ? resized(box, corner, x - from.x, y - from.y, keepsShape) : moved(box, x - from.x, y - from.y));
+    lay(box, corner ? resized(box, corner, x - from.x, y - from.y, keepsShape) : moved(box, x - from.x, y - from.y));
+  }
+
+  /** Only the place changes. How the box looks may have been changed since it was pressed. */
+  function lay({ id }: T, { x, y, w, h }: Place) {
+    const box = boxes.find((one) => one.id === id);
+    if (box) onChange({ ...box, x, y, w, h });
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
@@ -163,7 +171,7 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
   function onPointerCancel(event: PointerEvent) {
     press.current = null;
     const held = heldBy(event);
-    if (held?.box && !held.isStill) onChange(held.box);
+    if (held?.box && !held.isStill) lay(held.box, held.box);
     letGo(event);
   }
 
@@ -171,6 +179,8 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     if (!heldBy(event)) return;
     hold.current = null;
     setDraft(null);
+    layer.current!.style.cursor = "";
+    if (layer.current!.hasPointerCapture(event.pointerId)) layer.current!.releasePointerCapture(event.pointerId);
   }
 
   /** What was clicked, and where: what was pressed. A key or a screen reader clicks without a press. */
