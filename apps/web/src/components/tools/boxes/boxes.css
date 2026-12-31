@@ -1,20 +1,30 @@
-/* Boxes laid over a page. The handles stay the size of a fingertip whatever the box. */
-.box-layer { position: absolute; inset: 0; touch-action: pan-x pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+/* Boxes laid over a page. Each tool says how far its handles stand from a box (--away) and by how much a finger may miss it (--reach). */
+.box-layer { position: absolute; inset: 0; isolation: isolate; touch-action: pan-x pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
 .box-layer[data-draws] { cursor: crosshair; }
-.box { position: absolute; }
-.box-body { width: 100%; height: 100%; cursor: move; touch-action: none; border-radius: 3px; }
+.box { position: absolute; --away: 8px; --reach: 0px; }
+.box-body { position: relative; width: 100%; height: 100%; cursor: move; border-radius: 3px; }
 .box-body:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
-.box[data-selected] { z-index: 2; }
 .box[data-selected] .box-body, .box-draft { outline: 2px solid #1763d1; outline-offset: 0; box-shadow: 0 0 0 4px rgba(255,255,255,.75); }
 .box-draft { background: rgba(23,99,209,.18); }
-.box-corner, .box-remove { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; touch-action: none; }
-.box-corner::before, .box-remove::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: #1763d1; box-shadow: 0 0 0 2px #fff; }
-.box-corner > svg, .box-remove > svg { position: relative; }
-.box-corner.is-nw { left: -22px; top: -22px; cursor: nwse-resize; }
-.box-corner.is-nw::before { inset: 15px; }
-.box-corner.is-se { right: -30px; bottom: -30px; cursor: nwse-resize; }
-.box-remove { right: -30px; top: -30px; cursor: pointer; }
-.box-remove::before { background: #b3202f; }
+.box-corner, .box-remove { position: absolute; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: #1763d1; box-shadow: 0 0 0 2px #fff; color: #fff; }
+.box-corner { cursor: nwse-resize; }
+.box-corner.is-nw { left: -7px; top: -7px; width: 14px; height: 14px; }
+.box-corner.is-se { right: -21px; bottom: calc(-13px - var(--away)); }
+.box-remove { right: -21px; top: calc(-13px - var(--away)); background: #b3202f; cursor: pointer; }
+.box-remove:focus-visible { border-radius: 50%; }
+
+/* What a finger still takes around a box and its handles. It lies under every box, so a touch takes the one it sees. A mouse or a pen hits what it sees and finds none of it. */
+.box-reach { position: absolute; inset: calc(0px - var(--reach)); z-index: -1; }
+.box-reach.is-nw, .box-reach.is-ne, .box-reach.is-se { inset: auto; width: 44px; height: 44px; border-radius: 50%; }
+.box-reach.is-nw { left: -22px; top: -22px; }
+.box-reach.is-ne { right: -30px; top: calc(-22px - var(--away)); }
+.box-reach.is-se { right: -30px; bottom: calc(-22px - var(--away)); }
+.box[data-selected] > :not(.box-reach) { z-index: 2; }
+.box-layer[data-precise] .box-reach { display: none; }
+
+/* A finger scrolls over a box until it has been tapped, or scrolling would drag it off what it covers. Two fingers zoom over any of them. */
+.box-reach, .box-body { touch-action: pan-x pan-y pinch-zoom; }
+.box[data-selected] > :not(.is-ne) { touch-action: pinch-zoom; }
 
 /* The picture or page under the boxes. */
 .sheet { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }

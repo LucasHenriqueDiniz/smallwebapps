@@ -20,6 +20,8 @@ export function inside<T extends Place>(box: T): T {
   return { ...box, w, h, x: between(box.x, 0, 1 - w), y: between(box.y, 0, 1 - h) };
 }
 
+export const holds = ({ x, y, w, h }: Place, point: Point) => point.x >= x && point.x <= x + w && point.y >= y && point.y <= y + h;
+
 /** From where the press began to where it is, in any direction, cut at the edge of the page. */
 export function drawn(from: Point, to: Point): Place {
   const [left, right] = [from.x, to.x].map((x) => between(x, 0, 1)).sort((a, b) => a - b);

@@ -14,13 +14,13 @@ export type Tools = {
 export type Job = { pdf: PDFDocumentProxy; name: string; marks: readonly Mark[] };
 
 export async function redact({ pdf, name, marks }: Job, { draw, onPage }: Tools) {
-  const { terms, rest, blind } = await readWords(pdf, marks);
+  const { terms, rest, cut, stray, blind } = await readWords(pdf, marks);
   const [{ rebuild }, { checkCopy }] = await Promise.all([import("./rebuild"), import("./check")]);
   const bytes = await rebuild(pdf.numPages, (page) => draw(page, marks.filter((mark) => mark.page === page)), onPage);
   await checkCopy(bytes, pdf.numPages);
   const fileName = redactedName(name);
   const inName = elsewhere(terms, [{ page: 0, text: fileName }]).map(({ term }) => term);
-  return { bytes, fileName, found: elsewhere(terms, rest), inName, blind };
+  return { bytes, fileName, found: elsewhere(terms, rest), inName, cut, stray, blind };
 }
 
 export type Redacted = Awaited<ReturnType<typeof redact>>;

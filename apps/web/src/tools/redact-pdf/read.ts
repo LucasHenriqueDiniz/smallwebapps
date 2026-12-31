@@ -1,7 +1,7 @@
 /** What pdf.js reads of the original: the words under the boxes, and everything left to see. */
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { Mark } from "./marks";
-import { split, termsOf, wordsOf, type Term, type TextRun, type View, type Word } from "./words";
+import { cutOf, split, termsOf, wordsOf, type CutPage, type Term, type TextRun, type View, type Word } from "./words";
 
 async function wordsOn(page: PDFPageProxy, view: View): Promise<Word[]> {
   const { items } = await page.getTextContent();
@@ -24,15 +24,26 @@ async function notesOn(page: PDFPageProxy, view: View): Promise<Word[]> {
 export async function readWords(pdf: PDFDocumentProxy, marks: readonly Mark[]) {
   const terms = new Map<string, Term>();
   const rest: { page: number; text: string }[] = [];
+  const cut: CutPage[] = [];
+  /** Boxes with no words under them on a page that has text, and the count of those on pages with none, such as a scan. */
+  const stray: { page: number; boxes: number }[] = [];
   let blind = 0;
   for (let number = 1; number <= pdf.numPages; number++) {
     const page = await pdf.getPage(number);
     const view = page.getViewport({ scale: 1 }) as View;
-    const words = [...(await wordsOn(page, view)), ...(await notesOn(page, view))];
-    const { under, rest: left } = split(words, marks.filter((mark) => mark.page === number));
-    blind += under.filter((found) => found.length === 0).length;
+    const printed = await wordsOn(page, view);
+    const words = [...printed, ...(await notesOn(page, view))];
+    const boxes = marks.filter((mark) => mark.page === number);
+    const { under, rest: left } = split(words, boxes);
+    const bare = under.filter((found) => found.length === 0).length;
+    // A scan with a field filled in over it is still a scan.
+    if (printed.length === 0) blind += bare;
+    else if (bare > 0) stray.push({ page: number, boxes: bare });
+    // Only the page's own text: a field or a note has no place for each of its words.
+    const halves = cutOf(printed, boxes);
+    if (halves.length > 0) cut.push({ page: number, words: halves });
     termsOf(under).forEach((term) => terms.set(term.flat, term));
     rest.push({ page: number, text: left.map(({ text }) => text).join("") });
   }
-  return { terms: [...terms.values()], rest, blind };
+  return { terms: [...terms.values()], rest, cut, stray, blind };
 }

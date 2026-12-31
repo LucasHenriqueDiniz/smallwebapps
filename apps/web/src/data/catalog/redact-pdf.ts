@@ -17,7 +17,7 @@ export const redactPdf: AppDefinition = {
   features: [
     "Boxes on any page, or the same box on every page",
     "The copy is opened and checked before you can download it",
-    "Says where a covered word can still be read",
+    "Says where a covered word can still be read, and which words are only partly covered",
     "Opens PDFs with a password",
   ],
   faq: [
