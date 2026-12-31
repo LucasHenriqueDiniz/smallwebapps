@@ -86,6 +86,8 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
    */
   const notice = ({ pointerType }: PointerEvent) => layer.current!.toggleAttribute("data-precise", pointerType !== "touch");
 
+  const isFar = ({ pressed: [x, y] }: Hold<T>, { clientX, clientY }: PointerEvent) => Math.max(Math.abs(clientX - x), Math.abs(clientY - y)) > SHORTEST_DRAG;
+
   /** The press may be over by now: a finger came down after the mouse, and scrolled. */
   const wentSomewhere = () => { if (press.current) press.current.hasMoved = true; };
 
@@ -134,14 +136,16 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     if (!held) return;
     // The button came up under a menu, or with another one still down, and nothing said so.
     if (event.pointerType !== "touch" && !(event.buttons & 1)) return letGo();
-    const { from, pressed, box, corner } = held;
+    const { from, box, corner } = held;
     const { x, y } = pointAt(event);
     if (!box) {
+      // Drawn and taken back to where it began, it is no click either.
+      if (isFar(held, event)) wentSomewhere();
       setDraft(drawn(from, { x, y }));
       return;
     }
     // A finger shakes as it presses.
-    if (held.isStill && Math.hypot(event.clientX - pressed[0], event.clientY - pressed[1]) < SHORTEST_DRAG) return;
+    if (held.isStill && !isFar(held, event)) return;
     held.isStill = false;
     wentSomewhere();
     lay(box, corner ? resized(box, corner, x - from.x, y - from.y, keepsShape) : moved(box, x - from.x, y - from.y));
@@ -165,10 +169,10 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
   }
 
   /** Ends where the button was let go. The draft on a slow screen is still a step behind, and would leave the last letters out. */
-  function endDrawing({ from, pressed: [x, y] }: Hold<T>, event: PointerEvent) {
-    // Drawn over the edge of the page, hardly any of it is left, and still it was no click.
-    if (Math.max(Math.abs(event.clientX - x), Math.abs(event.clientY - y)) > SHORTEST_DRAG) wentSomewhere();
-    const place = drawn(from, pointAt(event));
+  function endDrawing(held: Hold<T>, event: PointerEvent) {
+    // By the pointer and not by what was drawn: over the edge of the page, hardly any of that is left.
+    if (isFar(held, event)) wentSomewhere();
+    const place = drawn(held.from, pointAt(event));
     const { width, height } = layer.current!.getBoundingClientRect();
     if (Math.min(place.w * width, place.h * height) > SHORTEST_DRAG) onAdd?.(place, { x: place.x + place.w / 2, y: place.y + place.h / 2 });
   }
