@@ -25,7 +25,7 @@ describe("the copy", () => {
     expect(await holds(result.bytes, "Nothing to hide")).toBe(false);
     expect([await textOf(result.bytes, 1), await textOf(result.bytes, 2)]).toEqual(["", ""]);
     expect(await imagesIn(result.bytes)).toHaveLength(2);
-    expect(result).toMatchObject({ found: [], inName: [], blind: 0, fileName: "contract-redacted.pdf" });
+    expect(result).toMatchObject({ found: [], inName: [], cut: [], stray: [], blind: 0, fileName: "contract-redacted.pdf" });
   });
 
   it("puts each page in the file before the next is drawn", async () => {
@@ -61,8 +61,32 @@ describe("the warning about what is still in sight", () => {
     expect(result).toMatchObject({ found: [{ term: "ZQ-55881", pages: [2] }], blind: 0 });
   });
 
-  it("counts the boxes with no words to read under them", async () => {
-    const result = await redactBytes(await letter(), [mark(1, { y: 0.7, h: 0.1 })]);
-    expect(result.blind).toBe(1);
+  it("names the word a box covers only in part, and its page", async () => {
+    // "Nothing" starts 50 points in and is about 48 wide, 700 points up a page 842 tall.
+    const result = await redactBytes(await letter(), [mark(2, { x: 0.05, w: 0.08, y: 0.15, h: 0.03 })]);
+    expect(result.cut).toEqual([{ page: 2, words: ["Nothing"] }]);
+  });
+
+  it("puts the cut words of one page together", async () => {
+    // Over the lower half of the letters of the whole line.
+    const result = await redactBytes(await letter(), [mark(2, { y: 0.1637, h: 0.03 })]);
+    expect(result.cut).toEqual([{ page: 2, words: ["Nothing", "hide", "here"] }]);
+  });
+
+  it("does not call a filled field half covered", async () => {
+    const before = await letter((doc) => {
+      const field = doc.getForm().createTextField("id");
+      field.setText("ZQ-55881");
+      field.addToPage(doc.getPage(0), { x: 50, y: 300, width: 200, height: 24 });
+    });
+    const result = await redactBytes(before, [mark(1, { y: 0.6, h: 0.06, x: 0.05, w: 0.17 })]);
+    expect(result).toMatchObject({ cut: [], stray: [], blind: 0 });
+  });
+
+  it("tells apart a box beside the words from one on a page with no text at all", async () => {
+    const before = await letter((doc) => void doc.addPage());
+    const low = { y: 0.7, h: 0.1 };
+    const result = await redactBytes(before, [mark(1, low), mark(1, { ...low, id: 4 }), mark(3, low)]);
+    expect(result).toMatchObject({ stray: [{ page: 1, boxes: 2 }], blind: 1 });
   });
 });

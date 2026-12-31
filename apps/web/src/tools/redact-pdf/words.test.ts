@@ -1,7 +1,7 @@
 import { PDFDocument, PDFName, StandardFonts, degrees, type PDFPage } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { openPdf } from "./test-files";
-import { elsewhere, split, termsOf, wordsOf, type TextRun, type View } from "./words";
+import { elsewhere, isCut, split, termsOf, wordsOf, type TextRun, type View } from "./words";
 
 /** One line on a page turned, cropped or enlarged, read the way the page reads it. */
 async function words(set: (page: PDFPage) => void) {
@@ -33,6 +33,34 @@ describe("where a word is", () => {
     expect(x).toBeGreaterThan(0);
     expect(x + w).toBeLessThan(1);
     expect(Math.min(w * view.width, h * view.height)).toBeCloseTo(16 * unit, 0);
+  });
+});
+
+describe("a word left half covered", () => {
+  const word = { text: "Zimmermann", line: 0, box: { x: 0.2, y: 0.4, w: 0.3, h: 0.02 } };
+  const over = (x: number, y: number, w: number, h: number) => ({ x: word.box.x + x * word.box.w, y: word.box.y + y * word.box.h, w: w * word.box.w, h: h * word.box.h });
+
+  it.each([
+    ["under a box drawn tight around it", [over(0, 0, 1, 1)], false],
+    ["half covered", [over(0, 0, 0.5, 1)], true],
+    ["covered along the foot of its letters", [over(0, 0.5, 1, 1)], true],
+    ["only touched by the box of the line above", [over(0, -0.9, 1, 1)], false],
+    ["covered by two boxes together", [over(0, 0, 0.55, 1), over(0.5, 0, 0.5, 1)], false],
+    ["covered but for its last letter", [over(0, 0, 0.9, 1)], false],
+    ["not covered at all", [], false],
+  ])("is right for a word %s", (_, marks, cut) => {
+    expect(isCut(word, marks)).toBe(cut);
+  });
+
+  it.each([90, 180, 270])("is seen on a page turned %i degrees", async (angle) => {
+    const { words: read } = await words((page) => page.setRotation(degrees(angle)));
+    const { box } = read.find(({ text }) => text === "Quimby")!;
+    const half = box.w >= box.h ? { ...box, w: box.w / 2 } : { ...box, h: box.h / 2 };
+    expect([isCut({ text: "Quimby", line: 0, box }, [half]), isCut({ text: "Quimby", line: 0, box }, [box])]).toEqual([true, false]);
+  });
+
+  it.each(["St.", "of", "個人情報保護", "ひらがなです", "カタカナ", "สวัสดีครับ", "ສະບາຍດີ", "សួស្តីបង", "မင်္ဂလာပါ"])("says nothing of %s", (text) => {
+    expect(isCut({ ...word, text }, [over(0, 0, 0.5, 1)])).toBe(false);
   });
 });
 

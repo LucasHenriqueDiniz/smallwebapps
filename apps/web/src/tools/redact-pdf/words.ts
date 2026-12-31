@@ -12,9 +12,17 @@ export type View = { width: number; height: number; convertToViewportPoint: (x: 
 export type Word = { text: string; box: Place; line: number };
 export type Term = { text: string; flat: string };
 export type Found = { term: string; pages: number[] };
+/** The words of one page that the boxes cover only in part. */
+export type CutPage = { page: number; words: string[] };
 
 /** Shorter than this is "of" or "St.", which is on every page and tells nothing. */
 const SHORTEST = 4;
+/** These put no space between words, so a run of them is a whole sentence and a box over part of it cuts nothing. */
+const UNSPACED = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]/u;
+/** Points looked at on a word, along it and across it. */
+const [ALONG, ACROSS] = [12, 4];
+/** Less than the first is a box that reached into the line beside it. More than the second is covered: the place of a letter is only estimated. */
+const [TOUCHED, COVERED] = [0.25, 0.8];
 /** Below and above the line the letters are written on, in heights of the text. */
 const [BELOW, ABOVE] = [0.1, 0.7];
 /** How wide a letter is beside the others, roughly, in most fonts. */
@@ -52,6 +60,25 @@ function isUnder({ box, text }: Word, mark: Place): boolean {
   const [dx, dy] = isLevel ? [spare, 0] : [0, spare];
   return mark.x < box.x + box.w - dx && mark.x + mark.w > box.x + dx && mark.y < box.y + box.h - dy && mark.y + mark.h > box.y + dy;
 }
+
+/** How much of a word the boxes cover together, from 0 to 1. */
+function shareUnder({ x, y, w, h }: Place, marks: readonly Place[]): number {
+  const [columns, rows] = w >= h ? [ALONG, ACROSS] : [ACROSS, ALONG];
+  const points = Array.from({ length: columns * rows }, (_, i) => [x + (w * ((i % columns) + 0.5)) / columns, y + (h * (Math.floor(i / columns) + 0.5)) / rows]);
+  const under = points.filter(([px, py]) => marks.some((mark) => px >= mark.x && px <= mark.x + mark.w && py >= mark.y && py <= mark.y + mark.h));
+  return under.length / points.length;
+}
+
+/** A word the boxes cover in part, so that some of it can still be read. */
+export function isCut({ text, box }: Word, marks: readonly Place[]): boolean {
+  const plain = flat(trimmed(text));
+  if ([...plain].length < SHORTEST || UNSPACED.test(plain)) return false;
+  const share = shareUnder(box, marks);
+  return share >= TOUCHED && share <= COVERED;
+}
+
+/** Each cut word of a page once, as it is written. */
+export const cutOf = (words: readonly Word[], marks: readonly Place[]) => [...new Set(words.filter((word) => isCut(word, marks)).map(({ text }) => trimmed(text)))];
 
 /** Splits the words of a page into the ones some box touches and the ones left to read. */
 export function split(words: readonly Word[], boxes: readonly Place[]) {
