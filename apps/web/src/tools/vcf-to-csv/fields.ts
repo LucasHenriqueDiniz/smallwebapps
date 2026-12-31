@@ -25,9 +25,17 @@ const entry = (list: "phones" | "emails" | "urls"): Take => (contact, _, value, 
   if (text) contact[list].push({ value: text, type });
 };
 
-const oneText = (key: "name" | "nickname" | "title"): Take => (contact, _, value) => {
-  contact[key] = unescape(value).trim();
+const addNote = (contact: Contact, note: string) => {
+  contact.notes = [contact.notes, note].filter(Boolean).join("\n");
 };
+
+/** For what a contact holds one of. A card that says it twice keeps the first, and the other goes to the notes. */
+function say(contact: Contact, key: "name" | "nickname" | "title" | "company" | "department" | "birthday", text: string) {
+  if (!contact[key]) contact[key] = text;
+  else if (text && text !== contact[key]) addNote(contact, `Also ${key}: ${text}`);
+}
+
+const oneText = (key: "name" | "nickname" | "title"): Take => (contact, _, value) => say(contact, key, unescape(value).trim());
 
 /** The lines this reader carries over, by name. */
 export const TAKES: Record<string, Take> = {
@@ -43,17 +51,18 @@ export const TAKES: Record<string, Take> = {
   },
   ORG: (contact, _, value) => {
     const [company = "", ...departments] = partsOf(value);
-    Object.assign(contact, { company, department: departments.filter(Boolean).join(", ") });
+    say(contact, "company", company);
+    say(contact, "department", departments.filter(Boolean).join(", "));
   },
   ADR: (contact, _, value, type) => {
     const [poBox = "", extended = "", street = "", city = "", region = "", zip = "", country = ""] = partsOf(value);
     if (poBox || extended || street || city || region || zip || country) contact.addresses.push({ type, poBox, extended, street, city, region, zip, country });
   },
   BDAY: (contact, property, value) => {
-    contact.birthday = birthdayOf(unescape(value), "X-APPLE-OMIT-YEAR" in property.params);
+    say(contact, "birthday", birthdayOf(unescape(value), "X-APPLE-OMIT-YEAR" in property.params));
   },
   NOTE: (contact, _, value) => {
-    contact.notes = [contact.notes, unescape(value).trim()].filter(Boolean).join("\n");
+    addNote(contact, unescape(value).trim());
   },
   CATEGORIES: (contact, _, value) => {
     contact.categories.push(...partsOf(value, ",").filter(Boolean));

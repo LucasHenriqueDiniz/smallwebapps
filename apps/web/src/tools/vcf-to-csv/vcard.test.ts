@@ -135,4 +135,11 @@ describe("a whole file", () => {
   it("has no contact for an empty card", () => {
     expect(readVcards(utf8(card()))!.contacts).toEqual([]);
   });
+
+  it("keeps a second job title, company or birthday of one card in its notes", () => {
+    const card = "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Ana Lima\r\nTITLE:Doctor\r\nTITLE:Teacher\r\nORG:Clinic;Heart\r\nORG:School\r\nNICKNAME:Aninha\r\nNICKNAME:Nana\r\nBDAY:1990-04-01\r\nBDAY:1991-05-02\r\nNOTE:Likes tea\r\nEND:VCARD\r\n";
+    const [ana] = readVcards(new TextEncoder().encode(card))!.contacts;
+    expect([ana.title, ana.company, ana.department, ana.nickname, ana.birthday]).toEqual(["Doctor", "Clinic", "Heart", "Aninha", "1990-04-01"]);
+    for (const other of ["Teacher", "School", "Nana", "1991-05-02", "Likes tea"]) expect(ana.notes).toContain(other);
+  });
 });
