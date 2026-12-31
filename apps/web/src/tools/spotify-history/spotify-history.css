@@ -6,6 +6,7 @@
 .sh-small { margin: 10px 0 0; color: var(--muted); font-size: .92rem; }
 .sh-nothing { color: var(--muted); }
 .sh-alert { margin: 0; padding: 16px 20px; border-radius: 16px; background: var(--accent-soft); font-weight: 600; }
+.sh-card > .sh-alert { margin-top: 14px; }
 .sh-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0 0; }
 
 .sh-summary { padding: clamp(18px, 3vw, 32px); border-radius: var(--radius-panel); background: var(--tone-soft); }

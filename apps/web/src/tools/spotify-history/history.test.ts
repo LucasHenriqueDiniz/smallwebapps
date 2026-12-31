@@ -1,8 +1,9 @@
 import { afterAll, describe, expect, test } from "vitest";
 import { buildHistory } from "./history";
+import { rankOf } from "./rank";
 import { readPlay } from "./record";
-import { partOfYear, scopeOf, totalsOf } from "./scope";
-import { extended } from "./fixtures";
+import { partOfYear, scopeOf, totalsOf, yearsOf } from "./scope";
+import { account, extended } from "./fixtures";
 import { monthsOf, weekOf } from "./time";
 
 const zone = process.env.TZ;
@@ -42,11 +43,12 @@ describe("the reader's own calendar", () => {
     const all = scopeOf(history, null, false).plays;
     expect(monthsOf(history, all, null).map(({ month, ms }) => [month, ms])).toEqual([[10, 60_000], [11, 0], [0, 0], [1, 60_000]]);
     expect(monthsOf(history, scopeOf(history, 2024, false).plays, 2024)).toHaveLength(12);
-    expect(partOfYear(history, 2023)).toEqual([10, 10]);
+    expect(partOfYear(history, scopeOf(history, 2023, false).plays)).toEqual([10, 10]);
   });
 
   test("says nothing about a year with both ends", () => {
-    expect(partOfYear(historyIn("UTC", "2024-01-02T00:00:00Z", "2024-12-30T00:00:00Z"), 2024)).toBeNull();
+    const whole = historyIn("UTC", "2024-01-02T00:00:00Z", "2024-12-30T00:00:00Z");
+    expect(partOfYear(whole, scopeOf(whole, 2024, false).plays)).toBeNull();
   });
 });
 
@@ -65,5 +67,30 @@ describe("what counts", () => {
     expect(Array.from(scopeOf(history, null, false).plays)).toEqual([]);
     expect(Array.from(scopeOf(history, null, true).plays)).toEqual([0]);
     expect(Array.from(scopeOf(history, null, true).videos)).toEqual([1]);
+  });
+});
+
+describe("a private session that is not counted", () => {
+  const secret = (ts: string) => readPlay(extended(ts, "A", "B", 60_000, { incognito_mode: true }), "extended", false)!;
+
+  test("adds no year to pick and no month to the note", () => {
+    process.env.TZ = "UTC";
+    const history = buildHistory([secret("2022-05-01T00:00:00Z"), secret("2023-01-01T00:00:00Z"), at("2023-03-01T00:00:00Z"), secret("2023-12-01T00:00:00Z")]);
+    expect(yearsOf(history, scopeOf(history, null, false))).toEqual([2023]);
+    expect(yearsOf(history, scopeOf(history, null, true))).toEqual([2022, 2023]);
+    expect(partOfYear(history, scopeOf(history, 2023, false).plays)).toEqual([2, 2]);
+  });
+});
+
+describe("how many artists", () => {
+  test("is the length of the list: not one with no name, nor one only heard in passing", () => {
+    process.env.TZ = "UTC";
+    const nameless = readPlay(account("2024-01-01 10:00", "Song", "Unknown Artist", 60_000), "account", false)!;
+    const passing = readPlay(extended("2024-01-02T10:00:00Z", "Blink", "Cy", 2_000), "extended", false)!;
+    const history = buildHistory([nameless, passing, at("2024-01-03T10:00:00Z")]);
+    const { plays } = scopeOf(history, null, false);
+    expect(totalsOf(history, plays).artists).toBe(1);
+    expect(rankOf(history, plays, "artists", "time").map((row) => row.name)).toEqual(["Artist"]);
+    expect(totalsOf(history, plays).songs).toBe(rankOf(history, plays, "songs", "time").length);
   });
 });

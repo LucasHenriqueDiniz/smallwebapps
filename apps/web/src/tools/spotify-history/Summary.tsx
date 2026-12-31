@@ -16,7 +16,7 @@ export function Summary({ history, totals }: { history: History; totals: Totals 
     <section className="sh-summary" data-result aria-label="Everything in your history">
       <ul>{facts.map(([value, label]) => <li key={label}><strong>{value}</strong> <span>{label}</span></li>)}</ul>
       {first && (
-        <p><span>First song of all</span> <strong>{first.title}</strong> by {history.names[first.by]}, {dayName(history.day[totals.first!])}</p>
+        <p><span>First song of all</span> <strong>{first.title}</strong>{history.names[first.by] && ` by ${history.names[first.by]}`}, {dayName(history.day[totals.first!])}</p>
       )}
     </section>
   );

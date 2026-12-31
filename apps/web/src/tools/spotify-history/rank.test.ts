@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { rankingCsv } from "./csv-out";
 import { extended } from "./fixtures";
 import { buildHistory } from "./history";
-import { found, rankOf } from "./rank";
+import { found, listsIn, rankOf } from "./rank";
 import { readPlay } from "./record";
 import { scopeOf } from "./scope";
 
@@ -22,13 +22,13 @@ const names = (list: Parameters<typeof rankOf>[2], measure: "time" | "plays") =>
 
 describe("rankings", () => {
   test("by time and by plays", () => {
-    expect(names("artists", "time")).toEqual(["Émile", "Bo", "Cy"]);
-    expect(names("artists", "plays")).toEqual(["Bo", "Émile", "Cy"]);
+    expect(names("artists", "time")).toEqual(["Émile", "Bo"]);
+    expect(names("artists", "plays")).toEqual(["Bo", "Émile"]);
   });
 
   test("break a tie by the other measure and then by the alphabet", () => {
-    expect(names("songs", "time")).toEqual(["Long One", "Acorn", "Zebra", "=1+1", "Blink"]);
-    expect(names("songs", "plays")).toEqual(["Long One", "Acorn", "Zebra", "=1+1", "Blink"]);
+    expect(names("songs", "time")).toEqual(["Long One", "Acorn", "Zebra", "=1+1"]);
+    expect(names("songs", "plays")).toEqual(["Long One", "Acorn", "Zebra", "=1+1"]);
   });
 
   test("add up songs by their album", () => {
@@ -39,7 +39,13 @@ describe("rankings", () => {
     const rows = rankOf(history, plays, "artists", "time");
     expect(found(rows, "emi").map(({ place }) => place)).toEqual([1]);
     expect(found(rows, "BO")).toEqual([{ row: rows[1], place: 2 }]);
-    expect(found(rows, "  ")).toHaveLength(3);
+    expect(found(rows, "  ")).toHaveLength(2);
+  });
+
+  test("offers only the lists that have something, so podcasts alone open on podcasts", () => {
+    const radio = buildHistory([play(1, null as never, null as never, 900_000, { episode_name: "Ep", episode_show_name: "Night Radio" })]);
+    expect(listsIn(radio, scopeOf(radio, null, false).plays)).toEqual(["shows"]);
+    expect(listsIn(history, plays)).toEqual(["artists", "songs", "albums"]);
   });
 
   test("save every list, and a title that looks like a formula stays text", () => {

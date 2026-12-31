@@ -21,8 +21,11 @@ export function scopeOf(history: History, year: number | null, withPrivate: bool
   return { year, plays: Int32Array.from(plays), videos: Int32Array.from(videos) };
 }
 
-export function yearsOf(history: History): number[] {
-  return [...new Set(history.year)].sort((a, b) => a - b);
+/** The years with something that shows: a year of private sessions only is not offered while they are left out. */
+export function yearsOf(history: History, whole: Scope): number[] {
+  const years = new Set<number>();
+  for (const plays of [whole.plays, whole.videos]) for (const i of plays) years.add(history.year[i]);
+  return [...years].sort((a, b) => a - b);
 }
 
 export type Totals = {
@@ -49,7 +52,8 @@ export function totalsOf(history: History, plays: Int32Array): Totals {
     counted++;
     if (history.kind[i] !== SONG) continue;
     songs.add(history.item[i]);
-    artists.add(history.items[history.item[i]].by);
+    const by = history.items[history.item[i]].by;
+    if (history.names[by]) artists.add(by);
     days.add(history.day[i]);
     first ??= i;
   }
@@ -71,13 +75,12 @@ export function unranked(history: History, plays: Int32Array) {
 export const has = (history: History, flag: number) => history.flags.some((flags) => (flags & flag) !== 0);
 export const hasEpisodes = (history: History) => history.kind.includes(EPISODE);
 
-/** The first and last month with anything in it, from 0, or null when the year is whole. */
-export function partOfYear(history: History, year: number): [number, number] | null {
+/** The first and last month of a year's plays, from 0, or null when the year is whole or has none. */
+export function partOfYear(history: History, plays: Int32Array): [number, number] | null {
   let [from, to] = [11, 0];
-  for (let i = 0; i < history.count; i++) {
-    if (history.year[i] !== year) continue;
+  for (const i of plays) {
     from = Math.min(from, history.month[i]);
     to = Math.max(to, history.month[i]);
   }
-  return from === 0 && to === 11 ? null : [from, to];
+  return from > to || (from === 0 && to === 11) ? null : [from, to];
 }

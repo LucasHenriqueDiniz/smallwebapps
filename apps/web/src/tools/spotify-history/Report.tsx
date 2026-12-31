@@ -34,19 +34,21 @@ export function Report({ history, isExample }: { history: History; isExample: bo
   const [withPrivate, setWithPrivate] = useState(false);
   const [measure, setMeasure] = useState<Measure>("time");
   // The button answers at once; a long history is counted right after.
-  const year = useDeferredValue(picked);
+  const wanted = useDeferredValue(picked);
   const isWhole = useDeferredValue(true, false);
-  const years = useMemo(() => yearsOf(history), [history]);
   const whole = useMemo(() => scopeOf(history, null, withPrivate), [history, withPrivate]);
+  const years = useMemo(() => yearsOf(history, whole), [history, whole]);
+  // A year of private sessions only goes away when they are left out again.
+  const year = wanted !== null && years.includes(wanted) ? wanted : null;
   const everything = useMemo(() => totalsOf(history, whole.plays), [history, whole]);
   const scope = useMemo(() => (year === null ? whole : scopeOf(history, year, withPrivate)), [history, whole, year, withPrivate]);
   const totals = useMemo(() => totalsOf(history, scope.plays), [history, scope]);
   const isEmpty = scope.plays.length === 0;
 
   return (
-    <div className="sh-report" aria-busy={picked !== year}>
+    <div className="sh-report" aria-busy={picked !== wanted}>
       <Summary history={history} totals={everything} />
-      <Years history={history} years={years} scope={scope} totals={totals} picked={picked} onYear={setPicked} withPrivate={withPrivate} onPrivate={setWithPrivate} />
+      <Years history={history} years={years} scope={scope} totals={totals} picked={picked !== null && years.includes(picked) ? picked : null} onYear={setPicked} withPrivate={withPrivate} onPrivate={setWithPrivate} />
       {isEmpty ? <p className="sh-card sh-nothing">Nothing to count here.</p> : <TopLists history={history} plays={scope.plays} measure={measure} onMeasure={setMeasure} />}
       {!isEmpty && isWhole && <Parts history={history} scope={scope} whole={whole} withPrivate={withPrivate} isExample={isExample} />}
       <Saves history={history} scope={scope} measure={measure} />

@@ -2,8 +2,8 @@
 import { useDeferredValue, useMemo, useState, type CSSProperties } from "react";
 import { Search } from "lucide-react";
 import { Choice } from "@/components/tools/Choice";
-import { EPISODE, type History } from "./history";
-import { found, rankOf, type List, type Measure, type Row } from "./rank";
+import type { History } from "./history";
+import { found, listsIn, rankOf, type List, type Measure, type Row } from "./rank";
 import { count, length, number } from "./words";
 
 const FIRST = 10;
@@ -35,10 +35,10 @@ export function TopLists({ history, plays, measure, onMeasure }: Props) {
   const [typed, setTyped] = useState("");
   const [limit, setLimit] = useState(FIRST);
   const lists = useMemo(() => {
-    const has = { artists: true, songs: true, albums: plays.some((i) => history.album[i] >= 0), shows: plays.some((i) => history.kind[i] === EPISODE) };
-    return LISTS.filter(({ value }) => has[value]);
+    const here = listsIn(history, plays);
+    return LISTS.filter(({ value }) => here.includes(value));
   }, [history, plays]);
-  const list = lists.some(({ value }) => value === wantedList) ? wantedList : "artists";
+  const list = lists.some(({ value }) => value === wantedList) ? wantedList : (lists[0]?.value ?? "artists");
   const rows = useMemo(() => rankOf(history, plays, list, measure), [history, plays, list, measure]);
   const wanted = useDeferredValue(typed);
   const matches = useMemo(() => found(rows, wanted), [rows, wanted]);
@@ -46,6 +46,7 @@ export function TopLists({ history, plays, measure, onMeasure }: Props) {
   const most = rows.length > 0 ? Math.max(1, value(rows[0])) : 1;
   const title = LISTS.find((option) => option.value === list)!.label;
 
+  if (lists.length === 0) return null;
   return (
     <section className="sh-card" data-result aria-labelledby="sh-top">
       <h3 id="sh-top">What you heard most</h3>
@@ -58,7 +59,7 @@ export function TopLists({ history, plays, measure, onMeasure }: Props) {
         </label>
       </div>
       <p className="sh-small" aria-live="polite">{wanted.trim() ? `${number(matches.length)} of ${number(rows.length)} match` : `${number(rows.length)} in all`}</p>
-      {matches.length === 0 && <p className="sh-nothing">Nothing here by that name.</p>}
+      {wanted.trim() && matches.length === 0 && <p className="sh-nothing">Nothing here by that name.</p>}
       <ol className="sh-top" aria-label={`Top ${title.toLowerCase()}`}>
         {matches.slice(0, limit).map(({ row, place }) => <Place key={row.id} row={row} place={place} share={value(row) / most} measure={measure} />)}
       </ol>

@@ -46,8 +46,18 @@ export function rankOf(history: History, plays: Int32Array, list: List, measure:
     row.ms += history.ms[i];
     if (history.ms[i] >= COUNTS_MS) row.plays++;
   }
-  // A thing only ever opened and dropped in the first second has nothing to show.
-  return [...rows.values()].filter((row) => row.ms > 0 && row.name).sort(order(measure));
+  // Never played long enough to count is not on the list, so it is as long as the numbers above it say.
+  return [...rows.values()].filter((row) => row.plays > 0 && row.name).sort(order(measure));
+}
+
+const EVERY_LIST: readonly List[] = ["artists", "songs", "albums", "shows"];
+
+/** The lists with at least one place in them, in the order they are offered. */
+export function listsIn(history: History, plays: Int32Array): List[] {
+  return EVERY_LIST.filter((list) => plays.some((i) => {
+    const id = history.ms[i] >= COUNTS_MS ? idOf[list](history, i) : -1;
+    return id >= 0 && named(history, list, id).name !== "";
+  }));
 }
 
 const plain = (value: string) => value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();

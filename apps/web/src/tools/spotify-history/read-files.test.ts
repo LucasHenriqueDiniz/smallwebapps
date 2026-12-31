@@ -75,6 +75,21 @@ describe("the same play twice", () => {
     expect(await titles(older, json("x.json", [MOSS]), json("StreamingHistory_music_0.json", short))).toEqual(["Lake Road", "Moss", "Only Short"]);
   });
 
+  test("counts once when the short export names another artist, as on a compilation", async () => {
+    const short = [account("2024-03-02 18:05", "Lake Road", "A Guest Singer", 201_000)];
+    expect(await titles(older, json("StreamingHistory0.json", short))).toEqual(["Lake Road"]);
+  });
+
+  test("keeps both when the artist and the length differ, or the time is further off", async () => {
+    const short = [account("2024-03-02 18:05", "Lake Road", "A Guest Singer", 200_000), account("2024-03-02 18:09", "Lake Road", "A Guest Singer", 201_000)];
+    expect(await titles(older, json("StreamingHistory0.json", short))).toHaveLength(3);
+  });
+
+  test("lets one long play answer for one short play only", async () => {
+    const short = [account("2024-03-02 18:05", "Lake Road", "The Paper Kites Club", 201_000), account("2024-03-02 18:05", "Lake Road", "A Guest Singer", 201_000)];
+    expect(await titles(older, json("StreamingHistory0.json", short))).toHaveLength(2);
+  });
+
   test("matches one for one, so a song played twice within a minute keeps both", async () => {
     const short = [account("2024-03-02 18:05", "Lake Road", "The Paper Kites Club", 31_000), account("2024-03-02 18:06", "Lake Road", "The Paper Kites Club", 201_000)];
     expect(await titles(older, json("StreamingHistory0.json", short))).toHaveLength(2);
@@ -93,6 +108,23 @@ describe("files that will not do", () => {
     const { note, history } = await open(cut, json("good.json", [LAKE]));
     expect(history.count).toBe(1);
     expect(note).toContain("Streaming_History_Audio_2023_1.json");
+  });
+
+  test("names a cut history whatever it is called, by how it begins", async () => {
+    const cutLong = '[{"ts":"2024-01-01T00:00:00Z","platform":"ios","ms_played":1000},{"ts":"2024';
+    const cutShort = '[{"endTime":"2024-01-01 10:00","artistName":"A","trackName":"B","msPlayed":1000},{"end';
+    const file = zip("a.zip", { "Spotify Extended Streaming History/part1.json": cutLong, "x/copy.json": cutShort, "x/Playlist1.json": '{"playlists":[', "x/StreamingHistory0.json": [account("2024-03-02 18:05", "A", "B", 60_000)] });
+    const { note } = await open(file);
+    expect(note).toContain("part1.json, copy.json");
+    expect(note).not.toContain("Playlist1");
+  });
+
+  test("says an empty file is empty, and never reports a share that is no number", async () => {
+    const shares: number[] = [];
+    const nothing = new File([], "StreamingHistory0.json");
+    await expect(readFiles([nothing], (share) => shares.push(share))).rejects.toThrow("StreamingHistory0.json is empty");
+    expect(shares.every(Number.isFinite)).toBe(true);
+    expect((await open(nothing, json("a.json", [LAKE]))).note).toContain("StreamingHistory0.json is empty");
   });
 
   test("says no to a zip that was cut", async () => {

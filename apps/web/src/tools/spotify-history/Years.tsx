@@ -14,8 +14,8 @@ type Props = {
   onPrivate: (withPrivate: boolean) => void;
 };
 
-function partNote(history: History, year: number): string {
-  const part = partOfYear(history, year);
+function partNote(history: History, scope: Scope, year: number): string {
+  const part = partOfYear(history, scope.videos.length > 0 ? Int32Array.from([...scope.plays, ...scope.videos]) : scope.plays);
   if (!part) return "";
   const [from, to] = part.map((month) => MONTHS[month]);
   return `Your files have ${from === to ? from : `${from} to ${to}`} of ${year}.`;
@@ -33,7 +33,7 @@ function apart(history: History, scope: Scope): string[] {
 
 export function Years({ history, years, scope, totals, onYear, picked, withPrivate, onPrivate }: Props) {
   const secret = history.flags.reduce((sum, flags) => sum + (flags & PRIVATE), 0);
-  const note = scope.year === null ? "" : partNote(history, scope.year);
+  const note = scope.year === null ? "" : partNote(history, scope, scope.year);
   return (
     <section className="sh-years" data-result aria-label="Year">
       <div role="group" aria-label="Pick a year">

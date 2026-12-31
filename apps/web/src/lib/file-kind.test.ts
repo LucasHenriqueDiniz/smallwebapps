@@ -26,6 +26,12 @@ describe("kindOf", () => {
     expect(toolsFor({ name: "download.zip", type: "" })).toContain("spotify-history");
   });
 
+  it("lets a WhatsApp chat keep its name when Spotify is in it", () => {
+    const names = ["WhatsApp Chat - Spotify Family.zip", "Conversa do WhatsApp com Spotify.zip", "my_spotify_data (1).zip", "about spotify.zip"];
+    expect(names.map((name) => kind(name))).toEqual(["chat", "chat", "listening", "archive"]);
+    expect(toolsFor({ name: names[0], type: "" })).toEqual(["whatsapp-chat-viewer"]);
+  });
+
   it("knows a video", () => {
     expect(["IMG_0042.MOV", "clip.mp4", "screen.webm"].map((name) => kind(name))).toEqual(["video", "video", "video"]);
   });

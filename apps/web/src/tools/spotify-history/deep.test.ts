@@ -52,6 +52,20 @@ describe("what the long history tells", () => {
     expect(leftBehind(back, null, false)).toEqual([]);
   });
 
+  test("a private play is no date either: last heard is the last one that shows", () => {
+    const later = play("2022-06-01T10:00:00Z", "Old", "Gone Band", { incognito_mode: true });
+    const gone = buildHistory([...old, later, play("2024-06-01T10:00:00Z", "Loop", "Bo")]);
+    expect(leftBehind(gone, null, false)[0].lastDay).toBe(gone.day[0]);
+    expect(leftBehind(gone, null, true)[0].lastDay).toBe(gone.day[30]);
+  });
+
+  test("nor does it move the day the twelve months are counted from", () => {
+    const later = play("2024-06-01T10:00:00Z", "Loop", "Bo", { incognito_mode: true });
+    const gone = buildHistory([...old, later]);
+    expect(leftBehind(gone, null, false)).toEqual([]);
+    expect(leftBehind(gone, null, true)).toHaveLength(1);
+  });
+
   test("skips before 30 seconds, five or more, and a late press of next is not one", () => {
     const skipped = mostSkipped(history, plays)!;
     expect([title(skipped.item), skipped.times]).toEqual(["Nope", 5]);

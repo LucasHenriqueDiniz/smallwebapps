@@ -91,7 +91,7 @@ export type FileKind = "takeout" | "followers" | "listening" | "chat" | "contact
 
 const FOLLOWERS = /^instagram.*\.zip$|^(followers|following|pending_follow_requests)(_\d+)?\.(json|html?)$/i;
 const CHAT = /whatsapp.*\.zip$|^_chat\.zip$/i;
-const LISTENING = /spotify.*\.zip$|^(Streaming_?History.*|endsong_\d+)( \(\d+\))?\.json$/i;
+const LISTENING = /^my_spotify_data.*\.zip$|^(Streaming_?History.*|endsong_\d+)( \(\d+\))?\.json$/i;
 
 /** What to call the file and which drawing it gets on the home page. */
 export function kindOf(file: Named): FileKind | null {
@@ -102,8 +102,8 @@ export function kindOf(file: Named): FileKind | null {
   if (OPENS["audio-cutter"].includes(ending)) return "audio";
   if (OPENS["vcf-to-csv"].includes(ending)) return "contacts";
   if (FOLLOWERS.test(file.name)) return "followers";
-  if (LISTENING.test(file.name)) return "listening";
   if (ending === "txt" || CHAT.test(file.name)) return "chat";
+  if (LISTENING.test(file.name)) return "listening";
   if (ending === "zip") return /takeout/i.test(file.name) ? "takeout" : "archive";
   return OPENS.tubetrace.includes(ending) ? "takeout" : "image";
 }

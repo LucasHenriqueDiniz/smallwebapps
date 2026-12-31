@@ -55,7 +55,7 @@ export default function HeicToJpgApp() {
     trip.rest();
   }
 
-  useHandedFile((file) => void open([file]));
+  useHandedFile((_, all) => void open(all));
 
   const ready = photos.filter(isConverted);
   const keepsNotes = notes === "keep";

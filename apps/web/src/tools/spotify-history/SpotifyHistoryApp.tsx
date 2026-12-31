@@ -66,7 +66,7 @@ export default function SpotifyHistoryApp() {
     }
   }
 
-  useHandedFile((file) => void openWith([file]));
+  useHandedFile((_, all) => void openWith(all));
 
   return (
     <div className="sh">

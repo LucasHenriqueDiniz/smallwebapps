@@ -7,19 +7,12 @@ import { PosterArt } from "./PosterArt";
 import type { History } from "./history";
 import { useStillHere } from "./use-still-here";
 import { posterData } from "./poster-data";
-import { yearsOf, type Scope } from "./scope";
+import type { Scope } from "./scope";
 
 const sharesImages = () => canShare(new File([], "poster.png", { type: "image/png" }));
 
-/** "2024", or "2019 to 2026" for all of it. */
-function titleOf(history: History, year: number | null): string {
-  if (year !== null) return String(year);
-  const years = yearsOf(history);
-  return years.length > 1 ? `${years[0]} to ${years[years.length - 1]}` : String(years[0]);
-}
-
 export function PosterCard({ history, scope, isExample }: { history: History; scope: Scope; isExample: boolean }) {
-  const data = useMemo(() => posterData(history, scope, titleOf(history, scope.year)), [history, scope]);
+  const data = useMemo(() => posterData(history, scope), [history, scope]);
   const fileName = `listening-${scope.year ?? "all-years"}`;
   const box = useRef<HTMLDivElement>(null);
   const here = useStillHere();

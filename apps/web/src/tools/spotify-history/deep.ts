@@ -49,29 +49,34 @@ export function mostSkipped(history: History, plays: Int32Array): SongCount | nu
 }
 
 export type Left = { artist: number; plays: number; lastDay: number };
+type Seen = Left & { heardDay: number };
 
 /**
  * Artists played often and then not once, not even for a second, in the twelve
  * months up to the last play of `year`, or of the whole history. A private play
- * is still a play, so it keeps an artist off the list; it only adds to their
- * count when private sessions are counted.
+ * that is not counted still keeps an artist off the list, and does nothing else:
+ * no date, count or reference day comes from it.
  */
 export function leftBehind(history: History, year: number | null, withPrivate: boolean): Left[] {
-  const artists = new Map<number, Left>();
+  const artists = new Map<number, Seen>();
   let latest = 0;
   for (let i = 0; i < history.count; i++) {
     if (year !== null && history.year[i] > year) break;
-    latest = history.day[i];
+    const shows = withPrivate || !(history.flags[i] & PRIVATE);
+    if (shows) latest = history.day[i];
     if (!isSong(history, i)) continue;
     const artist = history.items[history.item[i]].by;
     let seen = artists.get(artist);
-    if (!seen) artists.set(artist, (seen = { artist, plays: 0, lastDay: 0 }));
+    if (!seen) artists.set(artist, (seen = { artist, plays: 0, lastDay: 0, heardDay: 0 }));
+    seen.heardDay = history.day[i];
+    if (!shows) continue;
     seen.lastDay = history.day[i];
-    if (history.ms[i] >= COUNTS_MS && (withPrivate || !(history.flags[i] & PRIVATE))) seen.plays++;
+    if (history.ms[i] >= COUNTS_MS) seen.plays++;
   }
   return [...artists.values()]
-    .filter(({ artist, plays, lastDay }) => history.names[artist] && plays >= MANY_PLAYS && latest - lastDay >= LEFT_DAYS)
-    .sort((a, b) => b.plays - a.plays);
+    .filter(({ artist, plays, heardDay }) => history.names[artist] && plays >= MANY_PLAYS && latest - heardDay >= LEFT_DAYS)
+    .sort((a, b) => b.plays - a.plays)
+    .map(({ artist, plays, lastDay }) => ({ artist, plays, lastDay }));
 }
 
 /** The first day each of these songs was heard. */
