@@ -20,7 +20,7 @@
 .box-reach.is-ne { right: -30px; top: calc(-22px - var(--away)); }
 .box-reach.is-se { right: -30px; bottom: calc(-22px - var(--away)); }
 .box[data-selected] > :not(.box-reach) { z-index: 2; }
-.box-layer:not([data-touch]) .box-reach { display: none; }
+.box-layer[data-precise] .box-reach { display: none; }
 
 /* A finger scrolls over a box until it has been tapped, or scrolling would drag it off what it covers. */
 .box-reach, .box-body { touch-action: pan-x pan-y pinch-zoom; }
