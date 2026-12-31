@@ -8,6 +8,7 @@ import { unlockPdf } from "./catalog/unlock-pdf";
 import { whatsappChatViewer } from "./catalog/whatsapp-chat-viewer";
 import { removePhotoMetadata } from "./catalog/remove-photo-metadata";
 import { heicToJpg } from "./catalog/heic-to-jpg";
+import { vcfToCsv } from "./catalog/vcf-to-csv";
 
 export const apps: AppDefinition[] = [
   {
@@ -7373,6 +7374,6 @@ const seoClusterApps: AppDefinition[] = [
 apps.push(...seoClusterApps);
 
 // A new tool has a file of its own; see docs/decisions/app-catalog-layout.md.
-apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf, instagramUnfollowers, whatsappChatViewer, compressVideo, qrCodeGenerator, heicToJpg);
+apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf, instagramUnfollowers, whatsappChatViewer, compressVideo, qrCodeGenerator, heicToJpg, vcfToCsv);
 
 export const appMap = Object.fromEntries(apps.map((app) => [app.slug, app]));

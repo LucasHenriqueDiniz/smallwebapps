@@ -9,12 +9,12 @@ describe("listed tools", () => {
     expect(listedApps.every((app) => isIndexable(app.slug))).toBe(true);
     expect(listedApps.map((app) => app.slug).sort()).toEqual([
       "blur-photo", "compress-video", "exif-viewer", "heic-to-jpg", "image-to-text", "instagram-unfollowers", "pdf-ocr", "qr-code-generator", "remove-photo-metadata", "searchable-pdf", "sign-pdf", "tubetrace", "unlock-pdf",
-      "whatsapp-chat-viewer",
+      "vcf-to-csv", "whatsapp-chat-viewer",
     ]);
   });
 
   test("leave out every category that has nothing indexable", () => {
-    expect(listedCategories).toEqual(["PDF Tools", "Image / Inspection", "YouTube / Data", "Social / Data", "Video Tools"]);
+    expect(listedCategories).toEqual(["PDF Tools", "Image / Inspection", "Data Tools", "YouTube / Data", "Social / Data", "Video Tools"]);
   });
 
   test("group back into the same set by category", () => {

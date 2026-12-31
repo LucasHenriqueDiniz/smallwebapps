@@ -29,7 +29,7 @@ const CATEGORY_ORDER = [
 
 /**
  * Categories in display order, dropping any with no listed tool. Developer
- * Tools and Data Tools fall out this way: none of their tools is indexable.
+ * Tools falls out this way: none of its tools is indexable.
  */
 export const listedCategories = CATEGORY_ORDER.filter((category) =>
   listedApps.some((app) => app.category === category),
@@ -42,7 +42,7 @@ export const listedCategories = CATEGORY_ORDER.filter((category) =>
  * last, in catalog order; `listed.test.ts` fails until it is placed.
  */
 export const TOOL_NAV_ORDER = [
-  "instagram-unfollowers", "remove-photo-metadata", "sign-pdf", "heic-to-jpg", "compress-video", "tubetrace", "whatsapp-chat-viewer",
+  "instagram-unfollowers", "remove-photo-metadata", "sign-pdf", "heic-to-jpg", "compress-video", "tubetrace", "whatsapp-chat-viewer", "vcf-to-csv",
   "qr-code-generator", "blur-photo", "unlock-pdf", "image-to-text", "pdf-ocr", "exif-viewer", "searchable-pdf",
 ];
 

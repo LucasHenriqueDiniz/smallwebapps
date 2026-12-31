@@ -1,11 +1,11 @@
-import { Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, History, Image, ImageDown, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
+import { BookUser, Camera, ChartNoAxesColumn, EyeOff, FileSearch, FileText, History, Image, ImageDown, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
 
 /**
  * How a tool looks wherever it is named: its colour, its icon and a name short
  * enough for the tool bar. The colour belongs to the kind of file a tool opens,
  * so a PDF tool is purple on the home page, in the menu and on its own page.
  */
-export type Tone = "tube" | "image" | "pdf" | "chat" | "video" | "site";
+export type Tone = "tube" | "image" | "pdf" | "chat" | "video" | "sheet" | "site";
 export type ToolLook = { tone: Tone; icon: typeof Camera; short?: string };
 
 const byCategory: Record<string, ToolLook> = {
@@ -14,6 +14,7 @@ const byCategory: Record<string, ToolLook> = {
   "PDF Tools": { tone: "pdf", icon: FileText },
   "Social / Data": { tone: "chat", icon: MessagesSquare },
   "Video Tools": { tone: "video", icon: Video },
+  "Data Tools": { tone: "sheet", icon: BookUser },
 };
 
 const bySlug: Record<string, ToolLook> = {
@@ -29,6 +30,7 @@ const bySlug: Record<string, ToolLook> = {
   "instagram-unfollowers": { tone: "chat", icon: UserRoundX, short: "Unfollowers" },
   "whatsapp-chat-viewer": { tone: "chat", icon: MessagesSquare, short: "WhatsApp Chat" },
   "compress-video": { tone: "video", icon: Video, short: "Compress Video" },
+  "vcf-to-csv": { tone: "sheet", icon: BookUser, short: "Contacts" },
   "qr-code-generator": { tone: "image", icon: QrCode, short: "QR Code" },
   "searchable-pdf": { tone: "pdf", icon: FileSearch, short: "Searchable PDF" },
 };

@@ -24,6 +24,7 @@ const outcome: Record<string, string> = {
   "qr-code-generator": "Make a code that never expires",
   "exif-viewer": "See the camera, the date and the place inside it",
   "heic-to-jpg": "Get a JPG that opens on any computer",
+  "vcf-to-csv": "See the contacts and save them for Excel",
   "pdf-ocr": "Get the text of a scanned PDF",
   "searchable-pdf": "Get the same PDF back, with text you can search",
 };
@@ -79,6 +80,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
           <div data-kind="followers" hidden><FileObject kind="people" /></div>
           <div data-kind="chat" hidden><FileObject kind="chat" /></div>
           <div data-kind="video" hidden><FileObject kind="clip" /></div>
+          <div data-kind="contacts" hidden><FileObject kind="card" /></div>
           <div data-kind="pdf" hidden><FileObject kind="scan" /></div>
           <div data-kind="image" hidden><img id="preview" alt="" /></div>
           <p><strong id="file-name"></strong><span id="file-facts"></span><span>Still on your device. Nothing was sent.</span></p>
@@ -185,7 +187,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
     showInDock(next === null ? null : desk.querySelector<HTMLElement>(".dock .fits"));
     if (next) byId("question").textContent = fits.length > 0
       ? `What do you want from ${next.file.name}?`
-      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image, a video, a WhatsApp chat, or an export from Google or Instagram.`;
+      : `Nothing here opens ${next.file.name}. These tools take a PDF, an image, a video, a WhatsApp chat, a contacts file, or an export from Google or Instagram.`;
   }
 
   function hold(next: Held | null) {
@@ -327,6 +329,7 @@ const homeGuides = homeGuideSlugs.flatMap((slug) => navGuides.find((guide) => gu
 .dock .tone-pdf { --dock-tone: #7048d8; }
 .dock .tone-chat { --dock-tone: #1f7f42; }
 .dock .tone-video { --dock-tone: #0d7489; }
+.dock .tone-sheet { --dock-tone: #55780c; }
 .dock a:hover .dock-icon { transform: translateY(-4px); }
 .dock .rests { opacity: .38; }
 .dock .fits { background: rgba(180,196,230,.2); }
