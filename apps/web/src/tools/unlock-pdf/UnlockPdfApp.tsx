@@ -72,7 +72,7 @@ export default function UnlockPdfApp() {
     setTrying(false);
   }
 
-  useHandedFile((file) => void open([file]));
+  useHandedFile((_, all) => void open(all));
   const copies = entries.flatMap(({ copy }) => copy ?? []);
   const isWaiting = entries.some(({ state }) => state === "locked");
 

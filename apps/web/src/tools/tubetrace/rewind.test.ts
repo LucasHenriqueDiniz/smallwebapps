@@ -6,7 +6,7 @@ import { stampEntries, type StampedEntry } from "@/tools/tubetrace/recap";
 import { facesByChannel } from "@/tools/tubetrace/report/art/pictures";
 import { coverAddress } from "@/tools/tubetrace/covers";
 import { postersFor } from "@/tools/tubetrace/report/rewind/posters";
-import { fitSize, widthOf, wrap } from "@/tools/tubetrace/report/rewind/svg-text";
+import { fitSize, widthOf, wrap } from "@/lib/poster/svg-text";
 import { openingYear, rewindOf } from "@/tools/tubetrace/rewind";
 
 const DAY_MS = 86_400_000;

@@ -5,7 +5,7 @@ import { clockTime, count, day, dayWithWeekday, duration, number } from "../form
 import { channelName } from "../parts";
 import { FOOT_ROOM, MARGIN, Print, ROOM, Sheet, Words } from "./frame";
 import type { PosterProps } from "./posters";
-import { widthOf, wrap } from "./svg-text";
+import { widthOf, wrap } from "@/lib/poster/svg-text";
 
 const withoutYear = (text: string) => text.replace(/, \d{4}$/, "");
 

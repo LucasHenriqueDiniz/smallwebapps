@@ -29,7 +29,7 @@ export default function ArrangePdfApp() {
   const hasFiles = sources.size > 0 || locked.length > 0;
   const isShown = hasFiles && trip.phase === "rest";
   useLanding(isShown);
-  useHandedFile((file) => void add([file]));
+  useHandedFile((_, all) => void add(all));
   const all = [...sources.values()];
   const title = all.length === 1 ? all[0].name : `${all.length} PDFs`;
 

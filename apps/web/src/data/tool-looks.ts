@@ -1,4 +1,4 @@
-import { AudioLines, BookUser, Camera, ChartNoAxesColumn, Eraser, EyeOff, FileSearch, FileText, Film, History, Image, ImageDown, LayoutGrid, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
+import { AudioLines, BookUser, Camera, ChartNoAxesColumn, Eraser, EyeOff, FileSearch, FileText, Film, Headphones, History, IdCard, Image, ImageDown, LayoutGrid, LockKeyholeOpen, MapPinOff, MessagesSquare, QrCode, ScanLine, ScanText, Signature, UserRoundX, Video, Wrench } from "lucide-react";
 
 /**
  * How a tool looks wherever it is named: its colour, its icon and a name short
@@ -15,6 +15,7 @@ const byCategory: Record<string, ToolLook> = {
   "Social / Data": { tone: "chat", icon: MessagesSquare },
   "Video Tools": { tone: "video", icon: Video },
   "Audio Tools": { tone: "audio", icon: AudioLines },
+  "Music / Data": { tone: "audio", icon: Headphones },
   "Data Tools": { tone: "sheet", icon: BookUser },
 };
 
@@ -25,7 +26,9 @@ const bySlug: Record<string, ToolLook> = {
   "heic-to-jpg": { tone: "image", icon: ImageDown, short: "HEIC to JPG" },
   "remove-photo-metadata": { tone: "image", icon: MapPinOff, short: "Remove Metadata" },
   "blur-photo": { tone: "image", icon: EyeOff, short: "Blur Photo" },
+  "passport-photo": { tone: "image", icon: IdCard, short: "Passport Photo" },
   "pdf-ocr": { tone: "pdf", icon: FileText, short: "PDF to Text" },
+  "photo-to-scan": { tone: "pdf", icon: ScanLine, short: "Photo to Scan" },
   "sign-pdf": { tone: "pdf", icon: Signature, short: "Sign PDF" },
   "unlock-pdf": { tone: "pdf", icon: LockKeyholeOpen, short: "Unlock PDF" },
   "redact-pdf": { tone: "pdf", icon: Eraser, short: "Redact PDF" },
@@ -35,6 +38,7 @@ const bySlug: Record<string, ToolLook> = {
   "compress-video": { tone: "video", icon: Video, short: "Compress Video" },
   "trim-video": { tone: "video", icon: Film, short: "Trim Video" },
   "audio-cutter": { tone: "audio", icon: AudioLines, short: "Cut Audio" },
+  "spotify-history": { tone: "audio", icon: Headphones, short: "Listening" },
   "vcf-to-csv": { tone: "sheet", icon: BookUser, short: "Contacts" },
   "qr-code-generator": { tone: "image", icon: QrCode, short: "QR Code" },
   "searchable-pdf": { tone: "pdf", icon: FileSearch, short: "Searchable PDF" },
@@ -54,4 +58,5 @@ export const categoryNames: Record<string, string> = {
   "Social / Data": "Social",
   "Video Tools": "Video",
   "Audio Tools": "Audio",
+  "Music / Data": "Music",
 };

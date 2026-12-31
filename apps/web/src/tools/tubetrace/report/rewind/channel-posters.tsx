@@ -3,7 +3,7 @@ import { topVideosOf } from "../../channels";
 import { count, number, percent } from "../format";
 import { FOOT_ROOM, MARGIN, Print, ROOM, Round, Sheet, WIDTH, Words } from "./frame";
 import type { PosterProps } from "./posters";
-import { wrap } from "./svg-text";
+import { wrap } from "@/lib/poster/svg-text";
 
 const range = (length: number) => Array.from({ length }, (_, i) => i);
 

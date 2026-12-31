@@ -26,6 +26,7 @@ const CATEGORY_ORDER = [
   "Social / Data",
   "Video Tools",
   "Audio Tools",
+  "Music / Data",
 ];
 
 /**
@@ -43,7 +44,7 @@ export const listedCategories = CATEGORY_ORDER.filter((category) =>
  * last, in catalog order; `listed.test.ts` fails until it is placed.
  */
 export const TOOL_NAV_ORDER = [
-  "instagram-unfollowers", "remove-photo-metadata", "sign-pdf", "heic-to-jpg", "compress-video", "tubetrace", "arrange-pdf-pages", "whatsapp-chat-viewer", "audio-cutter", "vcf-to-csv",
+  "instagram-unfollowers", "remove-photo-metadata", "sign-pdf", "heic-to-jpg", "compress-video", "passport-photo", "tubetrace", "arrange-pdf-pages", "whatsapp-chat-viewer", "photo-to-scan", "audio-cutter", "vcf-to-csv", "spotify-history",
   "qr-code-generator", "redact-pdf", "blur-photo", "trim-video", "unlock-pdf", "image-to-text", "pdf-ocr", "exif-viewer", "searchable-pdf",
 ];
 
