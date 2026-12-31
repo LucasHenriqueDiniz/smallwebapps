@@ -22,9 +22,9 @@
 .box[data-selected] > :not(.box-reach) { z-index: 2; }
 .box-layer[data-precise] .box-reach { display: none; }
 
-/* A finger scrolls over a box until it has been tapped, or scrolling would drag it off what it covers. */
+/* A finger scrolls over a box until it has been tapped, or scrolling would drag it off what it covers. Two fingers zoom over any of them. */
 .box-reach, .box-body { touch-action: pan-x pan-y pinch-zoom; }
-.box[data-selected] > :not(.is-ne) { touch-action: none; }
+.box[data-selected] > :not(.is-ne) { touch-action: pinch-zoom; }
 
 /* The picture or page under the boxes. */
 .sheet { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }

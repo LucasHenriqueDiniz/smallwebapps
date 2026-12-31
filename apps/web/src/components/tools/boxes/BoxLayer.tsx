@@ -86,14 +86,19 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
    */
   const notice = ({ pointerType }: PointerEvent) => layer.current!.toggleAttribute("data-precise", pointerType !== "touch");
 
-  /** It may be gone by now: another finger was taken by the scroll. */
+  /** The press may be over by now: a finger came down after the mouse, and scrolled. */
   const wentSomewhere = () => { if (press.current) press.current.hasMoved = true; };
 
-  /** Of two fingers on one box, the last to come down has it. The other would pull it from where that one is. */
   const heldBy = ({ pointerId }: PointerEvent) => (hold.current?.pointer === pointerId ? hold.current : null);
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     notice(event);
+    // Two fingers zoom, and neither of them has the box.
+    if (!event.isPrimary) {
+      press.current = null;
+      giveUp();
+      return;
+    }
     const on = partAt(event);
     const from = pointAt(event);
     const box = boxOf(on);
@@ -127,8 +132,8 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     notice(event);
     const held = heldBy(event);
     if (!held) return;
-    // The button came up under a menu, and nothing said so.
-    if (event.pointerType !== "touch" && !event.buttons) return letGo(event);
+    // The button came up under a menu, or with another one still down, and nothing said so.
+    if (event.pointerType !== "touch" && !(event.buttons & 1)) return letGo();
     const { from, pressed, box, corner } = held;
     const { x, y } = pointAt(event);
     if (!box) {
@@ -154,33 +159,40 @@ export function BoxLayer<T extends Box>({ boxes, selected, onSelect, onChange, o
     // Of a finger that slipped, the browser knows whether it was a tap.
     else if (event.pointerType !== "touch" && partAt(event) !== press.current.on) wentSomewhere();
     const held = heldBy(event);
-    if (held && !held.box) endDrawing(held.from, pointAt(event));
-    letGo(event);
+    if (!held) return;
+    if (!held.box) endDrawing(held, event);
+    letGo();
   }
 
   /** Ends where the button was let go. The draft on a slow screen is still a step behind, and would leave the last letters out. */
-  function endDrawing(from: Point, to: Point) {
-    const place = drawn(from, to);
+  function endDrawing({ from, pressed: [x, y] }: Hold<T>, event: PointerEvent) {
+    // Drawn over the edge of the page, hardly any of it is left, and still it was no click.
+    if (Math.max(Math.abs(event.clientX - x), Math.abs(event.clientY - y)) > SHORTEST_DRAG) wentSomewhere();
+    const place = drawn(from, pointAt(event));
     const { width, height } = layer.current!.getBoundingClientRect();
-    const sides = [place.w * width, place.h * height];
-    if (Math.max(...sides) > SHORTEST_DRAG) wentSomewhere();
-    if (Math.min(...sides) > SHORTEST_DRAG) onAdd?.(place, { x: place.x + place.w / 2, y: place.y + place.h / 2 });
+    if (Math.min(place.w * width, place.h * height) > SHORTEST_DRAG) onAdd?.(place, { x: place.x + place.w / 2, y: place.y + place.h / 2 });
   }
 
-  /** The browser took the gesture, to scroll with it. What it had begun to do to a box is undone. */
   function onPointerCancel(event: PointerEvent) {
-    press.current = null;
-    const held = heldBy(event);
-    if (held?.box && !held.isStill) lay(held.box, held.box);
-    letGo(event);
+    if (press.current?.pointer === event.pointerId) press.current = null;
+    if (heldBy(event)) giveUp();
   }
 
-  function letGo(event: PointerEvent) {
-    if (!heldBy(event)) return;
+  /** The gesture turned out to be a scroll or a zoom. What it had begun to do to a box is undone. */
+  function giveUp() {
+    const held = hold.current;
+    if (held?.box && !held.isStill) lay(held.box, held.box);
+    letGo();
+  }
+
+  function letGo() {
+    const held = hold.current;
+    if (!held) return;
     hold.current = null;
     setDraft(null);
-    layer.current!.style.cursor = "";
-    if (layer.current!.hasPointerCapture(event.pointerId)) layer.current!.releasePointerCapture(event.pointerId);
+    const page = layer.current!;
+    page.style.cursor = "";
+    if (page.hasPointerCapture(held.pointer)) page.releasePointerCapture(held.pointer);
   }
 
   /** What was clicked, and where: what was pressed. A key or a screen reader clicks without a press. */
