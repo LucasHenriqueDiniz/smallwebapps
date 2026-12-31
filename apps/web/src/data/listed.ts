@@ -25,6 +25,7 @@ const CATEGORY_ORDER = [
   "YouTube / Data",
   "Social / Data",
   "Video Tools",
+  "Audio Tools",
 ];
 
 /**
@@ -42,8 +43,8 @@ export const listedCategories = CATEGORY_ORDER.filter((category) =>
  * last, in catalog order; `listed.test.ts` fails until it is placed.
  */
 export const TOOL_NAV_ORDER = [
-  "instagram-unfollowers", "remove-photo-metadata", "sign-pdf", "compress-video", "tubetrace", "whatsapp-chat-viewer", "email-file-viewer",
-  "qr-code-generator", "blur-photo", "unlock-pdf", "image-to-text", "pdf-ocr", "exif-viewer", "searchable-pdf",
+  "instagram-unfollowers", "remove-photo-metadata", "sign-pdf", "heic-to-jpg", "compress-video", "tubetrace", "whatsapp-chat-viewer", "audio-cutter", "vcf-to-csv", "email-file-viewer",
+  "qr-code-generator", "blur-photo", "trim-video", "unlock-pdf", "image-to-text", "pdf-ocr", "exif-viewer", "searchable-pdf",
 ];
 
 const navRank = (slug: string) => {

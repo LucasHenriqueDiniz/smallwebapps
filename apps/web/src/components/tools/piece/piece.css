@@ -1,0 +1,39 @@
+.piece { display: grid; gap: 16px; min-width: 0; }
+/* Room on both sides for the handles, which hang outside the marks. */
+.piece-bar { padding: 0 30px; }
+.piece-track { position: relative; height: 84px; cursor: pointer; }
+.piece-content { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; background: var(--tone-soft); }
+.piece-content > * { display: block; width: 100%; height: 100%; }
+.piece-out { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--card-bg) 62%, transparent); pointer-events: none; }
+.piece-kept { position: absolute; top: -4px; bottom: -4px; border-block: 4px solid var(--tone); pointer-events: none; }
+.piece-playhead { position: absolute; top: -8px; bottom: -8px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--text); pointer-events: none; }
+.piece-handle { position: absolute; top: -4px; bottom: -4px; width: 28px; background: var(--tone); cursor: ew-resize; touch-action: none; }
+.piece-handle.is-start { margin-left: -28px; border-radius: 14px 0 0 14px; }
+.piece-handle.is-end { border-radius: 0 14px 14px 0; }
+/* Two short bars to take hold of, and a wider place for a finger. */
+.piece-handle::before { content: ""; position: absolute; top: 50%; left: 9px; width: 4px; height: 30px; margin-top: -15px; border-radius: 2px; background: var(--card-bg); box-shadow: 6px 0 0 var(--card-bg); }
+.piece-handle::after { content: ""; position: absolute; inset: -6px 0; }
+.piece-handle.is-start::after { left: -16px; }
+.piece-handle.is-end::after { right: -16px; }
+.piece-handle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; z-index: 1; }
+/* The time of the mark, above the handle somebody is on. */
+.piece-handle > span { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); display: none; padding: 4px 9px; border-radius: 9px; background: var(--ink); color: #fff; font: 600 .85rem/1.3 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.piece-handle:is(:focus-visible, :active) > span { display: block; }
+.piece-close { display: grid; gap: 10px; padding: 14px 0 16px; border-radius: 18px; background: var(--input-bg); }
+.piece-close p { margin: 0; padding: 0 16px; color: var(--muted); font-size: .92rem; font-weight: 600; }
+.piece-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 22px; }
+.piece-mark { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.piece-field { display: grid; gap: 4px; font-size: .92rem; font-weight: 600; color: var(--muted); }
+.piece-field input { width: 124px; height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--input-bg); color: var(--text); font: 600 1.15rem var(--font-body); font-variant-numeric: tabular-nums; }
+.piece-field input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.piece-field span { color: var(--tube); }
+.piece-mark .btn, .piece-play .btn { min-height: 48px; }
+.piece-play { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.piece-play p { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.piece-play strong { color: var(--text); font: 800 1.35rem var(--font-display); }
+@media (max-width: 720px) {
+  .piece-controls { display: grid; }
+  .piece-mark { display: grid; grid-template-columns: 1fr 1fr; }
+  .piece-field input { width: 100%; }
+  .piece-play { flex-wrap: wrap; justify-content: space-between; margin-left: 0; }
+}

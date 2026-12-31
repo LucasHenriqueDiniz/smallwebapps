@@ -26,7 +26,7 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
-async function withStore<T>(run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+async function withStore<T>(run: (store: IDBObjectStore) => IDBRequest<T>, { staysOpen = false } = {}): Promise<T> {
   const database = await openDatabase();
   try {
     return await new Promise<T>((resolve, reject) => {
@@ -37,7 +37,7 @@ async function withStore<T>(run: (store: IDBObjectStore) => IDBRequest<T>): Prom
       transaction.onabort = () => reject(transaction.error);
     });
   } finally {
-    database.close();
+    if (!staysOpen) database.close();
   }
 }
 
@@ -53,8 +53,10 @@ export async function leaveFile(file: File): Promise<boolean> {
 
 export async function takeFile(): Promise<File | null> {
   try {
-    const waiting = await withStore<Waiting | undefined>((store) => store.get(KEY));
-    await withStore((store) => store.delete(KEY));
+    // Left open until the page goes: once its entry is deleted and the database closed,
+    // Firefox can no longer read the file it just handed over.
+    const waiting = await withStore<Waiting | undefined>((store) => store.get(KEY), { staysOpen: true });
+    await withStore((store) => store.delete(KEY), { staysOpen: true });
     return waiting && isFresh(waiting.since, Date.now()) ? waiting.file : null;
   } catch {
     return null;

@@ -1,12 +1,16 @@
 import type { AppDefinition } from "@smallwebapps/data";
 import { blurPhoto } from "./catalog/blur-photo";
 import { compressVideo } from "./catalog/compress-video";
+import { trimVideo } from "./catalog/trim-video";
+import { audioCutter } from "./catalog/audio-cutter";
 import { instagramUnfollowers } from "./catalog/instagram-unfollowers";
 import { qrCodeGenerator } from "./catalog/qr-code-generator";
 import { signPdf } from "./catalog/sign-pdf";
 import { unlockPdf } from "./catalog/unlock-pdf";
 import { whatsappChatViewer } from "./catalog/whatsapp-chat-viewer";
 import { removePhotoMetadata } from "./catalog/remove-photo-metadata";
+import { heicToJpg } from "./catalog/heic-to-jpg";
+import { vcfToCsv } from "./catalog/vcf-to-csv";
 import { emailFileViewer } from "./catalog/email-file-viewer";
 
 export const apps: AppDefinition[] = [
@@ -7373,6 +7377,6 @@ const seoClusterApps: AppDefinition[] = [
 apps.push(...seoClusterApps);
 
 // A new tool has a file of its own; see docs/decisions/app-catalog-layout.md.
-apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf, instagramUnfollowers, whatsappChatViewer, compressVideo, qrCodeGenerator, emailFileViewer);
+apps.push(removePhotoMetadata, blurPhoto, unlockPdf, signPdf, instagramUnfollowers, whatsappChatViewer, compressVideo, trimVideo, audioCutter, qrCodeGenerator, heicToJpg, vcfToCsv, emailFileViewer);
 
 export const appMap = Object.fromEntries(apps.map((app) => [app.slug, app]));

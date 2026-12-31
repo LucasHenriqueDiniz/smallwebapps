@@ -5,12 +5,18 @@
 const PHOTO = ["jpg", "jpeg", "png", "webp"];
 const HEIF = ["heic", "heif", "avif"];
 const EXPORT = ["json", "html", "htm"];
+const VIDEO = ["mp4", "m4v", "mov", "webm", "mkv", "3gp"];
 
 export const OPENS = {
+  // First, so a HEIC is offered the way to open it before anything else.
+  "heic-to-jpg": ["heic", "heif"],
   tubetrace: ["zip", "tgz", "tar.gz", ...EXPORT],
   "instagram-unfollowers": ["zip", ...EXPORT],
   "whatsapp-chat-viewer": ["zip", "txt"],
-  "compress-video": ["mp4", "m4v", "mov", "webm", "mkv", "3gp"],
+  "compress-video": VIDEO,
+  "trim-video": VIDEO,
+  "audio-cutter": ["mp3", "m4a", "aac", "wav", "ogg", "opus", "flac", "webm", "weba", "mka"],
+  "vcf-to-csv": ["vcf", "vcard"],
   "email-file-viewer": ["eml", "msg", "tnef", "dat"],
   "sign-pdf": ["pdf"],
   "unlock-pdf": ["pdf"],
@@ -30,6 +36,8 @@ export const NEEDS_A_PREVIEW: readonly string[] = ["blur-photo"];
 /** For a file whose name does not say. */
 const BY_TYPE: Record<string, string> = {
   "application/pdf": "pdf",
+  "text/vcard": "vcf",
+  "text/x-vcard": "vcf",
   "message/rfc822": "eml",
   "application/vnd.ms-outlook": "msg",
   "application/ms-tnef": "tnef",
@@ -52,6 +60,18 @@ const BY_TYPE: Record<string, string> = {
   "video/webm": "webm",
   "video/x-matroska": "mkv",
   "video/3gpp": "3gp",
+  "audio/mpeg": "mp3",
+  "audio/mp4": "m4a",
+  "audio/x-m4a": "m4a",
+  "audio/aac": "aac",
+  "audio/wav": "wav",
+  "audio/x-wav": "wav",
+  "audio/ogg": "ogg",
+  "audio/opus": "opus",
+  "audio/flac": "flac",
+  "audio/x-flac": "flac",
+  "audio/webm": "weba",
+  "audio/x-matroska": "mka",
 };
 const ENDINGS = [...new Set(Object.values(OPENS).flat())];
 
@@ -71,7 +91,7 @@ export function acceptOf(tool: FileTool): string {
   return [...OPENS[tool].map((ending) => ending.replace("tar.", "")).map((ending) => `.${ending}`), ...types].join();
 }
 
-export type FileKind = "takeout" | "followers" | "chat" | "archive" | "video" | "email" | "pdf" | "image";
+export type FileKind = "takeout" | "followers" | "chat" | "contacts" | "archive" | "video" | "audio" | "email" | "pdf" | "image";
 
 const FOLLOWERS = /^instagram.*\.zip$|^(followers|following|pending_follow_requests)(_\d+)?\.(json|html?)$/i;
 const CHAT = /whatsapp.*\.zip$|^_chat\.zip$/i;
@@ -82,6 +102,8 @@ export function kindOf(file: Named): FileKind | null {
   if (!ending) return null;
   if (OPENS["sign-pdf"].includes(ending)) return "pdf";
   if (OPENS["compress-video"].includes(ending)) return "video";
+  if (OPENS["audio-cutter"].includes(ending)) return "audio";
+  if (OPENS["vcf-to-csv"].includes(ending)) return "contacts";
   if (OPENS["email-file-viewer"].includes(ending)) return "email";
   if (FOLLOWERS.test(file.name)) return "followers";
   if (ending === "txt" || CHAT.test(file.name)) return "chat";

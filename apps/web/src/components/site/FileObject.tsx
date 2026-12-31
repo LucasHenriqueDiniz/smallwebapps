@@ -1,10 +1,10 @@
 /**
  * The files the site is about, drawn as things lying on a desk: a scanned page,
  * one with a lock on it, one waiting for a signature, a printed photo, one with
- * words in it, one of a person, a Takeout archive, a list of people, a chat, a video and an envelope. Decorative, so hidden from
- * assistive technology; whatever holds one carries the words.
+ * words in it, one of a person, a Takeout archive, a list of people, a chat, a video, a tape, an address card and an envelope.
+ * Decorative, so hidden from assistive technology; whatever holds one carries the words.
  */
-export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip" | "envelope";
+export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip" | "tape" | "card" | "envelope";
 
 const TEXT_LINES = [118, 132, 96, 126, 110, 134, 70];
 const TAKEOUT_BARS = [14, 24, 18, 34, 28];
@@ -174,6 +174,47 @@ const Clip = () => (
   </svg>
 );
 
+/** A card out of an address book, with its letter tabs. */
+const AddressCard = () => (
+  <svg className="file-object" viewBox="0 0 210 170" aria-hidden="true">
+    {["#8fbf2f", "#ffd34d", "#a9d2ff"].map((fill, i) => <rect key={fill} x="178" y={24 + i * 42} width="30" height="34" rx="8" fill={fill} />)}
+    <rect width="194" height="170" rx="14" fill="#fff" />
+    <path d="M0 14A14 14 0 0 1 14 0h166a14 14 0 0 1 14 14v30H0z" fill="#55780c" />
+    <rect x="20" y="17" width="62" height="10" rx="3" fill="#e9f5c9" />
+    <circle cx="48" cy="92" r="27" fill="#e9f5c9" />
+    <path d="M26 108a24 24 0 0 1 44 0 27 27 0 0 1-44 0z" fill="#55780c" /><ellipse cx="48" cy="83" rx="11" ry="13" fill="#d99a6c" />
+    <path d="M36 82c-3-24 27-24 24 0-4-7-18-8-24 0z" fill="#3b2418" />
+    <rect x="90" y="74" width="84" height="11" rx="3" fill="#101a33" /><rect x="90" y="93" width="62" height="6" rx="2" fill="#8c98b4" />
+    <g fill="#b3bfd6"><rect x="20" y="134" width="120" height="6" rx="2" /><rect x="20" y="148" width="92" height="6" rx="2" /></g>
+  </svg>
+);
+
+const LOUDNESS = [10, 18, 30, 22, 38, 26, 44, 34, 20, 40, 28, 46, 32, 18, 26, 36, 22, 12];
+const SPOKES = [0, 60, 120, 180, 240, 300];
+
+/** A cassette, with the sound of it written on the label. */
+const Tape = () => (
+  <svg className="file-object" viewBox="0 0 210 170" aria-hidden="true">
+    <rect width="210" height="170" rx="14" fill="#101a33" />
+    <rect x="12" y="12" width="186" height="120" rx="8" fill="#fff" />
+    <path d="M12 20a8 8 0 0 1 8-8h170a8 8 0 0 1 8 8v12H12z" fill="#b01e7c" />
+    <rect x="24" y="18" width="70" height="7" rx="2" fill="#ffc4e6" />
+    {LOUDNESS.map((height, i) => (
+      <rect key={i} x={26 + i * 9} y={62 - height / 2} width="5" height={height} rx="2.5" fill={i > 4 && i < 13 ? "#b01e7c" : "#f0c3df"} />
+    ))}
+    <rect x="34" y="92" width="142" height="32" rx="16" fill="#101a33" />
+    {[58, 152].map((x) => (
+      <g key={x}>
+        <circle cx={x} cy="108" r="12" fill="#fff" />
+        {SPOKES.map((turn) => <rect key={turn} x={x - 2} y="96" width="4" height="7" rx="1.5" fill="#101a33" transform={`rotate(${turn} ${x} 108)`} />)}
+      </g>
+    ))}
+    <rect x="82" y="100" width="46" height="16" rx="4" fill="#f0c3df" />
+    <path d="M48 170l10-30h94l10 30z" fill="#2a3858" />
+    <circle cx="76" cy="156" r="5" fill="#fff" /><circle cx="134" cy="156" r="5" fill="#fff" />
+  </svg>
+);
+
 /** An opened envelope with the letter half out and a clipped attachment. */
 const Envelope = () => (
   <svg className="file-object" viewBox="0 0 210 170" aria-hidden="true">
@@ -187,7 +228,7 @@ const Envelope = () => (
   </svg>
 );
 
-const drawings = { envelope: Envelope, scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip };
+const drawings = { card: AddressCard, scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip, tape: Tape, envelope: Envelope };
 
 export function FileObject({ kind }: { kind: FileObjectKind }) {
   const Drawing = drawings[kind];
