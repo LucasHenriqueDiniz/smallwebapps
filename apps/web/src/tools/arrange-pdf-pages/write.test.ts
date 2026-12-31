@@ -2,6 +2,7 @@ import { PDFDocument, PDFName, PDFString, StandardFonts, degrees } from "pdf-lib
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { describe, expect, it } from "vitest";
 import { holds, qpdf } from "../redact-pdf/test-files";
+import { readyToJoin } from "./destinations";
 import { moved, turned, without, type Sheet } from "./pages";
 import { arrangedName, ranges, writing } from "./write";
 
@@ -27,12 +28,16 @@ const sheets = (source: number, pages: number, from = 0): Sheet[] => Array.from(
 
 async function write(list: Sheet[], files: Uint8Array[]) {
   const { sources, args } = writing(list);
-  const bytes = await qpdf(sources.map((source) => new Blob([files[source] as BlobPart])), args);
+  const bytes = await qpdf(await readyToJoin(sources.map((source) => new Blob([files[source] as BlobPart]))), args);
   const pdf = await getDocument({ data: bytes.slice(), verbosity: 0 }).promise;
   const read = await Promise.all(Array.from({ length: pdf.numPages }, async (_, i) => {
     const page = await pdf.getPage(i + 1);
     const notes = await page.getAnnotations();
-    const links = await Promise.all(notes.filter(({ dest }) => dest).map(async ({ dest }) => (await pdf.getPageIndex(dest[0])) + 1));
+    // A name is looked up in the finished file, as a reader does.
+    const links = await Promise.all(notes.filter(({ dest }) => dest).map(async ({ dest }) => {
+      const place = typeof dest === "string" ? await pdf.getDestination(dest) : dest;
+      return place ? (await pdf.getPageIndex(place[0])) + 1 : 0;
+    }));
     return {
       text: (await page.getTextContent()).items.map((item) => ("str" in item ? item.str : "")).join(""),
       rotate: page.rotate,
@@ -91,6 +96,33 @@ describe("one file", () => {
     const source = await file("A", 2, (doc) => doc.getPage(1).setSize(842, 595));
     const { bytes } = await write(moved(sheets(0, 2), new Set([2]), 0), [source]);
     expect((await PDFDocument.load(bytes)).getPages().map((page) => [page.getWidth(), page.getHeight()])).toEqual([[842, 595], [595, 842]]);
+  });
+});
+
+/** Page 1 links to the last page by name, the three ways a file can say it: as LaTeX and Word write. */
+async function named(tag: string, how: "tree" | "action" | "old") {
+  return file(tag, 3, (doc) => {
+    const { context } = doc;
+    const last = context.obj([doc.getPage(2).ref, "Fit"]);
+    if (how === "old") doc.catalog.set(PDFName.of("Dests"), context.obj({ go: { D: last } }));
+    else doc.catalog.set(PDFName.of("Names"), context.obj({ Dests: { Kids: [context.register(context.obj({ Limits: [PDFString.of("go"), PDFString.of("go")], Names: [PDFString.of("go"), last] }))] } }));
+    const to = how === "old" ? PDFName.of("go") : PDFString.of("go");
+    const link = how === "action" ? { A: { S: "GoTo", D: to } } : { Dest: to };
+    doc.getPage(0).node.set(PDFName.of("Annots"), context.obj([context.register(context.obj({ Type: "Annot", Subtype: "Link", Rect: [60, 300, 200, 320], ...link }))]));
+  });
+}
+
+describe("links by name", () => {
+  it.each(["tree", "action", "old"] as const)("in an added file open its own page, written the %s way", async (how) => {
+    const { read, texts } = await write([...sheets(0, 3), ...sheets(1, 3, 3), ...sheets(2, 3, 6)], [await named("A", how), await named("B", how), await named("C", how)]);
+    expect(texts).toEqual(["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3"]);
+    expect([read[0].links, read[3].links, read[6].links]).toEqual([[3], [6], [9]]);
+  });
+
+  it("follow their page when it moves, and go nowhere when the added file names no such place", async () => {
+    const lost = await file("B", 2, (doc) => doc.getPage(0).node.set(PDFName.of("Annots"), doc.context.obj([doc.context.register(doc.context.obj({ Type: "Annot", Subtype: "Link", Rect: [60, 300, 200, 320], Dest: PDFString.of("go") }))])));
+    const { read } = await write(moved([...sheets(0, 3), ...sheets(1, 2, 3)], new Set([3]), 0), [await named("A", "tree"), lost]);
+    expect(read.map(({ links }) => links)).toEqual([[], [1], [], [], []]);
   });
 });
 

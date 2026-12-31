@@ -9,15 +9,15 @@ type Props = { arrangement: Arrangement; files: number; isWriting: boolean; isOp
 
 /** Stays on the screen while the pages scroll under it. */
 export function Toolbar({ arrangement, files, isWriting, isOpening, onAdd, onSave }: Props) {
-  const { list, selected, canUndo, undo, selectAll } = arrangement;
+  const { list, selected, canUndo, undo, selectAll, isCarrying } = arrangement;
   return (
     <div className="arrange-bar">
       <div className="arrange-row">
         <strong>{counted(list.length)}{files > 1 ? ` from ${files} files` : ""}</strong>
         {!isOpening && <FilePicker accept={acceptOf("arrange-pdf-pages")} multiple onFile={(_, all) => onAdd(all)}><FilePlus2 size={19} aria-hidden="true" /><span>Add<span className="arrange-wide"> another</span> PDF</span></FilePicker>}
         <button type="button" disabled={!canUndo} onClick={undo}><Undo2 size={18} aria-hidden="true" />Undo</button>
-        {selected.size === 0 && list.length > 1 && <button type="button" className="arrange-aside" onClick={selectAll}>Select all</button>}
-        <button type="button" className="btn arrange-save" disabled={list.length === 0 || isWriting} onClick={onSave}><Download size={19} aria-hidden="true" />{isWriting ? "Writing" : "Save PDF"}</button>
+        {selected.size === 0 && list.length > 1 && <button type="button" className="arrange-aside" disabled={isCarrying} onClick={selectAll}>Select all</button>}
+        <button type="button" className="btn arrange-save" disabled={list.length === 0 || isWriting || isCarrying} onClick={onSave}><Download size={19} aria-hidden="true" />{isWriting ? "Writing" : "Save PDF"}</button>
       </div>
       {selected.size > 0 && <Selection arrangement={arrangement} />}
     </div>
@@ -25,7 +25,7 @@ export function Toolbar({ arrangement, files, isWriting, isOpening, onAdd, onSav
 }
 
 /** What can be done to all the selected pages at once. */
-function Selection({ arrangement: { list, selected, turn, remove, keepOnly, moveTo, clear } }: { arrangement: Arrangement }) {
+function Selection({ arrangement: { list, selected, turn, remove, keepOnly, moveTo, clear, isCarrying } }: { arrangement: Arrangement }) {
   const [number, setNumber] = useState("");
   const field = useId();
 
@@ -37,7 +37,7 @@ function Selection({ arrangement: { list, selected, turn, remove, keepOnly, move
   }
 
   return (
-    <div className="arrange-row arrange-selection" role="group" aria-label="Selected pages">
+    <fieldset className="arrange-row arrange-selection" aria-label="Selected pages" disabled={isCarrying}>
       <strong>{selected.size} selected</strong>
       <button type="button" onClick={() => turn(selected)}><RotateCw size={18} aria-hidden="true" />Turn</button>
       <button type="button" onClick={() => remove(selected)}><Trash2 size={18} aria-hidden="true" />Delete</button>
@@ -48,6 +48,6 @@ function Selection({ arrangement: { list, selected, turn, remove, keepOnly, move
         <button type="submit" disabled={number === ""}>Move</button>
       </form>
       <button type="button" className="arrange-aside" onClick={clear}>Clear selection</button>
-    </div>
+    </fieldset>
   );
 }

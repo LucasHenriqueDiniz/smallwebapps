@@ -1,6 +1,6 @@
 /** Carrying pages with a mouse, or with a finger on the grip. */
 import { useRef, type PointerEvent, type RefObject } from "react";
-import { moved, type Sheet } from "./pages";
+import { moved } from "./pages";
 import type { Arrangement } from "./use-arrangement";
 
 /** Less than this is a click with a shaky hand. */
@@ -44,20 +44,17 @@ export function useDrag(grid: RefObject<HTMLOListElement | null>, arrangement: A
     if (target.closest("[data-action]")) return;
     const card = event.currentTarget;
     const from = { x: event.clientX, y: event.clientY };
-    const base = current.current.list;
-    const ids = current.current.group(id);
+    let ids = current.current.group(id);
     let at: At = from;
     let ghost: HTMLElement | null = null;
-    let order: Sheet[] = base;
     let frame = 0;
 
+    // Read from the pages as they are now: a file may finish opening while one is carried.
     const aim = () => {
       const slot = slotAt(grid.current!, at);
       if (slot < 0) return;
-      const next = moved(base, ids, slot);
-      if (next.every((sheet, i) => sheet === order[i])) return;
-      order = next;
-      current.current.preview(next, id);
+      const { list, preview } = current.current;
+      if (moved(list, ids, slot).some((sheet, i) => sheet !== list[i])) preview(slot, id);
     };
     const scroll = () => {
       const [above, below] = [TOP_EDGE - at.y, at.y - (innerHeight - BOTTOM_EDGE)];
@@ -72,6 +69,9 @@ export function useDrag(grid: RefObject<HTMLOListElement | null>, arrangement: A
       at = { x: moving.clientX, y: moving.clientY };
       if (!ghost && Math.hypot(at.x - from.x, at.y - from.y) < SHORTEST) return;
       if (!ghost) {
+        // A key may have taken the page out between the press and the move.
+        if (!current.current.list.some((sheet) => sheet.id === id)) return end(false);
+        ids = current.current.group(id);
         ghost = ghostOf(card, ids.size);
         hasDragged.current = true;
         current.current.pick(id);
@@ -93,10 +93,12 @@ export function useDrag(grid: RefObject<HTMLOListElement | null>, arrangement: A
     };
     const up = () => end(true);
     const cancel = () => end(false);
+    // While the mouse carries a page, the keyboard only gives up.
     const key = (pressed: KeyboardEvent) => {
-      if (pressed.key !== "Escape") return;
+      if (!ghost) return;
+      pressed.preventDefault();
       pressed.stopPropagation();
-      end(false);
+      if (pressed.key === "Escape") end(false);
     };
     addEventListener("pointermove", move);
     addEventListener("pointerup", up);

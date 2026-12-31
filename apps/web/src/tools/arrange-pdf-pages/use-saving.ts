@@ -9,9 +9,9 @@ import { arrangedName, writing } from "./write";
 const NOT_WRITTEN = "The new PDF could not be written. Try again. If it fails again, one of the files is too damaged or too large for this browser.";
 
 async function write(list: readonly Sheet[], sources: ReadonlyMap<number, Source>): Promise<File> {
-  const [{ runQpdf }, { openPdf }] = await Promise.all([import("@/lib/qpdf"), import("@/lib/open-pdf")]);
+  const [{ runQpdf }, { openPdf }, { readyToJoin }] = await Promise.all([import("@/lib/qpdf"), import("@/lib/open-pdf"), import("./destinations")]);
   const { sources: used, args } = writing(list);
-  const bytes = await runQpdf(used.map((id) => sources.get(id)!.source), args);
+  const bytes = await runQpdf(await readyToJoin(used.map((id) => sources.get(id)!.source)), args);
   // Opened once before it is handed over: qpdf can finish with a damaged page left out.
   const made = await openPdf(bytes.slice());
   const pages = made.numPages;

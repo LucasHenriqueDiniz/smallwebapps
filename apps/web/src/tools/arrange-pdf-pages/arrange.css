@@ -8,7 +8,7 @@
 .arrange-bar label.file-picker:focus-within { outline: 3px solid #8db8ff; outline-offset: 2px; }
 .arrange-bar :focus-visible { outline-color: #8db8ff; }
 .arrange-save { min-height: 46px; white-space: nowrap; }
-.arrange-selection { padding-top: 8px; border-top: 2px solid rgba(255,255,255,.14); }
+.arrange-selection { min-width: 0; margin: 0; padding: 8px 0 0; border: 0; border-top: 2px solid rgba(255,255,255,.14); }
 .arrange-selection form { display: inline-flex; align-items: center; gap: 8px; }
 .arrange-selection label { font-weight: 600; }
 .arrange-selection input { width: 76px; min-height: 46px; padding: 0 10px; border: 0; border-radius: 13px; background: #fff; color: #101a33; font: 600 1rem var(--font-body); }
