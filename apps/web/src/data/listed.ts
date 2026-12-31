@@ -25,11 +25,12 @@ const CATEGORY_ORDER = [
   "YouTube / Data",
   "Social / Data",
   "Video Tools",
+  "Audio Tools",
 ];
 
 /**
  * Categories in display order, dropping any with no listed tool. Developer
- * Tools and Data Tools fall out this way: none of their tools is indexable.
+ * Tools falls out this way: none of its tools is indexable.
  */
 export const listedCategories = CATEGORY_ORDER.filter((category) =>
   listedApps.some((app) => app.category === category),
@@ -42,8 +43,8 @@ export const listedCategories = CATEGORY_ORDER.filter((category) =>
  * last, in catalog order; `listed.test.ts` fails until it is placed.
  */
 export const TOOL_NAV_ORDER = [
-  "instagram-unfollowers", "remove-photo-metadata", "sign-pdf", "compress-video", "passport-photo", "tubetrace", "whatsapp-chat-viewer", "photo-to-scan",
-  "qr-code-generator", "blur-photo", "unlock-pdf", "image-to-text", "pdf-ocr", "exif-viewer", "searchable-pdf",
+  "instagram-unfollowers", "remove-photo-metadata", "sign-pdf", "heic-to-jpg", "compress-video", "passport-photo", "tubetrace", "whatsapp-chat-viewer", "photo-to-scan", "audio-cutter", "vcf-to-csv",
+  "qr-code-generator", "blur-photo", "trim-video", "unlock-pdf", "image-to-text", "pdf-ocr", "exif-viewer", "searchable-pdf",
 ];
 
 const navRank = (slug: string) => {

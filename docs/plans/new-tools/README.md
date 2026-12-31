@@ -1,18 +1,34 @@
 # New tools
 
 108 tools worth building, best first. The owner asked for about a hundred on 2026-12-24: "it only has 4, 5,
-that is ridiculous, there are some 100 useful ones". They go out in waves, and he looks at each wave before
-the next one starts.
+that is ridiculous, there are some 100 useful ones". They go out in waves of up to ten, one a week.
 
 ## Waves
 
 | Wave | Tools | State |
 |---|---|---|
 | 1 | The first 8 of the table: two for data exports, two for PDF, two for photos, one for video and the QR code | **Out** since 2026-12-24 |
-| 2 | Not chosen. The table starts at number 9 | **Waits for the owner** |
+| 2 | Ten chosen on 2026-12-24: `heic-to-jpg`, `passport-photo`, `trim-video`, `audio-cutter`, `redact-pdf`, `arrange-pdf-pages`, `photo-to-scan`, `vcf-to-csv`, `spotify-history`, `email-file-viewer` | **Going out** from 2026-12-31, two at a time, each pull request on its own |
 
-**Why the stop.** Another site of the owner left Google after it published 52 pages in 4 days. Eight pages in a
-day is already a lot for a site of twenty.
+**Who starts a wave.** Until 2026-12-24 each wave waited for the owner to look at the last. That day he asked for
+the rest to go out by itself, a wave a week ("let's take it slowly, make a schedule that does it alone"). Six done
+well are worth more than ten done in a hurry: what does not come out well goes back to the table.
+
+**What stops a wave.** Another site of the owner left Google after it published 52 pages in 4 days. So before
+each wave the index is read (`sitestats inspect` on every page of the sitemap), and nothing new goes out when
+less than half of the pages published 14 days ago or more are indexed, when 3 or more old pages that were in the index
+left it, or when the numbers cannot be read. Impressions stop a wave only when the period before had 200 or more and
+they fell by over 40%. A week that stops goes to making the pages that exist better, and it does not add up: the
+next wave is still ten.
+
+| Read on | Old pages in the index | Wave pages in the index | Clicks, impressions in 14 days | Outcome |
+|---|---|---|---|---|
+| 2026-12-24 | 16 of 20 | none yet | 0, 8 | Starting point |
+| 2026-12-31 | 16 of 20 | 0 of 8, a week old | 0, 12 (the 14 days before: 28) | Wave 2 goes out |
+
+The four old pages that are out: `pdf-ocr`, `searchable-pdf`, `why-youtube-watch-counts-differ` and
+`youtube-watch-history-json-format`. Of wave 1, Google has found four (`compress-video`, `instagram-unfollowers`,
+`sign-pdf`, `unlock-pdf`) and still holds the old `noindex` copy of `qr-code-generator`, from October.
 
 ## What a tool needs to get in
 

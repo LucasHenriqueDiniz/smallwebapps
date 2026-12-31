@@ -36,7 +36,7 @@ export const blurPhoto: AppDefinition = {
     ],
     limitations: [
       "One photo at a time.",
-      "HEIC photos open in Safari only. In another browser, save the photo as a JPG first.",
+      "HEIC photos open in Safari only. In another browser, turn it into a JPG with HEIC to JPG first.",
       "An iPhone may not have the memory to write a photo over 16 megapixels at full size. The copy then comes out smaller, and the page tells you.",
       "A JPG is saved again as a JPG of high quality, which changes it a little.",
     ],

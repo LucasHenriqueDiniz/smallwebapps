@@ -3,8 +3,8 @@
 Every file a new tool touches, in the order that works. `image-to-text` is the example to copy: it uses
 everything below. Paths are inside `apps/web/src` unless they say otherwise.
 
-First, the go-ahead: the tool is in the current wave of `docs/plans/new-tools/README.md`. Waves are the
-owner's call, and a wave waits for him to see the one before it.
+First, the go-ahead: the tool is in the current wave of `docs/plans/new-tools/README.md`. What has to be
+true before a wave starts is written there.
 
 **1. The tool itself, in `tools/{slug}/`.**
 - `{Name}App.tsx` is the React island. The work that can be tested without a page goes in plain `.ts` files

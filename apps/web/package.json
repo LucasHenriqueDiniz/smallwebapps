@@ -73,6 +73,7 @@
     "jsbarcode": "^3.12.3",
     "jspdf": "^4.2.1",
     "jsqr": "^1.4.0",
+    "libheif-js": "1.23.7",
     "lucide-react": "^0.542.0",
     "marked": "^18.0.5",
     "mediabunny": "1.66.8",
