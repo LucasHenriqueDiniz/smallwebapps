@@ -15,7 +15,12 @@ export function Reader({ mail: first }: { mail: Mail }) {
   const round = useRef(0);
   const top = useRef<HTMLElement>(null);
   const mail = trail[trail.length - 1];
-  const parts = useMemo(() => splitParts(mail).listed, [mail]);
+  /** Which pictures the body of a mail showed, known once it has been cleaned. */
+  const [seen, setSeen] = useState<{ mail: Mail; shown: ReadonlySet<string> } | null>(null);
+  const shown = seen?.mail === mail ? seen.shown : null;
+  const parts = useMemo(() => splitParts(mail.parts, shown ?? new Set()), [mail, shown]);
+  // Until then a picture the body may use is not listed and taken back a moment later.
+  const isSorting = Boolean(mail.html) && !shown && mail.parts.some((part) => part.contentId);
   /** A winmail.dat is opened for its files, so they come first. */
   const filesFirst = mail.kind === "tnef";
 
@@ -33,7 +38,7 @@ export function Reader({ mail: first }: { mail: Mail }) {
     else setProblem(`${part.name}: ${entry.problem}`);
   }
 
-  const attachments = parts.length > 0 && <Attachments key="parts" parts={parts} onOpen={(part) => void open(part)} />;
+  const attachments = !isSorting && parts.length > 0 && <Attachments key="parts" parts={parts} onOpen={(part) => void open(part)} />;
 
   return (
     <article ref={top} data-result className="mail-sheet">
@@ -43,9 +48,10 @@ export function Reader({ mail: first }: { mail: Mail }) {
         </button>
       )}
       <MailHeader mail={mail} />
+      {mail.isCut && <p role="alert" className="mail-problem">This file was cut short. Some of it is missing.</p>}
       {problem && <p role="alert" className="mail-problem">{problem}</p>}
       {filesFirst && attachments}
-      {(mail.html || mail.text) && <BodyView key={`body-${trail.length}`} mail={mail} />}
+      {(mail.html || mail.text) && <BodyView key={`body-${trail.length}`} mail={mail} onShown={(found) => setSeen({ mail, shown: found })} />}
       {filesFirst && parts.length === 0 && !mail.html && !mail.text && <p>There are no files and no words in this winmail.dat.</p>}
       {!filesFirst && attachments}
       {mail.headers.length > 0 && (

@@ -11,6 +11,8 @@ export type Cleaned = Body & {
   /** Pictures on the web, left out until asked for. */
   web: number;
   links: Link[];
+  /** The pictures of the mail that show in the body, by content id. */
+  shown: Set<string>;
   /** A guess at how tall the body is, since nothing can measure it from outside. */
   height: number;
 };
@@ -18,6 +20,15 @@ export type Cleaned = Body & {
 const FORBIDDEN_TAGS = ["script", "noscript", "template", "form", "input", "button", "select", "textarea", "option", "base", "meta", "link", "iframe", "frame", "frameset", "object", "embed", "applet", "svg", "math", "audio", "video", "source", "picture", "track", "map", "area", "dialog", "portal"];
 const FORBIDDEN_ATTRIBUTES = ["action", "formaction", "ping", "srcdoc", "target", "autofocus", "contenteditable", "popover"];
 const SOURCES = ["src", "srcset", "background", "poster", "lowsrc", "dynsrc", "xlink:href", "href"];
+/** Written into the mail as something nobody sees. A stylesheet that hides it is not looked into. */
+function isHidden(element: Element): boolean {
+  for (let at: Element | null = element; at; at = at.parentElement) {
+    const { display, visibility } = (at as HTMLElement).style;
+    if (at.hasAttribute("hidden") || display === "none" || visibility === "hidden") return true;
+  }
+  return false;
+}
+
 const HEIGHT = { least: 200, most: 620, lettersPerLine: 70, line: 24, picture: 160 };
 
 /** `inline` answers a content id with a data: address. */
@@ -29,10 +40,16 @@ export async function cleanHtml(html: string, inline: (id: string) => string | n
   const links: Link[] = [];
   let web = 0;
 
-  const picture = (value: string | null): string | null => {
+  const shown = new Set<string>();
+
+  const picture = (value: string | null, element: Element): string | null => {
     const source = pictureSource(value);
     if (source.kind === "data") return source.url;
-    if (source.kind === "cid") return inline(source.id);
+    if (source.kind === "cid") {
+      const url = inline(source.id);
+      if (url && !isHidden(element)) shown.add(source.id);
+      return url;
+    }
     if (source.kind === "none") return null;
     web++;
     return loadWeb ? source.url : null;
@@ -49,19 +66,20 @@ export async function cleanHtml(html: string, inline: (id: string) => string | n
     const background = element.getAttribute("background");
     SOURCES.forEach((name) => element.removeAttribute(name));
 
-    if (tag === "a") element.removeAttribute("title");
+    // A tooltip is the one the browser shows for a link's real address, never the mail's words.
+    element.removeAttribute("title");
     if (href) {
-      Object.entries({ href, target: "_blank", rel: "noopener noreferrer", title: href, "data-address": href }).forEach(([name, value]) => element.setAttribute(name, value));
+      Object.entries({ href, target: "_blank", rel: "noopener noreferrer", title: href }).forEach(([name, value]) => element.setAttribute(name, value));
       links.push({ text: element.textContent?.replace(/\s+/g, " ").trim() ?? "", address: href });
     }
     if (src) {
-      const shown = picture(src);
-      if (shown) element.setAttribute("src", shown);
+      const url = picture(src, element);
+      if (url) element.setAttribute("src", url);
       else element.setAttribute("data-blocked", "");
     }
     if (background) {
-      const shown = picture(background);
-      if (shown) element.setAttribute("background", shown);
+      const url = picture(background, element);
+      if (url) element.setAttribute("background", url);
     }
   }
 
@@ -72,6 +90,7 @@ export async function cleanHtml(html: string, inline: (id: string) => string | n
     body: page.body.outerHTML,
     web,
     links,
+    shown,
     height: Math.round(Math.min(HEIGHT.most, Math.max(HEIGHT.least, guess))),
   };
 }

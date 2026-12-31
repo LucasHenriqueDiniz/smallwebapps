@@ -15,4 +15,14 @@ describe("formatOf", () => {
     expect(of("name: value\n\nbody", "notes.eml")).toBe("other");
     expect(of("Hello Ana,\nFrom: here\n", "a.eml")).toBe("other");
   });
+
+  it("reads a large file that starts like a mailbox", () => {
+    const one = `From ana@example.com Wed Mar 4 2026\nSubject: y\n\n${"z".repeat(300_000)}`;
+    expect(of(one, "a.eml")).toBe("eml");
+    // The second message sits wherever a piece might be cut in two.
+    for (const at of [65_500, 65_536, 131_040, 200_000]) {
+      const two = `${one.slice(0, at)}\n\nFrom b@example.com Wed Mar 4 2026\nSubject: z\n\n2`;
+      expect(of(two, "Inbox")).toBe("mbox");
+    }
+  });
 });

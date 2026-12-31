@@ -33,6 +33,8 @@ export type Mail = {
   parts: Part[];
   /** What a calendar or contact item holds, as label and value. */
   details: [string, string][];
+  /** Something in the file could not be read: it was cut short, or says something this page does not know. */
+  isCut?: boolean;
 };
 
 export const emptyMail = (): Mail => ({ kind: "mail", subject: "", from: [], to: [], cc: [], bcc: [], date: null, html: null, text: null, headers: [], parts: [], details: [] });

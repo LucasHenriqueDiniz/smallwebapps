@@ -16,6 +16,13 @@ const CHARSETS: Record<number, number> = { 0: 1252, 77: 10000, 128: 932, 129: 94
 type Group = { isHidden: boolean; isMuted: boolean; skipAfterUnicode: number; font: number | null; isFontTable: boolean };
 const TOKEN = /\\'([0-9a-fA-F]{2})|\\([a-zA-Z]{1,32})(-?\d{1,10})? ?|\\([^a-zA-Z'])|([{}])|[\r\n]+|([^\\{}\r\n]+)/g;
 
+/** The zeros that end a C string, walked from the end: a pattern anchored there would try every start. */
+export function trimNulls(text: string): string {
+  let end = text.length;
+  while (end > 0 && text.charCodeAt(end - 1) === 0) end--;
+  return text.slice(0, end);
+}
+
 export function readRtf(rtf: string): RtfBody {
   const isHtml = /\\fromhtml1\b/.test(rtf.slice(0, 2000));
   const fonts = new Map<number, number>();
@@ -81,7 +88,7 @@ export function readRtf(rtf: string): RtfBody {
     }
   }
   flush();
-  const body = out.replace(/\u0000+$/, "");
+  const body = trimNulls(out);
   return isHtml ? { html: body, text: null } : { html: null, text: body.trim() || null };
 }
 
@@ -92,11 +99,34 @@ const CHUNK = 32768;
 const oneLetterPerByte = (bytes: Uint8Array) =>
   Array.from({ length: Math.ceil(bytes.length / CHUNK) }, (_, i) => String.fromCharCode(...bytes.subarray(i * CHUNK, (i + 1) * CHUNK))).join("");
 
+/** Two bytes of the compressed form give at most seventeen, so it cannot grow more than this (MS-OXRTFCP). */
+const MOST_GROWTH = 9;
+/** A body longer than this, opened, would not be a mail. */
+const MOST_RTF_BYTES = 64 * 1024 * 1024;
+const HEADER_BYTES = 16;
+
+/**
+ * The library believes the sizes written at the start, and would work for minutes on
+ * a made-up one. The packed size is cut to what is there, and what could grow past
+ * the limit is not opened.
+ */
+function sound(compressed: Uint8Array): Uint8Array | null {
+  if (compressed.length < HEADER_BYTES) return null;
+  const copy = Uint8Array.from(compressed);
+  const view = new DataView(copy.buffer);
+  const raw = view.getUint32(4, true);
+  if (Math.min(raw, copy.length * MOST_GROWTH) > MOST_RTF_BYTES) return null;
+  view.setUint32(0, Math.min(view.getUint32(0, true), copy.length - 4), true);
+  view.setUint32(4, Math.min(raw, copy.length * MOST_GROWTH), true);
+  return copy;
+}
+
 /** The body from the compressed RTF of a .msg or a winmail.dat. Null when it cannot be opened. */
 export function rtfFromCompressed(compressed: Uint8Array | undefined): RtfBody | null {
-  if (!compressed) return null;
+  const input = compressed && sound(compressed);
+  if (!input) return null;
   try {
-    return readRtf(oneLetterPerByte(Uint8Array.from(decompressRTF(compressed as unknown as number[]))));
+    return readRtf(oneLetterPerByte(Uint8Array.from(decompressRTF(input as unknown as number[]))));
   } catch {
     return null;
   }

@@ -18,6 +18,23 @@ describe("plain text", () => {
   });
 });
 
+describe("text made to be slow", () => {
+  it.each([
+    ["letters and dots", "a.".repeat(100_000)],
+    ["a long run of spaces", `a${" ".repeat(200_000)}b`],
+    ["quote marks", ">".repeat(200_000)],
+    ["quoted lines", "> a\n".repeat(50_000)],
+    ["an address ending in dots", `http://a${".".repeat(200_000)}a`],
+    ["www over and over", "www.".repeat(50_000)],
+    ["blank lines and then spaces", `${"\n".repeat(100_000)}a${"\t".repeat(100_000)}b`],
+  ])("is done in under a second for %s", (_, text) => {
+    const started = performance.now();
+    blocksOf(text);
+    safeName(text, "f");
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+});
+
 describe("headers and names", () => {
   it("joins folded header lines", () => {
     const lines = headerLines("A: 1\r\n\t2\r\nDate: today\r\n\r\n");

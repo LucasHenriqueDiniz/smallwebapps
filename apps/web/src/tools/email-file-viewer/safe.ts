@@ -38,12 +38,12 @@ export function scrubCss(css: string): string {
     .replace(/\\(?![\r\n])/g, "")
     .replace(/\/\*[\s\S]*?(\*\/|$)/g, " ")
     .replace(/(url|image-set|image|src|expression|cross-fade|element)\s*\(/gi, "blocked(")
-    .replace(/@(import|font-face|layer|namespace)/gi, "@blocked")
+    // "@page" too: the size of the paper is not the mail's to say.
+    .replace(/@(import|font-face|layer|namespace|page)/gi, "@blocked")
     .replace(/(behavior|-moz-binding)\s*:/gi, "blocked:")
+    // Nothing is pinned to the screen, where it could stand in front of anything. Only the
+    // positions named here pass, so a variable cannot bring in another.
+    .replace(/(?<![-\w])position\s*:(?!\s*(?:static|relative|absolute)(?![-\w]))[^;}!]*/gi, "position:static")
     // Or a "</style>" written as escapes would end the style and begin markup.
     .replace(/</g, "\\3c ");
 }
-
-/** The inline pictures a body asks for, so they are shown in it and not listed again. */
-export const namedContentIds = (html: string): Set<string> =>
-  new Set([...html.matchAll(/["'(=]\s*cid:([^"'\s)>]+)/gi)].map(([, id]) => contentIdKey(id)));

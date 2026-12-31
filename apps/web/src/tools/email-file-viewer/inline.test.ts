@@ -7,14 +7,14 @@ const part = (name: string, contentId?: string, type = "image/png"): Part => ({ 
 describe("pictures the body uses", () => {
   const parts = [part("logo.png", "<Logo@x>"), part("unused.png", "<other@x>"), part("doc.pdf", "<pdf@x>", "application/pdf"), part("plain.png")];
 
-  it("shows in place what the body names, and lists the rest", () => {
-    const { inBody, listed } = splitParts({ html: '<img src="cid:logo@x"><img src="cid:pdf@x">', parts });
-    expect([...inBody.keys()]).toEqual(["logo@x"]);
-    expect(listed.map(({ name }) => name)).toEqual(["unused.png", "doc.pdf", "plain.png"]);
+  it("hides from the list only what the body really showed", () => {
+    expect(splitParts(parts, new Set(["logo@x", "pdf@x"])).map(({ name }) => name)).toEqual(["unused.png", "doc.pdf", "plain.png"]);
+    expect(splitParts(parts, new Set())).toHaveLength(4);
   });
 
-  it("lists everything of a mail without HTML", () => {
-    expect(splitParts({ html: null, parts }).listed).toHaveLength(4);
+  it("lists a second picture that borrows the name of one shown", () => {
+    const twins = [part("logo.png", "<a@x>"), part("contract.png", "<a@x>")];
+    expect(splitParts(twins, new Set(["a@x"])).map(({ name }) => name)).toEqual(["contract.png"]);
   });
 
   it("writes a picture as a data address", () => {

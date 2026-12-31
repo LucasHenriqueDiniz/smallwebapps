@@ -1,20 +1,24 @@
 /** .msg, one message as Outlook saves it to a folder (MS-OXMSG). */
 import type { FieldsData } from "@kenjiuno/msgreader";
-import { openSealed } from "./cms";
 import { decodeText, labelOfCodepage } from "./codepage";
-import { ENCRYPTED, readEml } from "./eml";
+import { readEml } from "./eml";
 import { headerLines, headerValue } from "./format";
 import { emptyMail, MailProblem, type Mail, type Part } from "./model";
 import { safeName, typeOfName } from "./names";
+import { isSoundContainer } from "./ole";
 import { detailsOf, isItem } from "./msg-item";
 import { recipientsOf, senderOf } from "./msg-people";
-import { rtfFromCompressed } from "./rtf";
+import { rtfFromCompressed, trimNulls } from "./rtf";
+import { messageInside, SEALED_TYPE } from "./sealed";
+import { formatOf } from "./sniff";
 
 type Reader = import("@kenjiuno/msgreader").default;
 
 const NOT_A_MESSAGE = "This file is not an Outlook message, or it is damaged. A .msg comes from dragging an email out of Outlook.";
 
 async function open(bytes: Uint8Array): Promise<{ reader: Reader; data: FieldsData }> {
+  // The library trusts the counts the file gives, and would loop on a made-up one.
+  if (!isSoundContainer(bytes)) throw new MailProblem(NOT_A_MESSAGE);
   const imported = (await import("@kenjiuno/msgreader")).default as unknown as { default?: unknown };
   // Built for Node, the class sits one level deeper than the types say.
   const MsgReader = (imported.default ?? imported) as typeof import("@kenjiuno/msgreader").default;
@@ -34,11 +38,11 @@ async function open(bytes: Uint8Array): Promise<{ reader: Reader; data: FieldsDa
   }
 }
 
-function bodyOf(data: FieldsData): Pick<Mail, "html" | "text"> {
+function bodyOf(data: FieldsData): Pick<Mail, "html" | "text" | "isCut"> {
   const rtf = rtfFromCompressed(data.compressedRtf);
   const page = labelOfCodepage(data.internetCodepage ?? data.messageCodepage);
-  const html = data.html ? decodeText(data.html, page).replace(/\0+$/, "") : data.bodyHtml;
-  return { html: html || rtf?.html || null, text: data.body || rtf?.text || null };
+  const html = data.html ? trimNulls(decodeText(data.html, page)) : data.bodyHtml;
+  return { html: html || rtf?.html || null, text: data.body || rtf?.text || null, isCut: Boolean(data.compressedRtf?.length) && !rtf };
 }
 
 function partOf(reader: Reader, attachment: FieldsData, i: number): Part | null {
@@ -53,14 +57,15 @@ function partOf(reader: Reader, attachment: FieldsData, i: number): Part | null 
   return { name, type: attachment.attachMimeTag || typeOfName(name), size: attachment.contentLength ?? null, read, contentId: attachment.pidContentId || undefined };
 }
 
-/** A signed or encrypted mail that Outlook kept whole, as one attachment. */
+/** A signed or encrypted mail that Outlook kept whole, as one attachment. Only for a message of the S/MIME class. */
 async function unsealed(mail: Mail): Promise<Mail> {
-  const sealed = mail.parts.find(({ name, type }) => /\.p7m$/i.test(name) || /pkcs7-mime|multipart\/signed/i.test(type));
+  const sealed = mail.parts.find(({ name, type }) => /\.p7m$/i.test(name) || SEALED_TYPE.test(type) || /multipart\/signed/i.test(type));
   if (!sealed) return mail;
   const bytes = sealed.read();
-  const inside = openSealed(bytes);
-  if (inside?.isLocked) throw new MailProblem(ENCRYPTED);
-  const signed = await readEml(inside ? inside.content : bytes);
+  // Signed in the clear, what Outlook keeps is the mail as it travelled; in one piece, an envelope.
+  const inside = formatOf(bytes, "") === "eml" ? bytes : messageInside(bytes);
+  if (!inside) return mail;
+  const signed = await readEml(inside);
   const others = mail.parts.filter((part) => part !== sealed);
   return { ...mail, html: signed.html ?? mail.html, text: signed.text ?? mail.text, parts: [...signed.parts, ...others] };
 }

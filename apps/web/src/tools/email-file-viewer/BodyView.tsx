@@ -4,7 +4,7 @@ import { Choice } from "@/components/tools/Choice";
 import { LOAD_FAILED } from "@/lib/load-failed";
 import { cleanHtml, type Cleaned } from "./clean";
 import { frameDocument } from "./frame";
-import { dataAddress, splitParts } from "./inline";
+import { dataAddress, picturesOf, splitParts } from "./inline";
 import type { Mail } from "./model";
 import { printMail } from "./print";
 import { TextBody } from "./TextBody";
@@ -12,8 +12,14 @@ import { TextBody } from "./TextBody";
 /** A frame cannot be measured from outside, so the tall view is a multiple of the guess. */
 const TALL = { times: 4, least: 900 };
 
+type Props = {
+  mail: Mail;
+  /** Told which pictures of the mail show in the body, so the others are listed. */
+  onShown: (shown: ReadonlySet<string>) => void;
+};
+
 /** The body of one mail, as HTML in a sealed frame or as plain text. A new mail starts over. */
-export function BodyView({ mail }: { mail: Mail }) {
+export function BodyView({ mail, onShown }: Props) {
   const [view, setView] = useState<"html" | "text">(mail.html ? "html" : "text");
   const [hasWeb, setWeb] = useState(false);
   const [isTall, setTall] = useState(false);
@@ -23,14 +29,15 @@ export function BodyView({ mail }: { mail: Mail }) {
   useEffect(() => {
     if (!mail.html) return;
     let isGone = false;
-    const { inBody } = splitParts(mail);
+    const pictures = picturesOf(mail.parts);
     const inline = (id: string) => {
-      const part = inBody.get(id);
+      const part = pictures.get(id);
       return part ? dataAddress(part) : null;
     };
     cleanHtml(mail.html, inline, hasWeb).then(
-      (result) => { if (!isGone) setCleaned({ result, hasWeb }); },
-      () => { if (!isGone) setError(LOAD_FAILED); },
+      (result) => { if (!isGone) { setCleaned({ result, hasWeb }); onShown(result.shown); } },
+      // With no body drawn, every picture is listed.
+      () => { if (!isGone) { setError(LOAD_FAILED); onShown(new Set()); } },
     );
     return () => { isGone = true; };
   }, [mail, hasWeb]);
@@ -40,7 +47,7 @@ export function BodyView({ mail }: { mail: Mail }) {
   const web = cleaned?.result.web ?? 0;
 
   function print() {
-    const attachments = splitParts(mail).listed.map(({ name }) => name);
+    const attachments = splitParts(mail.parts, cleaned?.result.shown ?? new Set()).map(({ name }) => name);
     if (view === "html") {
       if (cleaned) printMail({ mail, attachments, hasWeb: cleaned.hasWeb, html: cleaned.result });
     } else printMail({ mail, attachments, hasWeb: false, html: null, text: mail.text ?? "" });

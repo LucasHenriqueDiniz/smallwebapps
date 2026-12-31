@@ -80,4 +80,32 @@ describe("winmail.dat", () => {
     expect((await open(cut)).parts.length).toBeGreaterThan(0);
     await expect(open(WHOLE.subarray(0, 12))).rejects.toThrow("damaged");
   });
+
+  it("says when it was cut, and offers no empty file in place of a lost one", async () => {
+    expect((await open(WHOLE)).isCut).toBeFalsy();
+    const whole = tnef(attachment("first.txt", "first file"), attachment("report.pdf", "x".repeat(500)));
+    const cut = await open(whole.subarray(0, whole.indexOf("xxxx") + 40));
+    expect(cut.isCut).toBe(true);
+    expect(cut.parts.map(({ name }) => name)).toEqual(["first.txt"]);
+  });
+
+  it("keeps a file that was empty to begin with", async () => {
+    const mail = await open(tnef(attachment("empty.txt", "")));
+    expect([mail.isCut ?? false, mail.parts.map(({ name, size }) => [name, size])]).toEqual([false, [["empty.txt", 0]]]);
+  });
+
+  it("reads past a property it does not know, and says something was left", async () => {
+    const strange = Buffer.concat([u16(0x0077), u16(0x6000), u32(5)]);
+    const mail = await open(tnef(
+      attribute(1, 0x00069003, props(variable(0x0037, 0x1f, unicode("Kept")), strange, variable(0x1000, 0x1f, unicode("lost")))),
+      attachment("after.txt", "still here"),
+    ));
+    expect([mail.subject, mail.isCut, mail.parts.map(({ name }) => name)]).toEqual(["Kept", true, ["after.txt"]]);
+  });
+
+  it("steps over a property with no value at all", async () => {
+    const nothing = Buffer.concat([u16(0x0001), u16(0x6001)]);
+    const mail = await open(tnef(attribute(1, 0x00069003, props(nothing, variable(0x0037, 0x1f, unicode("After nothing"))))));
+    expect([mail.subject, mail.isCut ?? false]).toEqual(["After nothing", false]);
+  });
 });

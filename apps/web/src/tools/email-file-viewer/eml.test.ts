@@ -1,7 +1,8 @@
 /** .eml files written by hand. Made-up people only. */
 import { describe, expect, it } from "vitest";
-import { ENCRYPTED } from "./eml";
+import { ENCRYPTED } from "./sealed";
 import { openMail } from "./open-mail";
+import { locked, signed as sealedWith } from "./p7m-fixture";
 
 const lines = (...rows: string[]) => rows.join("\r\n") + "\r\n";
 const open = (source: string | Uint8Array, name = "mail.eml") => openMail(typeof source === "string" ? Buffer.from(source, "latin1") : source, name);
@@ -88,6 +89,29 @@ describe(".eml", () => {
     expect(mail.parts).toEqual([]);
   });
 
+  const attached = (name: string, bytes: Uint8Array) => ["--m", `Content-Type: application/pkcs7-mime; name="${name}"`, `Content-Disposition: attachment; filename="${name}"`, "Content-Transfer-Encoding: base64", "", base64(bytes)];
+  const sealedWhole = (bytes: Uint8Array) => lines(...HEAD, 'Content-Type: application/pkcs7-mime; name="smime.p7m"', "Content-Transfer-Encoding: base64", "", base64(bytes));
+
+  it("leaves a signed or locked document attached to a mail as an attachment", async () => {
+    const mail = await open(lines(...HEAD, "Content-Type: multipart/mixed; boundary=m", "", "--m", "Content-Type: text/plain", "", "the words of the mail",
+      ...attached("contrato.pdf.p7m", sealedWith(Buffer.from("%PDF-1.4 contract"))), ...attached("segredo.pdf.p7m", locked()), "--m--"));
+    expect(mail.text?.trim()).toBe("the words of the mail");
+    expect(mail.parts.map(({ name }) => name)).toEqual(["contrato.pdf.p7m", "segredo.pdf.p7m"]);
+  });
+
+  it("keeps a sealed piece that is not a message, instead of showing it as words", async () => {
+    const mail = await open(sealedWhole(sealedWith(Buffer.from("%PDF-1.4 contract"))));
+    expect(mail.text).toBeNull();
+    expect(mail.parts.map(({ name }) => name)).toEqual(["smime.p7m"]);
+  });
+
+  it("keeps the envelope it will not go deeper into", async () => {
+    let source = lines("Content-Type: text/plain", "", "the middle");
+    for (let level = 0; level < 6; level++) source = sealedWhole(sealedWith(Buffer.from(source, "latin1")));
+    const mail = await open(source);
+    expect(mail.parts.map(({ name }) => name)).toEqual(["smime.p7m"]);
+  });
+
   it.each([
     ["!BDN....", "archive.pst", ".pst or .ost"],
     ["From a@example.com Wed Mar  4 09:30:00 2026\nSubject: 1\n\nx\n\nFrom b@example.com Wed Mar  4 09:31:00 2026\nSubject: 2\n\ny\n", "Inbox", "mailbox"],
@@ -95,5 +119,13 @@ describe(".eml", () => {
     ["", "a.eml", "empty"],
   ])("turns down %j", async (content, name, message) => {
     await expect(open(content, name)).rejects.toThrow(message);
+  });
+});
+
+describe("a cut .eml", () => {
+  const whole = BOTH;
+  it("says that some of it is missing", async () => {
+    expect((await open(whole)).isCut).toBeFalsy();
+    expect((await open(whole.slice(0, whole.lastIndexOf("%PDF") - 40))).isCut).toBe(true);
   });
 });

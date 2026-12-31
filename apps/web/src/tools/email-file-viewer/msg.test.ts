@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { buildMsg, type MsgSpec, type Prop } from "./msg-fixture";
 import { openMail } from "./open-mail";
+import { signed } from "./p7m-fixture";
 
 const open = (spec: MsgSpec) => openMail(buildMsg(spec), "message.msg");
 const note: Prop = [0x001a001f, "IPM.Note"];
@@ -113,5 +114,62 @@ describe(".msg", () => {
     ole.set([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
     await expect(openMail(ole, "letter.msg")).rejects.toThrow("not an Outlook message");
     await expect(openMail(buildMsg({ props: [] }), "empty.msg")).rejects.toThrow("not an Outlook message");
+  });
+});
+
+describe(".msg with a document somebody signed", () => {
+  it("keeps it as an attachment, with the words of the mail", async () => {
+    const content = Buffer.from("Content-Type: text/plain\r\n\r\nother words\r\n");
+    const mail = await open({
+      props: [note, [0x1000001f, "the words of the mail"]],
+      attachments: [{ props: [[0x3707001f, "contrato.pdf.p7m"], [0x37010102, new Uint8Array(signed(content))]] }],
+    });
+    expect(mail.text).toBe("the words of the mail");
+    expect(mail.parts.map(({ name }) => name)).toEqual(["contrato.pdf.p7m"]);
+  });
+
+  it("opens the envelope of a mail that is itself signed, and keeps one that holds no message", async () => {
+    const signedMail = (content: string) => open({
+      props: [[0x001a001f, "IPM.Note.SMIME"]],
+      attachments: [{ props: [[0x3707001f, "smime.p7m"], [0x370e001f, "application/pkcs7-mime"], [0x37010102, new Uint8Array(signed(Buffer.from(content)))]] }],
+    });
+    const opened = await signedMail("Content-Type: text/plain\r\n\r\nsealed words\r\n");
+    expect([opened.text?.trim(), opened.parts.length]).toEqual(["sealed words", 0]);
+    expect((await signedMail("%PDF-1.4")).parts.map(({ name }) => name)).toEqual(["smime.p7m"]);
+  });
+});
+
+/** Header counts no real file has, which the library would loop on. */
+describe("a .msg that lies about itself", () => {
+  const good = () => buildMsg({ props: [note, [0x0037001f, "x"]], attachments: [{ props: [[0x3707001f, "a.txt"], [0x37010102, bytes("abc")]] }] });
+  const patched = (at: number, value: number) => {
+    const file = good();
+    new DataView(file.buffer, file.byteOffset).setUint32(at, value, true);
+    return file;
+  };
+  const directoryEntry = (file: Uint8Array, id: number) => {
+    const view = new DataView(file.buffer, file.byteOffset);
+    return (view.getUint32(0x30, true) + 1) * 512 + id * 128;
+  };
+
+  it.each([
+    ["FAT sectors", 0x2c], ["mini FAT sectors", 0x40], ["DIFAT sectors", 0x48],
+  ])("turns down an impossible count of %s, at once", async (_, at) => {
+    const started = performance.now();
+    await expect(openMail(patched(at, 0x7fffffff), "a.msg")).rejects.toThrow("damaged");
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
+  it("turns down a sector size no compound file has", async () => {
+    await expect(openMail(patched(0x1e, 0x0006001f), "a.msg")).rejects.toThrow("damaged");
+  });
+
+  it("turns down a stream longer than the file, and a directory that loops", async () => {
+    const long = good();
+    new DataView(long.buffer).setUint32(directoryEntry(long, 1) + 120, 0x7ffffff0, true);
+    await expect(openMail(long, "a.msg")).rejects.toThrow("damaged");
+    const twice = good();
+    new DataView(twice.buffer).setUint32(directoryEntry(twice, 1) + 72, 1, true);
+    await expect(openMail(twice, "a.msg")).rejects.toThrow("damaged");
   });
 });

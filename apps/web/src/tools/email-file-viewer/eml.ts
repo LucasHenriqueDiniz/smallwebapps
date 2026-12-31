@@ -1,10 +1,11 @@
 /** .eml, the form mail travels in. */
 import type { Address, Attachment, Email } from "postal-mime";
-import { openSealed } from "./cms";
 import { emptyMail, MailProblem, type Mail, type Part, type Person } from "./model";
 import { nameFor, safeName } from "./names";
+import { ENCRYPTED, messageInside, SEALED_TYPE } from "./sealed";
 
-export const ENCRYPTED = "This email is encrypted. Only your own mail program, with your certificate or key, can open it.";
+/** Signed mail sealed inside signed mail, further than this stays an attachment. */
+const MOST_ENVELOPES = 4;
 
 const people = (list: Address[] = []): Person[] =>
   list.flatMap((entry) => (entry.group ? entry.group : [entry])).map(({ name, address }) => ({ name: name ?? "", address: address ?? "" }));
@@ -18,13 +19,12 @@ function partOf(attachment: Attachment, i: number): Part {
   return { name: safeName(attachment.filename, fallback), type: attachment.mimeType, size: bytes.length, read: () => bytes, contentId: attachment.contentId };
 }
 
-const SEALED_TYPE = /^application\/(x-)?pkcs7-mime$/;
-const isLockedType = (email: Email) =>
-  email.headers.some(({ key, value }) => key === "content-type" && /multipart\/encrypted/i.test(value));
+const contentTypeOf = (email: Email) => email.headers.find(({ key }) => key === "content-type")?.value ?? "";
 
-/** A signed mail can travel sealed in one piece; what is inside is a mail again. */
-function sealedPart(email: Email): Attachment | undefined {
-  return email.attachments.find(({ mimeType, filename }) => SEALED_TYPE.test(mimeType) || /\.p7m$/i.test(filename ?? ""));
+/** A mail without the end its own parts promise was cut on the way. */
+function isCutShort(bytes: Uint8Array, contentType: string): boolean {
+  const boundary = /^multipart\/[^;]+;[\s\S]*?boundary="?([^";\r\n]{1,200})/i.exec(contentType)?.[1].trimEnd();
+  return boundary !== undefined && !new TextDecoder("latin1").decode(bytes).includes(`--${boundary}--`);
 }
 
 async function parse(bytes: Uint8Array) {
@@ -43,11 +43,13 @@ export async function readEml(bytes: Uint8Array, depth = 0): Promise<Mail> {
     }
     throw reason;
   });
-  if (isLockedType(email)) throw new MailProblem(ENCRYPTED);
-  const sealed = sealedPart(email);
-  const inside = sealed && openSealed(bytesOf(sealed));
-  if (inside?.isLocked) throw new MailProblem(ENCRYPTED);
-  const attachments = inside ? email.attachments.filter((each) => each !== sealed) : email.attachments;
+  const contentType = contentTypeOf(email);
+  if (/^multipart\/encrypted/i.test(contentType)) throw new MailProblem(ENCRYPTED);
+  // Only when the whole mail is the envelope is it opened as the mail.
+  const [envelope] = SEALED_TYPE.test(contentType.split(";")[0].trim()) ? email.attachments : [];
+  const inside = envelope && messageInside(bytesOf(envelope));
+  const isOpened = Boolean(inside) && depth < MOST_ENVELOPES;
+  const attachments = isOpened ? email.attachments.filter((each) => each !== envelope) : email.attachments;
   const mail: Mail = {
     ...emptyMail(),
     subject: email.subject ?? "",
@@ -60,9 +62,10 @@ export async function readEml(bytes: Uint8Array, depth = 0): Promise<Mail> {
     text: hasText ? email.text ?? null : null,
     headers: email.headerLines.map(({ line }) => line),
     parts: attachments.map(partOf),
+    isCut: isCutShort(bytes, contentType),
   };
-  if (inside && depth < 4) {
-    const signed = await readEml(inside.content, depth + 1);
+  if (inside && isOpened) {
+    const signed = await readEml(inside, depth + 1);
     return { ...mail, html: signed.html, text: signed.text, parts: [...signed.parts, ...mail.parts] };
   }
   return mail;
