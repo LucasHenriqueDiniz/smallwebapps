@@ -13,24 +13,27 @@ export const OPENS = {
   tubetrace: ["zip", "tgz", "tar.gz", ...EXPORT],
   "instagram-unfollowers": ["zip", ...EXPORT],
   "whatsapp-chat-viewer": ["zip", "txt"],
+  "spotify-history": ["zip", "json"],
   "compress-video": VIDEO,
   "trim-video": VIDEO,
   "audio-cutter": ["mp3", "m4a", "aac", "wav", "ogg", "opus", "flac", "webm", "weba", "mka"],
   "vcf-to-csv": ["vcf", "vcard"],
   "sign-pdf": ["pdf"],
+  "photo-to-scan": [...PHOTO, ...HEIF],
   "unlock-pdf": ["pdf"],
   "pdf-ocr": ["pdf"],
   "searchable-pdf": ["pdf"],
   "remove-photo-metadata": [...PHOTO, ...HEIF],
   "exif-viewer": [...PHOTO, ...HEIF, "tif", "tiff"],
   "blur-photo": [...PHOTO, ...HEIF, "gif", "bmp"],
+  "passport-photo": [...PHOTO, ...HEIF],
   "image-to-text": [...PHOTO, "bmp", "gif"],
 };
 export type FileTool = keyof typeof OPENS;
 const FILE_TOOLS = Object.keys(OPENS) as FileTool[];
 
 /** These open a picture with the browser's own reader, so a HEIC works in Safari and not in Chrome. */
-export const NEEDS_A_PREVIEW: readonly string[] = ["blur-photo"];
+export const NEEDS_A_PREVIEW: readonly string[] = ["blur-photo", "passport-photo", "photo-to-scan"];
 
 /** For a file whose name does not say. */
 const BY_TYPE: Record<string, string> = {
@@ -86,10 +89,11 @@ export function acceptOf(tool: FileTool): string {
   return [...OPENS[tool].map((ending) => ending.replace("tar.", "")).map((ending) => `.${ending}`), ...types].join();
 }
 
-export type FileKind = "takeout" | "followers" | "chat" | "contacts" | "archive" | "video" | "audio" | "pdf" | "image";
+export type FileKind = "takeout" | "followers" | "listening" | "chat" | "contacts" | "archive" | "video" | "audio" | "pdf" | "image";
 
 const FOLLOWERS = /^instagram.*\.zip$|^(followers|following|pending_follow_requests)(_\d+)?\.(json|html?)$/i;
 const CHAT = /whatsapp.*\.zip$|^_chat\.zip$/i;
+const LISTENING = /^my_spotify_data.*\.zip$|^(Streaming_?History.*|endsong_\d+)( \(\d+\))?\.json$/i;
 
 /** What to call the file and which drawing it gets on the home page. */
 export function kindOf(file: Named): FileKind | null {
@@ -101,12 +105,13 @@ export function kindOf(file: Named): FileKind | null {
   if (OPENS["vcf-to-csv"].includes(ending)) return "contacts";
   if (FOLLOWERS.test(file.name)) return "followers";
   if (ending === "txt" || CHAT.test(file.name)) return "chat";
+  if (LISTENING.test(file.name)) return "listening";
   if (ending === "zip") return /takeout/i.test(file.name) ? "takeout" : "archive";
   return OPENS.tubetrace.includes(ending) ? "takeout" : "image";
 }
 
 /** The maker's name on an export says whose it is. A zip with another name could be any of them. */
-const MADE_FOR: Partial<Record<FileKind, FileTool>> = { takeout: "tubetrace", followers: "instagram-unfollowers", chat: "whatsapp-chat-viewer" };
+const MADE_FOR: Partial<Record<FileKind, FileTool>> = { takeout: "tubetrace", followers: "instagram-unfollowers", listening: "spotify-history", chat: "whatsapp-chat-viewer" };
 
 export function toolsFor(file: Named): FileTool[] {
   const kind = kindOf(file);

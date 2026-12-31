@@ -2,7 +2,7 @@
 import { useContext, type ReactNode } from "react";
 import { CoverDrawing, FaceDrawing, type Video } from "../art/pictures";
 import { ExampleContext } from "../parts";
-import { fitSize, trackingOf, wrap, type Font } from "./svg-text";
+import { fitSize, trackingOf, wrap, type Font } from "@/lib/poster/svg-text";
 
 export const WIDTH = 1080;
 export const HEIGHT = 1350;

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
-import { dropForgotten, HANDOFF_HASH, takeFile } from "./handoff";
+import { dropForgotten, HANDOFF_HASH, takeFiles } from "./handoff";
 
 /**
- * Opens the file dropped on the home page, once, when the tool page loads. The
- * fragment goes away with it, so a reload starts clean.
+ * Opens what was dropped on the home page, once, when the tool page loads: the
+ * first file, and all of them, as `DropZone` gives them. The fragment goes away
+ * with it, so a reload starts clean.
  */
-export function useHandedFile(onFile: (file: File) => void) {
+export function useHandedFile(onFile: (file: File, all: File[]) => void) {
   const handler = useRef(onFile);
   handler.current = onFile;
 
@@ -15,6 +16,6 @@ export function useHandedFile(onFile: (file: File) => void) {
       return;
     }
     history.replaceState(null, "", window.location.pathname);
-    void takeFile().then((file) => file && handler.current(file));
+    void takeFiles().then((files) => files.length > 0 && handler.current(files[0], files));
   }, []);
 }

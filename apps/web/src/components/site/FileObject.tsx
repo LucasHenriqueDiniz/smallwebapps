@@ -1,10 +1,10 @@
 /**
  * The files the site is about, drawn as things lying on a desk: a scanned page,
  * one with a lock on it, one waiting for a signature, a printed photo, one with
- * words in it, one of a person, a Takeout archive, a list of people, a chat, a video, a tape and an address card. Decorative, so hidden from
+ * words in it, one of a person, a Takeout archive, a list of people, a chat, a video, a tape, an address card and a record. Decorative, so hidden from
  * assistive technology; whatever holds one carries the words.
  */
-export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip" | "tape" | "card";
+export type FileObjectKind = "scan" | "locked" | "contract" | "photo" | "sign" | "portrait" | "takeout" | "people" | "chat" | "clip" | "tape" | "card" | "record";
 
 const TEXT_LINES = [118, 132, 96, 126, 110, 134, 70];
 const TAKEOUT_BARS = [14, 24, 18, 34, 28];
@@ -112,6 +112,18 @@ const Portrait = () => (
   </svg>
 );
 
+const Disc = () => (
+  <svg className="file-object" viewBox="0 0 190 176" aria-hidden="true">
+    <circle cx="118" cy="88" r="70" fill="#151022" />
+    {[60, 50, 40].map((r) => <circle key={r} cx="118" cy="88" r={r} fill="none" stroke="#3a3050" strokeWidth="2.5" />)}
+    <circle cx="118" cy="88" r="24" fill="#ffc857" /><circle cx="118" cy="88" r="5" fill="#151022" />
+    <rect x="4" y="16" width="128" height="144" rx="10" fill="#a11970" />
+    <path d="M4 112c34-34 62 8 92-18 14-12 26-16 36-14v70a10 10 0 0 1-10 10H14a10 10 0 0 1-10-10z" fill="#e0559f" />
+    <circle cx="44" cy="58" r="20" fill="#ffc857" />
+    <rect x="20" y="136" width="70" height="9" rx="4" fill="#fff" />
+  </svg>
+);
+
 const Takeout = () => (
   <svg className="file-object" viewBox="0 0 190 176" aria-hidden="true">
     <path d="M4 24a8 8 0 0 1 8-8h52l16 16h98a8 8 0 0 1 8 8v124a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8z" fill="#a01630" />
@@ -215,7 +227,7 @@ const Tape = () => (
   </svg>
 );
 
-const drawings = { card: AddressCard, scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip, tape: Tape };
+const drawings = { card: AddressCard, scan: Scan, locked: Locked, contract: Contract, photo: Photo, sign: Sign, portrait: Portrait, takeout: Takeout, people: People, chat: Chat, clip: Clip, tape: Tape, record: Disc };
 
 export function FileObject({ kind }: { kind: FileObjectKind }) {
   const Drawing = drawings[kind];
